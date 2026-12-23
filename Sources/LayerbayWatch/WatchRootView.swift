@@ -151,14 +151,15 @@
                         HStack(spacing: Space.medium) {
                             PrintPicture(
                                 .cover(printer: state.snapshot.id, job: status.jobName ?? ""), images: main.images,
-                                part: status.progressPart, size: 64,
+                                part: status.progressPart, size: 72, isLive: status.phase == .printing,
                             )
                             Text(status.progressText ?? "")
-                                .role(.screen, ink: .ink(filament: status.activeColor, in: .dark)).steadyDigits()
+                                .role(.screen, ink: .ink(filament: status.activeColor, in: .dark))
+                                .rollingDigits(status.progressText)
                                 .minimumScaleFactor(0.6).lineLimit(1)
                         }
                         if status.phase == .printing, let minutes = status.remainingMinutes {
-                            Text(L("%1 left", Words.duration(minutes: minutes))).role(.label).steadyDigits()
+                            Text(L("%1 left", Words.duration(minutes: minutes))).role(.label).rollingDigits(minutes)
                             Text(status.endText() ?? "").role(.small, .muted)
                         }
                     }
@@ -175,6 +176,13 @@
                     }
                 }
             }
+            .background {
+                if status.phase.hasPrint {
+                    FilamentGlow(color: Color(filament: status.activeColor), isActive: status.phase == .printing)
+                        .scaleEffect(0.5)
+                }
+            }
+            .sensoryFeedback(.success, trigger: status.phase) { $1 == .finished }
             .navigationTitle(state.snapshot.printer.name)
         }
     }

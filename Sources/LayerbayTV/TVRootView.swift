@@ -136,6 +136,11 @@
             CameraView(main.camera(for: printer.id), printer: printer, isStream: false)
                 .overlay(alignment: .bottom) { StatusRibbon(printer: printer) }
                 .clipShape(RoundedRectangle(cornerRadius: Radius.card))
+                .shadow(
+                    color: Color(filament: printer.status.activeColor)
+                        .opacity(printer.status.phase.hasPrint ? 0.35 : 0),
+                    radius: 40,
+                )
                 .accessibilityElement(children: .combine)
         }
     }
@@ -156,10 +161,11 @@
                     Spacer(minLength: Space.small)
                     if status.phase.hasPrint {
                         if status.phase == .printing, let minutes = status.remainingMinutes {
-                            Text(Words.duration(minutes: minutes)).role(.body, .muted).steadyDigits()
+                            Text(Words.duration(minutes: minutes)).role(.body, .muted).rollingDigits(minutes)
                         }
                         Text(status.progressText ?? "")
-                            .role(.heading, ink: .ink(filament: status.activeColor, in: .dark)).steadyDigits()
+                            .role(.heading, ink: .ink(filament: status.activeColor, in: .dark))
+                            .rollingDigits(status.progressText)
                     }
                 }
                 .padding(.horizontal, Space.huge)
@@ -167,6 +173,7 @@
                 GeometryReader { box in
                     Rectangle().fill(Color.ink(filament: status.activeColor, in: .dark))
                         .frame(width: box.size.width * (status.phase.hasPrint ? status.progressPart ?? 0 : 0))
+                        .animation(.easeOut(duration: Motion.grow), value: status.progressPart)
                 }
                 .frame(height: Space.tiny)
                 .accessibilityHidden(true)
@@ -212,6 +219,15 @@
                 .focusSection()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background {
+                if state.status.phase.hasPrint {
+                    FilamentGlow(
+                        color: Color(filament: state.status.activeColor),
+                        isActive: state.status.phase == .printing,
+                    )
+                    .scaleEffect(3.4)
+                }
+            }
             .background(Color.app(.base).ignoresSafeArea())
             .confirmationDialog(
                 L("Stop this print?"), isPresented: Binding(

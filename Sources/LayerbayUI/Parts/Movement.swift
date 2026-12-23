@@ -64,13 +64,18 @@ public extension View {
 }
 
 /// Light in the color of the filament. It breathes while the printer works and is still in a pause.
-struct FilamentGlow: View {
+public struct FilamentGlow: View {
     let color: Color
     let isActive: Bool
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State var isLarge = false
 
-    var body: some View {
+    public init(color: Color, isActive: Bool) {
+        self.color = color
+        self.isActive = isActive
+    }
+
+    public var body: some View {
         RadialGradient(
             colors: [color.opacity(0.42), color.opacity(0.14), color.opacity(0)],
             center: .center, startRadius: 0, endRadius: 300,
