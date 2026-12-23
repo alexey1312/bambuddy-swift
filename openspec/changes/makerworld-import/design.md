@@ -122,7 +122,7 @@ Android: `android.webkit.WebView` in a small Skip module with `doUpdateVisitedHi
 - Alternative: SkipWeb 0.13.0. Its source shows support for Fuse:
   the module has `bridging: true` and a dependency on `skip-fuse-ui` for the bridge.
   Three facts of its Android part are against it:
-  - `WebViewState.url` changes at the start, the display and the end of a page load.
+  - `WebViewState.url` changes at the start, the end and an error of a page load.
     `doUpdateVisitedHistory` does not update it, so a change through the History API can stay invisible.
   - It always adds the JavaScript interface `skipWebAndroidMessageHandler` to the page. This breaks the boundary of M9.
   - It turns off Safe Browsing and permits access to files. This is not correct for a site of a different owner.
