@@ -38,6 +38,4 @@ jobs:
       - run: swift build --build-tests
       - run: swift test --skip-build
       - name: A Release build has no introspection server
-        run: |
-          swift build -c release --product reflex
-          ! grep -q IntrospectionServer .build/release/reflex
+        run: scripts/check_release.sh

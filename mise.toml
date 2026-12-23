@@ -18,6 +18,10 @@ legacy_version_file = false
 [hooks]
 enter = "git config core.hooksPath .githooks 2>/dev/null || true"
 
+# A computer with the old asdf plugin must not write its backend to mise.lock.
+[tool_alias]
+swiftformat = "github:nicklockwood/SwiftFormat"
+
 [tools]
 # hk, dprint, swiftformat, swiftlint and xcsift come from the shared lists.
 tuist = { version = "4.214.0", os = ["macos"] } # generates the Xcode project of Apps/
