@@ -128,7 +128,7 @@ The app uses `POST /queue/` with `archive_id` and `printer_id`, as the server re
 
 `Apps/Project.swift` makes three apps: Layerbay (iPhone, iPad, Mac), LayerbayTV and LayerbayWatch.
 The watch app is embedded in the iPhone app.
-The oldest systems are iOS 18, macOS 15, tvOS 18, watchOS 11 and Android 10 (API 29) or the minimum of Skip.
+The oldest systems are iOS 18, macOS 15, tvOS 18, watchOS 11 and Android 9 (API 28, the minimum of Skip).
 New system materials appear by themselves on newer systems, because we use the standard containers.
 
 ### D11. Name and licence
