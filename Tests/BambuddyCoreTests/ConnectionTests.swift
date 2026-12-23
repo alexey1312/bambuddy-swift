@@ -152,6 +152,17 @@ extension BehaviorTests {
             #expect(app.store.load() == nil)
         }
 
+        @Test("All requests go to the host of the server")
+        func oneHost() async {
+            let app = await Driver()
+            for section in ["queue", "archive", "filament"] {
+                app.open(section)
+                await app.until("\(section) is loaded") { app.state["hasLoaded"] == .bool(true) }
+            }
+            let hosts = await Set(app.server.log.map(\.host))
+            #expect(hosts == ["bambuddy.local"])
+        }
+
         private func toCredentials(_ app: Driver) async {
             app.perform("setAddress", text: "bambuddy.local:8000")
             app.perform("connect")

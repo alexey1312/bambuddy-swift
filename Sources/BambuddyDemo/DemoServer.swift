@@ -15,6 +15,7 @@ public actor DemoServer: BambuddyTransport {
     /// One request, for the checks of a test.
     public struct Entry: Equatable, Sendable {
         public let method: String
+        public let host: String
         public let path: String
         public let query: [String: String]
         public let headers: [String: String]
@@ -132,7 +133,8 @@ public actor DemoServer: BambuddyTransport {
             query[item.name] = item.value
         }
         let entry = Entry(
-            method: request.method, path: path, query: query, headers: request.headers, body: request.body,
+            method: request.method, host: parts?.host ?? "", path: path, query: query, headers: request.headers,
+            body: request.body,
         )
         log.append(entry)
         if isOffline {
