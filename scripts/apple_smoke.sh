@@ -1,7 +1,7 @@
 #!/bin/bash
 # Start the built apps in simulators, start the demo through the introspection and take pictures.
 # It makes its own simulators and deletes them. Usage: apple_smoke.sh [phone|pad|tv|watch]...
-set -euo pipefail
+set -Eeuo pipefail
 cd "$(dirname "$0")/.."
 out=.artifacts/apple/screens
 mkdir -p "$out"
@@ -67,6 +67,12 @@ run() { # NAME TYPE RUNTIME APP BUNDLE PORT
 
 ios=$products/iOS/Build/Products/Debug-iphonesimulator/Layerbay.app
 app=dev.proteinunit.layerbay
+report() { # The reason when an app stops
+  mkdir -p .artifacts/apple/crashes
+  sleep 5
+  cp -f ~/Library/Logs/DiagnosticReports/Layerbay*.ips .artifacts/apple/crashes/ 2>/dev/null || true
+}
+trap report ERR
 for name in "${@:-phone}"; do
   case $name in
   phone) run phone "iPhone .* Pro$" iOS "$ios" $app 9191 ;;

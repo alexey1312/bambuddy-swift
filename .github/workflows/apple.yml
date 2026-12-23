@@ -3,6 +3,10 @@ name: Apple
 
 on:
   workflow_dispatch:
+    inputs:
+      devices:
+        description: The simulators to start
+        default: phone pad tv watch
 
 permissions:
   contents: read
@@ -28,7 +32,11 @@ jobs:
           scripts/build_app.sh LayerbayWatch 'generic/platform=watchOS Simulator'
           scripts/build_app.sh Layerbay 'platform=macOS'
       - name: Start the apps and take pictures
-        run: scripts/apple_smoke.sh phone pad tv watch
+        env:
+          DEVICES: ${{ inputs.devices }}
+        run: |
+          read -ra devices <<<"$DEVICES"
+          scripts/apple_smoke.sh "${devices[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

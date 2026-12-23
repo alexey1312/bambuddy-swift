@@ -18,7 +18,7 @@
         }
 
         var body: some View {
-            NavigationStack {
+            NavigationStack(path: .constant([Int]())) {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: Space.regular) {
                         ConnectionNotes(store: mainStore)

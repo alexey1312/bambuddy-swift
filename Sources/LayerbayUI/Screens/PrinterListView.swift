@@ -20,7 +20,7 @@
 
         var body: some View {
             if isWide {
-                NavigationStack {
+                NavigationStack(path: .constant([Int]())) {
                     HStack(spacing: 0) {
                         list.frame(width: 340)
                         Divider()
@@ -142,6 +142,7 @@
                                 Text(Words.duration(minutes: minutes)).role(.value).rollingDigits(minutes)
                                 Text(status.endText() ?? "").role(.detail, .muted)
                             }
+                            .fixedSize()
                         }
                     }
                 }

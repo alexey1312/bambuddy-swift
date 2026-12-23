@@ -24,7 +24,7 @@
 
         var body: some View {
             if isWide {
-                NavigationStack {
+                NavigationStack(path: .constant([Int]())) {
                     HStack(spacing: 0) {
                         list.frame(width: 380)
                         Divider()

@@ -92,12 +92,14 @@
                     // A list next to its detail needs this width. A narrow window shows one of them.
                     GeometryReader { area in
                         screen(store.state.section, isWide: area.size.width >= 760)
+                            .id(store.state.section)
                     }
                 }
             }
         #endif
 
         @ViewBuilder func screen(_ section: AppSection, isWide: Bool) -> some View {
+            // Each section has a path of the same type. SwiftUI stops the app when a split view gets a different type.
             switch section {
             case .printers: PrinterListView(main: main, isWide: isWide)
             case .queue: QueueView(main: main)

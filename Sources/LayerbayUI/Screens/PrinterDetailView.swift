@@ -9,6 +9,9 @@
         let store: PrinterDetailStore
         @Environment(\.colorScheme) var scheme
         @State var heated: Heater?
+        #if !os(Android)
+            @Environment(\.dynamicTypeSize) var textSize
+        #endif
 
         init(main: MainModel, detail: PrinterDetailModel) {
             self.main = main
@@ -39,11 +42,9 @@
                     if status.phase.hasPrint || status.phase == .finished {
                         progress
                     }
-                    #if os(Android)
-                        if status.phase.hasPrint {
-                            controls
-                        }
-                    #endif
+                    if status.phase.hasPrint, !floatsControls {
+                        controls
+                    }
                     temperatures
                     units
                     lightAndSpeed
@@ -59,7 +60,7 @@
             }
             #if !os(Android)
             .safeAreaInset(edge: .bottom) {
-                if status.phase.hasPrint {
+                if status.phase.hasPrint, floatsControls {
                     controls.padding(Space.small).floatingSurface()
                         .frame(maxWidth: 520).padding(.horizontal, Space.regular).padding(.bottom, Space.small)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -95,6 +96,15 @@
                         heated = nil
                     }
                 }
+        }
+
+        /// Large text needs the full screen, so the controls are then a part of the page.
+        var floatsControls: Bool {
+            #if os(Android)
+                false
+            #else
+                !textSize.isAccessibilitySize
+            #endif
         }
 
         var title: some View {
@@ -146,7 +156,7 @@
             AdaptiveRow(spacing: Space.regular) {
                 PrintPicture(
                     .cover(printer: state.snapshot.id, job: status.jobName ?? ""), images: main.images,
-                    part: status.progressPart, size: 124, isLive: status.phase == .printing,
+                    part: status.progressPart, size: 104, isLive: status.phase == .printing,
                 )
                 VStack(alignment: .leading, spacing: Space.hair) {
                     Text(status.progressText ?? "").role(.screen, ink: .ink(filament: status.activeColor, in: scheme))
@@ -159,6 +169,7 @@
                         Text(Words.duration(minutes: minutes)).role(.value).rollingDigits(minutes)
                         Text(status.endText() ?? "").role(.detail, .muted)
                     }
+                    .fixedSize()
                 }
             }
             .spokenAsOne()

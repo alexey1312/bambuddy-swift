@@ -113,5 +113,32 @@
             try await draw("mac", Self.wide, RootView(app))
             app.close()
         }
+
+        /// An iPad in portrait shows one column. A change of section with an open printer stopped the app there.
+        @Test func sectionsInANarrowWindow() async throws {
+            let app = try await demo()
+            let main = try #require(app.main)
+            let size = CGSize(width: 834, height: 900)
+            let host = NSHostingView(rootView: RootView(app).frame(width: size.width, height: size.height))
+            let window = NSWindow(
+                contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false,
+            )
+            window.isReleasedWhenClosed = false
+            window.contentView = host
+            func settle() async throws {
+                host.layoutSubtreeIfNeeded()
+                try await Task.sleep(for: .milliseconds(500))
+            }
+            try await settle()
+            main.printers.send(.openPrinter(1))
+            try await settle()
+            for section in [AppSection.queue, .archive, .filament, .printers] {
+                main.send(.selectSection(section))
+                try await settle()
+                #expect(main.state.section == section)
+            }
+            window.contentView = nil
+            app.close()
+        }
     }
 #endif
