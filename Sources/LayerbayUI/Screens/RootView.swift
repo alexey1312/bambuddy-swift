@@ -30,6 +30,7 @@
                 }
             }
             .tint(Color.app(.accent))
+            .animation(.smooth(duration: Motion.roll), value: store.state.route)
             .onChange(of: scenePhase) { _, phase in
                 #if os(macOS)
                     // A Mac window without the focus is still visible.

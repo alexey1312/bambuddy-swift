@@ -125,6 +125,11 @@ public enum Motion {
     public static let press = 0.15
     public static let change = 0.2
     public static let layer = 0.26
+    public static let roll = 0.45
+    public static let grow = 0.9
+    public static let sweep = 1.3
+    public static let breath = 3.6
+    public static let turn = 7.0
 }
 
 /// The smallest height of a control: 48 satisfies Android and is more than the 44 of iOS.

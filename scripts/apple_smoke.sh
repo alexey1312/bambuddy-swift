@@ -24,6 +24,12 @@ run() { # NAME TYPE RUNTIME APP BUNDLE PORT
   sleep 4
   shot() { sleep 3; xcrun simctl io "$device" screenshot "$out/$1.png" >/dev/null 2>&1; }
   shot "$1-1-connection"
+  local video=""
+  if [[ $1 == phone ]]; then
+    xcrun simctl io "$device" recordVideo --codec h264 --force "$out/phone.mp4" 2>/dev/null &
+    video=$!
+    sleep 5
+  fi
   "$reflex" do startDemo >/dev/null
   sleep 3
   shot "$1-2-printers"
@@ -32,6 +38,13 @@ run() { # NAME TYPE RUNTIME APP BUNDLE PORT
     "$reflex" do openPrinter '{"id":1}' >/dev/null
   fi
   shot "$1-3-printer"
+  if [[ -n $video ]]; then
+    sleep 3
+    "$reflex" do pause >/dev/null
+    sleep 4
+    kill -INT "$video"
+    wait "$video" || true
+  fi
   if [[ $1 == phone || $1 == pad ]]; then
     for section in queue archive filament; do
       "$reflex" do selectSection "{\"section\":\"$section\"}" >/dev/null

@@ -158,7 +158,7 @@ public struct PillButton: View {
             .background(Color.app(fill))
             .clipShape(Capsule())
         }
-        .quietButton()
+        .pressable()
     }
 
     var ink: ColorToken {

@@ -39,15 +39,37 @@
                     if status.phase.hasPrint || status.phase == .finished {
                         progress
                     }
-                    if status.phase.hasPrint {
-                        controls
-                    }
+                    #if os(Android)
+                        if status.phase.hasPrint {
+                            controls
+                        }
+                    #endif
                     temperatures
                     units
                     lightAndSpeed
                 }
                 .column()
+                .background(alignment: .top) {
+                    if status.phase.hasPrint {
+                        FilamentGlow(color: Color(filament: status.activeColor), isActive: status.phase == .printing)
+                            .offset(y: -190)
+                    }
+                }
+                .animation(.smooth(duration: Motion.roll), value: status.phase)
             }
+            #if !os(Android)
+            .safeAreaInset(edge: .bottom) {
+                if status.phase.hasPrint {
+                    controls.padding(Space.small).floatingSurface()
+                        .frame(maxWidth: 520).padding(.horizontal, Space.regular).padding(.bottom, Space.small)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            #endif
+            #if os(iOS)
+            .sensoryFeedback(.impact, trigger: state.command) { $1 != nil }
+            .sensoryFeedback(.success, trigger: status.phase) { $1 == .finished }
+            #endif
             .background(Color.app(.base))
             .navigationTitle(state.snapshot.printer.name)
             #if os(iOS)
@@ -124,17 +146,17 @@
             AdaptiveRow(spacing: Space.regular) {
                 PrintPicture(
                     .cover(printer: state.snapshot.id, job: status.jobName ?? ""), images: main.images,
-                    part: status.progressPart, size: 72,
+                    part: status.progressPart, size: 124, isLive: status.phase == .printing,
                 )
                 VStack(alignment: .leading, spacing: Space.hair) {
                     Text(status.progressText ?? "").role(.screen, ink: .ink(filament: status.activeColor, in: scheme))
-                        .steadyDigits()
-                    Text(status.layerText ?? "").role(.detail, .muted).steadyDigits()
+                        .rollingDigits(status.progressText)
+                    Text(status.layerText ?? "").role(.detail, .muted).rollingDigits(status.layerText)
                 }
                 Spacer(minLength: Space.small)
                 if status.phase == .printing, let minutes = status.remainingMinutes {
                     VStack(alignment: .trailing, spacing: Space.hair) {
-                        Text(Words.duration(minutes: minutes)).role(.value).steadyDigits()
+                        Text(Words.duration(minutes: minutes)).role(.value).rollingDigits(minutes)
                         Text(status.endText() ?? "").role(.detail, .muted)
                     }
                 }
@@ -193,7 +215,7 @@
                 }
                 .role(.small, .muted)
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    Text(Words.temperature(value)).role(.label)
+                    Text(Words.temperature(value)).role(.label).rollingDigits(value)
                     Text(Words.target(value)).role(.detail, .muted)
                 }
                 .steadyDigits()
@@ -231,6 +253,7 @@
                 ForEach(slots) { slot in
                     SlotView(
                         slot: slot, name: name(slots.firstIndex(of: slot) ?? 0), isActive: slot.id == status.activeSlot,
+                        isPrinting: status.phase == .printing,
                     )
                 }
             }
@@ -280,13 +303,14 @@
         let slot: FilamentSlot
         let name: String
         let isActive: Bool
+        let isPrinting: Bool
 
         var body: some View {
             HStack(spacing: Space.small) {
                 SpoolRing(
                     color: slot.isEmpty ? nil : slot.color,
                     part: slot.isEmpty ? 0 : slot.remaining.map { Double($0) / 100 },
-                    size: 36,
+                    size: 36, isTurning: isActive && isPrinting,
                 )
                 VStack(alignment: .leading, spacing: 0) {
                     Text(Words.list(name, slot.remaining.flatMap { slot.isEmpty ? nil : "\($0)%" })).role(.label)

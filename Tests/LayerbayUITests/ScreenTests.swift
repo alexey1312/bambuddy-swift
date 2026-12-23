@@ -47,7 +47,7 @@
                 window.contentView = host
                 // The window stays out of the screen: only its content is drawn.
                 host.layoutSubtreeIfNeeded()
-                try await Task.sleep(for: .milliseconds(700))
+                try await Task.sleep(for: .milliseconds(name == "connection" ? 3000 : 1200))
                 host.layoutSubtreeIfNeeded()
                 let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
                 host.cacheDisplay(in: host.bounds, to: bitmap)

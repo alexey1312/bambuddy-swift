@@ -19,6 +19,8 @@ A short instruction tells the owner when to act.
 - Use system bars and lists.
   Restrict glass to navigation and floating controls.
   Keep content on opaque surfaces.
+- Let the print light its page.
+  The glow has the color of the filament and stays behind the camera.
 - Use SF Pro on Apple devices and Roboto on Android.
   Use tabular digits for time, temperature, weight, and progress.
   Increase the row height when the text size increases.
@@ -109,22 +111,27 @@ Keep the navigation and device safe areas clear.
 
 ## Motion
 
-Use the durations in [tokens.json](tokens.json).
-Keep motion local to the item that changes.
+The object that prints is the one part with life.
+All other motion answers an action of the user or a change of the printer.
+The durations are in [tokens.json](tokens.json).
 
-| Change | Duration | Behavior |
-| --- | ---: | --- |
-| Press | 150 ms | Reduce the control scale to 98 percent during the press. |
-| State change | 200 ms | Fade the changed symbol or label. Keep the numbers aligned. |
-| New layer | 260 ms | Move the boundary up to the last confirmed layer. Keep the model outline fixed. |
-| Sheet entry | 300 ms | Move the sheet up by 24 units and fade it in. Use ease-out. |
-| Sheet exit | 180 ms | Use ease-in for the return to the previous view. |
-| Reduce Motion | 0 ms | Replace the state immediately. Keep the text, focus, and selected item visible. |
+| Moment | Motion |
+| --- | --- |
+| First screen | A vase prints layer by layer, three times. The last vase stays. |
+| Open a printer or an old print | The card grows into its screen on iPhone and iPad. |
+| Print picture appears | The color rises to the real progress one time. Then only a new layer moves it. |
+| Printer prints | A warm point moves along the last layer, the active spool turns, the light of the filament breathes. |
+| Pause | The point stops with the other motion. The light stays. |
+| New value | The digits roll. Their width stays the same. |
+| Spool appears | The ring grows to the filament that is left. |
+| Press | The control becomes smaller and springs back. The iPhone gives a haptic tap for a command. |
+| A printer needs the user | Its card moves to the first position. |
+| Pause and stop | The controls float above the content on glass. Older systems show a material. |
+| Reduce Motion | Each view shows its last state immediately. |
 
 Use the confirmed layer count to calculate the fill.
 For example, 142 of 310 layers gives 46 percent after rounding.
 Do not advance the model on a timer.
-Stop the motion when the printer pauses.
 
 ## Prototype scope
 

@@ -91,7 +91,7 @@
                             .role(.label, .accent)
                             .frame(minHeight: 44)
                         }
-                        .buttonStyle(.plain)
+                        .pressable()
                         .disabled(state.busyItem != nil)
                     }
                 }

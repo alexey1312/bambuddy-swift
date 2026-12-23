@@ -39,8 +39,12 @@
 
         var header: some View {
             VStack(alignment: .leading, spacing: Space.medium) {
-                Image("Mark", bundle: .module).resizable().scaledToFit().frame(width: 72, height: 72)
-                    .accessibilityHidden(true)
+                if state.step == .address {
+                    PrintingVase(height: 230).padding(.bottom, Space.huge)
+                } else {
+                    Image("Mark", bundle: .module).resizable().scaledToFit().frame(width: 72, height: 72)
+                        .accessibilityHidden(true)
+                }
                 Text(state.step == .address ? L("Connect to your server") : state.serverName).role(.screen)
                     .accessibilityAddTraits(.isHeader)
                 Text(explanation).role(.body, .muted)

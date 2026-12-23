@@ -9,6 +9,7 @@
         let isWide: Bool
         let store: ArchiveStore
         let mainStore: MainStore
+        @Namespace var zoom
 
         init(main: MainModel, isWide: Bool) {
             self.main = main
@@ -43,7 +44,7 @@
                 )) {
                     list
                         .section(.archive, mainStore)
-                        .navigationDestination(for: Int.self) { _ in detail }
+                        .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
                 }
             }
         }
@@ -115,7 +116,8 @@
                 }
                 .accessibilityElement(children: .combine)
             }
-            .buttonStyle(.plain)
+            .pressable()
+            .zoomSource(print.id, in: zoom)
         }
     }
 
@@ -146,7 +148,7 @@
                             IconView(print.isFavorite ? .heartFilled : .heart).role(.heading, .accent)
                                 .frame(width: Target.height, height: Target.height)
                         }
-                        .buttonStyle(.plain)
+                        .pressable()
                         .accessibilityLabel(Text(print.isFavorite ? L("Remove from favorites") : L("Add to favorites")))
                     }
                     if let reason = print.failureReason {
@@ -225,7 +227,7 @@
                             .background(Color.app(isSelected ? .tint : .group))
                             .clipShape(RoundedRectangle(cornerRadius: Radius.medium))
                         }
-                        .buttonStyle(.plain)
+                        .pressable()
                         .accessibilityAddTraits(isSelected ? .isSelected : [])
                     }
                     PillButton(title: L("Add to the queue"), isBusy: store.state.printAgain?.isSending ?? false) {

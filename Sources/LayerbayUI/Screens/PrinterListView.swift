@@ -9,6 +9,7 @@
         let isWide: Bool
         let store: PrinterListStore
         let mainStore: MainStore
+        @Namespace var zoom
 
         init(main: MainModel, isWide: Bool) {
             self.main = main
@@ -40,7 +41,7 @@
                 )) {
                     list
                         .section(.printers, mainStore)
-                        .navigationDestination(for: Int.self) { _ in detail }
+                        .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
                 }
             }
         }
@@ -79,16 +80,18 @@
                         ForEach(store.state.printers) { printer in
                             Button { store.send(.openPrinter(printer.id)) } label: {
                                 if printer.status.phase.hasPrint, !isWide {
-                                    PrinterCard(main: main, printer: printer)
+                                    PrinterCard(main: main, printer: printer).zoomSource(printer.id, in: zoom)
                                 } else {
                                     PrinterRow(printer: printer, isSelected: isWide && store.state.opened == printer.id)
+                                        .zoomSource(printer.id, in: zoom)
                                 }
                             }
-                            .buttonStyle(.plain)
+                            .pressable()
                         }
                     }
                 }
                 .column()
+                .animation(.smooth(duration: Motion.roll), value: store.state.printers.map(\.id))
             }
             .refreshable { store.send(.refresh) }
         }
@@ -123,20 +126,20 @@
                     AdaptiveRow(spacing: Space.medium) {
                         PrintPicture(
                             .cover(printer: printer.id, job: status.jobName ?? ""), images: main.images,
-                            part: status.progressPart, size: 48,
+                            part: status.progressPart, size: 56, isLive: status.phase == .printing,
                         )
                         VStack(alignment: .leading, spacing: Space.hair) {
                             Text(status.progressText ?? "").role(
                                 .value,
                                 ink: .ink(filament: status.activeColor, in: scheme),
                             )
-                            .steadyDigits()
+                            .rollingDigits(status.progressText)
                             Text(status.jobName ?? "").role(.detail, .muted).lineLimit(1)
                         }
                         Spacer(minLength: Space.small)
                         if status.phase == .printing, let minutes = status.remainingMinutes {
                             VStack(alignment: .trailing, spacing: Space.hair) {
-                                Text(Words.duration(minutes: minutes)).role(.value).steadyDigits()
+                                Text(Words.duration(minutes: minutes)).role(.value).rollingDigits(minutes)
                                 Text(status.endText() ?? "").role(.detail, .muted)
                             }
                         }
@@ -146,6 +149,8 @@
             }
             .background(Color.app(.base))
             .clipShape(RoundedRectangle(cornerRadius: Radius.card))
+            // The light of the print falls on the page.
+            .shadow(color: Color(filament: status.activeColor).opacity(0.3), radius: 12, y: 12)
             .accessibilityElement(children: .combine)
         }
     }
