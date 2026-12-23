@@ -1,0 +1,147 @@
+@testable import BambuddyAPI
+import Foundation
+import Testing
+
+@Suite("Server address")
+struct ServerAddressTests {
+    @Test(arguments: [
+        ("192.168.1.20:8000", "http://192.168.1.20:8000"),
+        ("prints.example.com/bambuddy/", "https://prints.example.com/bambuddy"),
+        ("http://prints.example.com:8000/api/v1/", "http://prints.example.com:8000"),
+        ("  bambuddy.local  ", "http://bambuddy.local"),
+        ("nas:8449", "http://nas:8449"),
+        ("100.100.1.2", "http://100.100.1.2"),
+        ("8.8.8.8", "https://8.8.8.8"),
+        ("[fd00::1]:8000", "http://[fd00::1]:8000"),
+        ("HTTPS://Prints.example.com", "https://Prints.example.com"),
+    ])
+    func accepted(input: String, expected: String) {
+        #expect(ServerAddress(input)?.text == expected)
+    }
+
+    @Test(arguments: ["", "not an address", "ftp://host", "http://", "http://user:secret@host"])
+    func refused(input: String) {
+        #expect(ServerAddress(input) == nil)
+    }
+
+    @Test("Only a public address without encryption is exposed")
+    func exposed() {
+        #expect(ServerAddress("http://prints.example.com")?.isExposed == true)
+        #expect(ServerAddress("https://prints.example.com")?.isExposed == false)
+        #expect(ServerAddress("http://192.168.1.2")?.isExposed == false)
+    }
+}
+
+@Suite("Decoding")
+struct DecodingTests {
+    private func status(_ json: String) throws -> PrinterStatus {
+        try JSONDecoder().decode(StatusPayload.self, from: Data(json.utf8)).status
+    }
+
+    @Test("An empty status is an offline printer")
+    func empty() throws {
+        #expect(try status("{}").phase == .offline)
+    }
+
+    @Test(arguments: [
+        (#"{"connected":true,"state":"CALIBRATING"}"#, PrinterPhase.busy),
+        (#"{"connected":true,"state":"unknown"}"#, .unknown),
+        (#"{"connected":false,"state":"RUNNING"}"#, .offline),
+        (#"{"connected":true,"state":"PAUSE"}"#, .paused),
+        (#"{"connected":true,"state":17}"#, .unknown),
+    ])
+    func phases(json: String, phase: PrinterPhase) throws {
+        #expect(try status(json).phase == phase)
+    }
+
+    @Test("Nulls, texts instead of numbers and unknown fields do not damage the status")
+    func tolerant() throws {
+        let status = try status("""
+        {"connected":true,"state":"RUNNING","progress":"46.5","remaining_time":null,"layer_num":12,"total_layers":0,
+         "temperatures":{"nozzle":219.6,"nozzle_target":220,"bed":null,"door":"open"},"new_field":{"a":[1]},
+         "hms_errors":[{"code":"0x1","severity":0},{"severity":1},
+                       {"code":"0x2","full_code":"0700","severity":1,"actions":["retry"]}],
+         "tray_now":255}
+        """)
+        #expect(status.progress == 46.5)
+        #expect(status.remainingMinutes == nil)
+        #expect(status.totalLayers == nil)
+        #expect(status.nozzle == Temperature(219.6, target: 220))
+        #expect(status.bed == nil)
+        #expect(status.problems.map(\.code) == ["0700"])
+        #expect(status.needsUser)
+        #expect(status.activeSlot == nil)
+    }
+
+    @Test("The slots have the tray number of the printer")
+    func slots() throws {
+        let status = try status("""
+        {"connected":true,"state":"IDLE","tray_now":5,"ams":[
+          {"id":1,"humidity":3,"tray":[{"id":0,"tray_type":"PLA","tray_color":"FF853DFF","remain":80},
+                                        {"id":1,"tray_type":"","remain":0},{"tray_type":"broken"}]},
+          {"id":128,"is_ams_ht":true,"tray":[{"id":0,"tray_type":"PA-CF","remain":-1}]}],
+         "vt_tray":[{"id":254,"tray_type":"TPU","tray_color":"00000000"}]}
+        """)
+        #expect(status.units.map { $0.slots.map(\.id) } == [[4, 5], [128]])
+        #expect(status.units[0].slots[0].color == "FF853D")
+        #expect(status.units[0].slots[1].isEmpty)
+        #expect(status.units[1].slots[0].remaining == nil)
+        #expect(status.external.map(\.id) == [254])
+        #expect(status.activeSlot == 5)
+    }
+
+    @Test("One incorrect element does not remove the others")
+    func list() throws {
+        let json = #"[{"id":1,"name":"A"},{"name":"no id"},null,7,{"id":2}]"#
+        let printers = try JSONDecoder().decode(LenientList<Printer>.self, from: Data(json.utf8)).items
+        #expect(printers.map(\.name) == ["A", "#2"])
+    }
+
+    @Test(arguments: [
+        "2026-12-24T01:02:03", "2026-12-24T01:02:03.123456",
+        "2026-12-24 01:02:03Z", "2026-12-24T06:02:03+05:00",
+    ])
+    func dates(text: String) {
+        #expect(ServerDate.parse(text) == Date(timeIntervalSince1970: 1_798_074_123))
+    }
+
+    @Test("The reason of the server: a text, an object or a list")
+    func reasons() {
+        func reason(_ text: String) -> String? {
+            BambuddyClient.reason(Data(text.utf8))
+        }
+        #expect(reason(#"{"detail":"No"}"#) == "No")
+        #expect(reason(#"{"detail":{"code":"insufficient_filament","message":"Low"}}"#) == "Low")
+        #expect(reason(#"{"detail":[{"loc":["query"],"msg":"Too short"}]}"#) == "Too short")
+        #expect(reason("<html>") == nil)
+    }
+
+    @Test("Messages of the WebSocket")
+    func events() {
+        #expect(ServerEvent(text: #"{"type":"print_complete","data":{}}"#) == .archiveChanged)
+        #expect(ServerEvent(text: #"{"type":"spool_auto_assigned"}"#) == .inventoryChanged)
+        #expect(ServerEvent(text: #"{"type":"queue_item_failed"}"#) == .queueChanged)
+        #expect(ServerEvent(text: "garbage") == .other)
+        guard case let .status(id, status) = ServerEvent(
+            text: #"{"type":"printer_status","printer_id":4,"data":{"connected":true,"state":"RUNNING"}}"#,
+        ) else {
+            Issue.record("Not a status")
+            return
+        }
+        #expect(id == 4)
+        #expect(status.phase == .printing)
+    }
+}
+
+@Suite("MJPEG")
+struct MJPEGTests {
+    @Test("Images in parts, with headers between them")
+    func images() {
+        let first: [UInt8] = [0xFF, 0xD8, 1, 2, 0xFF, 0x00, 3, 0xFF, 0xD9]
+        let second: [UInt8] = [0xFF, 0xD8, 9, 0xFF, 0xD9]
+        let header = Array("\r\n--frame\r\nContent-Type: image/jpeg\r\n\r\n".utf8)
+        var parser = MJPEGParser()
+        let images = (header + first + header + second + [0xFF, 0xD8, 5]).compactMap { parser.append($0) }
+        #expect(images == [Data(first), Data(second)])
+    }
+}

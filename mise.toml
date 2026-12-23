@@ -1,0 +1,82 @@
+# The tools and the tasks of Layerbay. After a clone, run: ./bin/mise trust && ./bin/mise install
+
+min_version = "2026.12.15"
+
+# Shared tool lists: https://github.com/alexey1312/mise-shared
+include = [
+  "git::https://github.com/alexey1312/mise-shared.git//base.toml?ref=5774cef181cfe02d579358c39d66f554ad65f3d5",  # v1.0.0
+  "git::https://github.com/alexey1312/mise-shared.git//swift.toml?ref=5774cef181cfe02d579358c39d66f554ad65f3d5", # v1.0.0
+]
+
+[settings]
+experimental = true
+lockfile = true
+# hk 2 evaluates hk.pkl itself.
+disable_tools = ["pkl"]
+legacy_version_file = false
+
+[hooks]
+enter = "git config core.hooksPath .githooks 2>/dev/null || true"
+
+[tools]
+# hk, dprint, swiftformat, swiftlint and xcsift come from the shared lists.
+tuist = { version = "4.214.0", os = ["macos"] } # generates the Xcode project of Apps/
+node = "24.22.1"                                # OpenSpec needs Node
+"npm:@fission-ai/openspec" = "1.14.2"           # openspec/
+
+[tasks.build]
+description = "Build all modules for the Mac"
+run = "swift build"
+
+[tasks.test]
+description = "Run the tests of the core, the API client and the design tokens"
+run = "swift test"
+
+[tasks.lint]
+description = "Check the format, the style, the architecture and the text catalog"
+run = "hk run check --all"
+
+[tasks."spec:validate"]
+description = "Check the OpenSpec files"
+run = "openspec validate --all --strict"
+
+[tasks."app:serve"]
+description = "Run the core with the demo server and no interface"
+run = "swift run reflex serve"
+
+[tasks."app:ls"]
+description = "Show the screen: its state and its actions"
+run = "swift run reflex ls"
+
+[tasks."app:do"]
+description = "Do an action on the screen, for example: mise run app:do -- openPrinter '{\"id\":1}'"
+run = "swift run reflex do"
+
+[tasks.project]
+description = "Generate the Xcode project"
+dir = "Apps"
+run = "tuist generate --no-open"
+
+[tasks."build:ios"]
+description = "Build the iPhone and iPad app, with the watch app in it"
+depends = ["project"]
+run = "scripts/build_app.sh Layerbay 'generic/platform=iOS Simulator'"
+
+[tasks."build:mac"]
+description = "Build the Mac app"
+depends = ["project"]
+run = "scripts/build_app.sh Layerbay 'platform=macOS'"
+
+[tasks."build:tv"]
+description = "Build the Apple TV app"
+depends = ["project"]
+run = "scripts/build_app.sh LayerbayTV 'generic/platform=tvOS Simulator'"
+
+[tasks."build:watch"]
+description = "Build the watch app"
+depends = ["project"]
+run = "scripts/build_app.sh LayerbayWatch 'generic/platform=watchOS Simulator'"
+
+[tasks."android:build"]
+description = "Build the Android app. It needs the Android SDK and Skip: see docs/android.md"
+run = "scripts/android_build.sh"

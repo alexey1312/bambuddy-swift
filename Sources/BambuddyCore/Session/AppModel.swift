@@ -1,0 +1,117 @@
+import BambuddyAPI
+import ReflexKit
+
+public enum AppAction: Sendable {
+    case start
+    case enterForeground
+    case enterBackground
+    /// A session from a different device of the user, for example from the iPhone to the watch.
+    case adopt(SavedSession)
+}
+
+public enum AppMessage: Sendable {
+    case signedIn(SavedSession)
+    case signedOut
+    case sessionEnded
+}
+
+public struct AppState: Equatable, Sendable {
+    public enum Route: Equatable, Sendable {
+        case starting
+        case connection(address: String, sessionEnded: Bool)
+        case main(SavedSession)
+    }
+
+    public var route: Route = .starting
+    public var isActive = true
+}
+
+/// The root: it decides between the connection screen and the main screen.
+public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
+    public private(set) var connection: ConnectionModel?
+    public private(set) var main: MainModel?
+    /// The host sends a new session to the watch here.
+    public var onSession: (@MainActor (SavedSession?) -> Void)?
+
+    private let services: AppServices
+
+    public init(services: AppServices) {
+        self.services = services
+        super.init(initialState: AppState())
+    }
+
+    override public func update(_ state: inout AppState, _ event: Event) -> Effect<AppMessage> {
+        switch event {
+        case .action(.start):
+            guard state.route == .starting else { return .none }
+            let saved = services.store.load()
+            if let saved, saved.credential != nil {
+                state.route = .main(saved)
+            } else {
+                state.route = .connection(address: saved?.address.text ?? "", sessionEnded: false)
+            }
+        case .action(.enterForeground):
+            state.isActive = true
+        case .action(.enterBackground):
+            state.isActive = false
+        case let .action(.adopt(session)):
+            guard state.route != .main(session) else { return .none }
+            services.store.save(session)
+            state.route = .main(session)
+        case let .message(.signedIn(session)):
+            services.store.save(session)
+            state.route = .main(session)
+        case .message(.signedOut):
+            leave(&state, sessionEnded: false)
+        case .message(.sessionEnded):
+            leave(&state, sessionEnded: true)
+        }
+        return .none
+    }
+
+    private func leave(_ state: inout AppState, sessionEnded: Bool) {
+        guard case let .main(session) = state.route else { return }
+        if session.isDemo {
+            services.store.save(nil)
+            state.route = .connection(address: "", sessionEnded: false)
+        } else {
+            services.store.save(SavedSession(address: session.address, credential: nil))
+            state.route = .connection(address: session.address.text, sessionEnded: sessionEnded)
+        }
+    }
+
+    override public func stateDidChange(from old: AppState, to new: AppState) {
+        if old.route != new.route {
+            connection?.close()
+            connection = nil
+            main?.close()
+            main = nil
+            switch new.route {
+            case .starting:
+                break
+            case let .connection(address, sessionEnded):
+                onSession?(nil)
+                connection = ConnectionModel(
+                    services: services, address: address, sessionEnded: sessionEnded,
+                ) { [weak self] in self?.receive(.signedIn($0)) }
+            case let .main(session):
+                onSession?(session)
+                let main = MainModel(session: session, services: services) { [weak self] message in
+                    self?.receive(message)
+                }
+                self.main = main
+                if new.isActive {
+                    main.receive(.activate)
+                }
+            }
+        } else if old.isActive != new.isActive {
+            main?.receive(new.isActive ? .activate : .deactivate)
+        }
+    }
+
+    override public func close() {
+        super.close()
+        connection?.close()
+        main?.close()
+    }
+}

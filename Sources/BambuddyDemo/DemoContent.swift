@@ -1,0 +1,301 @@
+import Foundation
+
+/// The object of a print. The name selects the picture.
+public struct DemoObject: Equatable, Sendable {
+    public var name: String
+    public var shape: String
+    public var minutes: Int
+    public var grams: Double
+    public var layers: Int
+    public var material: String
+    public var color: String
+}
+
+public struct DemoPrinter: Sendable {
+    public enum Activity: Sendable {
+        case idle, printing, paused, finished, offline
+    }
+
+    public var id: Int
+    public var name: String
+    public var model: String
+    public var activity: Activity
+    public var job: DemoObject?
+    /// The printed part when `since` was set.
+    public var doneBefore = 0.0
+    public var since: Date
+    public var speed = 2
+    public var isLightOn = true
+    public var needsClearPlate = false
+    public var nozzleTarget = 0
+    public var bedTarget = 0
+    public var problem: (code: String, severity: Int, text: String, actions: [String])?
+    /// Material, color and rest in percent for each slot of the AMS.
+    public var slots: [(material: String, name: String, color: String, rest: Int)] = []
+    public var activeSlot = 255
+    public var hasChamber = true
+
+    public func part(at now: Date) -> Double {
+        guard let job, activity == .printing else { return activity == .finished ? 1 : doneBefore }
+        let pace: Double = switch speed {
+        case 1: 0.5
+        case 3: 1.24
+        case 4: 1.66
+        default: 1
+        }
+        let minutes: Double = now.timeIntervalSince(since) / 60 * pace
+        return min(doneBefore + minutes / Double(job.minutes), 1)
+    }
+
+    mutating func finishIfDone(at now: Date) -> Bool {
+        guard activity == .printing, part(at: now) >= 1 else { return false }
+        activity = .finished
+        needsClearPlate = true
+        nozzleTarget = 0
+        bedTarget = 0
+        return true
+    }
+
+    mutating func perform(_ command: String, _ query: [String: String], at now: Date) {
+        let part = part(at: now)
+        func keepPart() {
+            doneBefore = part
+            since = now
+        }
+        switch command {
+        case "print/pause" where activity == .printing:
+            keepPart()
+            activity = .paused
+        case "print/resume" where activity == .paused:
+            keepPart()
+            activity = .printing
+            problem = nil
+        case "print/stop":
+            activity = .idle
+            job = nil
+            doneBefore = 0
+            problem = nil
+            nozzleTarget = 0
+            bedTarget = 0
+            activeSlot = 255
+        case "clear-plate":
+            needsClearPlate = false
+            activity = .idle
+            job = nil
+            doneBefore = 0
+        case "print-speed":
+            keepPart()
+            speed = Int(query["mode"] ?? "") ?? speed
+        case "chamber-light": isLightOn = query["on"] == "true"
+        case "temperature/nozzle": nozzleTarget = Int(query["target"] ?? "") ?? 0
+        case "temperature/bed": bedTarget = Int(query["target"] ?? "") ?? 0
+        case "hms/clear": problem = nil
+        default: break
+        }
+    }
+
+    var settings: DemoServer.JSON {
+        ["id": id, "name": name, "model": model, "is_active": true, "camera_rotation": 0, "location": NSNull()]
+    }
+
+    func status(at now: Date) -> DemoServer.JSON {
+        let part = part(at: now)
+        let state = switch activity {
+        case .idle: "IDLE"
+        case .printing: "RUNNING"
+        case .paused: "PAUSE"
+        case .finished: "FINISH"
+        case .offline: "RUNNING"
+        }
+        // A small wave makes the values look measured.
+        let wave = sin(now.timeIntervalSinceReferenceDate / 7)
+        var temperatures: DemoServer.JSON = [
+            "nozzle": nozzleTarget > 0 ? Double(nozzleTarget) + wave : 24.0, "nozzle_target": nozzleTarget,
+            "bed": bedTarget > 0 ? Double(bedTarget) + wave / 3 : 23.0, "bed_target": bedTarget,
+        ]
+        if hasChamber {
+            temperatures["chamber"] = bedTarget > 0 ? 36.0 : 25.0
+        }
+        var status: DemoServer.JSON = [
+            "id": id, "name": name, "connected": activity != .offline, "state": state, "progress": part * 100,
+            "temperatures": temperatures, "speed_level": speed, "chamber_light": isLightOn, "door_open": false,
+            "awaiting_plate_clear": needsClearPlate, "tray_now": activeSlot, "wifi_signal": -52,
+            "firmware_version": "01.08.02.00", "vt_tray": [DemoServer.JSON](), "ams": [DemoServer.JSON](),
+        ]
+        if let job {
+            status["subtask_name"] = job.name
+            status["layer_num"] = Int(part * Double(job.layers))
+            status["total_layers"] = job.layers
+            status["remaining_time"] = Int((1 - part) * Double(job.minutes))
+        }
+        if let problem {
+            status["hms_errors"] = [[
+                "code": problem.code, "full_code": problem.code, "severity": problem.severity, "module": 7,
+                "description": problem.text, "actions": problem.actions,
+            ] as DemoServer.JSON]
+        }
+        if !slots.isEmpty {
+            status["ams"] = [[
+                "id": 0, "humidity": 24, "temp": 26.5, "is_ams_ht": false,
+                "tray": slots.enumerated().map { index, slot in
+                    slot.material.isEmpty ? ["id": index] : [
+                        "id": index, "tray_type": slot.material, "tray_sub_brands": slot.name,
+                        "tray_color": slot.color + "FF", "remain": slot.rest,
+                    ] as DemoServer.JSON
+                },
+            ] as DemoServer.JSON]
+        }
+        return status
+    }
+
+    func cameraImage(at now: Date) -> Data {
+        DemoPictures.camera(job?.shape, part: part(at: now), isLightOn: isLightOn)
+    }
+}
+
+struct DemoJob: Sendable {
+    var id: Int
+    var printer: Int?
+    var archive: Int?
+    var job: DemoObject
+    var position: Int
+    var needsManualStart = false
+    var lacksFilament = false
+
+    func json(status: String, printerName: String?) -> DemoServer.JSON {
+        [
+            "id": id, "status": status, "printer_id": printer ?? NSNull(), "printer_name": printerName ?? NSNull(),
+            "archive_id": archive ?? NSNull(), "archive_name": job.name, "position": position,
+            "print_time_seconds": job.minutes * 60, "filament_used_grams": job.grams, "filament_type": job.material,
+            "filament_color": "#" + job.color, "manual_start": needsManualStart, "filament_short": lacksFilament,
+            "waiting_reason": NSNull(), "scheduled_time": NSNull(),
+        ]
+    }
+}
+
+struct DemoPrint: Sendable {
+    var id: Int
+    var job: DemoObject
+    var printer: Int
+    var status = "completed"
+    var completedAt: Date
+    var isFavorite = false
+    var reason: String?
+
+    var json: DemoServer.JSON {
+        [
+            "id": id, "print_name": job.name, "filename": job.name + ".3mf", "printer_id": printer, "status": status,
+            "completed_at": completedAt.formatted(.iso8601), "print_time_seconds": job.minutes * 60,
+            "filament_used_grams": job.grams, "filament_type": job.material, "filament_color": "#" + job.color,
+            "layer_height": 0.2, "total_layers": job.layers, "is_favorite": isFavorite,
+            "failure_reason": reason ?? NSNull(), "run_count": 1, "thumbnail_path": "demo",
+        ]
+    }
+}
+
+struct DemoContent {
+    static let vase = DemoObject(
+        name: "Spiral vase", shape: "vase", minutes: 156, grams: 86, layers: 310, material: "PLA", color: "22B69E",
+    )
+    static let stand = DemoObject(
+        name: "Phone stand", shape: "stand", minutes: 48, grams: 32, layers: 140, material: "PLA", color: "FCFBF7",
+    )
+    static let tray = DemoObject(
+        name: "Desk organizer", shape: "tray", minutes: 130, grams: 118, layers: 220, material: "PLA", color: "4281DC",
+    )
+    static let gear = DemoObject(
+        name: "Drive gear", shape: "gear", minutes: 36, grams: 24, layers: 90, material: "PETG", color: "F3CA45",
+    )
+    static let box = DemoObject(
+        name: "Parts box", shape: "box", minutes: 210, grams: 164, layers: 260, material: "PETG", color: "FF853D",
+    )
+    static let planter = DemoObject(
+        name: "Ribbed planter", shape: "planter", minutes: 115, grams: 95, layers: 240, material: "PLA",
+        color: "4281DC",
+    )
+    static let lamp = DemoObject(
+        name: "Mushroom lamp", shape: "lamp", minutes: 200, grams: 142, layers: 330, material: "PLA", color: "DD5057",
+    )
+
+    let printers: [DemoPrinter]
+    let queue: [DemoJob]
+    let archive: [DemoPrint]
+
+    init(start: Date) {
+        printers = [
+            DemoPrinter(
+                id: 1, name: "Workshop", model: "X1C", activity: .printing, job: Self.vase, doneBefore: 0.46,
+                since: start, nozzleTarget: 220, bedTarget: 55,
+                slots: [
+                    ("PLA", "PLA Basic", "22B69E", 72), ("PLA", "PLA Matte", "FCFBF7", 54),
+                    ("PLA", "PLA Basic", "24282D", 36), ("PETG", "PETG HF", "FF853D", 8),
+                ],
+                activeSlot: 0,
+            ),
+            DemoPrinter(
+                id: 2, name: "Studio", model: "A1", activity: .idle, since: start,
+                slots: [
+                    ("PLA", "PLA Basic", "4281DC", 62), ("PLA", "PLA Basic", "DD5057", 41),
+                    ("", "", "", 0), ("", "", "", 0),
+                ],
+                hasChamber: false,
+            ),
+            DemoPrinter(
+                id: 3, name: "Office", model: "P1S", activity: .paused, job: Self.box, doneBefore: 0.62, since: start,
+                nozzleTarget: 245, bedTarget: 70,
+                problem: (
+                    "0700200000020001", 2, "AMS A slot 4 has run out of filament. Insert a new filament.", ["resume"],
+                ),
+                slots: [
+                    ("PETG", "PETG HF", "F3CA45", 88), ("PETG", "PETG HF", "24282D", 47),
+                    ("PLA", "PLA Basic", "FFFFFF", 23), ("PETG", "PETG HF", "FF853D", 0),
+                ],
+                activeSlot: 3,
+            ),
+        ]
+        queue = [
+            DemoJob(id: 11, printer: 1, archive: 103, job: Self.stand, position: 1),
+            DemoJob(id: 12, printer: 2, archive: 104, job: Self.tray, position: 2, needsManualStart: true),
+            DemoJob(
+                id: 13, printer: 3, archive: 105, job: Self.gear, position: 3,
+                needsManualStart: true, lacksFilament: true,
+            ),
+            DemoJob(id: 14, printer: 1, archive: 106, job: Self.planter, position: 4),
+            DemoJob(id: 15, printer: 2, archive: 107, job: Self.lamp, position: 5),
+        ]
+        let recent: [(DemoObject, Int, String, String?)] = [
+            (Self.planter, 2, "completed", nil), (Self.stand, 1, "completed", nil),
+            (Self.gear, 3, "failed", "First layer did not stick"), (Self.vase, 1, "completed", nil),
+            (Self.tray, 2, "completed", nil), (Self.lamp, 2, "completed", nil), (Self.box, 3, "cancelled", nil),
+        ]
+        // More than one page, so the demo also shows the next page.
+        archive = (0 ..< 42).map { index in
+            let (job, printer, status, reason) = recent[index % recent.count]
+            return DemoPrint(
+                id: 106 - index, job: job, printer: printer, status: status,
+                completedAt: start.addingTimeInterval(-Double(index * 17 + 2) * 3600),
+                isFavorite: index == 0 || index == 3, reason: reason,
+            )
+        }
+    }
+
+    static var spools: [DemoServer.JSON] {
+        let rows: [(String, String, String, String, String, Double, String)] = [
+            ("PLA", "Basic", "Lagoon", "22B69E", "Bambu Lab", 280, "Workshop A1"),
+            ("PLA", "Matte", "Porcelain", "FCFBF7", "Bambu Lab", 460, "Workshop A2"),
+            ("PLA", "Basic", "Graphite", "24282D", "Polymaker", 640, "Workshop A3"),
+            ("PETG", "HF", "Tangerine", "FF853D", "Bambu Lab", 920, "Workshop A4"),
+            ("PLA", "Basic", "Ocean", "4281DC", "eSUN", 380, "Shelf"),
+            ("PLA", "Basic", "Cherry", "DD5057", "Polymaker", 590, "Shelf"),
+            ("PETG", "HF", "Lemon", "F3CA45", "Bambu Lab", 120, "Office A1"),
+            ("TPU", "95A", "Black", "101010", "Bambu Lab", 870, "Dry box"),
+        ]
+        return rows.enumerated().map { index, row in
+            [
+                "id": index + 1, "material": row.0, "subtype": row.1, "color_name": row.2, "rgba": row.3 + "FF",
+                "brand": row.4, "label_weight": 1000, "weight_used": row.5, "storage_location": row.6,
+                "low_stock_threshold_pct": NSNull(),
+            ]
+        }
+    }
+}

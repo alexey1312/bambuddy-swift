@@ -1,0 +1,56 @@
+amends "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Builtins.pkl"
+
+// Keep the version in the two addresses above equal to the version of hk in mise.lock.
+
+local generated = List(".build/**", "Sources/BambuddyDemo/DemoPictureData.swift", "docs/design/**")
+
+local linters = new Mapping<String, Step> {
+    ["swiftformat"] {
+        glob = List("*.swift")
+        exclude = generated
+        check = "swiftformat --lint {{files}}"
+        fix = "swiftformat {{files}}"
+        batch = true
+        stage = List("*.swift")
+        check_first = true
+    }
+    // The formatter changes the files that this step reads, so it runs first.
+    ["swiftlint"] {
+        glob = List("*.swift")
+        exclude = generated
+        check = "swiftlint lint --strict --quiet {{files}}"
+        batch = true
+        depends = "swiftformat"
+    }
+    ["architecture"] {
+        glob = List("*.swift", "*.xcstrings")
+        check = "python3 scripts/check_sources.py"
+        batch = false
+        depends = "swiftformat"
+    }
+    ["check-merge-conflict"] = Builtins.check_merge_conflict
+    ["newlines"] = (Builtins.newlines) {
+        exclude = generated
+    }
+}
+
+hooks {
+    ["pre-commit"] {
+        fix = true
+        stash = "none"
+        steps = linters
+    }
+    ["commit-msg"] {
+        steps {
+            ["conventional-commit"] = Builtins.check_conventional_commit
+        }
+    }
+    ["fix"] {
+        fix = true
+        steps = linters
+    }
+    ["check"] {
+        steps = linters
+    }
+}

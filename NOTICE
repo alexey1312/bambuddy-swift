@@ -1,0 +1,12 @@
+Layerbay — native client for a Bambuddy server
+Copyright 2026 Aleksei Kakoulin
+
+This is an independent, unofficial client. It is not affiliated with, endorsed
+by or sponsored by the Bambuddy project (https://github.com/maziggy/bambuddy)
+or Bambu Lab. These names appear only to describe compatibility.
+
+The Bambuddy server has the licence AGPL-3.0. This client talks to the server
+through its network API. It contains no code, text or image of the server.
+
+The Android build contains Skip (https://skip.dev) and its libraries. Their
+licences are in their repositories.

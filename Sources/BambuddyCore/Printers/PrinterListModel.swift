@@ -1,0 +1,80 @@
+import BambuddyAPI
+import Foundation
+import ReflexKit
+
+public enum PrinterListAction: Sendable {
+    case refresh
+    case openPrinter(Int)
+    case closePrinter
+}
+
+public enum PrinterListMessage: Sendable {
+    case hub(HubState)
+}
+
+public struct PrinterListState: Codable, Equatable, Sendable {
+    public var printers: [PrinterSnapshot] = []
+    public var hasLoaded = false
+    public var opened: Int?
+    public var error: UserError?
+    public var isStale = false
+    public var isLive = false
+    public var lastUpdate: Date?
+}
+
+public final class PrinterListModel: ScreenModel<PrinterListState, PrinterListAction, PrinterListMessage> {
+    public private(set) var detail: PrinterDetailModel?
+    var onRefresh: (@MainActor () -> Void)?
+    var onStatus: (@MainActor (Int, PrinterStatus) -> Void)?
+
+    private let client: BambuddyClient
+    private let clock: any AppClock
+
+    init(client: BambuddyClient, clock: any AppClock) {
+        self.client = client
+        self.clock = clock
+        super.init(initialState: PrinterListState())
+    }
+
+    override public func update(_ state: inout PrinterListState, _ event: Event) -> Effect<PrinterListMessage> {
+        switch event {
+        case .action(.refresh):
+            return .run { [weak self] _ in self?.onRefresh?() }
+        case let .action(.openPrinter(id)):
+            guard state.printers.contains(where: { $0.id == id }) else { return .none }
+            state.opened = id
+        case .action(.closePrinter):
+            state.opened = nil
+        case let .message(.hub(hub)):
+            state.printers = hub.printers.sorted(by: PrinterSnapshot.comesBefore)
+            state.hasLoaded = hub.hasLoaded
+            state.isStale = hub.isStale
+            state.isLive = hub.isSocketOpen
+            state.lastUpdate = hub.lastUpdate
+            state.error = hub.hasLoaded && !hub.isStale ? nil : hub.error.map(UserError.init)
+            if let opened = state.opened, !state.printers.contains(where: { $0.id == opened }) {
+                state.opened = nil
+            }
+        }
+        return .none
+    }
+
+    override public func stateDidChange(from old: PrinterListState, to new: PrinterListState) {
+        if old.opened != new.opened {
+            detail?.close()
+            detail = nil
+            if let snapshot = new.printers.first(where: { $0.id == new.opened }) {
+                detail = PrinterDetailModel(snapshot: snapshot, client: client, clock: clock) { [weak self] status in
+                    self?.onStatus?(snapshot.id, status)
+                }
+            }
+        } else if let detail, let snapshot = new.printers.first(where: { $0.id == new.opened }) {
+            detail.receive(.snapshot(snapshot))
+        }
+    }
+
+    override public func close() {
+        super.close()
+        detail?.close()
+    }
+}

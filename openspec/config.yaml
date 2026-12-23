@@ -1,0 +1,25 @@
+schema: spec-driven
+
+context: |
+  bambuddy-swift is an open-source native client for a self-hosted Bambuddy server.
+  The working app name is Layerbay. The apps run on iPhone, iPad, Mac, Apple TV, Apple Watch and Android.
+  The architecture is Reflex: BambuddyCore holds all logic and navigation and imports no UI framework.
+  Each screen model has State, Action, Message and one update function; a view reads state and calls send.
+  Each screen has an introspection node; the `reflex` CLI and the behavior tests use it without a simulator.
+  Android uses Skip Fuse. Only the LayerbayUI target is a Skip module, and only if BAMBUDDY_ANDROID=1.
+  The server is AGPL-3.0. Use only its HTTP and WebSocket API. Do not copy its code, texts or images.
+  All text in the repository is Simplified Technical English. Markdown uses semantic line breaks.
+  Never put a real server address, a token or a printer serial number in the repository.
+
+rules:
+  proposal:
+    - Name what the change does not include.
+  specs:
+    - One requirement describes one behavior. Put examples and limits in scenarios.
+    - State what the app does not store, log or send.
+  design:
+    - Give the alternatives and the cost of each decision.
+    - Name the state and the actions that go into the core.
+  tasks:
+    - Each task names its check - a test, a command or a visible result.
+    - A task with new screen behavior includes a behavior test and an introspection node.

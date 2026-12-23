@@ -1,0 +1,133 @@
+import BambuddyAPI
+import BambuddyDemo
+import Foundation
+
+/// The time. A test replaces it, so no test waits.
+public protocol AppClock: Sendable {
+    func now() -> Date
+    func sleep(_ seconds: Double) async throws
+}
+
+public struct SystemClock: AppClock {
+    public init() {}
+
+    public func now() -> Date {
+        Date()
+    }
+
+    public func sleep(_ seconds: Double) async throws {
+        try await Task.sleep(for: .seconds(seconds))
+    }
+}
+
+/// What the app keeps between two starts.
+public struct SavedSession: Codable, Equatable, Sendable {
+    public var address: ServerAddress
+    /// nil after a sign-out: the address stays for the next sign-in.
+    public var credential: Credential?
+    public var isDemo: Bool
+
+    public init(address: ServerAddress, credential: Credential?, isDemo: Bool = false) {
+        self.address = address
+        self.credential = credential
+        self.isDemo = isDemo
+    }
+}
+
+/// The protected storage of the platform.
+public protocol SessionStore: Sendable {
+    func load() -> SavedSession?
+    func save(_ session: SavedSession?)
+}
+
+/// Storage for the CLI, the tests and the previews.
+public final class MemorySessionStore: SessionStore, @unchecked Sendable {
+    private let lock = NSLock()
+    private var session: SavedSession?
+
+    public init(_ session: SavedSession? = nil) {
+        self.session = session
+    }
+
+    public func load() -> SavedSession? {
+        lock.withLock { session }
+    }
+
+    public func save(_ session: SavedSession?) {
+        lock.withLock { self.session = session }
+    }
+}
+
+/// All that the core needs from its host.
+public struct AppServices: Sendable {
+    public var transport: any BambuddyTransport
+    public var store: any SessionStore
+    public var clock: any AppClock
+    /// Makes the simulated server for the demo.
+    public var makeDemo: @Sendable () -> any BambuddyTransport
+
+    public init(
+        transport: any BambuddyTransport = URLSessionTransport(),
+        store: any SessionStore,
+        clock: any AppClock = SystemClock(),
+        makeDemo: (@Sendable () -> any BambuddyTransport)? = nil,
+    ) {
+        self.transport = transport
+        self.store = store
+        self.clock = clock
+        self.makeDemo = makeDemo ?? {
+            DemoServer(now: { clock.now() }, sleep: { try await clock.sleep($0) })
+        }
+    }
+
+    func client(for session: SavedSession, onSessionEnd: (@Sendable () -> Void)? = nil) -> BambuddyClient {
+        BambuddyClient(
+            address: session.address,
+            credential: session.credential ?? .none,
+            transport: session.isDemo ? makeDemo() : transport,
+            onSessionEnd: onSessionEnd,
+        )
+    }
+}
+
+/// An error in the form that a screen shows. The interface has the text for each kind.
+public struct UserError: Codable, Equatable, Sendable {
+    public enum Kind: String, Codable, Sendable {
+        case unreachable, unauthorized, forbidden, rejected, badAnswer
+        /// The address is not correct.
+        case address
+        /// The server accepted a command, but the printer did not do it in time.
+        case notConfirmed
+        /// The temperature is above the limit.
+        case limit
+    }
+
+    public var kind: Kind
+    /// The reason in the words of the server.
+    public var reason: String?
+
+    public init(_ kind: Kind, reason: String? = nil) {
+        self.kind = kind
+        self.reason = reason
+    }
+
+    init(_ error: APIError) {
+        // The type is explicit: `.unauthorized` alone is also an `APIError`, and this initializer would call itself.
+        switch error {
+        case .unreachable, .cancelled: self.init(Kind.unreachable)
+        case .unauthorized: self.init(Kind.unauthorized)
+        case .forbidden: self.init(Kind.forbidden)
+        case let .rejected(_, message): self.init(Kind.rejected, reason: message)
+        case .badAnswer: self.init(Kind.badAnswer)
+        }
+    }
+}
+
+/// Runs a request and gives a result with a typed error.
+func attempt<Value: Sendable>(_ work: @Sendable () async throws -> Value) async -> Result<Value, APIError> {
+    do {
+        return try await .success(work())
+    } catch {
+        return .failure(APIError(error))
+    }
+}

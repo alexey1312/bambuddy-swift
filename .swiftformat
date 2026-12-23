@@ -1,0 +1,12 @@
+--swiftversion 6.1
+--indent 4
+--indentcase false
+--trimwhitespace always
+--stripunusedargs closure-only
+--maxwidth 120
+--wraparguments before-first
+--wrapcollections before-first
+--exclude .build,Apps/Derived,Apps/DerivedData,Android
+--disable environmentEntry
+# The Skip bridge generator does not see private views and private state.
+--disable privateStateVariables,redundantPublic
