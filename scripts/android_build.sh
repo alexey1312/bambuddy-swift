@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 export BAMBUDDY_ANDROID=1
 # Skip has its own versions of the packages. An Apple build does not use this file.
 cp -f Android/Package.resolved Package.resolved
-skip export --project . --module LayerbayUI --android --no-ios --no-export-project --"${1:-debug}" \
-  --dir .artifacts/android
+# Without --module, Skip makes the app and not only the libraries.
+skip export --project . --android --no-ios --no-export-project --"${1:-debug}" \
+  --dir .artifacts/android ${ARCHS:+--arch ${ARCHS// / --arch }}
+find .artifacts/android -name "*.apk" | grep -q . || { echo "There is no APK"; exit 1; }
 ls -l .artifacts/android

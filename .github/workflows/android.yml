@@ -35,7 +35,7 @@ jobs:
         with:
           install-swift-android-sdk: true
           run-doctor: false
-      - run: scripts/android_build.sh debug
+      - run: scripts/android_build.sh debug # The pictures need x86_64, a phone needs aarch64
       - name: Show the disk and the log of Skip
         if: failure()
         run: |
