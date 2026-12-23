@@ -23,7 +23,7 @@ jobs:
       - name: Free the disk
         # The Swift build for Android needs more than the free space of the runner.
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL \
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL \
             /usr/local/share/powershell /usr/local/share/chromium /usr/local/lib/node_modules
           df -h /
       - name: Permit the use of KVM
