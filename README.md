@@ -26,7 +26,7 @@ The interface is in English and Russian.
 | --- | --- | --- |
 | iPhone, iPad | iOS 18 | Full |
 | Mac | macOS 15 | Full |
-| Android | Android 9 | Full, through Skip |
+| Android | Android 9 | Full, through Skip. The code compiles; the APK is not verified yet |
 | Apple TV | tvOS 18 | Wall of cameras and printer details |
 | Apple Watch | watchOS 11 | Printers, pause, resume, stop and light |
 

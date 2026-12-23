@@ -1,11 +1,9 @@
 # The Android app: build with Skip Fuse, then start it on an emulator and take pictures.
+# It starts on demand only: one run takes about 15 minutes.
 name: Android
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [Sources/**, Android/**, Package.swift, Skip.env, scripts/android_*, .github/workflows/android.yml]
 
 concurrency:
   group: android-${{ github.ref }}

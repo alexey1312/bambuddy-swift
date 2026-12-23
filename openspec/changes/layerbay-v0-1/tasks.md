@@ -40,7 +40,8 @@
 - [x] 7.1 iPhone and iPad; check: build and screenshots in light, dark and large text
 - [x] 7.2 Mac; check: build and a screenshot
 - [x] 7.3 Apple TV; check: build and screenshots
-- [ ] 7.4 Apple Watch with the connection from the iPhone; check: build and screenshots
+- [x] 7.4 Apple Watch; check: build and screenshots
+- [ ] 7.6 Connection from the iPhone to the watch; check: a pair of simulators or devices
 - [ ] 7.5 Android; check: APK build and a start on an emulator in CI
 
 ## 8. CI and handover
