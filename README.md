@@ -28,7 +28,7 @@ The interface is in English and Russian.
 | Mac | macOS 15 | Full |
 | Android | Android 9 | Full, through Skip |
 | Apple TV | tvOS 18 | Wall of cameras and printer details |
-| Apple Watch | watchOS 11 | Printers, pause, resume and stop |
+| Apple Watch | watchOS 11 | Printers, pause, resume, stop and light |
 
 ## Build
 

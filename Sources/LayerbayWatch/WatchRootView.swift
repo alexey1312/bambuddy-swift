@@ -195,19 +195,29 @@
         }
 
         var body: some View {
-            VStack(spacing: Space.medium) {
-                if state.status.phase == .paused {
-                    PillButton(title: L("Resume"), icon: .play, isBusy: state.command == .resume) { store.send(.resume)
-                    }
-                    .disabled(!state.canSend(.resume))
-                } else {
-                    PillButton(title: L("Pause"), icon: .pause, isBusy: state.command == .pause) { store.send(.pause) }
+            ScrollView {
+                VStack(spacing: Space.medium) {
+                    if state.status.phase == .paused {
+                        PillButton(title: L("Resume"), icon: .play, isBusy: state.command == .resume) {
+                            store.send(.resume)
+                        }
+                        .disabled(!state.canSend(.resume))
+                    } else {
+                        PillButton(title: L("Pause"), icon: .pause, isBusy: state.command == .pause) {
+                            store.send(.pause)
+                        }
                         .disabled(!state.canSend(.pause))
+                    }
+                    PillButton(title: L("Stop"), icon: .stop, kind: .danger, isBusy: state.command == .stop) {
+                        store.send(.requestStop)
+                    }
+                    .disabled(!state.canSend(.stop))
+                    if let isLightOn = state.status.isLightOn {
+                        PillButton(title: isLightOn ? L("Light off") : L("Light on"), icon: .light, kind: .normal) {
+                            store.send(.setLight(!isLightOn))
+                        }
+                    }
                 }
-                PillButton(title: L("Stop"), icon: .stop, kind: .danger, isBusy: state.command == .stop) {
-                    store.send(.requestStop)
-                }
-                .disabled(!state.canSend(.stop))
             }
             .navigationTitle(state.snapshot.printer.name)
             .confirmationDialog(

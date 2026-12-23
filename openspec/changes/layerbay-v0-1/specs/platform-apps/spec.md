@@ -26,7 +26,7 @@ The TV app SHALL open one printer on the full screen and SHALL offer pause, resu
 ### Requirement: Apple Watch
 The watch app SHALL show the printers and one printer in detail, and SHALL offer pause, resume, stop and light.
 The watch app SHALL connect to the server directly.
-The watch app SHALL get the connection from the iPhone app or from the user on the watch.
+The watch app SHALL get the connection from the iPhone app. Without it, the watch app SHALL offer the demo.
 
 #### Scenario: Connection from the iPhone
 - **WHEN** the user signs in on the iPhone and the watch app is installed
