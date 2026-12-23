@@ -27,10 +27,12 @@ run() { # NAME TYPE RUNTIME APP BUNDLE PORT
   "$reflex" do startDemo >/dev/null
   sleep 3
   shot "$1-2-printers"
-  "$reflex" do openPrinter '{"id":1}' >/dev/null
+  # A wide screen opens the first printer without a command.
+  if [[ $("$reflex" ls) != *'"from" : "printer"'* ]]; then
+    "$reflex" do openPrinter '{"id":1}' >/dev/null
+  fi
   shot "$1-3-printer"
   if [[ $1 == phone || $1 == pad ]]; then
-    "$reflex" do closePrinter >/dev/null
     for section in queue archive filament; do
       "$reflex" do selectSection "{\"section\":\"$section\"}" >/dev/null
       shot "$1-4-$section"
@@ -39,6 +41,13 @@ run() { # NAME TYPE RUNTIME APP BUNDLE PORT
     xcrun simctl ui "$device" content_size accessibility-extra-large
     "$reflex" do selectSection '{"section":"printers"}' >/dev/null
     shot "$1-5-dark-large"
+    # The demo opens again after a new start, now in Russian.
+    xcrun simctl ui "$device" appearance light
+    xcrun simctl ui "$device" content_size large
+    SIMCTL_CHILD_REFLEX_PORT=$6 xcrun simctl launch --terminate-running-process "$device" "$5" \
+      -AppleLanguages '(ru)' -AppleLocale ru_RU
+    sleep 6
+    shot "$1-6-russian"
   fi
   echo "$1 is complete"
 }

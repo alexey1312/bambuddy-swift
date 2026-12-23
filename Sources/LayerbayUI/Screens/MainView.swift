@@ -89,7 +89,10 @@
                         .buttonStyle(.plain)
                     }
                 } detail: {
-                    screen(store.state.section, isWide: true)
+                    // A list next to its detail needs this width. A narrow window shows one of them.
+                    GeometryReader { area in
+                        screen(store.state.section, isWide: area.size.width >= 760)
+                    }
                 }
             }
         #endif

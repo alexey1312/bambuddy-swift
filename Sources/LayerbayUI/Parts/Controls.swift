@@ -23,6 +23,29 @@ public extension PrinterStatus.Tone {
     }
 }
 
+/// A row. With an accessibility text size, its parts are one below the other.
+public struct AdaptiveRow<Content: View>: View {
+    @Environment(\.dynamicTypeSize) var textSize
+    let alignment: VerticalAlignment
+    let spacing: Double
+    let content: Content
+
+    public init(alignment: VerticalAlignment = .center, spacing: Double, @ViewBuilder content: () -> Content) {
+        self.alignment = alignment
+        self.spacing = spacing
+        self.content = content()
+    }
+
+    public var body: some View {
+        if textSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: spacing) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: alignment, spacing: spacing) { content }
+        }
+    }
+}
+
 /// A status: a word with a mark, so the color is never the only sign.
 public struct StatusLabel: View {
     let word: String

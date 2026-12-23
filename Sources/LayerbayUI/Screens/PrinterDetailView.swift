@@ -76,7 +76,7 @@
         }
 
         var title: some View {
-            HStack(alignment: .firstTextBaseline, spacing: Space.small) {
+            AdaptiveRow(alignment: .firstTextBaseline, spacing: Space.small) {
                 VStack(alignment: .leading, spacing: Space.hair) {
                     Text(status.jobName ?? state.snapshot.printer.name).role(.heading)
                         .accessibilityAddTraits(.isHeader)
@@ -121,7 +121,7 @@
         }
 
         var progress: some View {
-            HStack(spacing: Space.regular) {
+            AdaptiveRow(spacing: Space.regular) {
                 PrintPicture(
                     .cover(printer: state.snapshot.id, job: status.jobName ?? ""), images: main.images,
                     part: status.progressPart, size: 72,
@@ -143,7 +143,7 @@
         }
 
         var controls: some View {
-            HStack(spacing: Space.medium) {
+            AdaptiveRow(spacing: Space.medium) {
                 if status.phase == .paused {
                     PillButton(title: L("Resume"), icon: .play, isBusy: state.command == .resume) { store.send(.resume)
                     }
@@ -163,7 +163,7 @@
             if status.phase != .offline {
                 VStack(spacing: Space.regular) {
                     Divider()
-                    HStack(alignment: .top, spacing: Space.small) {
+                    AdaptiveRow(alignment: .top, spacing: Space.small) {
                         ForEach(Heater.allCases) { heater in
                             if let value = heater.value(in: status) {
                                 temperature(heater, value)

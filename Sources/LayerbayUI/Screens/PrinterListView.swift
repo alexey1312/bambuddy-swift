@@ -71,15 +71,21 @@
                             text: L("Add a printer in Bambuddy. It then appears here."),
                         )
                     }
-                    ForEach(store.state.printers) { printer in
-                        Button { store.send(.openPrinter(printer.id)) } label: {
-                            if printer.status.phase.hasPrint, !isWide {
-                                PrinterCard(main: main, printer: printer)
-                            } else {
-                                PrinterRow(printer: printer, isSelected: isWide && store.state.opened == printer.id)
+                    // A list with much space has two columns.
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 280), spacing: Space.regular, alignment: .top)],
+                        spacing: Space.regular,
+                    ) {
+                        ForEach(store.state.printers) { printer in
+                            Button { store.send(.openPrinter(printer.id)) } label: {
+                                if printer.status.phase.hasPrint, !isWide {
+                                    PrinterCard(main: main, printer: printer)
+                                } else {
+                                    PrinterRow(printer: printer, isSelected: isWide && store.state.opened == printer.id)
+                                }
                             }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
                 .column()
@@ -102,16 +108,19 @@
             VStack(alignment: .leading, spacing: 0) {
                 CameraView(main.camera(for: printer.id), printer: printer, isStream: false)
                 VStack(alignment: .leading, spacing: Space.medium) {
-                    HStack(spacing: Space.small) {
+                    AdaptiveRow(spacing: Space.small) {
                         Text(printer.printer.name).role(.heading).lineLimit(1)
                         Spacer(minLength: Space.small)
-                        StatusLabel(status)
-                        IconView(.chevron).role(.small, .muted)
+                        HStack(spacing: Space.small) {
+                            StatusLabel(status)
+                            IconView(.chevron).role(.small, .muted)
+                        }
                     }
                     if let problem = status.mainProblem {
                         Text(problem.message).role(.detail, status.tone.color).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    HStack(spacing: Space.medium) {
+                    AdaptiveRow(spacing: Space.medium) {
                         PrintPicture(
                             .cover(printer: printer.id, job: status.jobName ?? ""), images: main.images,
                             part: status.progressPart, size: 48,
