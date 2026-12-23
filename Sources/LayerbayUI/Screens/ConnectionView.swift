@@ -139,6 +139,8 @@
                     .role(.body)
                     .onSubmit(submit)
                     .accessibilityLabel(Text(name))
+                #if !os(tvOS)
+                    // The TV draws its own field.
                     .padding(.horizontal, Space.regular)
                     .frame(minHeight: Target.height)
                     .background(Color.app(.group))
@@ -146,6 +148,7 @@
                     .overlay {
                         RoundedRectangle(cornerRadius: Radius.medium).stroke(Color.app(.muted), lineWidth: 1)
                     }
+                #endif
             }
         }
 

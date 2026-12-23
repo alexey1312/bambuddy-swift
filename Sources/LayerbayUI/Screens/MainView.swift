@@ -12,6 +12,10 @@
             @Environment(\.horizontalSizeClass) var sizeClass
         #endif
 
+        #if !os(Android)
+            @Environment(\.dynamicTypeSize) var textSize
+        #endif
+
         init(_ main: MainModel) {
             self.main = main
             store = Store.of(main)
@@ -72,7 +76,7 @@
                         }
                     }
                     .navigationTitle(Product.name)
-                    .navigationSplitViewColumnWidth(min: 180, ideal: 210)
+                    .navigationSplitViewColumnWidth(min: 180, ideal: textSize.isAccessibilitySize ? 340 : 210)
                     .safeAreaInset(edge: .bottom) {
                         Button { store.send(.openSettings) } label: {
                             HStack(spacing: Space.small) {

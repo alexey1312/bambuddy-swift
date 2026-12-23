@@ -4,7 +4,12 @@ import SwiftUI
 
 public extension Color {
     static func app(_ token: ColorToken) -> Color {
-        Color(token.rawValue, bundle: .module)
+        #if os(watchOS)
+            // The watch is always dark, but its color assets use the light value.
+            Color(RGB(hex: token.dark) ?? RGB(red: 1, green: 1, blue: 1))
+        #else
+            Color(token.rawValue, bundle: .module)
+        #endif
     }
 
     init(_ rgb: RGB) {

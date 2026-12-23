@@ -89,7 +89,9 @@
                             }
                         }
                     }
-                    .padding(Space.section)
+                    .frame(maxWidth: wallWidth)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Space.large)
                 }
                 .scrollClipDisabled()
                 .navigationDestination(isPresented: Binding(
@@ -111,12 +113,21 @@
         var columns: [GridItem] {
             Array(
                 repeating: GridItem(.flexible(), spacing: Space.section),
-                count: store.state.printers.count > 1 ? 2 : 1,
+                count: count > 4 ? 3 : count > 1 ? 2 : 1,
             )
         }
 
+        var count: Int {
+            store.state.printers.count
+        }
+
+        /// The width that shows two rows of 16:9 pictures without a scroll.
+        var wallWidth: Double {
+            count == 2 || count > 4 ? 1760 : 1340
+        }
+
         var header: some View {
-            HStack(spacing: Space.large) {
+            HStack(spacing: Space.section) {
                 Text(mainStore.state.isDemo ? L("Demo") : mainStore.state.serverName).role(.heading)
                 Spacer()
                 TimelineView(.everyMinute) { context in

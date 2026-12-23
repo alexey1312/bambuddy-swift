@@ -22,6 +22,19 @@
             mainStore = Store.of(main)
         }
 
+        #if !os(Android)
+            @Environment(\.dynamicTypeSize) var textSize
+        #endif
+
+        /// Large text needs one column.
+        var isLargeText: Bool {
+            #if os(Android)
+                AndroidText.isLarge
+            #else
+                textSize.isAccessibilitySize
+            #endif
+        }
+
         var body: some View {
             if isWide {
                 NavigationStack(path: .constant([Int]())) {
@@ -78,7 +91,11 @@
                     }
                     // A list with much space has two columns.
                     LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 280), spacing: Space.regular, alignment: .top)],
+                        columns: [GridItem(
+                            .adaptive(minimum: isLargeText ? 600 : 280),
+                            spacing: Space.regular,
+                            alignment: .top,
+                        )],
                         spacing: Space.regular,
                     ) {
                         ForEach(store.state.printers) { printer in
@@ -116,7 +133,10 @@
                 CameraView(main.camera(for: printer.id), printer: printer, isStream: false)
                 VStack(alignment: .leading, spacing: Space.medium) {
                     AdaptiveRow(spacing: Space.small) {
-                        Text(printer.printer.name).role(.heading).lineLimit(1)
+                        VStack(alignment: .leading, spacing: Space.hair) {
+                            Text(printer.printer.name).role(.heading).lineLimit(1)
+                            Text(status.jobName ?? "").role(.detail, .muted).lineLimit(1)
+                        }
                         Spacer(minLength: Space.small)
                         HStack(spacing: Space.small) {
                             StatusLabel(status)
@@ -132,14 +152,10 @@
                             .cover(printer: printer.id, job: status.jobName ?? ""), images: main.images,
                             part: status.progressPart, size: 56, isLive: status.phase == .printing,
                         )
-                        VStack(alignment: .leading, spacing: Space.hair) {
-                            Text(status.progressText ?? "").role(
-                                .value,
-                                ink: .ink(filament: status.activeColor, in: scheme),
-                            )
+                        Text(status.progressText ?? "")
+                            .role(.value, ink: .ink(filament: status.activeColor, in: scheme))
                             .rollingDigits(status.progressText)
-                            Text(status.jobName ?? "").role(.detail, .muted).lineLimit(1)
-                        }
+                            .fixedSize()
                         Spacer(minLength: Space.small)
                         if status.phase == .printing, let minutes = status.remainingMinutes {
                             VStack(alignment: .trailing, spacing: Space.hair) {
