@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-labelledby="name">
+  <title id="name">Layerbay — three layers of filament</title>
+  <rect width="256" height="256" rx="58" fill="#102A2B"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="19">
+    <path d="m43 163 76 39q9 5 18 0l76-39" stroke="#18AA96"/>
+    <path d="m43 127 76 39q9 5 18 0l76-39" stroke="#4EDBC1"/>
+    <path d="M43 91 119 52Q128 47 137 52L213 91 137 130Q128 135 119 130Z" stroke="#A7F6DE" fill="#A7F6DE"/>
+    <path d="M87 91 128 71 169 91 128 111Z" fill="#102A2B" stroke="none"/>
+  </g>
+</svg>

@@ -1,0 +1,160 @@
+#if os(iOS) || os(macOS) || os(Android)
+    import BambuddyCore
+    import LayerbayDesign
+    import SwiftUI
+
+    typealias AppSection = BambuddyCore.Section
+
+    struct MainView: View {
+        let main: MainModel
+        let store: MainStore
+        #if !os(macOS)
+            @Environment(\.horizontalSizeClass) var sizeClass
+        #endif
+
+        init(_ main: MainModel) {
+            self.main = main
+            store = Store.of(main)
+        }
+
+        var body: some View {
+            content
+                .sheet(isPresented: Binding(
+                    get: { store.state.isSettingsOpen },
+                    set: { if !$0 { store.send(.closeSettings) } },
+                )) {
+                    SettingsView(store: Store.of(main.settings)) { store.send(.closeSettings) }
+                }
+        }
+
+        @ViewBuilder var content: some View {
+            #if os(macOS)
+                sidebar
+            #elseif os(Android)
+                tabs(isWide: sizeClass == .regular)
+            #else
+                if sizeClass == .regular {
+                    sidebar
+                } else {
+                    tabs(isWide: false)
+                }
+            #endif
+        }
+
+        var selection: Binding<AppSection> {
+            Binding(get: { store.state.section }, set: { store.send(.selectSection($0)) })
+        }
+
+        func tabs(isWide: Bool) -> some View {
+            TabView(selection: selection) {
+                ForEach(AppSection.allCases) { section in
+                    screen(section, isWide: isWide)
+                        .tabItem {
+                            Label { Text(section.word) } icon: { section.icon.image }
+                        }
+                        .badge(section == .printers ? store.state.attention : 0)
+                        .tag(section)
+                }
+            }
+        }
+
+        #if !os(Android)
+            var sidebar: some View {
+                NavigationSplitView {
+                    List(selection: Binding(
+                        get: { AppSection?.some(store.state.section) },
+                        set: { if let section = $0 { store.send(.selectSection(section)) } },
+                    )) {
+                        ForEach(AppSection.allCases) { section in
+                            Label { Text(section.word) } icon: { section.icon.image }
+                                .badge(section == .printers ? store.state.attention : 0)
+                                .tag(section)
+                        }
+                    }
+                    .navigationTitle(Product.name)
+                    .navigationSplitViewColumnWidth(min: 180, ideal: 210)
+                    .safeAreaInset(edge: .bottom) {
+                        Button { store.send(.openSettings) } label: {
+                            HStack(spacing: Space.small) {
+                                IconView(.server)
+                                VStack(alignment: .leading, spacing: 0) {
+                                    Text(store.state.isDemo ? L("Demo") : store.state.serverName).role(.label)
+                                    Text(L("Settings")).role(.small, .muted)
+                                }
+                                Spacer()
+                            }
+                            .padding(Space.regular)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                } detail: {
+                    screen(store.state.section, isWide: true)
+                }
+            }
+        #endif
+
+        @ViewBuilder func screen(_ section: AppSection, isWide: Bool) -> some View {
+            switch section {
+            case .printers: PrinterListView(main: main, isWide: isWide)
+            case .queue: QueueView(main: main)
+            case .archive: ArchiveView(main: main, isWide: isWide)
+            case .filament: FilamentView(main: main)
+            }
+        }
+    }
+
+    /// The title, the settings button and the notes that all sections have.
+    struct SectionFrame: ViewModifier {
+        let store: MainStore
+        let section: AppSection
+
+        func body(content: Content) -> some View {
+            content
+                .background(Color.app(.group))
+                .navigationTitle(section.word)
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { store.send(.openSettings) } label: { Icon.gear.image }
+                            .accessibilityLabel(Text(L("Settings")))
+                    }
+                    #if os(macOS)
+                        ToolbarItem(placement: .primaryAction) {
+                            Button { store.send(.refresh) } label: { Icon.repeatPrint.image }
+                                .accessibilityLabel(Text(L("Refresh")))
+                                .keyboardShortcut("r")
+                        }
+                    #endif
+                }
+        }
+    }
+
+    /// The notes about the connection, at the start of each section.
+    struct ConnectionNotes: View {
+        let store: MainStore
+
+        var body: some View {
+            if store.state.isStale {
+                Banner(text: Words.list(
+                    L("The server does not answer. This data is old."),
+                    store.state.lastUpdate.map { L("Last update: %1", $0.formatted(date: .omitted, time: .shortened)) },
+                ))
+            }
+            if store.state.isDemo {
+                Text(L("Demo data. No real printer is connected.")).role(.small, .muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    extension View {
+        func section(_ section: AppSection, _ store: MainStore) -> some View {
+            modifier(SectionFrame(store: store, section: section))
+        }
+
+        /// A column with a readable width on a large screen.
+        func column() -> some View {
+            padding(Space.regular).frame(maxWidth: 760).frame(maxWidth: .infinity)
+        }
+    }
+#endif

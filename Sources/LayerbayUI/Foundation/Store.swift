@@ -1,0 +1,50 @@
+import BambuddyCore
+import Observation
+import ReflexKit
+#if os(Android)
+    import SkipFuse
+#endif
+
+/// Connects a model of the core to SwiftUI. It holds a copy of the state and passes the actions on.
+///
+/// A model has one store for its life: `Store.of(model)` gives the same one each time.
+@MainActor
+@Observable
+public final class Store<State: Equatable & Sendable, Action: Sendable, Message: Sendable> {
+    public private(set) var state: State
+    @ObservationIgnored private weak var model: ScreenModel<State, Action, Message>?
+
+    private init(_ model: ScreenModel<State, Action, Message>) {
+        self.model = model
+        state = model.state
+    }
+
+    public func send(_ action: Action) {
+        model?.send(action)
+    }
+
+    public static func of(_ model: ScreenModel<State, Action, Message>) -> Store {
+        if let store = model.attachment as? Store {
+            return store
+        }
+        let store = Store(model)
+        model.attachment = store
+        model.onChange = { [weak store, weak model] in
+            if let model {
+                store?.state = model.state
+            }
+        }
+        return store
+    }
+}
+
+public typealias AppStore = Store<AppState, AppAction, AppMessage>
+public typealias ConnectionStore = Store<ConnectionState, ConnectionAction, ConnectionMessage>
+public typealias MainStore = Store<MainState, MainAction, MainMessage>
+public typealias PrinterListStore = Store<PrinterListState, PrinterListAction, PrinterListMessage>
+public typealias PrinterDetailStore = Store<PrinterDetailState, PrinterDetailAction, PrinterDetailMessage>
+public typealias CameraStore = Store<CameraState, CameraAction, CameraMessage>
+public typealias QueueStore = Store<QueueState, QueueAction, QueueMessage>
+public typealias ArchiveStore = Store<ArchiveState, ArchiveAction, ArchiveMessage>
+public typealias FilamentStore = Store<FilamentState, FilamentAction, FilamentMessage>
+public typealias SettingsStore = Store<SettingsState, SettingsAction, SettingsMessage>

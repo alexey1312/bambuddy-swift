@@ -15,7 +15,8 @@ CORE = ["ReflexKit", "ReflexServer", "BambuddyAPI", "BambuddyDemo", "BambuddyCor
 FORBIDDEN = {"SwiftUI", "UIKit", "AppKit", "WatchKit", "Combine", "ActivityKit", "SkipFuse", "SkipFuseUI", "Observation"}
 LANGUAGES = ["ru"]
 CATALOG = ROOT / "Sources/LayerbayUI/Resources/Localizable.xcstrings"
-KEY = re.compile(r'\bText\.app\(\s*"((?:[^"\\]|\\.)*)"|\bL\(\s*"((?:[^"\\]|\\.)*)"')
+KEY = re.compile(r'\bL\(\s*"((?:[^"\\]|\\.)*)"')
+VALUE = re.compile(r"%\d")
 
 errors = []
 for module in CORE:
@@ -28,8 +29,7 @@ strings = json.loads(CATALOG.read_text())["strings"]
 used = set()
 for module in ["LayerbayUI", "LayerbayTV", "LayerbayWatch"]:
     for path in (ROOT / "Sources" / module).rglob("*.swift"):
-        for groups in KEY.findall(path.read_text()):
-            key = next(g for g in groups if g)
+        for key in KEY.findall(path.read_text()):
             used.add(key)
             if key not in strings:
                 errors.append(f"{path.relative_to(ROOT)}: the catalog does not have \"{key}\"")
@@ -40,7 +40,7 @@ for key, entry in strings.items():
         value = entry.get("localizations", {}).get(language, {}).get("stringUnit", {}).get("value", "")
         if not value:
             errors.append(f"catalog: \"{key}\" has no text for {language}")
-        elif sorted(re.findall(r"%(?:\d\$)?[@d]", value)) != sorted(re.findall(r"%(?:\d\$)?[@d]", key)):
+        elif sorted(VALUE.findall(value)) != sorted(VALUE.findall(key)):
             errors.append(f"catalog: \"{key}\" has different values in {language}")
 
 print("\n".join(errors) or f"The core is clean. The catalog has {len(strings)} texts.")

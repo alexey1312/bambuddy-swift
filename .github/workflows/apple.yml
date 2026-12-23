@@ -1,0 +1,38 @@
+# The Apple apps. It starts on demand only: a macOS minute of a private repository costs ten Linux minutes.
+name: Apple
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apps:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@v5
+        with:
+          version: "2026.12.15"
+          experimental: true
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+      - run: mise run project
+      - name: Build all apps
+        run: |
+          scripts/build_app.sh Layerbay 'generic/platform=iOS Simulator'
+          scripts/build_app.sh LayerbayTV 'generic/platform=tvOS Simulator'
+          scripts/build_app.sh LayerbayWatch 'generic/platform=watchOS Simulator'
+          scripts/build_app.sh Layerbay 'platform=macOS'
+      - name: Start the apps and take pictures
+        run: scripts/apple_smoke.sh phone pad tv watch
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: apple
+          path: .artifacts/apple
+          include-hidden-files: true
+          retention-days: 14

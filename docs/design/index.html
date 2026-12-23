@@ -1,0 +1,1645 @@
+<!doctype html>
+<!--
+  Layerbay uses the Open Design handset shells for iPhone and Android.
+  Presentation shell for a phone-app prototype: keep the handset markup and
+  CSS, put the product inside the APP CONTENT slot (`.phone-content`). The
+  shell sets no typography, palette, spacing, or navigation for the app.
+  Derived from the Open Design mobile-app template (Apache-2.0).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Layerbay — Printer companion</title>
+  <link rel="icon" href="icon.svg">
+  <style>
+/* OD-LAYOUT-PRIMITIVES v1 — structure only: display, flex/grid, overflow, wrapping, ratio, geometry.
+   Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+   Native hidden and closed-dialog states take precedence over component display rules. */
+@layer od-layout {
+  [hidden]:not([hidden="until-found" i]) { display: none !important; }
+  dialog:not([open]) { display: none !important; }
+
+  :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+
+  /* containers */
+  .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+  .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+  .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+  .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+  .od-fill    { flex: 1 1 0; min-width: 0; }
+  .od-fixed   { flex: none; }
+  .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+
+  /* stacked information: each piece is its own line — never sibling inline spans */
+  .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+  :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+  .od-tile { display: grid; grid-template-rows: auto 1fr; }
+  :where(.od-tile) > :where(*) { display: block; }
+
+  /* media keeps its intrinsic ratio by default; never a distorted or cropped
+     cover by accident. height:auto lets the ratio win over an <img height="…">
+     attribute. Cropping to a uniform box is an explicit opt-in: set --od-ratio
+     AND add .od-media-cover together (per the core rule, only where a crop is
+     deliberate — tile thumbs, decorative fills — never on full-frame content). */
+  .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+  .od-media-cover { object-fit: cover; }
+
+  /* functional inline SVG icons opt into bounded geometry; content SVGs keep their own */
+  .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+
+  /* data text only — authored copy is rewritten to its budget instead */
+  .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .od-clamp-2 { -webkit-line-clamp: 2; }
+  .od-clamp-3 { -webkit-line-clamp: 3; }
+  .od-lines-2 { min-height: calc(2 * 1.4em); }   /* block-level reservation for a shared baseline */
+  .od-nowrap  { white-space: nowrap; }           /* 数字+单位 · 价格+起 · 日期+星期 */
+  .od-keep    { word-break: keep-all; overflow-wrap: anywhere; } /* CJK labels break at spaces / <wbr> first */
+
+  /* screen skeleton (optional): bars take their own space, the middle scrolls — no padding guessed for chrome */
+  .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+
+  /* horizontal rail: the next item peeks at the edge; trailing room survives overflow */
+  .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+             padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+  .od-rail::-webkit-scrollbar { display: none; }
+  :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+  :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+
+  .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+  .od-touch  { min-width: 44px; min-height: 44px; }
+}
+:root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+/* /OD-LAYOUT-PRIMITIVES v1 */
+
+.unit.iphone{
+      --phone-screen-width: 393px;
+      --phone-screen-height: 852px;
+      --phone-bezel: 12px;
+      --phone-outer-radius: 60px;
+      --phone-screen-radius: 48px;
+      --phone-safe-top: 59px;
+      --phone-safe-bottom: 34px;
+      --phone-system-fg: #111214;
+      --phone-screen-bg: #f7f7f8;
+      --phone-stage-bg: #e9ebee;
+    }
+@scope (.unit.iphone) {
+    .phone-frame {
+      position: relative;
+      width: calc(var(--phone-screen-width, 393px) + var(--phone-bezel, 12px) * 2);
+      height: calc(var(--phone-screen-height, 852px) + var(--phone-bezel, 12px) * 2);
+      padding: var(--phone-bezel, 12px);
+      border-radius: var(--phone-outer-radius, 60px);
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.18), transparent 17%),
+        linear-gradient(160deg, #3a3a3d 0%, #1d1d20 47%, #09090b 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.13),
+        inset 0 0 0 2px rgba(0,0,0,.9),
+        0 34px 70px -20px rgba(0,0,0,.55),
+        0 12px 28px -12px rgba(0,0,0,.36);
+      isolation: isolate;
+    }
+
+    .phone-frame::before,
+    .phone-frame::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 102px;
+      bottom: 102px;
+      width: 3px;
+      border-radius: 3px;
+      background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(255,255,255,.13) 12%,
+        transparent 22%,
+        transparent 78%,
+        rgba(255,255,255,.08) 90%,
+        transparent
+      );
+    }
+    .phone-frame::before { left: -1px; }
+    .phone-frame::after { right: -1px; }
+
+    .hardware-button {
+      position: absolute;
+      width: 4px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #050506, #242428 58%, #08080a);
+      box-shadow: inset 0 1px rgba(255,255,255,.08);
+    }
+    .hardware-button.silent { left: -3px; top: 175px; height: 34px; }
+    .hardware-button.volume-up { left: -3px; top: 225px; height: 62px; }
+    .hardware-button.volume-down { left: -3px; top: 299px; height: 62px; }
+    .hardware-button.power { right: -3px; top: 252px; height: 104px; }
+
+    .phone-screen {
+      position: relative;
+      width: var(--phone-screen-width, 393px);
+      height: var(--phone-screen-height, 852px);
+      overflow: hidden;
+      border-radius: var(--phone-screen-radius, 48px);
+      background: var(--phone-screen-bg, #f7f7f8);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+    }
+
+    .phone-content {
+      position: absolute;
+      inset: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-top: var(--phone-safe-top, 59px);
+      padding-bottom: var(--phone-safe-bottom, 34px);
+      background: var(--phone-screen-bg, #f7f7f8);
+    }
+    .phone-content::-webkit-scrollbar { display: none; }
+
+    .dynamic-island {
+      position: absolute;
+      z-index: 20;
+      top: 11px;
+      left: 50%;
+      width: 126px;
+      height: 37px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: #000;
+      box-shadow: inset 0 -1px 1px rgba(255,255,255,.05);
+      pointer-events: none;
+    }
+
+    .status-bar {
+      position: absolute;
+      z-index: 15;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--phone-safe-top, 59px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 18px 27px 0;
+      color: var(--phone-system-fg, #111214);
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -.01em;
+      pointer-events: none;
+    }
+    .status-icons { display: inline-flex; align-items: center; gap: 6px; }
+    .status-icons svg { display: block; width: 17px; height: 11px; fill: currentColor; }
+    .status-icons .battery { width: 25px; }
+
+    .home-indicator {
+      position: absolute;
+      z-index: 20;
+      left: 50%;
+      bottom: 8px;
+      width: 134px;
+      height: 5px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: var(--phone-system-fg, #111214);
+      opacity: .9;
+      pointer-events: none;
+    }
+
+    /* Presentation scaling: keep the whole handset visible on short viewports. */
+    @media (max-height: 939px) { .phone-frame { zoom: 0.9; } }
+    @media (max-height: 851px) { .phone-frame { zoom: 0.82; } }
+    @media (max-height: 781px) { .phone-frame { zoom: 0.74; } }
+    @media (max-height: 711px) { .phone-frame { zoom: 0.66; } }
+    /* Narrow viewports: the handset chrome collapses and the screen fills the
+       viewport, so the app behaves like a real phone page instead of
+       scrolling sideways. */
+    @media (max-width: 480px) {
+      
+      .phone-frame { width: 100%; height: 100dvh; padding: 0; border-radius: 0; background: none; box-shadow: none; zoom: 1; }
+      .phone-frame::before, .phone-frame::after, .hardware-button { display: none; }
+      .phone-screen { width: 100%; height: 100%; border-radius: 0; }
+    }
+  
+}
+.unit.android{
+      --phone-screen-width: 412px;
+      --phone-screen-height: 915px;
+      --phone-bezel: 10px;
+      --phone-outer-radius: 46px;
+      --phone-screen-radius: 38px;
+      --phone-safe-top: 52px;
+      --phone-safe-bottom: 28px;
+      --phone-system-fg: #17181a;
+      --phone-screen-bg: #f6f7f9;
+      --phone-stage-bg: #e8eaee;
+    }
+@scope (.unit.android) {
+    .phone-frame {
+      position: relative;
+      width: calc(var(--phone-screen-width, 412px) + var(--phone-bezel, 10px) * 2);
+      height: calc(var(--phone-screen-height, 915px) + var(--phone-bezel, 10px) * 2);
+      padding: var(--phone-bezel, 10px);
+      border-radius: var(--phone-outer-radius, 46px);
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.2), transparent 18%),
+        linear-gradient(155deg, #414348 0%, #23252a 44%, #0c0d10 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.13),
+        inset 0 0 0 2px rgba(0,0,0,.84),
+        0 34px 72px -22px rgba(8,10,14,.56),
+        0 11px 25px -10px rgba(8,10,14,.34);
+      isolation: isolate;
+    }
+
+    .phone-frame::before,
+    .phone-frame::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 92px;
+      bottom: 92px;
+      width: 2px;
+      background: linear-gradient(to bottom, transparent, rgba(255,255,255,.14) 18%, transparent 32%, transparent 72%, rgba(255,255,255,.07) 88%, transparent);
+    }
+    .phone-frame::before { left: 0; }
+    .phone-frame::after { right: 0; }
+
+    .hardware-button {
+      position: absolute;
+      right: -3px;
+      width: 4px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #08090b, #2d3036 62%, #08090b);
+      box-shadow: inset 0 1px rgba(255,255,255,.1);
+    }
+    .hardware-button.volume { top: 205px; height: 92px; }
+    .hardware-button.power { top: 322px; height: 70px; background: linear-gradient(90deg, #08090b, #3c424c 62%, #08090b); }
+
+    .phone-screen {
+      position: relative;
+      width: var(--phone-screen-width, 412px);
+      height: var(--phone-screen-height, 915px);
+      overflow: hidden;
+      border-radius: var(--phone-screen-radius, 38px);
+      background: var(--phone-screen-bg, #f6f7f9);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+    }
+
+    .phone-content {
+      position: absolute;
+      inset: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-top: var(--phone-safe-top, 52px);
+      padding-bottom: var(--phone-safe-bottom, 28px);
+      background: var(--phone-screen-bg, #f6f7f9);
+    }
+    .phone-content::-webkit-scrollbar { display: none; }
+
+    .punch-hole {
+      position: absolute;
+      z-index: 20;
+      top: 14px;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #283343 0 10%, #090b0f 30%, #000 72%);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.08), inset 0 0 3px #000;
+      pointer-events: none;
+    }
+
+    .status-bar {
+      position: absolute;
+      z-index: 15;
+      inset: 0 0 auto;
+      height: var(--phone-safe-top, 52px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+      align-items: start;
+      padding: 14px 19px 0;
+      color: var(--phone-system-fg, #17181a);
+      pointer-events: none;
+    }
+    .status-time {
+      justify-self: start;
+      display: flex;
+      align-items: center;
+      height: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: .01em;
+    }
+    .status-cutout-zone { width: 64px; }
+    .status-icons {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      height: 16px;
+      gap: 5px;
+    }
+    .status-icons svg { display: block; flex: none; fill: currentColor; }
+    .status-icons .wifi { width: 15px; height: 12px; }
+    .status-icons .cellular { width: 14px; height: 12px; }
+    .status-icons .battery { width: 9px; height: 14px; }
+
+    .gesture-indicator {
+      position: absolute;
+      z-index: 20;
+      left: 50%;
+      bottom: 8px;
+      width: 108px;
+      height: 4px;
+      transform: translateX(-50%);
+      border-radius: 99px;
+      background: var(--phone-system-fg, #17181a);
+      opacity: .86;
+      pointer-events: none;
+    }
+
+    /* Presentation scaling: keep the whole handset visible on short viewports. */
+    @media (max-height: 998px) { .phone-frame { zoom: 0.9; } }
+    @media (max-height: 904px) { .phone-frame { zoom: 0.82; } }
+    @media (max-height: 829px) { .phone-frame { zoom: 0.74; } }
+    @media (max-height: 754px) { .phone-frame { zoom: 0.66; } }
+    /* Narrow viewports: the handset chrome collapses and the screen fills the
+       viewport, so the app behaves like a real phone page instead of
+       scrolling sideways. */
+    @media (max-width: 480px) {
+      
+      .phone-frame { width: 100%; height: 100dvh; padding: 0; border-radius: 0; background: none; box-shadow: none; zoom: 1; }
+      .phone-frame::before, .phone-frame::after, .hardware-button { display: none; }
+      .phone-screen { width: 100%; height: 100%; border-radius: 0; }
+    }
+  
+}
+:root{--tab:11px;--small:12px;--caption:13px;--footnote:14px;--callout:15px;--body:16px;--headline:17px;--section:20px;--title:24px;--metric:28px;--large:34px;--unit:4px;--xxs:2px;--xs:4px;--sm:8px;--md:12px;--gutter:16px;--lg:20px;--xl:24px;--xxl:32px;--sectionGap:48px;--r-small:8px;--r-control:12px;--r-media:16px;--r-group:20px;--r-sheet:28px;--r-pill:999px;--regular:400;--medium:500;--semibold:600;--bold:700;--press:150ms;--change:200ms;--layer:260ms;--enter:300ms;--exit:180ms;--reduced:0ms;--ease:cubic-bezier(0.16,1,0.3,1);--apple:-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;--android:Roboto, 'Noto Sans', system-ui, sans-serif;--base:#FFFFFF;--group:#F2F3F5;--well:#E9ECEF;--text:#171B20;--muted:#545E68;--divider:#D9DEE2;--accent:#006C61;--tint:#D9F3EB;--warning:#8A4800;--warningTint:#FFF0D6;--danger:#B62430;--dangerTint:#FFE9E9;--primary:#192126;--onPrimary:#FFFFFF;--bar:#FFFFFFEE;}
+.unit.dark{--base:#1B1E22;--group:#0D0F12;--well:#2A2F35;--text:#F6F8F9;--muted:#B5BEC7;--divider:#383F46;--accent:#71E2C7;--tint:#113D35;--warning:#FFD08A;--warningTint:#462E15;--danger:#FF9B9F;--dangerTint:#49262D;--primary:#EDF4F5;--onPrimary:#13191C;--bar:#24292EEF;}
+
+:root{--unit:4px;--softShadow:0 1px 5px #0c1f3010,0 4px 14px #10202b09;--line:1px solid var(--divider);--iconMuted:var(--muted);--pill:999px;--focus:#1978e5;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding-top:88px}
+body{margin:0;background:#edf0f3;color:#1c232b;font-family:var(--apple);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit;font-variant-numeric:inherit}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:var(--sm);text-align:inherit;line-height:1.25;transition:background-color var(--press),opacity var(--press),transform var(--press)}
+a{text-decoration:none;color:inherit}
+button:active{transform:scale(.98)}
+button:disabled{cursor:default;opacity:.6}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3,strong,b{font-weight:var(--semibold)}
+h1{font-size:var(--large);line-height:1.12;letter-spacing:-.038em;font-weight:var(--bold)}
+h2{font-size:var(--title);line-height:1.18;letter-spacing:-.028em}
+h3{font-size:var(--headline);letter-spacing:-.015em}
+p{line-height:1.5;color:var(--muted);text-wrap:pretty}
+small,.secondary{font-size:var(--footnote);font-weight:var(--regular);color:var(--muted);line-height:1.32}
+.boardBar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 clamp(20px,3.3vw,72px);height:72px;background:#fff;border-bottom:1px solid #d8dfe4;position:sticky;top:0;z-index:100;color:#171b20}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:-.04em;justify-self:start}
+.brand img{width:36px;height:36px;display:block}
+.platforms{display:flex;align-items:center;gap:4px;overflow:auto;scrollbar-width:none}
+.platforms a,.zoom button{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-height:36px;padding:0 16px;border-radius:var(--pill);color:#4f5963;font-weight:500;font-size:14px;letter-spacing:-.012em}
+.platforms a.active{background:#eaf0f1;color:#142125;font-weight:600}
+.zoom{display:flex;align-items:center;justify-self:end;padding:3px;background:#eff1f3;border-radius:10px}
+.zoom button{min-height:30px;font-size:13px;padding:0 12px;border-radius:8px;gap:6px}
+.zoom button.active{background:white;color:#192126;box-shadow:0 1px 4px #1228391c;font-weight:600}
+.board{margin:0 auto;width:100%;max-width:2112px;padding-bottom:80px}
+.platformGroup{padding:0 var(--edge,44px);scroll-margin-top:4px}
+.platformGroup+.platformGroup{margin-top:68px;border-top:1px solid #cdd4da}
+.platformGroup h2.sectionTitle{display:flex;align-items:baseline;gap:12px;font-size:24px;margin:32px auto 8px;width:var(--gridWidth);max-width:100%}
+.sectionTitle small{font-size:14px;color:#596471;letter-spacing:0}
+.frames{display:grid;justify-content:center;grid-template-columns:repeat(var(--cols),var(--fw));gap:var(--rowGap,48px) var(--gap,48px);padding-top:24px}
+.frameItem{min-width:0;scroll-margin-top:20px}
+.figTop{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;letter-spacing:-.015em;margin:0 4px 14px;color:#2b333c}
+.figTop .number{font-weight:500;font-size:13px;letter-spacing:.012em;color:#5b6571}
+.figTop button{margin-left:auto;width:30px;height:30px;border-radius:50%;color:#586573}
+.unit{position:relative;width:var(--width);height:var(--height);zoom:var(--scale,1);isolation:isolate}
+.unit .phone-frame{zoom:1;box-shadow:inset 0 0 0 1px #ffffff2b,inset 0 0 0 2px #000e,0 18px 34px -16px #18252e57,0 4px 10px -4px #12212d36}
+.unit .phone-content{overflow:hidden}
+.unit .phone-screen{background:var(--base)}
+.unit{--phone-system-fg:var(--text);--phone-screen-bg:var(--base);--line:1px solid var(--divider);color:var(--text);font-size:var(--body);line-height:1.25;letter-spacing:-.012em}
+.unit.home{--phone-screen-bg:var(--group)}
+.unit.dark{color-scheme:dark}
+.unit.android{font-family:var(--android)}
+.unit .phone-content,.unit .phone-screen{background:var(--phone-screen-bg)}
+.app{height:100%;background:var(--base)}
+.app.grouped{background:var(--group)}
+.od-scroll{scrollbar-width:none;scroll-padding-bottom:16px}
+.od-scroll::-webkit-scrollbar{display:none}
+.od-field{--od-gap:3px}
+.pageHead,.compactHead{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:4px 20px 16px;min-height:64px}
+.compactHead{padding:0 16px 12px;min-height:56px}
+.compactHead h1{flex:1;text-align:center;font-size:18px;letter-spacing:-.015em}
+.compactHead .od-field{gap:1px}
+.compactHead small{font-size:13px;letter-spacing:0}
+.circle,.plain,.textBtn,.camBtn{border-radius:var(--pill);min-width:44px;min-height:44px;flex:none}
+.circle{background:var(--base);box-shadow:0 1px 6px #0b1c2917,inset 0 0 0 1px #7c8c9621}
+.dark .circle{background:var(--well)}
+.textBtn{padding:0 8px;font-weight:var(--semibold);color:var(--accent)}
+.group{background:var(--base);border-radius:var(--r-group);box-shadow:0 1px 3px #17283808}
+.printers{gap:14px;padding:0 16px 12px;min-height:100%;justify-content:space-between}
+.scene{position:relative;border-radius:var(--r-media);overflow:hidden;background:#222b33;isolation:isolate;aspect-ratio:720/392;flex:none}
+.hero .scene{border-radius:var(--r-group) var(--r-group) 0 0}
+.camera-art{display:block;width:100%;height:auto}
+.scene-left,.scene-right,.scene-switch{position:absolute;display:flex;align-items:center}
+.scene-left{left:14px;top:14px}
+.scene-right{right:7px;top:6px}
+.scene-switch{right:7px;bottom:6px}
+.camBtn{color:#fff;position:relative;isolation:isolate}
+.camBtn:before{content:'';position:absolute;background:#10161cbd;inset:5px;border-radius:var(--pill);z-index:-1}
+.live,.inline,.status,.facts span,.tempLabel,.colorLine,.remedy{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.live{padding:5px 10px;background:#10161cde;color:white;font-size:13px;line-height:16px;font-weight:600;letter-spacing:0;border-radius:var(--pill)}
+.live i,.status i{display:block;width:8px;height:8px;background:currentColor;border-radius:50%}
+.live i{background:#55e5a6}
+.scene.previewModel{display:flex;justify-content:center;background:var(--group)}
+.previewModel .model{height:100%;width:auto;padding:12px}
+.heroInfo,.miniBody{width:100%;text-align:left;display:flex;padding:16px;gap:12px;border-radius:var(--r-group)}
+.heroInfo{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);padding:16px 18px 18px}
+.printerLine,.rowTitle,.titleLine,.facts,.pair,.recordMeta{display:flex;align-items:center;gap:8px}
+.printerLine b,.mini b{font-size:var(--section);letter-spacing:-.025em;flex:1}
+.printerLine>.od-icon,.miniBody>.od-icon,.jobLine>.od-icon{color:var(--muted)}
+.status{font-size:var(--footnote);font-weight:var(--medium);gap:5px}
+.status.idle{color:var(--muted)}
+.status.idle i{background:transparent;border:1.6px solid currentColor;width:9px;height:9px}
+.status.printing,.status.finished,.good,.remedy{color:var(--jobInk,var(--accent))}
+.warn,.status.paused,.attentionText{color:var(--warning)}
+.bad{color:var(--danger)}
+.miniBody{min-height:122px;gap:12px;padding:16px}
+.machine{width:88px;height:auto;flex:none}
+.miniData{gap:6px}
+.miniData .printerLine{gap:6px}
+.attentionText,.remedy{font-size:var(--callout);font-weight:500}
+.remedy{font-weight:600;gap:2px;color:var(--accent)}
+.mini:last-child .miniBody{min-height:136px}
+.progress{display:flex;align-items:center;gap:12px;padding:12px 0 16px}
+.progressShape{width:64px;flex:none}
+.model{display:block;width:100%;height:auto}
+.progress strong{font-size:var(--metric);letter-spacing:-.04em;white-space:nowrap;line-height:1.12}
+.progress small{white-space:nowrap}
+.progress .od-field:first-of-type strong{color:var(--jobInk)}
+.smallProgress{padding:0;gap:10px}
+.smallProgress strong{font-size:var(--section);letter-spacing:-.025em}
+.smallProgress .progressShape{width:48px}
+.alignEnd{text-align:right;justify-items:end}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:center;margin:8px 16px 0;padding:4px;min-height:64px;background:var(--bar);border:1px solid #82909d30;box-shadow:0 4px 18px #19253612,inset 0 1px 0 #ffffff24;border-radius:40px;backdrop-filter:blur(24px)}
+.tabs button{flex-direction:column;min-height:54px;gap:3px;border-radius:32px;font-size:var(--tab);font-weight:500}
+.navIcon{display:flex;align-items:center;justify-content:center}
+.tabs button.chosen,.sideNav .chosen{background:var(--well);color:var(--accent);font-weight:600}
+.tabs button.chosen .od-icon{stroke-width:2.2}
+.detail,.listPad{padding:0 16px 8px}
+.titleLine,.rowTitle,.pair{justify-content:space-between}
+.titleLine{padding:16px 0 0}
+.titleLine h2{font-size:22px}
+.temps,.ams,.lightSpeed,.instruction,.upNext,.pair,.qRow,.recordRow,.stockItem{border-top:var(--line)}
+.temps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:16px 0}
+.temps .od-field{gap:6px;justify-items:center}
+.temps .od-field+.od-field{border-left:var(--line)}
+.tempLabel{color:var(--muted);font-size:var(--footnote)}
+.temperature{white-space:nowrap;font-weight:600;font-size:18px;letter-spacing:-.02em}
+.temperature small{font-size:15px}
+.ams{padding:14px 0 16px}
+.ams .secondary{font-size:var(--caption)}
+.slotRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.slot{padding:6px 0;gap:6px;justify-content:center;border-radius:var(--r-control);font-size:var(--footnote);min-height:52px}
+.slot small{font-size:var(--caption)}
+.slot .od-field{gap:1px}
+.reel,.dot{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:var(--color);width:32px;height:32px;border:1px solid #72818e87;box-shadow:inset 0 0 0 3px #ffffff30,inset 0 0 0 4px #131a241a}
+.reel span{display:block;width:12px;height:12px;background:var(--base);border-radius:50%;border:1px solid #64727f90}
+.dot{height:14px;width:14px;box-shadow:none}
+.slot.inUse{background:var(--well);box-shadow:inset 0 0 0 1.5px var(--jobInk)}
+.lightSpeed,.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lightSpeed{padding:10px 0 12px}
+.lightSpeed button{min-height:44px;gap:8px;font-size:var(--callout);font-weight:500;border-radius:var(--r-control)}
+.lightSpeed .switch{width:40px;height:24px;border-radius:24px;padding:3px;display:flex;background:var(--muted)}
+.switch:before{content:"";height:18px;width:18px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003}
+.switch.on{background:var(--jobInk);justify-content:flex-end}
+.dark .switch.on:before{background:var(--group)}
+.primary,.dangerBtn,.secondaryBtn{border-radius:var(--pill);min-height:50px;font-weight:600;padding:10px 16px;gap:8px;text-align:center}
+.primary{background:var(--primary);color:var(--onPrimary)}
+.secondaryBtn{background:var(--well);color:var(--text)}
+.dangerBtn{background:var(--dangerTint);color:var(--danger)}
+.full{width:100%}
+.facts{padding:14px 0 20px;gap:20px;color:var(--muted);font-size:var(--footnote)}
+.instruction,.upNext{padding:20px 0}
+.instruction h2{font-size:var(--section);margin-bottom:8px}
+.finish .jobLine{padding-bottom:0}
+.finish .jobLine small,.pair b,.stockItem small,.recordMeta{display:flex;align-items:center;gap:6px}
+.finishRest>.primary{margin-top:16px}
+.jobLine{width:100%;justify-content:flex-start;text-align:left;gap:14px;padding:14px 0;min-height:68px}
+.thumb,.preview{display:grid;place-items:center;flex:none;background:var(--group);border-radius:var(--r-control);width:76px;height:76px;padding:6px}
+.thumb .model{height:100%;width:auto;min-height:0;max-width:100%}
+.jobLine .od-field{gap:5px}
+.jobLine b,.jobLine strong{font-size:var(--headline);letter-spacing:-.018em}
+.jobLine small,.recordMeta{font-size:var(--footnote);color:var(--muted)}
+.subhead{margin:24px 0 8px}
+.qRow{display:flex;align-items:center;gap:8px}
+.qRow .jobLine{flex:1}
+.qRow.feature{border:0;background:var(--group);border-radius:16px;margin-top:12px;padding:6px 16px}
+.feature .thumb{width:92px;height:94px;padding:0}
+.qRow .warn,.recordMeta{font-size:var(--footnote);font-weight:500}
+.order{display:grid}
+.qRow:first-of-type .order button:first-child{visibility:hidden}
+.search,input,select{background:var(--group);border:none;border-radius:var(--r-control);min-height:46px;padding:0 12px;width:100%;min-width:0}
+.search{display:flex;align-items:center;gap:6px;color:var(--muted);margin-bottom:12px}
+.search input{background:none;padding:0 4px;color:var(--text)}
+input::placeholder{color:var(--muted)}
+.seg{display:flex;align-items:center;padding:3px;background:var(--well);border-radius:12px;margin-bottom:16px;gap:4px}
+.seg button{flex:1;font-size:var(--footnote);font-weight:500;border-radius:9px;min-height:40px}
+.seg button.active{background:var(--base);box-shadow:var(--softShadow);font-weight:600}
+.records .jobLine:first-child,.seg+.jobLine{border:0}
+.recordView .preview{height:244px;width:100%;padding:20px}
+.recordView .preview .model{width:auto;height:204px}
+.recordView .titleLine{margin-bottom:20px}
+.pair{min-height:52px;gap:12px;font-size:var(--callout)}
+.pair>span{color:var(--muted)}
+.recordView .primary{margin-top:24px}
+.spool{width:64px;height:auto;flex:none}
+.stockItem{padding:12px 0}
+.stockItem .warn{color:var(--warning);font-weight:500}
+.connect{padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.connect h1{font-size:28px;margin-top:4px}
+.connect p{margin-bottom:8px}
+.connect label,.sheet label{display:grid;gap:8px;font-size:var(--callout);font-weight:500}
+.connect .seg,.connect p{margin-bottom:0}
+.connect .primary{margin-top:8px}
+.connect>small{text-align:center}
+.alertBar{padding:14px;background:var(--warningTint);color:var(--warning);border-radius:12px;display:flex;gap:12px;align-items:flex-start}
+.alertBar small{color:inherit}
+.formMessage{color:var(--danger);font-size:var(--footnote)}
+.formMessage:empty{display:none}
+.blank{padding:48px 12px;text-align:center;display:grid;gap:12px}
+.scrim{position:absolute;inset:0;display:flex;align-items:flex-end;background:#080f1873;z-index:32;animation:appear var(--change) ease-out}
+.sheet{background:var(--base);color:var(--text);border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:16px 20px var(--phone-safe-bottom,32px);width:100%;max-height:90%;overflow:auto;box-shadow:0 -10px 50px #0002;display:flex;flex-direction:column;gap:14px;animation:rise var(--enter) var(--ease)}
+.sheet .rowTitle h2{font-size:21px}
+.sheet .jobLine,.sheet .pair{padding:4px 0}
+.sheetOption{display:flex;justify-content:flex-start;border-radius:12px;text-align:left;padding:12px 8px;min-height:48px}
+.sheetOption+.sheetOption{border-top:var(--line)}
+.sheet .camera-art{border-radius:16px}
+.sheet p{font-size:var(--callout)}
+.sheet .od-field{min-width:0}
+.toast{position:absolute;z-index:36;bottom:108px;left:50%;transform:translateX(-50%);background:var(--primary);color:var(--onPrimary);border-radius:24px;padding:12px 20px;box-shadow:var(--softShadow);font-size:15px;max-width:90%;width:max-content;text-align:center;animation:appear var(--change) ease-out;pointer-events:none}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:.25;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@media(hover:hover){button:not(.primary,.dangerBtn,.camBtn,.wallCell):hover,.platforms a:hover{background-color:color-mix(in srgb,currentColor 8%,transparent)}button.primary:hover,button.dangerBtn:hover{filter:brightness(.955)}.camBtn:hover:before{background:#0d1217}.tabs .chosen:hover,.sideNav .chosen:hover{background:var(--tint)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}button:active{transform:none}}
+
+
+
+.surface,.desktopApp,.columns,.workspace,.master,.sidebar,.tvApp,.wrist{height:100%;min-height:0;min-width:0}
+.surface{background:var(--base);position:relative;overflow:hidden;border-radius:20px;box-shadow:0 12px 30px -14px #14202b55,0 0 0 1px #1e2f3b20}
+.desktopApp{display:grid;grid-template-rows:minmax(0,1fr)}
+.padApp{grid-template-rows:28px minmax(0,1fr) 20px}
+.padStatus{display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:14px;font-weight:600}
+.padApp .padIndicator{align-self:center;justify-self:center;width:280px;height:5px;background:var(--text);border-radius:5px}
+.columns{display:flex}
+.sidebar,.master{flex:none;border-right:var(--line);display:flex;flex-direction:column}
+.sidebar{background:var(--group);padding:0 12px;width:222px}
+.padApp .sidebar{border-radius:0 20px 20px 0;border-right:0}
+.master{width:302px;overflow:auto;scrollbar-width:none}
+.deskHead{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px 0 20px;flex:none}
+.sidebar .deskHead{padding:0 0 0 8px}
+.largeBrand{font-size:20px;letter-spacing:-.035em;display:flex;align-items:center;font-weight:650;gap:10px}
+.sideNav{margin:16px 0;display:grid;gap:8px}
+.sideNav button,.serverLink{gap:12px;padding:10px 12px;min-height:46px;border-radius:12px;font-weight:500;text-align:left;justify-content:flex-start}
+.sideNav .chosen{background:var(--tint)}
+.serverLink{margin:auto 0 12px 0;gap:8px;font-size:15px}
+.serverLink small{font-size:13px}
+.masterList{display:grid;gap:4px;padding:0 12px 8px}
+.masterPrinter{padding:12px;flex-direction:column;align-items:stretch;gap:8px;border-radius:16px;text-align:left}
+.masterPrinter.current{background:var(--tint)}
+.masterImage{display:block;border-radius:10px;overflow:hidden}
+.masterPrinter .rowTitle:last-child{font-size:14px}
+.workspace{display:grid;grid-template-rows:auto minmax(0,1fr);flex:1}
+.toolHead h2{font-size:21px}
+.toolHead{padding:0 20px 0 24px}
+.workspace .od-scroll{padding:0 24px 16px}
+.centerList>div{max-width:640px;margin:auto}
+.workspace .detail{padding:0;margin:auto;max-width:810px}
+.wideDetail .mediaBlock .scene{margin:0 auto;max-height:354px}
+.wideDetail .titleLine{padding-top:14px}
+.wideDetail .progress{padding:8px 0 12px}
+.wideDetail .progressShape{width:60px}
+.wideDetail .temps{padding:12px 0}
+.wideDetail .ams{padding:12px 0}
+.wideDetail .slot{gap:12px}
+.wideDetail .slot .od-field{display:flex;align-items:center;gap:8px}
+.wideDetail .detailRest{display:grid;grid-template-columns:1.3fr 1fr;column-gap:16px;align-items:center}
+.wideDetail .detailRest>:not(.lightSpeed,.actions){grid-column:1/-1}
+.wideDetail .lightSpeed{border:0;gap:8px;padding:0}
+.wideDetail .lightSpeed button{background:var(--group);border-radius:28px;min-height:48px;gap:6px}
+.wideDetail .actions{gap:8px}
+.wideDetail .primary,.wideDetail .dangerBtn{min-height:48px}
+.wideDetail .finishRest .jobLine{max-width:100%}
+.mac .surface{border-radius:16px}
+.macApp .sidebar{width:230px}
+.macApp .master{width:322px}
+.macApp .deskHead{min-height:60px}
+.macApp .largeBrand{padding:8px 12px}
+.macApp .traffic{display:flex;gap:8px}
+.traffic i{border-radius:50%;height:13px;width:13px;background:#ff6059;border:1px solid #1012141c}
+.traffic i:nth-child(2){background:#ffbc32}
+.traffic i:nth-child(3){background:#29c840}
+.macApp .sideNav button{min-height:38px;padding:8px 12px;font-size:15px}
+.macApp .masterPrinter{font-size:16px}
+.macApp .wideDetail .scene{max-height:394px}
+.macApp .wideDetail .ams{padding:16px 0 20px}
+.macApp .wideDetail .temps{padding:16px 0}
+.macApp .wideDetail .progress{padding:10px 0 14px}
+.macApp .wideDetail .titleLine h2{font-size:24px}
+.mac .scrim,.ipad .scrim{align-items:center;justify-content:center}
+.mac .sheet,.ipad .sheet{max-width:460px;border-radius:24px;padding:24px}
+.mac .sheet:has(.camera-art),.ipad .sheet:has(.camera-art){max-width:860px}
+#watch .frames{gap:var(--rowGap,48px) var(--gap)}
+.watch{background:#18191b;border-radius:64px;box-shadow:inset 0 0 0 2px #5f6062,inset 0 0 0 5px #37383a,0 14px 26px -12px #12212d63;padding:12px}
+.watch:after{content:'';position:absolute;top:66px;right:-5px;width:6px;height:36px;border-radius:0 6px 6px 0;background:repeating-linear-gradient(#2d3034 0 1px,#71777b 1px 2px)}
+.watch .surface{border-radius:52px;background:#000;box-shadow:none}
+.wrist{display:flex;flex-direction:column;padding:18px 12px 14px;align-items:center;justify-content:space-between;text-align:center;font-size:15px;line-height:1.22}
+.watchHead{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:2px 10px 0;width:100%;font-weight:600;font-size:15px}
+.watchHead b{color:var(--jobInk)}
+.watchPrint{display:flex;align-items:center;text-align:left;gap:10px;margin-top:4px}
+.watchPrint .model{width:65px}
+.watchPrint strong{font-size:26px;letter-spacing:-.03em}
+.watchPrint small,.wTimes small{font-size:13px}
+.wTimes{display:grid;gap:2px}
+.wTimes b{font-size:17px}
+.wButton,.wBack{width:100%;border-radius:44px;background:var(--well);min-height:44px;font-size:16px;font-weight:600}
+.wControl{width:100%;display:grid;gap:8px;margin-top:12px}
+.wDanger{color:var(--danger);background:var(--dangerTint)}
+.wBack{background:transparent}
+.watchAlert{display:grid;gap:4px;justify-items:center;font-size:18px;color:var(--warning)}
+.wAlert{background:var(--warningTint);color:var(--warning)}
+.watchIdle{display:grid;justify-items:center;gap:12px}
+.watch .sheet{min-height:100%;max-height:100%;padding:14px 12px 24px;gap:8px}
+.watch .sheet .rowTitle{padding:4px}
+.watch .sheet .rowTitle h2{font-size:16px}
+.watch .sheet .spool{width:36px}
+.watch .sheet .jobLine{gap:4px}
+.watch .sheet .jobLine strong,.watch .sheet p,.watch .toast{font-size:14px}
+.watch .sheet small{font-size:12px}
+.watch .sheet .primary,.watch .sheet .dangerBtn,.watch .sheet .secondaryBtn{font-size:14px;min-height:44px;padding:8px}
+.tv .surface{border-radius:8px}
+.tvApp{padding:56px 88px 64px;background:#101418;color:#fafafa;display:grid;grid-template-rows:72px minmax(0,1fr);gap:40px}
+.tvHeader{display:flex;align-items:center;gap:24px}
+.tvHeader h1{font-size:48px;font-weight:600}
+.tvHeader>span{font-size:32px;margin-left:20px}
+.counts{padding:6px;border-radius:72px;display:flex;gap:8px;background:#272e35}
+.counts button,.tvBack{border-radius:60px;min-height:60px;min-width:72px;font-size:30px;font-weight:600}
+.counts .on{color:#17212a;background:#f5f8fa}
+.tvBack{padding:8px 24px;background:var(--well)}
+.wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:36px}
+.wall1,.wall2{grid-template-rows:minmax(0,1fr);align-items:center}
+.wall1{grid-template-columns:minmax(0,1fr);justify-items:center}
+.wall1 .wallCell{width:90%}
+.wallCell{display:flex;flex-direction:column;align-items:stretch;justify-content:center;border-radius:24px;position:relative;overflow:hidden;height:100%;width:100%;background:#1c2228;gap:0}
+.wallCell.selected,.wallCell:focus-visible{outline:7px solid white;outline-offset:8px}
+.wallCell.selected .tvName{color:#fff}
+.tvScene{display:block;overflow:hidden;flex:1;width:100%;min-height:0}
+.tvScene .camera-art{height:100%;width:100%}
+.tvRibbon{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;padding:16px 24px 18px;background:#1e242b}
+.tvName,.tvInfo{white-space:nowrap;font-size:30px;font-weight:600}
+.tvName{display:flex;align-items:center;gap:16px}
+.tvInfo{font-weight:500;font-size:27px;color:#d7e0e9}
+.tvName .status{font-size:25px;gap:10px}
+.tvName .status i{width:14px;height:14px}
+.tvName .status .od-icon{--od-icon-size:26px!important}
+.wall2 .wallCell{height:auto}
+.wall2 .tvScene{flex:none;aspect-ratio:720/392}
+.wall3{grid-template-columns:1.37fr 1fr}
+.wall3 .wallCell:first-child{grid-row:1/-1;align-self:center;height:auto}
+.wall3 .wallCell:first-child .tvScene{aspect-ratio:720/392;flex:none}
+.wall3 .tvRibbon{padding-inline:20px}
+.wall3 .tvInfo{font-size:24px}
+.wall1 .tvName,.wall1 .tvInfo{font-size:38px}
+.wall1 .tvName .status{font-size:32px}
+.wall1 .tvRibbon{padding:24px 36px}
+.droid,.android .sheet{font-family:var(--android);letter-spacing:0}
+.droid .pageHead{padding:8px 20px 20px}
+.droid h1{font-size:30px;font-weight:500;letter-spacing:-.025em}
+.droid .compactHead h1{font-size:20px;text-align:left}
+.droid .compactHead{gap:12px}
+.droid .circle{box-shadow:none;background:transparent}
+.droid .group{border-radius:20px;box-shadow:none}
+.droid .tabs{border-radius:0;margin:4px 0 0;padding:12px 8px 8px;border:0;box-shadow:none;background:var(--base);min-height:82px}
+.droid .tabs button{border-radius:0;font-size:12px;gap:5px}
+.droid .tabs .chosen{background:none}
+.droid .navIcon{height:32px;width:68px;border-radius:32px}
+.droid .chosen .navIcon{background:var(--tint)}
+.droid .printerLine b,.droid h2,.droid strong,.droid b{font-weight:500}
+.droid .primary{background:var(--jobInk);color:var(--base)}
+.droid .heroInfo{padding:20px}
+.droid .lightSpeed button,.droid .slot{min-height:48px}
+.droid .compactHead{min-height:66px}
+.droid .detail{padding-bottom:12px}
+.droid .temps{padding:20px 0}
+.droid .ams{padding:18px 0}
+.droid .detail .progress{padding:16px 0 20px}
+.droid .lightSpeed{padding:16px 0}
+
+
+
+.pan .frames{justify-content:start;overflow-x:auto;padding-bottom:40px}
+.curtain{position:fixed;inset:0;z-index:200;background:#e6ebef;display:grid;grid-template-rows:60px minmax(0,1fr)}
+.focusBar{display:flex;align-items:center;justify-content:space-between;padding:8px 24px;gap:16px;background:white}
+.focusBar strong{flex:1}
+.focusTarget{display:flex;overflow:auto;padding:12px}
+.focusTarget .unit{margin:auto;flex:none}
+@media(max-width:1030px){
+ .boardBar{padding:0 20px;gap:12px}
+ .platforms a{padding:0 10px}
+ .brand{font-size:19px}
+ .zoom button{padding:0 8px}
+}
+@media(max-width:850px){
+ .boardBar{grid-template-columns:1fr auto;height:auto;padding:12px 16px 8px;gap:8px}
+ .platforms{grid-column:1/-1;grid-row:2;justify-self:center;max-width:100%}
+ .platforms a{font-size:13px;min-height:32px}
+ html{scroll-padding-top:104px}
+}
+@media(max-width:480px){
+ .unit.iphone,.unit.android{width:100%;height:100svh}
+ .figTop{margin-inline:16px}
+ .sectionTitle{padding:0 16px}
+ .focusBar{padding:4px 12px;font-size:13px;gap:8px}
+ .focusTarget{padding:0}
+ .focusTarget .unit.iphone,.focusTarget .unit.android{height:calc(100svh - 60px)}
+ .miniBody{padding:12px;gap:8px}
+ .miniBody .machine{width:76px}
+ .progress{gap:8px}
+ .progressShape{width:56px}
+ .smallProgress .progressShape{width:44px}
+ .lightSpeed button{gap:5px}
+ .slot{gap:4px}
+ .reel{width:26px;height:26px}
+}
+
+
+
+.unit.iphone,.unit.android{--phone-system-fg:var(--text);--phone-screen-bg:var(--base)}
+.unit.iphone.home,.unit.android.home{--phone-screen-bg:var(--group)}
+.unit.iphone .phone-frame,.unit.android .phone-frame{zoom:1}
+.unit .phone-frame .phone-content{overflow:hidden}
+.unit .status-bar{font-family:var(--apple)}
+.unit.dark .phone-screen{color-scheme:dark}
+.iphone .app:not(.grouped) .compactHead{padding-top:1px}
+.iphone .mini:last-child:not(:first-child) .miniData{gap:7px}
+.heroInfo{padding-top:14px}
+.printers{gap:12px}
+.phone-content .detail:not(.finish) .detailRest{display:flex;flex-direction:column}
+.phone-content .detail:not(.finish){min-height:100%;display:flex;flex-direction:column}
+.phone-content .detail:not(.finish) .detailRest{flex:1;justify-content:space-between}
+.phone-content .detail.finish{min-height:100%;display:flex;flex-direction:column}
+.phone-content .finishRest{display:flex;flex:1;flex-direction:column}
+.phone-content .finishRest>.primary{margin-top:auto}
+.phone-content .finishRest .upNext{padding-bottom:16px}
+.progress .od-field:first-of-type strong{color:var(--jobInk)}
+.sheet .rowTitle{flex-shrink:0}
+
+
+/* Keep the last list item above the tab bar at the default text size. */
+.phone-content .qRow .jobLine{padding:10px 0}
+.phone-content .qRow .od-field{gap:4px}
+.phone-content .qRow .thumb{width:72px;height:72px}
+.phone-content .qRow.feature .thumb{width:88px;height:88px}
+.phone-content .qRow.feature{padding-block:4px}
+.phone-content .subhead{margin-top:20px}
+.phone-content .recordRow .thumb{height:60px;width:60px;padding:4px}
+.phone-content .recordRow{padding:8px 0}
+.phone-content .recordRow .od-field{gap:3px}
+.phone-content .stockItem{padding:8px 0}
+.phone-content .stockItem .spool{width:62px}
+.phone-content .seg button{min-height:44px}
+.phone-content .seg{gap:8px;margin-bottom:12px}
+.phone-content .records .jobLine{min-height:79px}
+.iphone .connect .seg{margin-bottom:0}
+.iphone .jobLine b{font-size:16px}
+.iphone .qRow.feature b{font-size:17px}
+.unit .dot,.unit .reel{border-color:var(--edgeColor,#68727c)}
+.unit.dark .dot,.unit.dark .reel{border-color:#9ea9b5}
+.unit .dot{outline:1px solid var(--base)}
+.dark .progressShape .unmade,.watch .unmade{opacity:.74}
+.unit .progressShape .unmade{opacity:.64}
+.unit .masterPrinter.current .status.printing{color:var(--accent)}
+.padStatus .status-icons{display:flex;gap:7px;align-items:center}
+.padStatus .status-icons svg{width:18px;height:12px;fill:currentColor}
+.padStatus .status-icons .battery{width:26px}
+.padStatus .status-icons svg:first-child{display:none}
+.droid .circle,.droid .camBtn,.droid .plain,.droid .seg button{min-width:48px;min-height:48px}
+.droid.grouped~footer,.android.home .phone-screen,.android.home .phone-content{background:var(--base)}
+.android.home .status-bar{background:var(--group)}
+.droid.grouped footer{background:var(--base)}
+.droid .tabs{margin-top:0}
+.droid .printers{padding-bottom:20px}
+.droid .primary,.droid .dangerBtn{min-height:52px}
+.droid .compactHead{padding:4px 16px 14px 8px}
+.droid .compactHead h1{font-size:21px}
+.iphone .primary,.iphone .dangerBtn{font-size:17px}
+.qRow:first-of-type .order button:first-child{visibility:visible}
+.order button[disabled]{visibility:hidden}
+.status.printing,.status.finished,.good{font-weight:600}
+.wideDetail .detailRest{row-gap:4px}
+.wideDetail .mediaBlock .scene{max-height:none}
+.macApp .wideDetail .mediaBlock .scene{max-height:none}
+.macApp .wideDetail .ams{padding:12px 0}
+.macApp .wideDetail .temps{padding:12px 0}
+.macApp .wideDetail .progress{padding:8px 0 12px}
+.macApp .wideDetail .titleLine{padding-top:12px}
+.workspace .detail{max-width:var(--wideMax,760px)}
+.padApp .workspace .detail{--wideMax:640px}
+.padApp .wideDetail .detailRest{row-gap:2px}
+.wideDetail .detailRest .alertBar{margin-bottom:8px}
+.wideDetail .detailRest .alertBar+.temps{border-top:0}
+.masterPrinter.current:hover,.tabs button.chosen:hover,.sideNav button.chosen:hover{background:var(--tint)}
+.tvScene .camera-art{background:#13181e}
+.tv .wallCell{background:#14191f}
+.tv .wallCell .tvRibbon{background:#1e252c}
+.tv .wallCell .status{color:var(--tvInk,var(--jobInk))}
+.tv .wallCell .idle{color:var(--muted)}
+.tv .wallCell .paused{color:var(--warning)}
+.tv .wall4 .tvScene,.tv .wall3 .wallCell:not(:first-child) .tvScene,.tv .wall1 .tvScene{display:grid;place-items:center}
+.tv .wall4 .tvScene .camera-art,.tv .wall3 .wallCell:not(:first-child) .tvScene .camera-art,.tv .wall1 .tvScene .camera-art{display:block;width:100%;height:100%;min-height:0}
+.unit .sheet:has(.camViewport){padding-inline:0}
+.unit .sheet:has(.camViewport)>:not(.camViewport){margin-inline:20px}
+.camViewport{display:grid;width:100%;overflow:auto;max-height:55vh;background:#11161c}
+.camViewport .camera-art{width:100%;border-radius:0}
+.camViewport.zoomed{display:block}
+.camViewport.zoomed .camera-art{width:180%;max-width:none}
+.viewTools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.viewTools .sheetOption{flex:1;font-size:15px}
+.viewTools .sheetOption+.sheetOption{border-top:0}
+.scrim.away{animation:appear var(--exit) ease-in reverse forwards;pointer-events:none}
+.scrim.away .sheet{animation:rise var(--exit) ease-in reverse forwards}
+@media(max-width:480px){
+ .platforms{width:100%;justify-content:space-between;gap:0}
+ .platforms a{font-size:12px;min-height:36px;padding-inline:6px}
+ .boardBar{padding-inline:10px}
+ .boardBar .brand{padding-left:6px}
+ .boardBar .zoom{margin-right:6px}
+ .watch .wrist{padding-inline:12px}
+}
+@media(max-width:366px){
+ .platforms{display:grid;grid-template-columns:repeat(3,1fr)}
+ .platforms a{min-height:30px}
+ .miniBody{gap:5px;padding:12px 8px}
+ .miniBody .machine{width:60px}
+ .miniData .printerLine{align-items:flex-start;flex-direction:column}
+ .smallProgress strong,.miniData .printerLine b{font-size:17px}
+ .progress{gap:6px}
+ .progress strong{font-size:21px}
+ .smallProgress strong{font-size:16px}
+ .progress small{font-size:12px}
+ .slotRow{grid-template-columns:repeat(2,1fr)}
+ .timeLabel,.lightSpeed button{font-size:13px}
+ .phone-content .jobLine{gap:8px}
+ .phone-content .jobLine small,.recordMeta{font-size:12px}
+ .phone-content .qRow .thumb{width:56px;height:56px}
+ .facts{gap:10px}
+}
+
+
+.sheet .jobLine{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.sheet .jobLine small{white-space:normal}
+.sheetOption+.sheetOption{border-radius:0;border-top:var(--line)}
+.sheet .viewTools .sheetOption{border:0}
+.watch .watchLoad{display:grid;justify-items:center;gap:5px;text-align:center}
+.watch .watchLoad .spool{width:44px}
+.watch .sheet:has(.watchLoad){justify-content:space-between}
+.watch .sheet:has(.watchLoad) .rowTitle{padding:4px 4px 0 8px}
+.watch .sheet:has(.watchLoad) .primary{min-height:44px}
+.phone-content:has(.detail) .toast{top:calc(var(--phone-safe-top) + 64px);bottom:auto}
+.phone-content:has(.printers) .toast{top:calc(var(--phone-safe-top) + 80px);bottom:auto}
+.phone-content .toast{max-width:66%;padding:10px 16px}
+.unit .detail .scene:has(.camera-art) .camBtn{--focus:white}
+.unit .detail.finish .instruction{margin-top:8px}
+.unit .detail.finish .instruction h2{line-height:1.2}
+.dark .switch.on:before{background:#13191C}
+.tv .wallCell .status.printing{font-weight:600}
+
+</style>
+</head>
+<body>
+<header class="boardBar">
+ <a href="#iphone" class="brand"><img src="icon.svg" width="36" height="36" alt="">Layerbay</a>
+ <nav class="platforms" aria-label="Platforms"></nav>
+ <div class="zoom" aria-label="Frame scale"><button data-zoom="fit" aria-pressed="true" class="active"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg>Fit</button><button data-zoom="actual" aria-pressed="false">100%</button></div>
+</header>
+<div class="board"></div>
+<div class="curtain" hidden role="dialog" aria-modal="true" aria-label="Frame">
+ <div class="focusBar"><strong class="focusLabel"></strong><button data-reset class="plain">Reset</button><button data-close class="plain">Close</button></div>
+ <div class="focusTarget"></div>
+</div>
+<template id="iphone-shell">
+  <div class="phone-frame" data-phone-shell data-platform="iphone">
+    <span class="hardware-button silent" aria-hidden="true"></span>
+    <span class="hardware-button volume-up" aria-hidden="true"></span>
+    <span class="hardware-button volume-down" aria-hidden="true"></span>
+    <span class="hardware-button power" aria-hidden="true"></span>
+
+    <section class="phone-screen" data-phone-screen>
+      <main class="phone-content" data-phone-content>
+        <!-- APP CONTENT START --><!-- APP CONTENT END -->
+      </main>
+
+      <div class="status-bar" aria-hidden="true">
+        <span>9:41</span>
+        <span class="status-icons">
+          <svg viewBox="0 0 18 12"><path d="M1 10.5h2V8H1v2.5Zm4 0h2V5.5H5v5Zm4 0h2V3H9v7.5Zm4 0h2V.5h-2v10Z"/></svg>
+          <svg viewBox="0 0 18 12"><path d="M9 11.2 7.2 9.4a2.55 2.55 0 0 1 3.6 0L9 11.2Zm4.1-4.1-1.35 1.35a3.9 3.9 0 0 0-5.5 0L4.9 7.1a5.8 5.8 0 0 1 8.2 0Zm3-3-1.35 1.35a8.15 8.15 0 0 0-11.5 0L1.9 4.1a10.05 10.05 0 0 1 14.2 0Z"/></svg>
+          <svg class="battery" viewBox="0 0 27 12"><path fill-rule="evenodd" d="M2.5 1h19A2.5 2.5 0 0 1 24 3.5v5a2.5 2.5 0 0 1-2.5 2.5h-19A2.5 2.5 0 0 1 0 8.5v-5A2.5 2.5 0 0 1 2.5 1Zm0 1A1.5 1.5 0 0 0 1 3.5v5A1.5 1.5 0 0 0 2.5 10h19A1.5 1.5 0 0 0 23 8.5v-5A1.5 1.5 0 0 0 21.5 2h-19Zm.5 1h17.5A1.5 1.5 0 0 1 22 4.5v3A1.5 1.5 0 0 1 20.5 9H3V3Zm22 1.5a1.5 1.5 0 0 1 0 3v-3Z"/></svg>
+        </span>
+      </div>
+      <div class="dynamic-island" aria-hidden="true"></div>
+      <div class="home-indicator" aria-hidden="true"></div>
+    </section>
+  </div>
+</template><template id="android-shell">
+  <div class="phone-frame" data-phone-shell data-platform="android">
+    <span class="hardware-button volume" aria-hidden="true"></span>
+    <span class="hardware-button power" aria-hidden="true"></span>
+
+    <section class="phone-screen" data-phone-screen>
+      <main class="phone-content" data-phone-content>
+        <!-- APP CONTENT START --><!-- APP CONTENT END -->
+      </main>
+
+      <div class="status-bar" aria-hidden="true">
+        <span class="status-time">9:41</span>
+        <span class="status-cutout-zone"></span>
+        <span class="status-icons">
+          <svg class="wifi" viewBox="0 0 16 12"><path d="M8 11.4 6.55 9.95a2.05 2.05 0 0 1 2.9 0L8 11.4Zm3.58-3.55-1.16 1.16a3.43 3.43 0 0 0-4.84 0L4.42 7.85a5.08 5.08 0 0 1 7.16 0Zm3-2.95-1.16 1.16a7.67 7.67 0 0 0-10.84 0L1.42 4.9a9.31 9.31 0 0 1 13.16 0Z"/></svg>
+          <svg class="cellular" viewBox="0 0 14 12"><path d="M1 11h2V8.5H1V11Zm3.35 0h2V6H4.35v5Zm3.35 0h2V3.5h-2V11Zm3.35 0h2V1h-2v10Z"/></svg>
+          <svg class="battery" viewBox="0 0 9 14"><path d="M3 0h3v1H3V0ZM2 1.5h5a1.25 1.25 0 0 1 1.25 1.25v9.75A1.5 1.5 0 0 1 6.75 14h-4.5a1.5 1.5 0 0 1-1.5-1.5V2.75A1.25 1.25 0 0 1 2 1.5Z"/></svg>
+        </span>
+      </div>
+      <div class="punch-hole" aria-hidden="true"></div>
+      <div class="gesture-indicator" aria-hidden="true"></div>
+    </section>
+  </div>
+</template>
+<script>
+"use strict";
+const T={"name":"Layerbay","color":{"light":{"base":"#FFFFFF","group":"#F2F3F5","well":"#E9ECEF","text":"#171B20","muted":"#545E68","divider":"#D9DEE2","accent":"#006C61","tint":"#D9F3EB","warning":"#8A4800","warningTint":"#FFF0D6","danger":"#B62430","dangerTint":"#FFE9E9","primary":"#192126","onPrimary":"#FFFFFF","bar":"#FFFFFFEE"},"dark":{"base":"#1B1E22","group":"#0D0F12","well":"#2A2F35","text":"#F6F8F9","muted":"#B5BEC7","divider":"#383F46","accent":"#71E2C7","tint":"#113D35","warning":"#FFD08A","warningTint":"#462E15","danger":"#FF9B9F","dangerTint":"#49262D","primary":"#EDF4F5","onPrimary":"#13191C","bar":"#24292EEF"},"filament":{"lagoon":"#22B69E","porcelain":"#FCFBF7","graphite":"#24282D","tangerine":"#FF853D","ocean":"#4281DC","lemon":"#F3CA45","cherry":"#DD5057","black":"#000000","white":"#FFFFFF"},"camera":{"base":"#1B2026","overlay":"#11161DE6","text":"#FFFFFF","signal":"#57EDB7"},"board":{"base":"#EDF0F3","text":"#1C232B","muted":"#55616C","line":"#D4D9DE"}},"contrast":{"text":4.5,"graphic":3,"adjustmentStep":0.02},"spacing":{"unit":4,"xxs":2,"xs":4,"sm":8,"md":12,"gutter":16,"lg":20,"xl":24,"xxl":32,"section":48},"radius":{"small":8,"control":12,"media":16,"group":20,"sheet":28,"pill":999},"type":{"apple":"-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif","android":"Roboto, 'Noto Sans', system-ui, sans-serif","size":{"tab":11,"small":12,"caption":13,"footnote":14,"callout":15,"body":16,"headline":17,"section":20,"title":24,"metric":28,"large":34},"weight":{"regular":400,"medium":500,"semibold":600,"bold":700},"lineHeight":{"display":1.12,"label":1.25,"prose":1.5},"digits":"tabular-nums","platform":{"macBody":14,"watchBody":15,"watchMetric":26,"tvBody":32,"tvTitle":48,"androidTitle":30}},"motion":{"durationMs":{"press":150,"change":200,"layer":260,"enter":300,"exit":180,"reduced":0},"enter":"cubic-bezier(0.16,1,0.3,1)","exit":"cubic-bezier(0.4,0,1,1)"},"target":{"apple":44,"android":48,"gap":8}};
+
+const F=T.color.filament, pct=142/310, rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join(''),round=n=>Math.round(n*10)/10
+let serial=0
+const fresh=()=>`art${++serial}`
+const rgb=h=>h.replace('#','').match(/../g).slice(0,3).map(x=>parseInt(x,16))
+function mix(a,b,k){
+ const v=rgb(b)
+ return '#'+rgb(a).map((x,i)=>Math.round(x*(1-k)+v[i]*k).toString(16).padStart(2,'0')).join('')
+}
+function lum(h){let [r,g,b]=rgb(h).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b}
+function ratio(a,b){let x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function ink(h,bgs,threshold=4.5){
+ let pole=lum(bgs[0])>.18?'#000000':'#ffffff'
+ for(let i=0;i<=50;i++){let v=mix(h,pole,i*T.contrast.adjustmentStep); if(bgs.every(bg=>ratio(v,bg)>=threshold))return v}
+ return pole
+}
+function grad(id,stops,vertical=false){
+ return `<linearGradient id="${id}" ${vertical?'x2="0" y2="1"':''}>${stops.map((s,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${s}"/>`).join('')}</linearGradient>`
+}
+const svg=(cls,box,label,inside)=>`<svg class="${cls}" viewBox="${box}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${inside}</svg>`
+function vase(c,progress=1){
+ const id=fresh(), dk=n=>mix(c,'#00252a',n),lt=n=>mix(c,'#efffff',n)
+ const at=(n,t)=>{
+  let a=2*Math.PI*n/84+t*1.36, rad=(61+28*Math.sin(t*5.32+.1)+6*t+10*t**8)*(1+.044*Math.cos(n*Math.PI*2/3))
+  return [round(100+Math.cos(a)*rad),round(198-180*t+Math.sin(a)*rad*.244)]
+ }
+ let p=(i,t)=>at(i,t).join(),ring=t=>rep(84,i=>`${i?'L':'M'}${p(i,t)}`)+'Z'
+ let ridges=''
+ for(let j=-20;j<43;j++){
+  let start=Math.max(0,(-.055-j*Math.PI/42)/1.36),end=Math.min(progress,(Math.PI+.045-j*Math.PI/42)/1.36)
+  if(end<=start) continue
+  let step=(end-start)/13,phase=(j+84)%3
+  ridges+=`<path d="${rep(14,i=>(i?'L':'M')+p(j,start+step*i))}${rep(14,i=>'L'+p(j+1,end-step*i))}Z" fill="${['#003035','#002528','#EBFFFF'][phase]}" opacity="${[.34,.07,.23][phase]}"/>`
+ }
+ const path=rep(30,i=>(i?'L':'M')+p(-1.36*42/Math.PI*progress*i/29,progress*i/29))+rep(30,i=>'L'+p(42-1.36*42/Math.PI*progress*(29-i)/29,progress*(29-i)/29))+rep(43,i=>'L'+p(42-i,0))+'Z'
+ return `<defs>${grad(id,[dk(.47),c,lt(.24),c,dk(.26),dk(.58),dk(.25)])}
+ ${grad(id+'i',[dk(.82),dk(.69),dk(.45)])}
+ <clipPath id="${id}mask"><path d="${path}"/></clipPath>
+ <pattern id="${id}lines" width="3" height="2.6" patternUnits="userSpaceOnUse"><path d="M0 1h3" stroke="#001819" stroke-opacity=".19" stroke-width=".7"/></pattern></defs>
+ <path d="${path}" fill="url(#${id})"/>
+ <g clip-path="url(#${id}mask)">${ridges}<rect width="200" height="220" fill="url(#${id}lines)"/></g>
+ <path d="${ring(progress)}" fill="url(#${id}i)" stroke="${lt(.32)}" stroke-width="3.1" stroke-linejoin="round"/>
+ <path d="${ring(progress)}" fill="none" stroke="${dk(.12)}" stroke-width=".8"/>`
+}
+function object(kind,c,level=1){
+ if(kind==='vase')return vase(c,level)
+ let id=fresh(),d=mix(c,'#07131E',.35),deep=mix(c,'#07131E',.6),l=mix(c,'#FFFFFF',.46)
+ let start=`<defs>${grad(id,[d,c,l,c,d])}</defs>`
+ if(kind==='tray'||kind==='box'){
+ let y=kind==='tray'?50:110*level
+ return start+`<g transform="translate(0 ${185-y})">
+ <path d="M5 0v${y}l86 31 104-44v-${y}Z" fill="${d}"/><path d="M5 0v${y}l86 31V32Z" fill="${c}"/>
+ <path d="M5 0 109-43 195-13 91 32Z" fill="${l}"/>
+ <path d="M19 0 110-37 181-13 91 24Z" fill="${deep}"/><path d="m19 0 91-37v24L49 11Z" fill="${d}"/>
+ <path d="m110-37 71 24L152 0 110-13Z" fill="${c}"/>
+ <path d="M53-14 124 10 M86-27 157-3 M55 12 144-25" stroke="${l}" stroke-width="6"/>
+ ${rep(Math.floor(y/5),i=>`<path d="M5 ${4+5*i}l86 31 104-44" stroke="#000" opacity=".13" fill="none"/>`)}
+ </g>`
+ }
+ if(kind==='stand')return start+`<path d="m52 37 79-16q15-1 20 18l37 119-79 25-34-99-28 77-36-9Z" fill="${d}"/><path d="m52 37 79-16q9-1 13 16L91 176q-6 15-26 16L10 165l1-22 18 6Z" fill="${c}" stroke="#76818A" stroke-width="1.6"/><path d="m11 143 72-20 20 9-74 17Z" fill="${l}"/><path d="M73 70 44 151l32 15 40-107Z" fill="${deep}"/><path d="M66 44 125 32 120 43 63 55Z" fill="${l}"/>`
+ if(kind==='gear')return start+`<g transform="translate(100 110) scale(.88 .74)">${rep(2,k=>`<g transform="translate(0 ${24-k*24})" fill="${k?c:deep}">${rep(14,i=>`<rect x="-12" y="-108" width="24" height="44" rx="4" transform="rotate(${i*360/14})"/>`)}<circle r="89"/><circle r="66" fill="${d}"/>${rep(6,i=>`<path d="M-11 0v-74h22V0Z" transform="rotate(${i*60})"/>`)}<circle r="35"/><circle r="18" fill="${deep}"/></g>`)}</g>`
+ if(kind==='lamp')return start+`<path d="M48 174q-4 31 52 31t52-31L120 96H80Z" fill="url(#${id})"/><ellipse cx="100" cy="112" rx="94" ry="24" fill="#d97e36"/><path d="M6 112C6-10 194-10 194 112Q100 150 6 112Z" fill="${l}"/>${rep(17,i=>`<path d="M100 21Q${i*11+12} 24 ${i*11+12} 112" stroke="${c}" fill="none" stroke-width="3"/>`)}`
+ return start+`<path d="M12 67v86q1 35 88 35t88-35V67Z" fill="url(#${id})"/><ellipse cx="100" cy="67" rx="88" ry="25" fill="${l}"/><ellipse cx="100" cy="67" rx="75" ry="19" fill="${deep}"/>${rep(23,i=>`<path d="M${13+i*7.9} ${69+24*Math.sqrt(1-((i-11)/11)**2)}v84" stroke="${deep}" stroke-width="3" opacity=".48"/>`)}`
+}
+function model(job,level=1,ghost=false){
+ let id=fresh(),c=job.c
+ return svg('model','-5 -5 210 230',job.name+(ghost?`, ${Math.round(level*100)} percent complete`:''),ghost?`<defs><clipPath id="${id}"><rect x="-5" y="${198-level*180}" width="210" height="224"/></clipPath></defs>
+ <g class="unmade" opacity=".6">${object(job.kind,'#A2AFBC')}</g>
+ <g clip-path="url(#${id})">${object(job.kind,c)}</g>
+ <path d="M4 ${198-level*180}H196" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`:object(job.kind,c,level))
+}
+function cam(job,level=1,light=true){
+ const id=fresh(),done=level===1||!job, x=done?563:398,y=done?40:job.kind==="pot"?166:job.kind==="box"?177:184
+ const bolt=(x,y,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#171b21" stroke="#68727A" stroke-width="2"/><path d="M${x-3} ${y}h6" stroke="#A7AEAE" stroke-width="1.5"/>`
+ return svg('camera-art','0 0 720 392',job?`${job.name} on the build plate at ${Math.round(level*100)} percent`:'Empty build plate',`
+ <defs>
+ ${grad(id+'wall',['#15191F','#3E464D','#292F35','#11161C'])}
+ ${grad(id+'rail',['#22272B','#BCC5C9','#666F79','#21282F','#0D1015'],true)}
+ ${grad(id+'plate',['#786850','#A79572','#CEBA93','#A89470'],true)}
+ ${grad(id+'head',['#7A838B','#E2E6E7','#BAC2C7','#929EA5'])}
+ <pattern id="${id}grain" width="11" height="13" patternUnits="userSpaceOnUse"><path d="M0 2h1m4 3h1m3 4h1m-6 2h1" stroke="white" opacity=".38" stroke-width="1.5"/><path d="M2 7h2m4-4h2m-4 9h1" stroke="#271902" opacity=".32" stroke-width="1.5"/></pattern>
+ <radialGradient id="${id}shadow"><stop stop-color="#161319" stop-opacity=".9"/><stop offset="1" stop-color="#1C1816" stop-opacity="0"/></radialGradient>
+ <path id="${id}bed" d="M150 192 570 192Q584 192 591 202L708 351Q718 366 699 366H21Q2 366 12 351L129 202Q136 192 150 192Z"/>
+ </defs>
+ <rect width="720" height="392" fill="url(#${id}wall)"/>
+ <path d="M0 0h130v191L0 325ZM720 0H590v191l130 134Z" fill="#171C21"/>
+ <path d="M150 7h420v170H150Z" fill="#252C32" stroke="#10161B" stroke-width="6"/>
+ ${rep(2,i=>`<g transform="translate(${i?720:0} 0) scale(${i?-1:1} 1)"><path d="M0 0h47v280L0 329Z" fill="#3C434A"/><path d="M13 0h14v295H13Z" fill="#151C22"/><rect x="71" y="0" width="24" height="275" fill="url(#${id}head)"/><rect x="107" y="0" width="13" height="222" fill="#80858A"/>${rep(31,j=>`<path d="M107 ${j*7}l13 3" stroke="#283034" stroke-width="3"/>`)}<path d="M43 162h63v35H43Z" fill="#171B20"/>${bolt(55,180)}${bolt(89,180)}<path d="M5 100h17v112H5Z" fill="#D8E7E8" opacity=".85"/></g>`)}
+ <g transform="translate(518 123)"><circle r="53" fill="#101519" stroke="#485156" stroke-width="4"/>${rep(11,i=>`<path d="M0 0Q-25-18-10-48L5-47Q-9-19 0 0" transform="rotate(${i*32.73})" fill="#353E45"/>`)}<circle r="15" fill="#161D21" stroke="#484F55"/></g>
+ <path d="M161 146H390v24H161Z" fill="#0E1316"/>${rep(23,i=>`<path d="M${167+i*10} 149v18" stroke="#3A4146" stroke-width="3"/>`)}
+ <path d="M0 292 143 176H577L720 292V392H0Z" fill="#101419"/>
+ <path d="M0 348H720V377H0Z" fill="#4F585D"/>
+ <use href="#${id}bed" fill="url(#${id}plate)" stroke="#DBBE8A" stroke-width="3"/>
+ <use href="#${id}bed" fill="url(#${id}grain)"/>
+ <path d="M45 336 148 206H572L675 336Z" fill="none" stroke="#F1DCB6" stroke-width="2" opacity=".65"/>
+ <path d="M81 319h32l14-17H96Z M128 319h10l14-17h-10ZM545 213h15l6 9h-15Z" fill="#423B32"/>
+ ${job&&level>0?`<ellipse cx="367" cy="312" rx="186" ry="49" fill="url(#${id}shadow)"/><g transform="${job.kind==="pot"?"translate(216 110) scale(1.44 1.16)":job.kind==="box"?"translate(208 2) scale(1.52)":done?"translate(211 21) scale(1.49)":"translate(200 2) scale(1.59)"}">${object(job.kind,job.c,level)}</g>`:""}
+ <g transform="translate(0 ${y-184})" opacity="${done?0:1}">
+ <path d="M0 0H720V46H0Z" fill="#171A20"/><rect y="39" width="720" height="20" fill="url(#${id}rail)"/>
+ <rect y="3" width="720" height="20" fill="url(#${id}rail)"/>
+ <g transform="translate(${x} 0)">
+ <path d="M-77-10H70V103L43 132H-56L-80 100Z" fill="#0C1016" stroke="#40464E" stroke-width="4"/>
+ <path d="M-21 127h42v29L7 170H-7l-14-14Z" fill="#343A41" stroke="#5A6065" stroke-width="1.5"/><path d="M-9 162H9L3 181H-3Z" fill="#DFA952"/>
+ <rect x="-63" y="-24" width="124" height="152" rx="15" fill="url(#${id}head)" stroke="#E4E6E8" stroke-width="2"/>
+ <path d="M-60 86h118v28q0 12-12 12h-94q-12 0-12-12Z" fill="#5D646A"/>
+ <circle cy="41" r="44" fill="#141A1E" stroke="#687177" stroke-width="5"/>
+ ${rep(11,i=>`<path d="M0 4Q-23-12-15-37L-2-40Q-8-15 0 4Z" fill="#465057" transform="translate(0 41) rotate(${i*360/11})"/>`)}
+ <circle cy="41" r="14" fill="#232A30" stroke="#58636A" stroke-width="2"/>
+ ${bolt(-50,3,4)}${bolt(48,3,4)}
+ ${rep(12,i=>`<rect x="${-46+i*8}" y="95" width="4" height="20" rx="2" fill="#20262B"/>`)}
+ </g></g>
+ ${light?'':'<rect width="720" height="392" fill="#060B12" opacity=".54"/>'}`)
+}
+function machine(open,paused=false){
+ let id=fresh()
+ const plate=`<path d="M23 91 40 71H98L114 91 96 104H40Z" fill="#3B4349"/><path d="M23 88 40 69H99L114 88Z" fill="#C9AD7E" stroke="#86724F"/>`
+ return svg('machine','0 0 136 128',open?'Open printer with an empty plate':'Enclosed printer with a paused print',`
+ <defs>${grad(id,['#7C8890','#E7EAED','#BEC6CC','#818B93'])}</defs>
+ <ellipse cx="69" cy="114" rx="60" ry="8" fill="#5E7180" opacity=".16"/>
+ ${open?`<path d="M18 90h102l-9 23H27Z" fill="#3D464C"/><rect x="21" y="95" width="95" height="16" rx="5" fill="#C8D0D6"/>
+ <path d="M25 85V17h81v68" fill="none" stroke="#525D63" stroke-width="13" stroke-linejoin="round"/>
+ <path d="M26 83V16h80v67" fill="none" stroke="#D5DCE0" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M21 25v57M101 25v57" stroke="#465058" stroke-width="3"/>
+ <path d="M23 53H111" stroke="#3C474F" stroke-width="8"/><path d="M23 50H111" stroke="#99A3AA" stroke-width="4"/>
+ ${plate}<path d="M66 43Q55-16 101 10" fill="none" stroke="#65717A" stroke-width="2"/>
+ <rect x="55" y="37" width="26" height="29" rx="5" fill="url(#${id})"/><circle cx="68" cy="51" r="9" fill="#303C43"/><circle cx="68" cy="51" r="5" fill="#68757F"/><rect x="102" y="84" width="27" height="20" rx="4" fill="#C5CFD5"/><rect x="105" y="87" width="21" height="13" rx="2" fill="#303C43"/>`:
+ `<path d="M10 17 36 5H123L101 17Z" fill="#69737D"/><path d="M101 17 123 5v98l-22 13Z" fill="#323A40"/>
+ <rect x="10" y="16" width="93" height="101" rx="4" fill="url(#${id})"/>
+ <rect x="16" y="29" width="81" height="81" rx="2" fill="#222B32"/><path d="M21 103V36H92v67Z" fill="#3E4B53"/><path d="M22 47h69M22 51h69" stroke="#0E171B" stroke-width="3"/>
+ <rect x="52" y="38" width="19" height="24" rx="3" fill="#A4AEB6"/><circle cx="61" cy="49" r="6" fill="#253039"/>
+ <g transform="translate(3 16) scale(.78)">${plate}</g>
+ ${paused?`<g transform="translate(36 44) scale(.215)">${object('box',F.tangerine,.62)}</g>`:''}
+ <path d="M18 30h77L18 104Z" fill="#fff" opacity=".08"/><rect x="72" y="13" width="26" height="14" rx="2" fill="#151F26"/><path d="M76 17h13m-13 4h8" stroke="#C3D1D2" stroke-width="2"/>`}`)
+}
+function spool(c){
+ let id=fresh()
+ return svg('spool','0 0 100 92','Filament spool',`<defs>${grad(id,[mix(c,'#000000',.36),c,mix(c,'#ffffff',.4),c,mix(c,'#000000',.35)],true)}</defs>
+ <ellipse cx="62" cy="46" rx="33" ry="42" fill="#39434B"/><ellipse cx="60" cy="46" rx="32" ry="41" fill="#161D22"/>
+ <path d="m34 11 29-1c34 0 34 71 0 71l-29-1Z" fill="url(#${id})"/>
+ ${rep(10,i=>`<path d="M${34+i*3} 11c30 0 30 69 0 69" fill="none" stroke="#000" opacity=".22"/>`)}
+ <ellipse cx="39" cy="46" rx="34" ry="42" fill="#151A1F"/><ellipse cx="36" cy="46" rx="32" ry="42" fill="#444D55"/>
+ <ellipse cx="36" cy="46" rx="27" ry="36" fill="${c}"/><ellipse cx="36" cy="46" rx="20" ry="27" fill="none" stroke="#111" stroke-width="7" opacity=".15"/>
+ <ellipse cx="36" cy="46" rx="13" ry="17" fill="#171C20" stroke="#545C61" stroke-width="6"/>
+ <path d="M16 26q14-16 28-9" stroke="#fff" stroke-width="2" opacity=".55" fill="none"/>`)
+}
+
+
+
+const paths={
+ printers:'M4 8h16a2 2 0 0 1 2 2v8H18 M6 18H2v-8a2 2 0 0 1 2-2M6 8V3h12v5M6 14h12v7H6ZM18 11h1',
+ queue:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
+ archive:'M3 4h18v4H3ZM5 8v12h14V8M10 12h4',
+ filament:'M12 22a10 10 0 1 1 10-10c0 5-3 8-7 8H10a8 8 0 1 1 9-8c0 3-2 5-5 5h-3a5 5 0 1 1 5-5c0 1.5-1.5 2-3 2h-1a2 2 0 1 1 0-4M13 22h9',
+ chevron:'m9 5 7 7-7 7',back:'m15 4-8 8 8 8',up:'m5 15 7-7 7 7',down:'m5 9 7 7 7-7',close:'M6 6l12 12M18 6 6 18',
+ more:'M5 12h.1M12 12h.1M19 12h.1',expand:'M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5',
+ focus:'M8 4H4v4M16 4h4v4M4 16v4h4M20 16v4h-4M9 15l6-6',
+ warning:'M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3ZM12 9v5m0 3h.01',
+ check:'m5 12 4 4L19 6',done:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM7.5 12l3 3 6-6',
+ camera:'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
+ model:'m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5',
+ light:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4',
+ speed:'M3 18a10 10 0 1 1 18 0H3ZM12 15l5-6M6 12h.1M9 8l.1.1M13 7h.1',
+ pause:'M7 5h3v14H7ZM14 5h3v14h-3Z',stop:'M6 5h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z',play:'M7 4l12 8-12 8Z',
+ clock:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM12 6v6l4 2',
+ nozzle:'M7 2h10v5h3v6l-6 5h-4l-6-5V7h3ZM7 7h10M4 13h16M12 18v4',
+ bed:'M2 17h20M5 20h14M6 13C2 9 9 8 5 4M12 13c-4-4 3-5-1-9m7 9c-4-4 3-5-1-9',
+ chamber:'M12 21H4V3h16v8M8 7h5M16 12a1.6 1.6 0 1 1 3.2 0v4a3 3 0 1 1-3.2 0Z',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15.5 15.5 21 21',plus:'M12 4v16M4 12h16',
+ layers:'m12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5',
+ side:'M3 4h18v16H3ZM9 4v16M5.5 8h1M5.5 11h1',
+ server:'M3 4h18v6H3ZM3 14h18v6H3ZM6 7h.1M6 17h.1M16 7h2M16 17h2',
+ arrow:'M3 12h17m-7-7 7 7-7 7',repeat:'M4 13a8 8 0 1 0 2-6L3 10m0-6v6h6',
+ sort:'M4 6h16M7 12h10m-7 6h4',minus:'M4 12h16',gear:'M12 3v3m0 12v3M3 12h3m12 0h3M6 6l2 2m8 8 2 2M6 18l2-2m8-8 2-2M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
+ tv:'M2 4h20v14H2ZM8 21h8',eye:'M2 12Q12-4 22 12 12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z'
+}
+function I(k,size=20){
+ let fill=['pause','stop','play'].includes(k)
+ return `<svg aria-hidden="true" class="od-icon" style="--od-icon-size:${size}px" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="${k==='more'?3.6:fill?1:1.8}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
+}
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const B=(action,inner,cls='',name='',more='')=>`<button type="button" class="${cls}" data-act="${action}" ${name?`aria-label="${esc(name)}"`:''} ${more}>${inner}</button>`
+const glyph=(act,k,label,cls='circle',size=21)=>B(act,I(k,size),cls,label)
+const stack=(a,b,cls='')=>`<span class="od-field ${cls}"><strong>${a}</strong><small>${b}</small></span>`
+const J=(kind,name,c,time,g,mat='PLA')=>({kind,name,c,time,g,mat})
+const mainJob=J('vase','Spiral vase',F.lagoon,'2h 36m',86), runout=J('box','Parts bin',F.tangerine,'1h 12m',54,'PETG')
+const next=J('stand','Phone stand',F.porcelain,'48m',32)
+const queueSeed=[{...next,target:0},{...J('tray','Desk organizer',F.ocean,'2h 10m',118),target:1},{...J('gear','Drive gear',F.lemon,'36m',18,'PETG'),target:2,wait:true},{...J('pot','Ribbed planter',F.graphite,'1h 55m',95),target:0},{...J('lamp','Mushroom lamp',F.cherry,'3h 20m',152),target:1,extra:F.porcelain}]
+const archiveSeed=[{...J('pot','Ribbed planter',F.ocean,'1h 55m',95),date:'Today, 8:12 AM',target:0},{...next,date:'Yesterday, 6:10 PM',target:1},{...J('gear','Drive gear',F.tangerine,'12m',6,'PETG'),failed:true,date:'Yesterday, 5:20 PM',target:2},{...mainJob,date:'Dec 21, 3:45 PM',target:0},{...J('tray','Desk organizer',F.graphite,'2h 10m',118),date:'Dec 20, 10:14 AM',target:0},{...J('lamp','Mushroom lamp',F.cherry,'3h 20m',152),date:'Dec 18, 2:25 PM',target:1}]
+const spools=[['Lagoon',F.lagoon,720,'PLA'],['Porcelain',F.porcelain,540,'PLA'],['Graphite',F.graphite,360,'PLA'],['Tangerine',F.tangerine,80,'PETG'],['Ocean',F.ocean,620,'PLA'],['Cherry',F.cherry,410,'PLA'],['Lemon',F.lemon,250,'PETG']]
+const machines=[['Workshop','X1 Carbon'],['Studio','A1'],['Office','P1S'],['Garage','P1S']]
+const sections=['Printers','Queue','Archive','Filament']
+function state(view,platform,dark=false){
+ const finish=view==='finished', watch=view.startsWith('watch')
+ return {platform,dark,view:finish?'detail':view,printer:view==='watchAlert'?2:0,
+   printers:[{status:finish?'Finished':'Printing',job:{...mainJob},level:finish?1:pct},{status:'Idle',job:null,level:0},{status:'Paused',job:{...runout},level:.62,runout:true},{status:'Printing',job:archiveSeed[0],level:.75}].map(p=>({...p,light:true,speed:100})),
+   queue:structuredClone(queueSeed),archive:structuredClone(archiveSeed),spools:structuredClone(spools),slots:[0,1,2,3],idx:0,mode:'camera',query:'',filter:'All',sheet:'',history:[],auth:'API key',addr:view==='error'?'https://bambuddy.local':'',error:view==='error',opened:watch,wall:4,selected:0,focusCam:false,sortLow:false,notice:''}
+}
+const selected=s=>s.printers[s.printer]
+const tabName=s=>s.view==='record'?'archive':['detail','printers'].includes(s.view)?'printers':s.view
+function nav(s,side=false){
+ return `<nav class="${side?'sideNav':'tabs'}" aria-label="Main navigation">${sections.map(t=>{let n=t.toLowerCase(),on=tabName(s)===n;return B('go:'+n,`<span class="navIcon">${I(n,side?21:24)}</span><span>${t}</span>`,on?'chosen':'',t,on?'aria-current="page"':'')}).join('')}</nav>`
+}
+function status(p){
+ const k=p.runout?'warning':p.status==='Finished'?'done':p.status==='Paused'?'pause':''
+ return `<span class="status ${p.runout?'warn':p.status.toLowerCase()}">${k?I(k,15):'<i></i>'}${p.status}</span>`
+}
+function camera(s,p,i,hero=false){
+ const modelMode=!hero&&s.mode==='model'&&p.job
+ return `<div class="scene ${modelMode?'previewModel':''}">
+ ${modelMode?model(p.job,p.level,true):cam(p.job,p.level,p.light)}
+ <div class="scene-left">${modelMode?`<span class="live">${I('model',14)} Model</span>`:`<span class="live"><i></i>Live</span>`}</div>
+ <div class="scene-right">${glyph('full:'+i,'expand','Expand camera','camBtn',18)}</div>
+ ${!hero&&p.job?`<div class="scene-switch">${glyph('toggleModel',modelMode?'camera':'model',modelMode?'Show camera':'Show model','camBtn',19)}</div>`:''}
+ </div>`
+}
+function head(s,title,tools='',back=false){
+ return `<header class="${back?'compactHead':'pageHead'}">${back?glyph('back','back','Back',s.platform==='android'?'plain':'circle',22):''}<h1>${title}</h1>${tools|| (back?'<span class="od-spacer circle"></span>':'')}</header>`
+}
+function jobTime(p){return p.level>0&&p.job.name===mainJob.name?['1h 24m','11:05 AM']:p.level>0&&p.job.name===runout.name?['28m','10:09 AM']:p.level>0&&p.job.kind==="pot"?['29m','10:10 AM']:[p.job.time,'']}
+function progress(s,p,compact=false){
+ let [left,when]=jobTime(p),pc=Math.round(p.level*100)
+ let layer=p.level>0&&p.job.name===mainJob.name?'Layer 142 of 310':p.level>0&&p.job.name===runout.name?'Layer 93 of 150':p.level?`${pc}% complete`:'Starting'
+ return `<div class="progress ${compact?'smallProgress':''}"><div class="progressShape">${model(p.job,p.level,true)}</div>${stack(`${pc}%`,compact?p.job.name:layer,'od-fill')}${stack(`${left}${compact?' left':''}`,p.status==='Paused'?'Time left':when?'Ends at '+when:'Estimated time','alignEnd')}</div>`
+}
+function printers(s){
+ const [p]=s.printers
+ return `<div class="printers od-stack">
+ <section class="hero group">${camera(s,p,0,true)}
+ ${B('pick:0',`<span class="printerLine"><b>Workshop</b>${status(p)}${I('chevron',16)}</span>
+ ${p.job&&p.status!=='Finished'?progress(s,p,true):`<span class="secondary">${p.job?'Clear the build plate':'Ready to print'}</span>`}`,'heroInfo','Open Workshop')}</section>
+ ${[1,2].map(i=>{let a=s.printers[i];return `<section class="mini group">${B('pick:'+i,`${machine(i===1,a.runout)}<span class="od-stack od-fill miniData"><span class="printerLine"><b>${machines[i][0]}</b>${status(a)}</span><span class="${a.runout?'attentionText':'secondary'}">${a.runout?'Filament ran out':a.job?a.job.name:machines[i][1]+' · Empty plate'}</span>${a.runout?`<span class="remedy">Load filament ${I('chevron',14)}</span>`:''}</span>${I('chevron',16)}`,'miniBody','Open '+machines[i][0]+(a.runout?' to load filament':''))}</section>`}).join('')}</div>`
+}
+function temps(p){
+ let hot=p.status==='Printing'||p.status==='Paused',petg=p.job?.mat==='PETG'
+ const values=hot?[[petg?245:219,petg?245:220],[petg?70:55,petg?70:55],[32,35]]:[[p.job?46:22,0],[p.job?32:22,0],[24,0]]
+ return `<div class="temps" aria-label="Current and target temperatures in degrees Celsius">${['Nozzle','Bed','Chamber'].map((label,i)=>`<div class="od-field"><span class="tempLabel">${I(label.toLowerCase(),17)}${label}</span><span class="temperature" aria-label="${values[i][0]} degrees, target ${values[i][1]} degrees">${values[i][0]}° <small>/ ${values[i][1]}°</small></span></div>`).join('')}</div>`
+}
+function dot(c){return `<span class="dot" style="--color:${c}"></span>`}
+function ams(s){
+ return `<div class="ams"><div class="rowTitle"><h3>AMS</h3><span class="secondary">Filament left</span></div>
+ <div class="slotRow">${s.slots.map((j,i)=>{let [name,c,g,mat]=s.spools[j];return B('slot:'+i,`<span class="reel" style="--color:${c}"><span></span></span>${stack('A'+(i+1),Math.floor(g/10)+'%')}`,`slot ${selected(s).job?.c===c?'inUse':''}`,`Slot A${i+1}, ${name} ${mat}, ${Math.floor(g/10)} percent left`) }).join('')}</div></div>`
+}
+function lightSpeed(p){
+ return `<div class="lightSpeed">${B('light',`${I('light',21)}Light <span class="switch ${p.light?'on':''}"></span>`,'lightBtn','Chamber light',`aria-pressed="${p.light}"`)}${B('speed',`${I('speed',21)}Speed <b>${p.speed}%</b>${I('chevron',14)}`,'speedBtn','Print speed, '+p.speed+' percent')}</div>`
+}
+function actions(p){
+ return `<div class="actions">${B(p.runout?'load':p.status==='Paused'?'resume':'pause',`${I(p.runout?'filament':p.status==='Paused'?'play':'pause',19)}${p.runout?'Load filament':p.status==='Paused'?'Resume':'Pause'}`,'primary')}${B('stop',`${I('stop',18)}Stop`,'dangerBtn')}</div>`
+}
+function jobLine(j,sub){
+ return `<span class="thumb">${model(j)}</span>${stack(j.name,sub,'od-fill')}`
+}
+function detail(s,wide=false){
+ let p=selected(s),job=p.job,done=p.status==='Finished',up=s.queue.find(j=>j.target===s.printer)
+ let main=camera(s,p,s.printer)+`<div class="titleLine"><h2>${job?job.name:'Empty plate'}</h2>${status(p)}</div>`
+ if(!job||done){
+ return `<div class="detail finish ${wide?'wideDetail':''}"><div class="mediaBlock">${main}
+ ${done?`<div class="facts"><span>${I('clock',18)}${job.time}</span><span>${I('filament',18)}${job.g} g ${job.mat}</span>${job.name===mainJob.name?'<span>310 layers</span>':''}</div>`:''}</div>
+ <div class="finishRest"><div class="instruction"><h2>${done?'Clear the build plate':'Ready to print'}</h2><p>${done?'Remove the print. Check that the plate is clean and in position.':up?'The next job can start when you are ready.':'Select a job from the archive.'}</p></div>
+ ${up?`<div class="upNext"><div class="rowTitle"><h3>Next up</h3><span class="status ${up.wait?'warn':'printing'}">${up.wait?'Needs filament':'Ready'}</span></div>
+ ${B('job:'+s.queue.indexOf(up),jobLine(up,`${dot(up.c)}${colorName(up.c)} ${up.mat} · ${up.time}`)+I('chevron',16),'jobLine')}</div>`:''}
+ ${B(done?'clear':up?'job:'+s.queue.indexOf(up):'go:archive',done?I('check')+'Plate cleared':up?'Review next job':'Open archive','primary full')}</div></div>`
+ }
+ return `<div class="detail ${wide?'wideDetail':''}"><div class="mediaBlock">${main}${progress(s,p)}</div>
+ <div class="detailRest">${p.runout?`<div class="alertBar">${I('warning')}${stack('Filament ran out','Load Tangerine PETG to continue.')}</div>`:''}
+ ${temps(p)}${s.printer===1?`<div class="jobLine">${spool(job.c)}${stack(colorName(job.c),job.mat)}</div>`:ams(s)}${lightSpeed(p)}${actions(p)}</div></div>`
+}
+function colorName(c){return spools.find(v=>v[1]===c)?.[0]||'Filament'}
+function queued(s){
+ let jobs=s.queue
+ if(!jobs.length)return `<div class="blank"><h2>The queue is empty</h2>${B('go:archive','Select a past print','textBtn')}</div>`
+ return `<div class="listPad"><div class="rowTitle"><h3>Next up</h3><small>${jobs.length} ${jobs.length===1?'job':'jobs'}</small></div>
+ ${jobs.map((j,i)=>`${i===1?'<h3 class="subhead">In order</h3>':''}<div class="qRow ${i===0?'feature':''}">
+ ${B('job:'+i,`<span class="thumb">${model(j)}</span><span class="od-field od-fill"><b>${j.name}</b><small>${machines[j.target][0]} · ${j.time}</small><small class="colorLine">${dot(j.c)}${j.extra?dot(j.extra):''}${colorName(j.c)} ${j.mat}</small>${j.wait?`<span class="warn inline">${I('warning',15)}Needs filament</span>`:''}</span>${s.edit?'':I('chevron',16)}`,'jobLine')}
+ ${s.edit?`<div class="order">${B('up:'+i,I('up',17),'plain','Move up',i===0?'disabled':'')}${B('down:'+i,I('down',17),'plain','Move down',i===jobs.length-1?'disabled':'')}</div>`:''}</div>`).join('')}</div>`
+}
+function archived(s){
+ const matches=s.archive.map((j,i)=>[j,i]).filter(([j])=>[j.name,j.mat,machines[j.target][0],colorName(j.c)].join(' ').toLowerCase().includes(s.query.toLowerCase().trim())&&(s.filter==='All'||(j.failed?'Failed':'Done')===s.filter))
+ return matches.length?matches.map(([j,i])=>B('record:'+i,`<span class="thumb">${model(j)}</span><span class="od-field od-fill"><b>${j.name}</b><small>${j.date}</small><span class="recordMeta"><span class="${j.failed?'bad':'good'}">${j.failed?'Failed':'Done'}</span> · ${j.time} · ${j.g} g</span></span>${I('chevron',16)}`,'jobLine recordRow')).join(''):'<div class="blank"><h3>No matching prints</h3><p>Try another name or filter.</p></div>'
+}
+function segments(opts,sel,key){return `<div class="seg">${opts.map(o=>B(key+':'+o,o,o===sel?'active':'','',`aria-pressed="${o===sel}"`)).join('')}</div>`}
+function archive(s){
+ return `<div class="listPad"><label class="search">${I('search')}<input aria-label="Search prints" type="search" placeholder="Search prints" value="${esc(s.query)}"></label>${segments(['All','Done','Failed'],s.filter,'filter')}<div class="records">${archived(s)}</div></div>`
+}
+function record(s){
+ let j=s.archive[s.idx]
+ return `<div class="listPad recordView"><div class="preview">${model(j)}</div><div class="titleLine"><h2>${j.name}</h2><span class="${j.failed?'bad':'good'} inline">${I(j.failed?'warning':'done',19)}${j.failed?'Failed':'Done'}</span></div>
+ ${[['Date',j.date],['Printer',machines[j.target][0]],['Print time',j.time],['Filament',`${dot(j.c)}${colorName(j.c)} ${j.mat}`],['Weight',j.g+' g']].map(([a,b])=>`<div class="pair"><span>${a}</span><b>${b}</b></div>`).join('')}
+ ${B('again',I('repeat')+'Print again','primary full')}</div>`
+}
+function stock(s){
+ let rows=s.spools.map((v,i)=>[v,i]);if(s.sortLow)rows.sort((a,b)=>a[0][2]-b[0][2])
+ return `<div class="listPad">${segments(['All spools','Lowest first'],s.sortLow?'Lowest first':'All spools','sort')}
+ ${rows.map(([[name,c,g,mat],i])=>B('spool:'+i,`${spool(c)}<span class="od-field od-fill"><b>${name}</b><small>${mat} ${s.slots.includes(i)?' · AMS A'+(s.slots.indexOf(i)+1):' · Shelf'}</small></span><span class="od-field alignEnd"><b>${g} g</b>${g<100?'<small class="warn">Low stock</small>':''}</span>${I('chevron',16)}`,'jobLine stockItem')).join('')}</div>`
+}
+function connect(s){
+ return `<div class="connect"><img width="72" height="72" src="icon.svg" alt="Layerbay"><h1>Connect to Bambuddy</h1><p>Use your home server to manage your printers.</p>
+ <label>Server address<input type="url" placeholder="https://bambuddy.local" autocomplete="off" data-val="addr" value="${esc(s.addr)}"></label>
+ ${s.error?`<div class="alertBar" role="alert">${I('warning',21)}${stack('Cannot reach the server','Check the address. Connect to the same network as your server and try again.')}</div>`:''}
+ ${segments(['API key','Sign in'],s.auth,'auth')}
+ ${s.auth==='Sign in'?'<label>Username<input type="text" data-val="user" autocomplete="off" placeholder="Enter your username"></label>':''}
+ <label>${s.auth==='API key'?'API key':'Password'}<input type="password" data-val="key" autocomplete="off" placeholder="${s.auth==='API key'?'Enter an API key':'Enter your password'}"></label>
+ <div class="formMessage" role="alert"></div>
+ ${B('connect',s.error?'Try again':'Connect','primary full')}${B('demo','Try the demo '+I('arrow',18),'textBtn full')}
+ <small>Demo only. Use sample credentials.</small></div>`
+}
+function mobile(s){
+ const v=s.view,p=selected(s),home=v==='printers',isConnect=['connect','error'].includes(v)
+ let content=isConnect?connect(s):({printers,detail,queue:queued,archive,record,filament:stock}[v]||printers)(s)
+ let title=v==='detail'?stack(machines[s.printer][0],machines[s.printer][1]):v==='record'?'Print details':sections.find(k=>k.toLowerCase()===v)
+ let tools=['printers','detail'].includes(v)?glyph('more','more','More options','circle',22):v==='queue'?B('edit',s.edit?'Done':'Edit','textBtn'):''
+ return `<div class="app od-screen ${home?'grouped':''} ${s.platform==='android'?'droid':''}">${isConnect?'<div></div>':head(s,title,tools,['record','detail'].includes(v))}<div class="od-scroll">${content}</div><footer>${isConnect||['record','detail'].includes(v)?'':nav(s)}</footer></div>`
+}
+
+
+
+function panel(s){
+ let p=selected(s), [key,x]=s.sheet.split(':'), n=+x, title='',body='',j=s.queue[n]
+ const opt=(a,label,icon='',on=false)=>B(a,(icon?I(icon):'')+`<span class="od-fill">${label}</span>`+(on?I('check'):''),'sheetOption')
+ const prompt=(action,text,danger=false)=>B(action,text,(danger?'dangerBtn':'primary')+' full')
+ const item=j=>`<div class="jobLine">${jobLine(j,`${j.time} · ${j.g} g · ${colorName(j.c)} ${j.mat}`)}</div>`
+ const choosePrinter=(id)=>`<label>Target printer<select data-val="target">${machines.slice(0,3).map(([name,m],i)=>`<option value="${i}" ${id===i?'selected':''}>${name} · ${m}</option>`).join('')}</select></label>`
+ switch(key){
+ case 'more':title='Layerbay';body=opt('go:connect','Server connection','server')+opt('theme',s.dark?'Use light mode':'Use dark mode','light')+opt('reset','Reset this demo','repeat');break
+ case 'full':{let a=s.printers[n];title=machines[n][0];body='<div class="camViewport">'+cam(a.job,a.level,a.light)+'</div>'+`<div class="rowTitle"><h3>${a.job?.name||'Empty plate'}</h3>${status(a)}</div>`+'<div class="viewTools">'+opt('camLight:'+n,a.light?'Light off':'Light on','light')+opt('zoomCam','Zoom in','expand')+'</div>';break}
+ case 'speed':title='Print speed';body=[['Silent',50],['Standard',100],['Sport',124],['Ludicrous',166]].map(([k,v])=>opt('setSpeed:'+v,`${k} · ${v}%`,'speed',p.speed===v)).join('');break
+ case 'stop':title='Stop the print?';body=`<p>The printer stops now. You cannot resume this print.</p>`+prompt('stopYes','Stop print',true)+B('dismiss','Keep print','secondaryBtn');break
+ case 'load':title='Load filament';body=s.platform==='watch'?`<div class="watchLoad">${spool(F.tangerine)}<b>Tangerine PETG</b><small>80 g left · 21 g required</small></div>`+prompt('loaded','Resume print'):`<div class="jobLine">${spool(F.tangerine)}${stack('Tangerine PETG','80 g left · 21 g required')}</div><p>Load the spool into the feeder. Check that the filament reaches the nozzle.</p>`+prompt('loaded','Resume with this spool');break
+ case 'slot':case 'spool':{
+ let idx=key==='slot'?s.slots[n]:n,[name,c,g,mat]=s.spools[idx];title=key==='slot'?'AMS slot A'+(n+1):name
+ body=`<div class="jobLine">${spool(c)}${stack(name+' '+mat,g+' g left')}</div>`
+ if(key==='slot'){body+='<h3>Select a replacement</h3>'+s.spools.map(([label,color,left,type],i)=>s.slots.includes(i)?'':opt(`swap:${n},${i}`,`<span class="colorLine">${dot(color)}${label} ${type} · ${left} g</span>`)).join('')}
+ else body+=`<label>Remaining weight in grams<input type="number" min="0" max="1000" value="${g}" data-val="weight"></label><div class="formMessage" role="alert"></div>`+prompt('weight:'+idx,'Save weight')+ (s.slots.includes(idx)?opt('slot:'+s.slots.indexOf(idx),'Replace spool','filament'):`<label>AMS slot<select data-val="slot">${s.slots.map((si,i)=>`<option value="${i}">A${i+1} · ${s.spools[si][0]}</option>`).join('')}</select></label>`+opt('install:'+idx,'Load into the AMS','filament'))
+ break}
+ case 'job':{let a=s.printers[j.target],ready=a.status==='Idle';title=j.name;body=item(j)+choosePrinter(j.target)+B('assign:'+n,'Save printer','secondaryBtn full')
+ if(j.wait)body+=`<p>Load ${colorName(j.c)} ${j.mat} before you start this print.</p>`+B('ready:'+n,'Confirm filament is loaded','secondaryBtn')
+ else body+=`<p>${machines[j.target][0]} ${ready?'is ready. Check that the plate is clear.':a.status==='Finished'?'needs a clear plate.':'is busy. You can change the target printer.'}</p>`+(ready?prompt('start:'+n,'Start print'):opt('pick:'+j.target,'Open '+machines[j.target][0],'printers'))
+ break}
+ case 'again':title='Print again';body=item(s.archive[s.idx])+choosePrinter(s.archive[s.idx].target)+prompt('enqueue','Add to queue');break
+ case 'clear':title='Is the plate clear?';body=`<p>Remove the finished print before you continue. The next job needs your confirmation.</p>`+prompt('cleared','Confirm clear plate');break
+ case 'failed':title='Demo connection';body=`<p>This demo uses local sample data. It does not send credentials or connect to a server.</p>`+prompt('demo','Try the demo');break
+ }
+ return `<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="rowTitle"><h2>${title}</h2>${glyph('dismiss','close','Close','circle',18)}</div>${body}</section></div>`
+}
+const models=new Map()
+function draw(el,reset=false,restore=''){
+ let s=models.get(el),p=selected(s),t=T.color[s.dark?'dark':'light'],job=p?.job
+ let host=el.querySelector('[data-phone-content]')||el.querySelector('.surface')
+ const pos=reset?0:host.querySelector('.od-scroll')?.scrollTop||0
+ const active=document.activeElement,old=active?.closest('[data-act]')?.dataset.act
+ el.classList.toggle('dark',s.dark);el.classList.toggle('home',s.view==='printers')
+ let sample=job?.c||F.lagoon
+ let adjusted=ink(sample,[t.base,t.group,t.well,t.tint])
+ el.style.setProperty('--jobInk',adjusted)
+ let out=['ipad','mac'].includes(s.platform)?large(s):s.platform==='watch'?wrist(s):s.platform==='tv'?tv(s):mobile(s)
+ host.innerHTML=out+(s.sheet?panel(s):'')+(s.notice?`<div class="toast" role="status">${esc(s.notice)}</div>`:'')
+ let area=host.querySelector('.od-scroll')
+ if(area)area.scrollTop=pos
+ const sheet=host.querySelector('.sheet')
+ if(sheet){
+  host.firstElementChild.inert=true
+  sheet.querySelector('button')?.focus({preventScroll:true})
+ }else if(restore||host.contains(active)||el===active?.closest('.unit')||s.returnTo){
+  let find=restore||s.returnTo||old
+  let target=Array.from(host.querySelectorAll('[data-act]:not([disabled])')).find(e=>e.dataset.act===find)||host.querySelector('button')
+  target?.focus({preventScroll:true})
+  s.returnTo=''
+ }
+}
+function notify(el,m){
+ const s=models.get(el);s.notice=m
+ clearTimeout(s.timer);s.timer=setTimeout(()=>{s.notice='';el.querySelector('.toast')?.remove()},2400)
+}
+function act(el,action){
+ let s=models.get(el),p=selected(s),[k,arg]=action.split(':'),n=Number(arg),rebuild=false,scrollBack,refocus=action
+ const value=key=>el.querySelector(`[data-val="${key}"]`)?.value.trim()||''
+ let wasSheet=s.sheet
+ if(k==='dismiss'&&wasSheet&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const cover=el.querySelector('.scrim')
+ if(cover.classList.contains('away'))return
+ cover.classList.add('away')
+ setTimeout(()=>{if(cover.isConnected){s.sheet='';draw(el,false,s.returnTo);s.returnTo=''}},T.motion.durationMs.exit)
+ return
+ }
+ const go=(view,remember=false)=>{
+  if(remember)s.history.push([s.view,s.printer,el.querySelector('.od-scroll')?.scrollTop||0,action])
+  else s.history=[]
+  s.view=view;s.mode='camera';s.edit=false;rebuild=true;refocus='go:'+view
+ }
+ const open=a=>{if(!wasSheet)s.returnTo=action;s.sheet=a}
+ const say=m=>notify(el,m)
+ s.sheet=''
+ switch(k){
+ case 'go':go(arg);break
+ case 'back':{
+ const entry=s.history.pop()
+ if(entry){[s.view,s.printer,scrollBack,refocus]=entry}
+ else go(s.view==='record'?'archive':'printers')
+ s.mode='camera';break}
+ case 'pick':{
+ let wide=['ipad','mac'].includes(s.platform)
+ go('detail',!wide);s.printer=n;refocus='pick:'+n
+ if(selected(s).runout&&!wide)open('load')
+ break}
+ case 'record':s.idx=n;go('record',true);break
+ case 'filter':s.filter=arg;break
+ case 'sort':s.sortLow=arg==='Lowest first';break
+ case 'toggleModel':s.mode=s.mode==='camera'?'model':'camera';break
+ case 'light':p.light=!p.light;break
+ case 'zoomCam':{
+ const v=el.querySelector('.camViewport'),isBig=v.classList.toggle('zoomed')
+ v.scrollLeft=(v.scrollWidth-v.clientWidth)/2
+ el.querySelector('[data-act="zoomCam"] .od-fill').textContent=isBig?'Zoom out':'Zoom in'
+ s.sheet=wasSheet;return}
+ case 'camLight':s.printers[n].light=!s.printers[n].light;open('full:'+n);break
+ case 'pause':p.status='Paused';break
+ case 'resume':p.status='Printing';break
+ case 'loaded':p.status='Printing';p.runout=false;if(s.platform==='watch')s.view='watchPrint';else say('Print resumed');break
+ case 'stopYes':p.status='Idle';p.job=null;p.level=0;p.runout=false;s.mode='camera';if(s.platform==='watch')s.view='watchPrint';else say('Print stopped');break
+ case 'setSpeed':p.speed=n;say('Speed set to '+n+'%');break
+ case 'more':case 'speed':case 'stop':case 'load':case 'slot':case 'spool':case 'job':case 'clear':case 'again':case 'full':open(action);break
+ case 'theme':s.dark=!s.dark;break
+ case 'reset':resetFrame(el);return
+ case 'dismiss':break
+ case 'swap':case 'install':{
+ const [i,j]=k==='swap'?arg.split(',').map(Number):[+value('slot'),n]
+ s.slots[i]=j
+ s.queue.filter(job=>job.target===0).forEach(job=>{job.wait=!s.slots.some(slot=>s.spools[slot][1]===job.c)})
+ say('Loaded '+s.spools[j][0]+' in A'+(i+1));break}
+ case 'weight':{
+ if(!value('weight')||+value('weight')>1000||+value('weight')<0){el.querySelector('.formMessage').textContent='Enter a weight from 0 to 1000 g.';s.sheet=wasSheet;return}
+ s.spools[n][2]=Math.round(+value('weight'));say('Weight saved');break}
+ case 'cleared':{
+ p.job=null;p.level=0;p.status='Idle';s.mode='camera'
+ let i=s.queue.findIndex(j=>j.target===s.printer)
+ if(i!==-1)open('job:'+i)
+ else say('Plate cleared')
+ break}
+ case 'edit':s.edit=!s.edit;break
+ case 'up':case 'down':{
+ let i=n+(k==='up'?-1:1)
+ if(i>=0&&i<s.queue.length){[s.queue[i],s.queue[n]]=[s.queue[n],s.queue[i]];refocus=k+':'+i}break}
+ case 'assign':s.queue[n].target=+value('target');open('job:'+n);break
+ case 'ready':s.queue[n].wait=false;open('job:'+n);break
+ case 'start':{
+ const j=s.queue[n];if(+value('target')!==j.target){j.target=+value('target');open('job:'+n);break}
+ let a=s.printers[j.target]
+ if(a.status==='Idle'&&!j.wait){s.queue.splice(n,1);a.job=j;a.level=0;a.status='Printing';s.printer=j.target;go('detail',true);say('Print started')}break}
+ case 'enqueue':s.queue.push({...s.archive[s.idx],target:+value('target'),wait:!s.slots.some(i=>s.spools[i][1]===s.archive[s.idx].c),failed:false});go('queue');say('Added to the queue');break
+ case 'auth':s.addr=value('addr');s.auth=arg;break
+ case 'connect':{
+ let error=el.querySelector('.formMessage')
+ s.addr=value('addr')
+ if(!/^https?:\/\/[^\s/]+/i.test(s.addr)){error.textContent='Enter the server address with http:// or https://.';return}
+ if(!value('key')||(s.auth==='Sign in'&&!value('user'))){error.textContent=s.auth==='Sign in'?'Enter a sample username and password.':'Enter a sample API key.';return}
+ if(s.error)open('failed');else s.error=true
+ break}
+ case 'demo':s.error=false;go('printers');say('Demo connected');break
+ case 'side':s.hideSide=!s.hideSide;break
+ case 'watch':s.view=arg;break
+ case 'wall':s.wall=n;s.selected=Math.min(s.selected,n-1);s.focusCam=false;break
+ case 'tvPick':s.selected=n;s.focusCam=!s.focusCam;refocus='tvPick:'+n;break
+ default:return
+ }
+ if(wasSheet&&!s.sheet){refocus=s.returnTo||refocus;s.returnTo=''}
+ draw(el,rebuild,refocus)
+ if(scrollBack!==undefined){let scroller=el.querySelector('.od-scroll');if(scroller)scroller.scrollTop=scrollBack}
+}
+document.addEventListener('input',e=>{
+ let el=e.target.closest('.unit'),s=models.get(el)
+ if(!s)return
+ if(e.target.type==='search'){s.query=e.target.value;el.querySelector('.records').innerHTML=archived(s)}
+ if(e.target.matches('[data-val]')){let m=el.querySelector('.formMessage');if(m)m.textContent=''}
+})
+document.addEventListener('click',e=>{
+ let el=e.target.closest('.unit')
+ if(!el)return
+ if(e.target.classList.contains('scrim')){act(el,'dismiss');return}
+ let a=e.target.closest('[data-act]')
+ if(a)act(el,a.dataset.act)
+})
+document.addEventListener('keydown',e=>{
+ let el=e.target.closest('.unit'),s=models.get(el)
+ if(!s)return
+ if(s.sheet&&e.key==='Escape'){e.preventDefault();act(el,'dismiss');return}
+ if(e.key==='Enter'&&e.target.matches('.connect input'))act(el,'connect')
+ if(e.key==='Enter'&&e.target.matches('[data-val="weight"]'))el.querySelector('[data-act^="weight:"]').click()
+ if(s.platform==='tv'&&e.key.startsWith('Arrow')&&e.target.closest('.wallCell')){
+  e.preventDefault();let dx=({ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2})[e.key]
+  let i=Math.min(s.wall-1,Math.max(0,s.selected+dx));if(s.focusCam||s.selected!==i){s.selected=i;draw(el,false,'tvPick:'+i)}
+ }
+})
+
+
+
+const devices={
+ ipad:['iPad',1194,834,1,'1194 × 834 pt',[['workspace','Printer workspace']]],
+ mac:['Mac',1360,860,1,'1360 × 860 pt',[['window','Printer window']]],
+ watch:['Apple Watch',229,275,3,'205 × 251 pt',[['watchPrint','Printing',true],['watchAlert','Needs attention',true],['watchControls','Controls',true]]],
+ tv:['Apple TV',1920,1080,1,'1920 × 1080 pt',[['wall4','Four printers',true],['wall3','Three printers',true],['wall2','Two printers',true],['wall1','One printer',true]]],
+ android:['Android',432,935,2,'412 × 915 dp',[['printers','Printers'],['detail','Printing']]]
+}
+function large(s){
+ const mac=s.platform==='mac',fleet=['detail','printers'].includes(s.view),p=selected(s),listOnly=['archive','record'].includes(s.view)
+ const heading=mac?`<div class="traffic"><i></i><i></i><i></i></div>`:`<span class="largeBrand"><img src="icon.svg" width="32" height="32" alt="">Layerbay</span>`
+ const sidebar=`<aside class="sidebar"><div class="deskHead">${heading}${glyph('side','side','Hide sidebar','plain')}</div>${mac?'<span class="largeBrand"><img src="icon.svg" width="32" height="32" alt="">Layerbay</span>':''}${nav(s,true)}${B('go:connect',I('server',22)+stack('Home server','Demo connected','od-fill')+I('chevron',16),'serverLink')}</aside>`
+ let master=`<div class="deskHead"><h2>Printers</h2>${glyph('more','more','More options','plain')}</div><div class="masterList">${s.printers.slice(0,3).map((a,i)=>B('pick:'+i,`<span class="rowTitle"><b>${machines[i][0]}</b>${status(a)}</span>
+ <span class="masterImage">${cam(a.job,a.level,a.light)}</span>
+ <span class="rowTitle">${a.runout?`<span class="warn inline">${I('warning',16)}Filament ran out</span>`:a.job?`<small>${a.job.name}</small><b>${Math.round(a.level*100)}%</b>`:'<small>A1 · Empty plate</small>'}</span>`,i===s.printer?'masterPrinter current':'masterPrinter',machines[i][0],`aria-pressed="${i===s.printer}"`)).join('')}</div>`
+ if(listOnly)master=`<div class="deskHead"><h2>Archive</h2></div>${archive(s)}`
+ const toolbar=`<div class="deskHead toolHead">${s.hideSide?glyph('side','side','Show sidebar','plain'):''}<div class="od-fill">${fleet?`<h2>${machines[s.printer][0]}</h2><small>${machines[s.printer][1]}</small>`:`<h2>${listOnly?'Print details':s.view==='queue'?'Queue':s.view==='filament'?'Filament':'Server connection'}</h2>`}</div>
+ ${s.view==='queue'?B('edit',s.edit?'Done':'Edit','textBtn'):''}
+ ${fleet?glyph('full:'+s.printer,'expand','Expand camera','plain'):''}${glyph('theme','light','Change appearance','plain')}${glyph('more','more','More options','plain')}</div>`
+ const content=fleet?detail(s,true):listOnly?record(s):s.view==='queue'?queued(s):s.view==='filament'?stock(s):connect(s)
+ return `<div class="desktopApp ${mac?'macApp':'padApp'}">${mac?'':`<div class="padStatus"><span>9:41</span>${document.getElementById("iphone-shell").content.querySelector(".status-icons").outerHTML}</div>`}
+ <div class="columns">${s.hideSide?'':sidebar}${fleet||listOnly?`<section class="master">${master}</section>`:''}
+ <section class="workspace">${toolbar}<div class="od-scroll ${fleet?'':'centerList'}">${content}</div></section></div>
+ ${mac?'':'<div class="padIndicator"></div>'}</div>`
+}
+function wrist(s){
+ let p=selected(s),a=s.view==='watchAlert'&&p.runout,controls=s.view==='watchControls',job=p.job
+ let h=`<div class="watchHead"><b>${machines[s.printer][0]}</b><span>9:41</span></div>`
+ if(!job)return `<div class="wrist">${h}<div class="watchIdle">${I('done',36)}<b>Printer idle</b></div>${B('reset','Reset demo','wButton')}</div>`
+ let [t,finish]=jobTime(p)
+ let content=a?`<div class="watchAlert">${I('warning',25)}<b>Print paused</b></div><strong>Filament ran out</strong><small>Load Tangerine PETG.</small>${B('load','Load filament','wButton wAlert')}`:
+ controls?`<div class="wControl">${B(p.status==='Paused'?'resume':'pause',I(p.status==='Paused'?'play':'pause',17)+(p.status==='Paused'?'Resume':'Pause'),'wButton')}${B('stop',I('stop',16)+'Stop','wButton wDanger')}${B('watch:watchPrint','Back','wBack')}</div>`:
+ `<div class="watchPrint">${model(job,p.level,true)}${stack(Math.round(p.level*100)+'%',p.status)}</div>
+ <div class="wTimes"><b>${t} left</b><small>${finish&&p.status==='Printing'?'Ends at '+finish:job.name}</small></div>${B('watch:watchControls','Controls','wButton')}`
+ return `<div class="wrist">${h}${content}</div>`
+}
+function tv(s){
+ let count=s.focusCam?1:s.wall
+ const cells=rep(count,i=>{
+  let n=s.focusCam?s.selected:i,a=s.printers[n],info=a.runout?'Load Tangerine PETG':a.job?Math.round(a.level*100)+'% · '+jobTime(a)[0]+' left':'Empty plate'
+  return B('tvPick:'+n,`<span class="tvScene">${wallCamera(a,count,i)}</span><span class="tvRibbon"><span class="tvName" style="--tvInk:${ink(a.job?.c||F.lagoon,["#1E252C"])}">${machines[n][0]} ${status(a)}</span><span class="tvInfo">${info}</span></span>`,`wallCell ${n===s.selected?'selected':''}`,machines[n][0]+', '+a.status+'. '+info)
+ })
+ return `<div class="tvApp"><div class="tvHeader"><img width="62" height="62" alt="" src="icon.svg"><h1>Layerbay</h1><span class="od-fill"></span>${s.focusCam?B('tvPick:'+s.selected,I('back',32)+'Camera wall','tvBack'):`<div class="counts">${[1,2,3,4].map(n=>B('wall:'+n,n,n===s.wall?'on':'',n+(n===1?' printer':' printers'))).join('')}</div>`}<span>9:41 AM</span></div><div class="wall wall${count}">${cells}</div></div>`
+}
+document.addEventListener('focusin',e=>{
+ let b=e.target.closest('.wallCell')
+ if(!b)return
+ let el=b.closest('.unit'),s=models.get(el)
+ s.selected=+b.dataset.act.split(':')[1]
+ el.querySelectorAll('.wallCell').forEach(cell=>cell.classList.toggle('selected',cell===b))
+})
+
+
+function wallCamera(a,count,i){
+ const scene=cam(a.job,a.level,a.light)
+ if(count===2||(count===3&&i===0))return scene
+ const vb=count===4?'0 76 720 284':count===1?'0 25 720 350':'0 46 720 324'
+ return scene.replace('viewBox="0 0 720 392"',`viewBox="${vb}" preserveAspectRatio="xMidYMid slice"`)
+}
+
+
+
+const specs={
+ iphone:['iPhone',417,876,3,'393 × 852 pt',[
+ ['printers','Printers'],['detail','Printing'],['finished','Plate ready'],
+ ['queue','Queue'],['archive','Archive'],['record','Print details'],
+ ['filament','Filament'],['connect','Connect'],['error','Connection error'],
+ ['printers','Printers · Dark',true],['detail','Printing · Dark',true]]]
+}
+if(typeof devices!=='undefined')Object.assign(specs,devices)
+models.clear()
+const navBar=document.querySelector('.platforms'),board=document.querySelector('.board')
+function resetFrame(el){
+ let {start,platform,theme}=el.dataset
+ const s=state(start,platform,theme==='dark')
+ if(platform==='tv'){s.wall=Number(start.slice(-1));s.view='tv'}
+ if(platform==='mac'||platform==='ipad')s.view='detail'
+ models.set(el,s);draw(el,true)
+}
+for(let [platform,[label,w,h,columns,size,views]] of Object.entries(specs)){
+ navBar.insertAdjacentHTML('beforeend',`<a href="#${platform}" ${platform==='iphone'?'class="active"':''}>${label}</a>`)
+ let group=document.createElement('section')
+ group.className='platformGroup';group.id=platform;group.setAttribute('aria-label',label)
+ group.innerHTML=(platform==='iphone'?'':`<h2 class="sectionTitle">${label}<small>${size}</small></h2>`)+`<div class="frames"></div>`
+ board.append(group)
+ for(const [i,[view,name,dark]] of views.entries()){
+  const article=document.createElement('article')
+  const id=platform+'-'+view.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+(dark&&platform==='iphone'?'-dark':'')
+  article.className='frameItem';article.id=id;article.setAttribute('aria-label',label+' · '+name)
+  let shell=document.getElementById(platform+'-shell')
+  article.innerHTML=`<div class="figTop"><span class="number">${String(i+1).padStart(2,'0')}</span><span>${name}</span><button type="button" aria-label="Focus on ${label}, ${name}" title="Focus on this frame" data-open="${id}">${I('expand',17)}</button></div>
+   <div class="unit ${platform}" data-start="${view}" data-platform="${platform}" data-theme="${dark?'dark':'light'}" style="--width:${w}px;--height:${h}px">${shell?shell.innerHTML:'<div class="surface"></div>'}</div>`
+  group.querySelector('.frames').appendChild(article)
+  resetFrame(article.querySelector('.unit'))
+ }
+}
+let actual=false,focused=null
+const curtain=document.querySelector('.curtain')
+function resize(){
+ const W=document.documentElement.clientWidth,H=innerHeight,narrow=W<=480
+ for(const group of document.querySelectorAll('.platformGroup')){
+  let [,w,h,cols]=specs[group.id]
+  const phone=['iphone','android'].includes(group.id)
+  let edge=narrow?0:Math.max(24,Math.min(64,W*.042))
+  let available=Math.min(W,2112)-edge*2,gap=Math.max(24,Math.min(64,W*.039))
+  let count=actual?Math.max(1,Math.min(cols,Math.floor((available+gap)/(w+gap)))):Math.min(cols,W<760?1:W<1030&&phone?2:cols)
+  let maxScale=phone?Math.max(.74,Math.min(1,(H-170)/h)):1
+  let scale=actual?1:Math.min(maxScale,(available-(count-1)*gap)/(count*w))
+  if(narrow&&phone){count=1;scale=1;w=W;h=innerHeight}
+  let sty=group.style,gridWidth=count*w*scale+gap*(count-1)
+  for(let [k,v] of Object.entries({cols:count,fw:w*scale+'px',gap:gap+'px',scale,edge:edge+'px',gridWidth:gridWidth+'px'}))sty.setProperty('--'+k,v)
+  group.classList.toggle('pan',gridWidth>available+1)
+ }
+ if(focused){
+  let u=focused.querySelector('.unit')||curtain.querySelector('.unit')
+  let [,w,h]=specs[u.dataset.platform]
+  let fit=Math.min(1,(W-32)/w,(H-92)/h)
+  if(narrow&&['iphone','android'].includes(u.dataset.platform))fit=1
+  curtain.style.setProperty('--scale',actual?1:fit)
+ }
+}
+function setZoom(v){
+ actual=v
+ document.querySelectorAll('[data-zoom]').forEach(e=>{let on=(e.dataset.zoom==='actual')===actual;e.classList.toggle('active',on);e.setAttribute('aria-pressed',on)})
+ resize()
+}
+function focusFrame(article){
+ focused=article;let el=article.querySelector('.unit')
+ article.style.minHeight=article.offsetHeight+'px'
+ curtain.querySelector('.focusTarget').append(el)
+ curtain.querySelector('.focusLabel').textContent=article.getAttribute('aria-label')+' · '+specs[el.dataset.platform][4]
+ curtain.hidden=false;document.body.classList.add('lock');board.inert=true;document.querySelector('.boardBar').inert=true
+ resize();curtain.querySelector('[data-close]').focus()
+}
+function leaveFocus(){
+ if(!focused)return
+ focused.append(curtain.querySelector('.unit'));focused.style.minHeight=''
+ curtain.hidden=true;document.body.classList.remove('lock');board.inert=false;document.querySelector('.boardBar').inert=false
+ focused.querySelector('[data-open]').focus({preventScroll:true});focused=null;resize()
+}
+document.addEventListener('click',e=>{
+ let b=e.target.closest('button')
+ if(b?.dataset.open)focusFrame(document.getElementById(b.dataset.open))
+ if(b?.hasAttribute('data-close')||e.target.matches('.curtain,.focusTarget'))leaveFocus()
+ if(b?.hasAttribute('data-reset')&&focused)resetFrame(curtain.querySelector('.unit'))
+ if(b?.dataset.zoom)setZoom(b.dataset.zoom==='actual')
+ const a=e.target.closest('.platforms a,.brand')
+ if(a){e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({block:'start'})}
+})
+document.addEventListener('keydown',e=>{if(!e.defaultPrevented&&e.key==='Escape')leaveFocus()})
+function highlight(){
+ let sections=Array.from(document.querySelectorAll('.platformGroup')),g=sections.filter(el=>el.getBoundingClientRect().top<innerHeight*.34).at(-1)||sections[0]
+ navBar.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+g.id))
+}
+addEventListener('resize',resize);addEventListener('scroll',highlight,{passive:true});resize();highlight()
+
+
+</script>
+</body>
+</html>

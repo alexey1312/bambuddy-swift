@@ -1,0 +1,3 @@
+# Skip Fuse: the Swift compiler makes native code for Android.
+skip:
+  mode: 'native'

@@ -56,13 +56,14 @@ if !forAndroid {
         .testTarget(name: "BambuddyAPITests", dependencies: ["BambuddyAPI"]),
         .testTarget(name: "BambuddyCoreTests", dependencies: ["BambuddyCore", "BambuddyDemo"]),
         .testTarget(name: "LayerbayDesignTests", dependencies: ["LayerbayDesign"]),
+        .testTarget(name: "LayerbayUITests", dependencies: ["LayerbayUI", "BambuddyCore", "BambuddyDemo"]),
     ]
 }
 
 #if os(Linux)
     // SwiftUI is not available on a Linux host: build the core and the tools only.
     if !forAndroid {
-        let interface: Set = ["LayerbayUI", "LayerbayTV", "LayerbayWatch"]
+        let interface: Set = ["LayerbayUI", "LayerbayTV", "LayerbayWatch", "LayerbayUITests"]
         products.removeAll { interface.contains($0.name) }
         targets.removeAll { interface.contains($0.name) }
     }

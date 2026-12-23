@@ -1,0 +1,193 @@
+#if os(iOS) || os(macOS) || os(Android)
+    import BambuddyAPI
+    import BambuddyCore
+    import LayerbayDesign
+    import SwiftUI
+
+    struct PrinterListView: View {
+        let main: MainModel
+        let isWide: Bool
+        let store: PrinterListStore
+        let mainStore: MainStore
+
+        init(main: MainModel, isWide: Bool) {
+            self.main = main
+            self.isWide = isWide
+            store = Store.of(main.printers)
+            mainStore = Store.of(main)
+        }
+
+        var body: some View {
+            if isWide {
+                NavigationStack {
+                    HStack(spacing: 0) {
+                        list.frame(width: 340)
+                        Divider()
+                        detail.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                    .section(.printers, mainStore)
+                }
+                .task(id: store.state.printers.isEmpty) {
+                    // A wide screen always shows a printer next to the list.
+                    if store.state.opened == nil, let first = store.state.printers.first {
+                        store.send(.openPrinter(first.id))
+                    }
+                }
+            } else {
+                NavigationStack(path: Binding(
+                    get: { store.state.opened.map { [$0] } ?? [] },
+                    set: { if $0.isEmpty { store.send(.closePrinter) } },
+                )) {
+                    list
+                        .section(.printers, mainStore)
+                        .navigationDestination(for: Int.self) { _ in detail }
+                }
+            }
+        }
+
+        @ViewBuilder var detail: some View {
+            if let detail = main.printers.detail {
+                PrinterDetailView(main: main, detail: detail).id(detail.state.snapshot.id)
+            } else {
+                Color.app(.base)
+            }
+        }
+
+        var list: some View {
+            ScrollView {
+                LazyVStack(spacing: Space.regular) {
+                    ConnectionNotes(store: mainStore)
+                    if !store.state.hasLoaded {
+                        if let error = store.state.error {
+                            EmptyNote(
+                                icon: .server, title: L("No connection"), text: error.message, button: L("Try again"),
+                            ) { store.send(.refresh) }
+                        } else {
+                            ProgressView().padding(Space.section)
+                        }
+                    } else if store.state.printers.isEmpty {
+                        EmptyNote(
+                            icon: .printers, title: L("No printers"),
+                            text: L("Add a printer in Bambuddy. It then appears here."),
+                        )
+                    }
+                    ForEach(store.state.printers) { printer in
+                        Button { store.send(.openPrinter(printer.id)) } label: {
+                            if printer.status.phase.hasPrint, !isWide {
+                                PrinterCard(main: main, printer: printer)
+                            } else {
+                                PrinterRow(printer: printer, isSelected: isWide && store.state.opened == printer.id)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .column()
+            }
+            .refreshable { store.send(.refresh) }
+        }
+    }
+
+    /// A printer with a print: the camera is the largest part.
+    struct PrinterCard: View {
+        let main: MainModel
+        let printer: PrinterSnapshot
+        @Environment(\.colorScheme) var scheme
+
+        var status: PrinterStatus {
+            printer.status
+        }
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 0) {
+                CameraView(main.camera(for: printer.id), printer: printer, isStream: false)
+                VStack(alignment: .leading, spacing: Space.medium) {
+                    HStack(spacing: Space.small) {
+                        Text(printer.printer.name).role(.heading).lineLimit(1)
+                        Spacer(minLength: Space.small)
+                        StatusLabel(status)
+                        IconView(.chevron).role(.small, .muted)
+                    }
+                    if let problem = status.mainProblem {
+                        Text(problem.message).role(.detail, status.tone.color).multilineTextAlignment(.leading)
+                    }
+                    HStack(spacing: Space.medium) {
+                        PrintPicture(
+                            .cover(printer: printer.id, job: status.jobName ?? ""), images: main.images,
+                            part: status.progressPart, size: 48,
+                        )
+                        VStack(alignment: .leading, spacing: Space.hair) {
+                            Text(status.progressText ?? "").role(
+                                .value,
+                                ink: .ink(filament: status.activeColor, in: scheme),
+                            )
+                            .steadyDigits()
+                            Text(status.jobName ?? "").role(.detail, .muted).lineLimit(1)
+                        }
+                        Spacer(minLength: Space.small)
+                        if status.phase == .printing, let minutes = status.remainingMinutes {
+                            VStack(alignment: .trailing, spacing: Space.hair) {
+                                Text(Words.duration(minutes: minutes)).role(.value).steadyDigits()
+                                Text(status.endText() ?? "").role(.detail, .muted)
+                            }
+                        }
+                    }
+                }
+                .padding(Space.regular)
+            }
+            .background(Color.app(.base))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.card))
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// A printer without a print, or a printer in the narrow list of a wide screen.
+    struct PrinterRow: View {
+        let printer: PrinterSnapshot
+        let isSelected: Bool
+
+        var status: PrinterStatus {
+            printer.status
+        }
+
+        var body: some View {
+            HStack(spacing: Space.regular) {
+                Image(printer.printer.isOpenFrame ? "PrinterOpen" : "PrinterClosed", bundle: .module)
+                    .resizable().scaledToFit().frame(width: 76, height: 72)
+                    .opacity(status.phase == .offline ? 0.45 : 1)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Space.tiny) {
+                    Text(printer.printer.name).role(.heading).lineLimit(1)
+                    StatusLabel(status)
+                    Text(detail).role(.detail, .muted).lineLimit(2).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+                IconView(.chevron).role(.small, .muted)
+            }
+            .card()
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.card)
+                    .stroke(Color.app(.accent), lineWidth: isSelected ? 2 : 0)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+        }
+
+        var detail: String {
+            if let problem = status.mainProblem {
+                return problem.message
+            }
+            if status.phase.hasPrint {
+                return Words.list(status.jobName, status.progressText)
+            }
+            return printer.printer.model ?? ""
+        }
+    }
+
+    extension Printer {
+        /// The A1 family has no walls.
+        var isOpenFrame: Bool {
+            (model ?? "").uppercased().hasPrefix("A")
+        }
+    }
+#endif

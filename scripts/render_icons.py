@@ -1,0 +1,65 @@
+"""Renders the icons and the mark to PNG files. The paths come from docs/design/index.html."""
+
+import io
+import json
+import pathlib
+import re
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "Sources/LayerbayUI/Resources/Module.xcassets"
+PAGE = (ROOT / "docs/design/index.html").read_text()
+BLOCK = PAGE[PAGE.index("const paths="):]
+PATHS = dict(re.findall(r"(\w+):'([^']+)'", BLOCK[: BLOCK.index("\n}")]))
+HEART = "M12 21C5 16 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 8-10 13Z"
+NAMES = {
+    "printers": "printers", "queue": "queue", "archive": "archive", "filament": "filament", "chevron": "chevron",
+    "down": "down", "up": "up", "more": "more", "warning": "warning", "check": "done", "light": "light",
+    "speed": "speed", "pause": "pause", "stop": "stop", "play": "play", "clock": "clock", "nozzle": "nozzle",
+    "bed": "bed", "chamber": "chamber", "layers": "layers", "server": "server", "repeatprint": "repeat",
+    "gear": "gear", "close": "close", "camera": "camera", "plate": "focus", "minus": "minus", "plus": "plus",
+}
+SOLID = {"pause", "stop", "play", "heartfilled"}
+
+
+def write(name, data, template):
+    folder = ASSETS / f"{name}.imageset"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{name}.png").write_bytes(data)
+    contents = {"images": [{"filename": f"{name}.png", "idiom": "universal"}], "info": {"author": "xcode", "version": 1}}
+    if template:
+        contents["properties"] = {"template-rendering-intent": "template"}
+    (folder / "Contents.json").write_text(json.dumps(contents, indent=2) + "\n")
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(channel="chrome")
+    page = browser.new_page()
+
+    def render(svg, size):
+        page.set_viewport_size({"width": size, "height": size})
+        page.set_content(f"<style>*{{margin:0}}svg{{width:{size}px;height:{size}px;display:block}}</style>{svg}")
+        return page.screenshot(omit_background=True)
+
+    drawings = {name: PATHS[source] for name, source in NAMES.items()}
+    drawings["heart"] = drawings["heartfilled"] = HEART
+    drawings["remove"] = "M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"
+    for name, path in drawings.items():
+        fill = "#000" if name in SOLID else "none"
+        svg = (
+            f'<svg viewBox="0 0 24 24" fill="{fill}" stroke="#000" stroke-width="1.8" stroke-linecap="round" '
+            f'stroke-linejoin="round"><path d="{path}"/></svg>'
+        )
+        write(f"icon_{name}", render(svg, 96), True)
+
+    mark = (ROOT / "docs/design/icon.svg").read_text()
+    write("Mark", render(mark, 288), False)
+
+    # The app icons are squares without round corners: each system cuts its own shape.
+    full = re.sub(r'\brx="[^"]*"', "", mark)
+    (ROOT / "docs/design/icon-1024.png").write_bytes(b"")
+    data = render(full, 1024)
+    Image.open(io.BytesIO(data)).convert("RGB").save(ROOT / "docs/design/icon-1024.png")
+    browser.close()

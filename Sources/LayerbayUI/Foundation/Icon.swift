@@ -1,0 +1,74 @@
+import SwiftUI
+
+/// The icons of the app. Apple platforms use SF Symbols; Android uses the drawings of the asset catalog.
+public enum Icon: String, CaseIterable, Sendable {
+    case printers, queue, archive, filament
+    case chevron, down, up, more, warning, check, light, speed, pause, stop, play, clock
+    case nozzle, bed, chamber, layers, server, repeatPrint, gear, heart, heartFilled, close, remove, camera, plate,
+         minus, plus
+
+    #if os(Android)
+        public var image: Image {
+            Image("icon_" + rawValue.lowercased(), bundle: .module)
+        }
+    #else
+        public var image: Image {
+            Image(systemName: symbol)
+        }
+
+        private var symbol: String {
+            switch self {
+            case .printers: "printer.fill"
+            case .queue: "list.bullet"
+            case .archive: "archivebox"
+            case .filament: "circle.circle"
+            case .chevron: "chevron.right"
+            case .down: "chevron.down"
+            case .up: "chevron.up"
+            case .more: "ellipsis"
+            case .warning: "exclamationmark.triangle"
+            case .check: "checkmark.circle"
+            case .light: "lightbulb"
+            case .speed: "gauge.with.dots.needle.67percent"
+            case .pause: "pause.fill"
+            case .stop: "stop.fill"
+            case .play: "play.fill"
+            case .clock: "clock"
+            case .nozzle: "flame"
+            case .bed: "square.stack.3d.down.right"
+            case .chamber: "thermometer.medium"
+            case .layers: "square.3.layers.3d"
+            case .server: "server.rack"
+            case .repeatPrint: "arrow.clockwise"
+            case .gear: "gearshape"
+            case .heart: "heart"
+            case .heartFilled: "heart.fill"
+            case .close: "xmark"
+            case .remove: "trash"
+            case .camera: "video"
+            case .plate: "square.dashed"
+            case .minus: "minus"
+            case .plus: "plus"
+            }
+        }
+    #endif
+}
+
+/// An icon that is as large as the text next to it.
+public struct IconView: View {
+    let icon: Icon
+
+    public init(_ icon: Icon) {
+        self.icon = icon
+    }
+
+    public var body: some View {
+        #if os(Android)
+            icon.image.renderingMode(.template).resizable().scaledToFit()
+                .frame(width: 20, height: 20)
+                .accessibilityHidden(true)
+        #else
+            icon.image.accessibilityHidden(true)
+        #endif
+    }
+}

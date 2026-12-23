@@ -221,6 +221,29 @@ struct DemoContent {
     let queue: [DemoJob]
     let archive: [DemoPrint]
 
+    private static func queue(archive prints: [DemoPrint]) -> [DemoJob] {
+        func archiveID(_ job: DemoObject) -> Int? {
+            prints.first { $0.job.name == job.name }?.id
+        }
+        return [
+            DemoJob(id: 11, printer: 1, archive: archiveID(stand), job: stand, position: 1),
+            DemoJob(
+                id: 12,
+                printer: 2,
+                archive: archiveID(tray),
+                job: tray,
+                position: 2,
+                needsManualStart: true,
+            ),
+            DemoJob(
+                id: 13, printer: 3, archive: archiveID(gear), job: gear, position: 3,
+                needsManualStart: true, lacksFilament: true,
+            ),
+            DemoJob(id: 14, printer: 1, archive: archiveID(planter), job: planter, position: 4),
+            DemoJob(id: 15, printer: 2, archive: archiveID(lamp), job: lamp, position: 5),
+        ]
+    }
+
     init(start: Date) {
         printers = [
             DemoPrinter(
@@ -253,23 +276,13 @@ struct DemoContent {
                 activeSlot: 3,
             ),
         ]
-        queue = [
-            DemoJob(id: 11, printer: 1, archive: 103, job: Self.stand, position: 1),
-            DemoJob(id: 12, printer: 2, archive: 104, job: Self.tray, position: 2, needsManualStart: true),
-            DemoJob(
-                id: 13, printer: 3, archive: 105, job: Self.gear, position: 3,
-                needsManualStart: true, lacksFilament: true,
-            ),
-            DemoJob(id: 14, printer: 1, archive: 106, job: Self.planter, position: 4),
-            DemoJob(id: 15, printer: 2, archive: 107, job: Self.lamp, position: 5),
-        ]
         let recent: [(DemoObject, Int, String, String?)] = [
             (Self.planter, 2, "completed", nil), (Self.stand, 1, "completed", nil),
             (Self.gear, 3, "failed", "First layer did not stick"), (Self.vase, 1, "completed", nil),
             (Self.tray, 2, "completed", nil), (Self.lamp, 2, "completed", nil), (Self.box, 3, "cancelled", nil),
         ]
         // More than one page, so the demo also shows the next page.
-        archive = (0 ..< 42).map { index in
+        let prints = (0 ..< 42).map { index -> DemoPrint in
             let (job, printer, status, reason) = recent[index % recent.count]
             return DemoPrint(
                 id: 106 - index, job: job, printer: printer, status: status,
@@ -277,6 +290,8 @@ struct DemoContent {
                 isFavorite: index == 0 || index == 3, reason: reason,
             )
         }
+        archive = prints
+        queue = Self.queue(archive: prints)
     }
 
     static var spools: [DemoServer.JSON] {

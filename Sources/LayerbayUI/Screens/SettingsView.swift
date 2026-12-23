@@ -1,0 +1,64 @@
+#if os(iOS) || os(macOS) || os(tvOS) || os(Android)
+    import BambuddyCore
+    import LayerbayDesign
+    import SwiftUI
+
+    public struct SettingsView: View {
+        let store: SettingsStore
+        let onClose: () -> Void
+
+        public init(store: SettingsStore, onClose: @escaping () -> Void) {
+            self.store = store
+            self.onClose = onClose
+        }
+
+        var state: SettingsState {
+            store.state
+        }
+
+        public var body: some View {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.large) {
+                    Text(L("Settings")).role(.screen).accessibilityAddTraits(.isHeader)
+                    VStack(spacing: 0) {
+                        if state.access != .demo {
+                            FactRow(name: L("Server"), value: state.address)
+                        }
+                        FactRow(name: L("Access"), value: access)
+                        if let account = state.account {
+                            FactRow(name: L("User name"), value: account)
+                        }
+                        if let version = state.serverVersion, state.access != .demo {
+                            FactRow(name: L("Bambuddy version"), value: version)
+                        }
+                    }
+                    PillButton(title: state.access == .demo ? L("End the demo") : L("Disconnect"), kind: .danger) {
+                        store.send(.signOut)
+                    }
+                    Text(L(
+                        "%1 is an independent app. It has no connection to the Bambuddy project or to Bambu Lab.",
+                        Product.name,
+                    ))
+                    .role(.small, .muted)
+                    PillButton(title: L("Close"), kind: .normal, action: onClose)
+                }
+                .padding(Space.huge)
+                .frame(maxWidth: 480)
+                .frame(maxWidth: .infinity)
+            }
+            .background(Color.app(.base))
+            #if os(macOS)
+                .frame(width: 440, height: 440)
+            #endif
+        }
+
+        var access: String {
+            switch state.access {
+            case .open: L("Without a sign-in")
+            case .account: L("Account")
+            case .apiKey: L("API key")
+            case .demo: L("Demo")
+            }
+        }
+    }
+#endif

@@ -47,6 +47,7 @@ None. This is the first change.
 
 - Push notifications, Live Activities, widgets and complications.
 - Upload and slicing of files, the file library, projects, maintenance, smart plugs, statistics charts.
+- Import from MakerWorld. It is the next stage: the change `makerworld-import`.
 - Movement of the axes, filament load and unload, AMS drying, firmware update.
 - Change of spools and server settings.
 - Single sign-on (OIDC, LDAP pages). An API key is the alternative for these servers.

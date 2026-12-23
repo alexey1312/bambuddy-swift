@@ -1,0 +1,100 @@
+import ProjectDescription
+
+let identifier = "dev.proteinunit.layerbay"
+
+/// A home server often has only an HTTP address, and it can have any name or number.
+/// The app shows a warning before it sends a password to a public HTTP address.
+let network: [String: Plist.Value] = [
+    "NSAppTransportSecurity": ["NSAllowsArbitraryLoads": true],
+    "NSLocalNetworkUsageDescription": "Layerbay connects to your Bambuddy server, for example 192.168.1.20.",
+]
+
+func info(_ keys: [String: Plist.Value]) -> InfoPlist {
+    .extendingDefault(with: [
+        "CFBundleDisplayName": "Layerbay",
+        "CFBundleShortVersionString": "$(MARKETING_VERSION)",
+        "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
+        "CFBundleLocalizations": ["en", "ru"],
+        "ITSAppUsesNonExemptEncryption": false,
+    ].merging(network) { $1 }.merging(keys) { $1 })
+}
+
+let project = Project(
+    name: "Layerbay",
+    options: .options(automaticSchemesOptions: .disabled, developmentRegion: "en"),
+    packages: [.package(path: "..")],
+    settings: .settings(
+        base: [
+            "MARKETING_VERSION": "0.1.0",
+            "CURRENT_PROJECT_VERSION": "1",
+            "SWIFT_VERSION": "6.0",
+            "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+        ],
+        configurations: [.debug(name: .debug), .release(name: .release)],
+    ),
+    targets: [
+        .target(
+            name: "Layerbay",
+            destinations: [.iPhone, .iPad, .mac],
+            product: .app,
+            bundleId: identifier,
+            deploymentTargets: .multiplatform(iOS: "18.0", macOS: "15.0"),
+            infoPlist: info([
+                "UILaunchScreen": [:],
+                "UIApplicationSceneManifest": ["UIApplicationSupportsMultipleScenes": false],
+                "UISupportedInterfaceOrientations": [
+                    "UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown",
+                    "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight",
+                ],
+                "LSApplicationCategoryType": "public.app-category.utilities",
+            ]),
+            sources: ["Layerbay/**/*.swift", "Shared/**/*.swift"],
+            resources: ["Layerbay/Assets.xcassets"],
+            entitlements: .file(path: "Layerbay/Layerbay.entitlements"),
+            dependencies: [
+                .package(product: "LayerbayUI"), .package(product: "BambuddyCore"), .package(product: "ReflexServer"),
+                .target(name: "LayerbayWatchApp", condition: .when([.ios])),
+            ],
+        ),
+        .target(
+            name: "LayerbayTVApp",
+            destinations: [.appleTv],
+            product: .app,
+            productName: "LayerbayTVApp",
+            bundleId: identifier + ".tv",
+            deploymentTargets: .tvOS("18.0"),
+            infoPlist: info(["UILaunchScreen": [:]]),
+            sources: ["LayerbayTV/**/*.swift", "Shared/Introspection.swift"],
+            resources: ["LayerbayTV/Assets.xcassets"],
+            dependencies: [
+                .package(product: "LayerbayTV"), .package(product: "LayerbayUI"), .package(product: "BambuddyCore"),
+                .package(product: "ReflexServer"),
+            ],
+        ),
+        .target(
+            name: "LayerbayWatchApp",
+            destinations: [.appleWatch],
+            product: .app,
+            productName: "LayerbayWatchApp",
+            bundleId: identifier + ".watch",
+            deploymentTargets: .watchOS("11.0"),
+            infoPlist: info([
+                "WKApplication": true,
+                "WKCompanionAppBundleIdentifier": .string(identifier),
+                "WKRunsIndependentlyOfCompanionApp": true,
+            ]),
+            sources: ["LayerbayWatch/**/*.swift", "Shared/**/*.swift"],
+            resources: ["LayerbayWatch/Assets.xcassets"],
+            dependencies: [
+                .package(product: "LayerbayWatch"), .package(product: "LayerbayUI"), .package(product: "BambuddyCore"),
+                .package(product: "ReflexServer"),
+            ],
+        ),
+    ],
+    schemes: [("Layerbay", "Layerbay"), ("LayerbayTV", "LayerbayTVApp"), ("LayerbayWatch", "LayerbayWatchApp")].map {
+        .scheme(
+            name: $0.0, shared: true, buildAction: .buildAction(targets: ["\($0.1)"]),
+            runAction: .runAction(configuration: .debug, executable: "\($0.1)"),
+        )
+    },
+)

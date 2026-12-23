@@ -1,0 +1,142 @@
+# Layerbay
+
+Layerbay helps a home printer owner check one to four printers.
+The camera shows the condition of the print.
+The shape of the model shows the progress.
+A short instruction tells the owner when to act.
+
+## Principles
+
+- Show the object first.
+  Keep the status, time left, and finish time near the camera.
+- Use the filament as the source of the accent color.
+  Keep controls, backgrounds, and navigation neutral when the color changes.
+- Reserve amber for conditions that need action.
+  Use a warning symbol and name the problem.
+  Give the next action in the same view.
+- Keep the print and the next job separate.
+  A finished print stays on the plate until the owner confirms removal.
+- Use system bars and lists.
+  Restrict glass to navigation and floating controls.
+  Keep content on opaque surfaces.
+- Use SF Pro on Apple devices and Roboto on Android.
+  Use tabular digits for time, temperature, weight, and progress.
+  Increase the row height when the text size increases.
+
+## Print states
+
+```text
+Idle ── Start print ──> Printing ── Last layer ──> Finished
+                          │   ▲                      │
+              Pause or    │   │ Resume               │ Remove the print
+              runout      ▼   │                      │ and confirm
+                         Paused                      ▼
+                           │                        Idle
+                           └── Confirm stop ───────> Idle
+```
+
+A stop from Printing also needs confirmation.
+A runout requires a replacement spool before the owner can resume.
+A ready job stays in the queue until the owner starts the job.
+
+## Components
+
+| Component | Parts | States and behavior |
+| --- | --- | --- |
+| Printer list | Name, camera or printer illustration, status, next action | Show progress for an active print. Show the empty plate when idle. Identify a runout with an amber warning. |
+| Camera | Image, live indicator, expand control, model control | Show the camera or the model. Keep the chamber light independent of the selected view. |
+| Layer progress | Model outline, printed layers, boundary, percentage, layer count | Show color below the current layer. Keep the remaining shape neutral. Show the full object at completion. |
+| Time | Time left, local finish time | Show both times during a print. Remove the finish estimate during a pause. |
+| Temperature row | Nozzle, bed, chamber, current value, target | Use degrees Celsius. Put the target after the slash. A zero target indicates that the heater is off. |
+| AMS slot | Slot number, spool color, percentage left, active outline | Show the loaded spool. Select a slot to replace the spool. Keep the slot number visible for similar colors. |
+| Print controls | Chamber light, speed, pause, resume, stop | Update the light and speed in place. Replace Pause with Resume during a pause. Confirm Stop in a separate sheet. |
+| Runout notice | Warning symbol, material, color, action | Identify the empty supply. Show a compatible spool and the required weight before resumption. |
+| Plate clearance | Finished object, duration, weight, next job, confirmation | Ask the owner to clear the plate. Show the next job for review after confirmation. |
+| Queue item | Model, target printer, estimate, filament, position | Move the job in Edit mode. Block the start if the printer is busy or a filament is missing. |
+| Archive item | Model, date, result, duration, weight | Search by name, printer, color, or material. Filter by result. Show the full record on selection. |
+| Print again | Previous job, target printer, queue action | Confirm the target before adding a copy to the queue. Keep the original record. |
+| Spool | Illustration, material, location, weight | Mark a spool below 100 g as low in the demo. Allow a weight change or a spool change. |
+| Connection | Server address, API key or sign-in fields, demo entry | Keep the form available after an error. Explain how to check the address and network. |
+| Camera wall | One to four cameras, names, progress, status, focus outline | Move focus with the arrow keys. Select a camera to enlarge the view. Select the camera again to return. |
+
+## Filament color and contrast
+
+Use the raw spool color for the swatch and the model.
+Use the active slot for a print with more than one color.
+Keep the swatch boundary visible against the surface.
+Give white and black spools a contrasting outline and a text label.
+Use a neutral default accent when the current printer has no job.
+
+1. Read the sRGB color of the active filament.
+2. Convert each channel to a value between zero and one.
+3. Convert each channel to linear light with the formula below.
+4. Calculate the relative luminance of the filament and each adjacent surface.
+5. Keep the filament color for text if every ratio is at least 4.5 to 1.
+6. Otherwise, mix the original color with black on light surfaces or white on dark surfaces.
+7. Increase the mix by two percentage points at each step.
+8. Use the first result that passes on all required surfaces.
+9. Check the light and dark palettes separately.
+
+```text
+linear(c) = c / 12.92                         if c <= 0.04045
+          = ((c + 0.055) / 1.055) ^ 2.4      otherwise
+L = 0.2126 × linear(R) + 0.7152 × linear(G) + 0.0722 × linear(B)
+ratio = (lighter L + 0.05) / (darker L + 0.05)
+```
+
+Use a ratio of at least 3 to 1 for essential outlines.
+Place camera labels on a dark surface with white text.
+Always pair a status color with words or a symbol.
+Use the numeric layer count when a model has little visible detail.
+
+## Platform layouts
+
+| Platform | Logical size | Layout |
+| --- | --- | --- |
+| iPhone | 393 × 852 pt | Use four tabs at the root. Push the printer and archive details onto the navigation stack. |
+| iPad | 1194 × 834 pt | Keep the sidebar, printer list, and detail visible together. |
+| Mac | 1360 × 860 pt | Use a window toolbar, a compact sidebar, and a selection in the middle column. |
+| Apple Watch | 205 × 251 pt | Show one printer at a time. Keep the controls separate from the progress view. |
+| Apple TV | 1920 × 1080 pt | Keep a visible focus outline and large labels. Provide a single camera view for close inspection. |
+| Android | 412 × 915 dp | Use a Material 3 top bar, a navigation bar with a selection indicator, and rounded action buttons. |
+
+Use native stacks, grids, lists, toolbars, and shapes in SwiftUI.
+Map the same structure to Compose through Skip.
+Give each phone action a minimum target of 44 pt on iPhone or 48 dp on Android.
+Keep 8 units between adjacent controls where space permits.
+Move long detail content into the scrolling area.
+Keep the navigation and device safe areas clear.
+
+## Motion
+
+Use the durations in [tokens.json](tokens.json).
+Keep motion local to the item that changes.
+
+| Change | Duration | Behavior |
+| --- | ---: | --- |
+| Press | 150 ms | Reduce the control scale to 98 percent during the press. |
+| State change | 200 ms | Fade the changed symbol or label. Keep the numbers aligned. |
+| New layer | 260 ms | Move the boundary up to the last confirmed layer. Keep the model outline fixed. |
+| Sheet entry | 300 ms | Move the sheet up by 24 units and fade it in. Use ease-out. |
+| Sheet exit | 180 ms | Use ease-in for the return to the previous view. |
+| Reduce Motion | 0 ms | Replace the state immediately. Keep the text, focus, and selected item visible. |
+
+Use the confirmed layer count to calculate the fill.
+For example, 142 of 310 layers gives 46 percent after rounding.
+Do not advance the model on a timer.
+Stop the motion when the printer pauses.
+
+## Prototype scope
+
+Open [index.html](index.html) in a browser.
+Select a platform to go to the corresponding frames.
+Select **100%** for the logical size on a desktop.
+Select **Fit** to compare frames in the available space.
+Use the expand button above a frame to isolate the frame.
+Select **Reset** to restore the sample state.
+
+Each frame has a separate set of sample data.
+The frames show different points in the same workflow.
+The camera illustrations use local SVG shapes.
+The demo does not send credentials, contact a server, or control a printer.
+The [app icon](icon.svg) shows three layers with an opening in the top layer.

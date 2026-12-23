@@ -1,0 +1,43 @@
+# Each push: the style, the specification and the core on Linux. These checks take a few minutes.
+# The apps have their own workflows, `apple.yml` and `android.yml`, because their runs cost more.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  style:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@v5
+        with:
+          version: "2026.12.15"
+          experimental: true
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+      - run: mise run lint
+      - run: mise run spec:validate
+
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: swift:6.4.2-noble@sha256:23d9b28ad97fb1cf1999edc3a0cb265ee915ed42299a9344e7173d5a6d2b05f4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: swift build --build-tests
+      - run: swift test --skip-build
+      - name: A Release build has no introspection server
+        run: |
+          swift build -c release --product reflex
+          ! grep -q IntrospectionServer .build/release/reflex
