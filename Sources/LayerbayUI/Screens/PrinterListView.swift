@@ -151,7 +151,7 @@
             .clipShape(RoundedRectangle(cornerRadius: Radius.card))
             // The light of the print falls on the page.
             .shadow(color: Color(filament: status.activeColor).opacity(0.3), radius: 12, y: 12)
-            .accessibilityElement(children: .combine)
+            .spokenAsOne()
         }
     }
 
@@ -183,7 +183,7 @@
                 RoundedRectangle(cornerRadius: Radius.card)
                     .stroke(Color.app(.accent), lineWidth: isSelected ? 2 : 0)
             }
-            .accessibilityElement(children: .combine)
+            .spokenAsOne()
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
 

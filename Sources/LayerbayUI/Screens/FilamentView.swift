@@ -95,7 +95,7 @@
                 }
             }
             .card(padding: Space.medium)
-            .accessibilityElement(children: .combine)
+            .spokenAsOne()
         }
     }
 #endif

@@ -55,7 +55,9 @@ public struct CameraView: View {
         .overlay(alignment: .topLeading) {
             badge.padding(Space.medium)
         }
+        #if !os(Android)
         .accessibilityElement(children: .ignore)
+        #endif
         .accessibilityLabel(Text(L("Camera")))
         .onAppear { camera.send(.show(stream: isStream)) }
         .onDisappear { camera.send(.hide(stream: isStream)) }

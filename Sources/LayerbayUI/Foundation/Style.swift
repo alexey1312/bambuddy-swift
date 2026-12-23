@@ -84,3 +84,14 @@ public func L(_ key: String, _ values: String...) -> String {
     }
     return text
 }
+
+public extension View {
+    /// A screen reader reads the parts together. Skip does not have this function, so Android reads each part.
+    func spokenAsOne() -> some View {
+        #if os(Android)
+            self
+        #else
+            accessibilityElement(children: .combine)
+        #endif
+    }
+}

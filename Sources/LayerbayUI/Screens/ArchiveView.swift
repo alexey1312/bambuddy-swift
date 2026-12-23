@@ -114,7 +114,7 @@
                     RoundedRectangle(cornerRadius: Radius.card)
                         .stroke(Color.app(.accent), lineWidth: isWide && state.opened == print.id ? 2 : 0)
                 }
-                .accessibilityElement(children: .combine)
+                .spokenAsOne()
             }
             .pressable()
             .zoomSource(print.id, in: zoom)

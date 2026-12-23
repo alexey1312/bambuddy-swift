@@ -25,7 +25,9 @@ public extension PrinterStatus.Tone {
 
 /// A row. With an accessibility text size, its parts are one below the other.
 public struct AdaptiveRow<Content: View>: View {
-    @Environment(\.dynamicTypeSize) var textSize
+    #if !os(Android)
+        @Environment(\.dynamicTypeSize) var textSize
+    #endif
     let alignment: VerticalAlignment
     let spacing: Double
     let content: Content
@@ -37,12 +39,20 @@ public struct AdaptiveRow<Content: View>: View {
     }
 
     public var body: some View {
-        if textSize.isAccessibilitySize {
+        if isLargeText {
             VStack(alignment: .leading, spacing: spacing) { content }
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             HStack(alignment: alignment, spacing: spacing) { content }
         }
+    }
+
+    var isLargeText: Bool {
+        #if os(Android)
+            AndroidText.isLarge
+        #else
+            textSize.isAccessibilitySize
+        #endif
     }
 }
 
@@ -72,7 +82,7 @@ public struct StatusLabel: View {
             Text(word)
         }
         .role(role, tone.color)
-        .accessibilityElement(children: .combine)
+        .spokenAsOne()
     }
 }
 
@@ -250,6 +260,6 @@ struct FactRow: View {
             Text(value).role(.detail).multilineTextAlignment(.trailing).steadyDigits()
         }
         .padding(.vertical, Space.small)
-        .accessibilityElement(children: .combine)
+        .spokenAsOne()
     }
 }

@@ -65,4 +65,19 @@
             try? Keychain.shared.set(String(decoding: data, as: UTF8.self), forKey: Self.key)
         }
     }
+
+    /// The text size of the system. Skip does not give it to a view.
+    @MainActor
+    enum AndroidText {
+        static var isLarge: Bool {
+            let context = ProcessInfo.processInfo.dynamicAndroidContext()
+            guard let resources: AnyDynamicObject = try? context.getResources(),
+                  let configuration: AnyDynamicObject = try? resources.getConfiguration(),
+                  let text: String = try? configuration.toString()
+            else { return false }
+            // The text of a configuration starts with the font scale: "{1.3 310mcc260mnc ...".
+            let scale = Double(text.drop { $0 == "{" }.prefix { $0.isNumber || $0 == "." })
+            return (scale ?? 1) >= 1.5
+        }
+    }
 #endif

@@ -161,7 +161,7 @@
                     }
                 }
             }
-            .accessibilityElement(children: .combine)
+            .spokenAsOne()
         }
 
         var controls: some View {
@@ -224,7 +224,7 @@
                 }
             }
             .frame(maxWidth: .infinity, minHeight: Target.height)
-            .accessibilityElement(children: .combine)
+            .spokenAsOne()
         }
 
         @ViewBuilder var units: some View {
@@ -325,7 +325,7 @@
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.medium).stroke(Color.app(.accent), lineWidth: isActive ? 2 : 0)
             }
-            .accessibilityElement(children: .combine)
+            .spokenAsOne()
             .accessibilityAddTraits(isActive ? .isSelected : [])
         }
     }
