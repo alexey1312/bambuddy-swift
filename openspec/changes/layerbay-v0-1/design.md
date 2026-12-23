@@ -124,6 +124,13 @@ The text for the user comes from the string catalog, except the reason of the se
 `POST /archives/{id}/reprint` answers 410 in 1.4.1.
 The app uses `POST /queue/` with `archive_id` and `printer_id`, as the server recommends.
 
+### D15. The object that prints is the hero
+The first design was correct but static, so the user asked for a more modern and lively one.
+One thing on each screen has life: the object that prints, with the light of its filament.
+Controls float on glass on iOS 26 and macOS 26, and on a material before that.
+Android has the same vase, picture, spool and light.
+It has no zoom transition, no rolling digits and no glass, because Skip does not have these functions.
+
 ### D10. Apps by Tuist, modules by SwiftPM
 
 `Apps/Project.swift` makes three apps: Layerbay (iPhone, iPad, Mac), LayerbayTV and LayerbayWatch.

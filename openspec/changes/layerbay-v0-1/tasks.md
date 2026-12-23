@@ -33,6 +33,7 @@
 
 - [x] 6.1 Tokens in Swift; check: the contrast test
 - [x] 6.2 String catalog in English and Russian; check: the catalog script
+- [x] 6.3 Motion, light and floating controls (D15); check: the render test in light and dark
 
 ## 7. Apps
 

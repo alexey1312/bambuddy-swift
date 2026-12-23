@@ -19,7 +19,24 @@ The app SHALL show a state with a symbol and a word, not only with a color.
 
 #### Scenario: Reduced motion
 - **WHEN** the user selects reduced motion
-- **THEN** the progress picture does not animate
+- **THEN** the print picture, the spool and the first screen show their last state without motion
+
+### Requirement: Motion shows the print
+The object that prints SHALL be the part of the screen with continuous motion.
+Continuous motion SHALL run only while the printer prints, except on the first screen.
+All other motion SHALL answer an action of the user or a change of the printer.
+
+#### Scenario: Pause
+- **WHEN** the printer pauses
+- **THEN** the point on the last layer, the spool and the light of the filament stop
+
+#### Scenario: First screen
+- **WHEN** the user opens the app without a server
+- **THEN** a vase prints layer by layer three times, and the last vase stays
+
+#### Scenario: New layer
+- **WHEN** the server reports a new layer
+- **THEN** the picture fills to the new progress, and no timer changes it between the reports
 
 ### Requirement: Design tokens
 Views SHALL use the colors, spaces and radii of the design system.
