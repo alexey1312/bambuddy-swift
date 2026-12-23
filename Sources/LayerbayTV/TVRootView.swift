@@ -123,7 +123,7 @@
 
         /// The width that shows two rows of 16:9 pictures without a scroll.
         var wallWidth: Double {
-            count == 2 || count > 4 ? 1760 : 1340
+            count == 2 || count > 4 ? 1760 : 1440
         }
 
         var header: some View {
@@ -167,7 +167,7 @@
         var body: some View {
             VStack(spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.regular) {
-                    Text(printer.printer.name).role(.heading).lineLimit(1)
+                    Text(printer.printer.name).role(.heading).lineLimit(1).layoutPriority(1)
                     StatusLabel(status)
                     Spacer(minLength: Space.small)
                     if status.phase.hasPrint {
@@ -179,7 +179,7 @@
                             .rollingDigits(status.progressText)
                     }
                 }
-                .padding(.horizontal, Space.huge)
+                .padding(.horizontal, Space.large)
                 .padding(.vertical, Space.regular)
                 GeometryReader { box in
                     Rectangle().fill(Color.ink(filament: status.activeColor, in: .dark))
