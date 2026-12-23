@@ -21,14 +21,15 @@ The app does not use it.
 
 ## Goals / Non-Goals
 
-**Goals:** a model gets from the share sheet to the library with two taps; each failure has a next step.
+**Goals:** a model gets from its page in the app to the library with two taps; each failure has a next step.
 
 **Non-Goals:** see "Not included" in the proposal.
 
 ## Decisions
 
-### M1. The app connects only to Bambuddy
-Layerbay sends no request to `makerworld.com` and reads no page of it.
+### M1. The code of the app connects only to Bambuddy
+The code of Layerbay sends no request to `makerworld.com` and reads no page of it.
+The web view of M9 loads the site for the person, as a browser does.
 "Open on MakerWorld" gives the link to the browser of the system.
 One action of a person makes one import. There is no automatic repetition of an import.
 
@@ -85,7 +86,69 @@ Each error has "Open on MakerWorld".
 A 401 of these requests SHALL NOT end the session with Bambuddy when the session is still valid:
 the client asks `GET /makerworld/status` to find which sign-in ended.
 
+### M9. The site in a web view is the main path
+
+```text
+ section "MakerWorld"
+ ┌──────────────────────────┐   address only    ┌─────────────┐
+ │ web view: makerworld.com │ ────────────────► │ BrowseModel │
+ │ catalog, search, sign-in │                   └──────┬──────┘
+ └──────────────────────────┘                          │ /models/{id}
+ ┌──────────────────────────┐                          ▼
+ │  Save to Bambuddy        │ ──► ImportModel ──► resolve ──► card ──► import
+ └──────────────────────────┘                (Bambuddy downloads the file)
+```
+
+The view gives one value to the core: the address of the main page, at each change.
+`BrowseModel` uses the link parser of M3 to find the model id and the profile in `#profileId-…`.
+A page with a model id shows the native button. A different page hides it.
+The button opens the card of `ImportModel` with the profile already selected.
+
+The boundary:
+
+- The app puts no script and no script interface in the page.
+- The app does not read the page content or the cookies.
+- The web view downloads no file. It cancels each download.
+- The button and the parser accept only `https` pages of `makerworld.com`.
+- A main page on a different host opens in the browser of the system,
+  except the sign-in pages of Bambu Lab, which the site needs.
+- The settings can remove the data of the site. This deletes the cookies and does not read them.
+
+### M10. Own small web view on each system
+
+Apple: `WKWebView` in a representable view, with an observation of `url`.
+Android: `android.webkit.WebView` in a small Skip module with `doUpdateVisitedHistory`.
+
+- Alternative: SkipWeb 0.13.0. Its source shows support for Fuse:
+  the module has `bridging: true` and a dependency on `skip-fuse-ui` for the bridge.
+  Three facts of its Android part are against it:
+  - `WebViewState.url` changes at the start, the display and the end of a page load.
+    `doUpdateVisitedHistory` does not update it, so a change through the History API can stay invisible.
+  - It always adds the JavaScript interface `skipWebAndroidMessageHandler` to the page. This breaks the boundary of M9.
+  - It turns off Safe Browsing and permits access to files. This is not correct for a site of a different owner.
+- If the own Android view fails in task 0.2, Android keeps the share target and the link field.
+
+### M11. The sign-in on the site is optional
+
+A person needs no sign-in on the site to look at models or to import them.
+The server has its own sign-in to Bambu Cloud (M7), and the two do not know each other.
+Google can refuse its sign-in in a web view. The section then offers "Open in the browser".
+
+## What is verified for the web view
+
+| Question | Result |
+| --- | --- |
+| macOS: does `WKWebView.url` change with the History API? | Yes. A test page with `pushState` and a change of the hash gave each address without a new load (2026-12-24) |
+| iOS: the same | Not tested. It is the same WebKit API; task 0.1 |
+| Android: `doUpdateVisitedHistory` for the History API | Not tested; task 0.2 |
+| SkipWeb in Fuse | Source read, not started. See M10 for the decision |
+| Navigation between models on the real site | Not tested; task 0.3 |
+| Sign-in with Google in the web view | Not tested; task 0.4 |
+
 ## Risks / Trade-offs
+
+- [The site has its own analytics and cookies] → the site loads only after the person opens the section, and the README says so.
+- [The site changes its addresses] → the button does not appear; the share and the link field use the same parser and then also need an update.
 
 - [MakerWorld changes its answers] → lenient card, and the link always opens in the browser.
 - [Bambu shows a CAPTCHA to the server] → the app explains it and does not repeat the request.

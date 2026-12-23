@@ -1,5 +1,13 @@
 This stage starts after `layerbay-v0-1`.
 
+## 0. Checks before the web view
+
+- [x] 0.0 macOS: `WKWebView.url` reports `pushState` and a new hash without a page load
+- [ ] 0.1 iOS: the same check in the simulator
+- [ ] 0.2 Android: a small view with `doUpdateVisitedHistory`, called from Fuse; check: `pushState` and a new hash on the emulator
+- [ ] 0.3 A person goes from model to model on the real site on each system; check: each address arrives
+- [ ] 0.4 A person tries the sign-in with email and with Google in the web view; check: the result is in `design.md`
+
 ## 1. API
 
 - [ ] 1.1 Record the answers of `resolve`, `import` and `recent-imports` from a real server, without personal data
@@ -17,12 +25,15 @@ This stage starts after `layerbay-v0-1`.
 - [ ] 3.2 Bambu Cloud sign-in; check: tests for the email code, the authenticator code and the CAPTCHA
 - [ ] 3.3 Slice job and queue; check: tests for success, failure and a server without a slicer
 
+- [ ] 3.4 `BrowseModel`: address, model id, profile, button; check: a behavior test for each scenario of "The site in the app"
+
 ## 4. Design
 
-- [ ] 4.1 Frames for the card, the extension, the errors and the recent imports in light and dark
+- [ ] 4.1 Frames for the section with the site, the button, the card, the extension, the errors and the recent imports in light and dark
 
 ## 5. Apps
 
+- [ ] 5.0 Section "MakerWorld" with the web view on iPhone, iPad, Mac and Android; check: a local test page, no script and no download
 - [ ] 5.1 Link field and card on iPhone, iPad, Mac and Android; check: screenshots
 - [ ] 5.2 Share extension for iPhone, iPad and Mac with the shared keychain group; check: a share from Safari in the simulator
 - [ ] 5.3 Share target on Android; check: an intent on the emulator

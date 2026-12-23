@@ -1,5 +1,51 @@
 ## ADDED Requirements
 
+### Requirement: The site in the app
+The app SHALL have the section "MakerWorld" on iPhone, iPad, Mac and Android, with the site `makerworld.com` in a web view.
+The section SHALL be the main path to an import. The share and the link field SHALL stay available.
+Apple TV and Apple Watch SHALL NOT have this section.
+
+#### Scenario: Page of a model
+- **WHEN** the address of the page becomes `https://makerworld.com/en/models/123-name`
+- **THEN** the app shows the native button "Save to Bambuddy"
+
+#### Scenario: Change without a page load
+- **WHEN** the site changes the address through the History API from one model to a different model
+- **THEN** the button belongs to the new model
+
+#### Scenario: Page that is not a model
+- **WHEN** the address of the page is not a model
+- **THEN** the app shows no button
+
+#### Scenario: Selected print profile
+- **WHEN** the address contains `#profileId-456` and the person selects the button
+- **THEN** the card opens with the profile 456 selected
+
+#### Scenario: Other site
+- **WHEN** a link on the page goes to a host that is not of MakerWorld or of the Bambu Lab sign-in
+- **THEN** the browser of the system opens the link
+
+#### Scenario: No sign-in on the site
+- **WHEN** the person has no sign-in on the site
+- **THEN** the person can look at models and can open the card
+
+#### Scenario: Site not available
+- **WHEN** the site does not load
+- **THEN** the section shows the error, a button to try again and the link field
+
+### Requirement: Boundary of the web view
+The app SHALL read only the address of the page.
+The app SHALL NOT add a script or a script interface to the site, read its content or read its cookies.
+The web view SHALL NOT download a file; the Bambuddy server downloads it.
+
+#### Scenario: Download on the site
+- **WHEN** the person selects a download on the site
+- **THEN** the web view cancels it and the app offers "Save to Bambuddy"
+
+#### Scenario: Check of the boundary
+- **WHEN** a source file of the web view uses a script function, a script interface or a cookie store
+- **THEN** the lint command fails
+
 ### Requirement: Link input
 The app SHALL accept a MakerWorld link from the share sheet on iPhone, iPad and Mac, from a share on Android, and from a link field.
 The app SHALL accept only links of `makerworld.com`.
@@ -17,8 +63,8 @@ The app SHALL accept only links of `makerworld.com`.
 - **THEN** the extension asks the person to connect to a server in the app first
 
 ### Requirement: Connection only to Bambuddy
-The app SHALL send requests only to the Bambuddy server.
-The app SHALL NOT search MakerWorld, read its pages or repeat an import without an action of a person.
+The code of the app SHALL send requests only to the Bambuddy server. The web view loads the site for the person.
+The code of the app SHALL NOT search MakerWorld, read its pages or repeat an import without an action of a person.
 
 #### Scenario: Images
 - **WHEN** the card shows an image of the model
@@ -115,3 +161,7 @@ Tests SHALL use the demo server or recorded answers and SHALL NOT connect to Mak
 #### Scenario: Demo without a network
 - **WHEN** a person pastes the example link in the demo
 - **THEN** the card and the import work without a network
+
+#### Scenario: Section in the demo
+- **WHEN** a person opens the section "MakerWorld" in the demo
+- **THEN** the app shows the example model and does not load the site
