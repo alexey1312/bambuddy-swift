@@ -7,11 +7,19 @@
     import Testing
 
     /// Draws each screen with the demo data. `RENDER_SCREENS=folder` also saves the pictures.
+    /// `RENDER_LANGUAGE=ru` draws the texts in a different language.
     @MainActor
     @Suite(.serialized)
     struct ScreenTests {
         static let phone = CGSize(width: 393, height: 852)
         static let wide = CGSize(width: 1180, height: 780)
+
+        init() throws {
+            if let language = ProcessInfo.processInfo.environment["RENDER_LANGUAGE"] {
+                let folder = try #require(Texts.module.path(forResource: language, ofType: "lproj"))
+                Texts.bundle = try #require(Bundle(path: folder))
+            }
+        }
 
         func demo() async throws -> AppModel {
             let app = AppModel(services: AppServices(store: MemorySessionStore()))

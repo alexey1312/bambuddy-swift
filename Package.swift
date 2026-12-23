@@ -7,10 +7,12 @@ let forAndroid = Context.environment["BAMBUDDY_ANDROID"] == "1"
 let skipPackages: [Package.Dependency] = forAndroid ? [
     .package(url: "https://github.com/skiptools/skip.git", exact: "1.9.27"),
     .package(url: "https://github.com/skiptools/skip-fuse-ui.git", from: "1.0.0"),
+    .package(url: "https://github.com/skiptools/skip-keychain.git", exact: "0.3.4"),
 ] : []
 
 let skipProducts: [Target.Dependency] = forAndroid ? [
     .product(name: "SkipFuseUI", package: "skip-fuse-ui"),
+    .product(name: "SkipKeychain", package: "skip-keychain"),
 ] : []
 
 let skipPlugins: [Target.PluginUsage] = forAndroid ? [

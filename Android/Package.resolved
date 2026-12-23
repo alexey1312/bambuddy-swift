@@ -1,5 +1,5 @@
 {
-  "originHash" : "1ac87451cbb54841c9aad9bdee88af83f6ef023989cc20c80668bcc3b329c300",
+  "originHash" : "e4141020acd5b925f0cd66b63c05fb8cc2fe3525e43f81091f2bd52b8c5ade53",
   "pins" : [
     {
       "identity" : "skip",
@@ -53,6 +53,15 @@
       "state" : {
         "revision" : "01e3c5a99941d42861fd34b1b48b24a73b3323b8",
         "version" : "1.21.1"
+      }
+    },
+    {
+      "identity" : "skip-keychain",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/skiptools/skip-keychain.git",
+      "state" : {
+        "revision" : "57ec073652c7d307217b4ceb11fce989f38afc66",
+        "version" : "0.3.4"
       }
     },
     {

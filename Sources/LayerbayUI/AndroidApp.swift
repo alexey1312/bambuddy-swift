@@ -3,12 +3,13 @@
     import BambuddyCore
     import Foundation
     import SkipFuse
+    import SkipKeychain
     import SwiftUI
 
     /// The start of the Android app. `Android/app/src/main/kotlin/Main.kt` calls this file.
     @MainActor
     enum AndroidHost {
-        static let app = AppModel(services: AppServices(store: PreferencesSessionStore()))
+        static let app = AppModel(services: AppServices(store: AndroidSessionStore()))
     }
 
     // SKIP @bridge
@@ -45,21 +46,23 @@
         public func onLowMemory() {}
     }
 
-    /// The private storage of the app. Other apps cannot read it, and the backup rules exclude it.
-    struct PreferencesSessionStore: SessionStore {
+    /// The encrypted storage of the app. Its key stays in the Android Keystore, and the backup rules exclude it.
+    struct AndroidSessionStore: SessionStore {
         static let key = "session"
 
         func load() -> SavedSession? {
-            UserDefaults.standard.string(forKey: Self.key)
-                .flatMap { try? JSONDecoder().decode(SavedSession.self, from: Data($0.utf8)) }
+            guard let text = try? Keychain.shared.string(forKey: Self.key) else {
+                return nil
+            }
+            return try? JSONDecoder().decode(SavedSession.self, from: Data(text.utf8))
         }
 
         func save(_ session: SavedSession?) {
             guard let session, let data = try? JSONEncoder().encode(session) else {
-                UserDefaults.standard.removeObject(forKey: Self.key)
+                try? Keychain.shared.removeValue(forKey: Self.key)
                 return
             }
-            UserDefaults.standard.set(String(decoding: data, as: UTF8.self), forKey: Self.key)
+            try? Keychain.shared.set(String(decoding: data, as: UTF8.self), forKey: Self.key)
         }
     }
 #endif

@@ -1,0 +1,35 @@
+# Android
+
+The Android app is the module `LayerbayUI`, which [Skip](https://skip.dev) Fuse compiles as native Swift.
+Compose draws the interface.
+The Apple apps do not use Skip.
+
+## Build on GitHub
+
+The workflow `Android` builds the APK, starts it on an emulator and takes pictures.
+The APK and the pictures are in the artifact `android` of the run.
+
+## Build on a Mac
+
+1. Install Android Studio. You must accept the licence of the Android SDK yourself.
+2. Install Skip: `brew install skiptools/skip/skip`.
+3. Install the Swift SDK for Android: `skip android sdk install`.
+4. Run `mise run android:build`.
+
+The APK is in `.artifacts/android`.
+
+A check of the interface without the Android SDK is faster.
+It shows if Skip accepts the code, but it does not compile the code for Android:
+
+```sh
+BAMBUDDY_ANDROID=1 swift build --scratch-path .build/android --target LayerbayUI
+```
+
+## Rules
+
+- `BAMBUDDY_ANDROID=1` adds the Skip packages. Without it, SwiftPM does not download them.
+- `Android/Package.resolved` holds the versions for Android. The file in the root holds the versions for Apple.
+- A view and its properties are not `private`, because Skip cannot see them.
+- Code for one platform is in `#if os(Android)` or `#if !os(Android)`.
+- The credential is in encrypted storage from `skip-keychain`.
+- The APK of CI has a debug signature. A store release needs a key of the owner.

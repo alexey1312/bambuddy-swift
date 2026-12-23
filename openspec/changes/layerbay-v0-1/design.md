@@ -148,11 +148,11 @@ The interface has the texts in one string catalog for the shared, TV and watch i
 | --- | --- | --- |
 | `AppModel` | route: starting, connection, main | `start`, `enterForeground`, `enterBackground` |
 | `ConnectionModel` | address, step, method, fields, error, busy | `setAddress`, `connect`, `setUsername`, `setPassword`, `setKey`, `selectMethod`, `signIn`, `setCode`, `verifyCode`, `startDemo`, `back` |
-| `MainModel` | section, server name, demo, live status | `selectSection` |
+| `MainModel` | section, server name, demo, live status | `selectSection`, `openSettings`, `closeSettings` |
 | `PrinterListModel` | printers, last update, error | `refresh`, `openPrinter`, `closePrinter` |
-| `PrinterDetailModel` | printer, camera, command in progress, confirmation, error | `pause`, `resume`, `requestStop`, `confirmStop`, `cancelStop`, `setLight`, `setSpeed`, `setNozzle`, `setBed`, `clearPlate`, `clearProblems`, `showCamera`, `hideCamera`, `dismissError` |
+| `PrinterDetailModel` | printer, camera, command in progress, confirmation, error | `pause`, `resume`, `requestStop`, `confirmStop`, `cancelStop`, `setLight`, `setSpeed`, `setNozzle`, `setBed`, `clearPlate`, `clearProblems`, `dismissError` |
 | `QueueModel` | items, item in progress, confirmation, error | `refresh`, `start`, `move`, `requestRemoval`, `confirmRemoval`, `cancelRemoval`, `dismissError` |
-| `ArchiveModel` | prints, query, page, selected print, reprint | `refresh`, `loadMore`, `search`, `setFavorite`, `open`, `close`, `requestReprint`, `selectPrinter`, `confirmReprint`, `cancelReprint`, `dismissError` |
+| `ArchiveModel` | prints, query, page, selected print, print again | `refresh`, `loadMore`, `search`, `setFavorite`, `openPrint`, `closePrint`, `requestPrintAgain`, `selectPrinter`, `confirmPrintAgain`, `cancelPrintAgain`, `dismissError` |
 | `FilamentModel` | spools, low only, query | `refresh`, `showLowOnly`, `search` |
 | `SettingsModel` | server, account, version, demo | `signOut` |
 
@@ -173,7 +173,7 @@ The interface has the texts in one string catalog for the shared, TV and watch i
 - The owner has no printer now → the simulated printer talks MQTT as the server expects; a check with a real printer is still necessary.
 - A Skip release changes the build → the versions are pinned, and the core does not depend on Skip.
 - The camera in demo mode is a drawing, not a photo → the screen shows it as a demo.
-- macOS minutes in CI cost ten times more → macOS jobs run on a change of `main` and on demand; Linux jobs run on each push.
+- macOS minutes in CI cost ten times more → macOS jobs run only on demand; Linux jobs run on each push.
 - A temperature limit is the same for all printers → the limits are the lower common values; the server and the firmware have their own limits.
 
 ## Open Questions

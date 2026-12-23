@@ -68,11 +68,17 @@ public extension View {
     }
 }
 
+/// The bundle of the text catalog. A test selects one language here.
+enum Texts {
+    static let module = Bundle.module
+    nonisolated(unsafe) static var bundle = module
+}
+
 // swiftlint:disable identifier_name
 
 /// A text of the catalog. `%1` and `%2` take the values in their order.
 public func L(_ key: String, _ values: String...) -> String {
-    var text = Bundle.module.localizedString(forKey: key, value: key, table: nil)
+    var text = Texts.bundle.localizedString(forKey: key, value: key, table: nil)
     for (index, value) in values.enumerated() {
         text = text.replacingOccurrences(of: "%\(index + 1)", with: value)
     }

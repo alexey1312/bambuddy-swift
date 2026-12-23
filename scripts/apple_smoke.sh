@@ -11,8 +11,8 @@ products=Apps/DerivedData
 
 run() { # NAME TYPE RUNTIME APP BUNDLE PORT
   local type runtime device
-  type=$(xcrun simctl list devicetypes -j | python3 scripts/pick_simulator.py type "$2")
-  runtime=$(xcrun simctl list runtimes -j | python3 scripts/pick_simulator.py runtime "$3")
+  read -r type runtime < <(xcrun simctl list runtimes -j | python3 scripts/pick_simulator.py "$3" "$2")
+  echo "$1: $type, $runtime"
   device=$(xcrun simctl create "layerbay-$1" "$type" "$runtime")
   # shellcheck disable=SC2064 # the device must have its value now
   trap "xcrun simctl shutdown $device 2>/dev/null; xcrun simctl delete $device" RETURN
