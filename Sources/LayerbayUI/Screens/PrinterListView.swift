@@ -9,7 +9,11 @@
         let isWide: Bool
         let store: PrinterListStore
         let mainStore: MainStore
-        @Namespace var zoom
+        #if os(Android)
+            let zoom = ZoomSpace()
+        #else
+            @Namespace var zoom
+        #endif
 
         init(main: MainModel, isWide: Bool) {
             self.main = main

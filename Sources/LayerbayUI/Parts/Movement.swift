@@ -14,6 +14,13 @@ struct PressStyle: ButtonStyle {
     }
 }
 
+#if os(Android)
+    /// Skip has no namespaces and no zoom transition.
+    public struct ZoomSpace {}
+#else
+    public typealias ZoomSpace = Namespace.ID
+#endif
+
 public extension View {
     /// The digits roll to a new value.
     func rollingDigits(_ value: some Equatable) -> some View {
@@ -33,7 +40,7 @@ public extension View {
     }
 
     /// The start of a zoom from a card to its screen. Only iPhone and iPad have this transition.
-    func zoomSource(_ id: Int, in space: Namespace.ID) -> some View {
+    func zoomSource(_ id: Int, in space: ZoomSpace) -> some View {
         #if os(iOS)
             matchedTransitionSource(id: id, in: space)
         #else
@@ -41,7 +48,7 @@ public extension View {
         #endif
     }
 
-    func zoomTarget(_ id: Int, in space: Namespace.ID) -> some View {
+    func zoomTarget(_ id: Int, in space: ZoomSpace) -> some View {
         #if os(iOS)
             navigationTransition(.zoom(sourceID: id, in: space))
         #else
