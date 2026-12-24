@@ -151,7 +151,7 @@
     }
 
     struct PrintResults: View {
-        static let width = 280.0
+        static let height = 12.0
 
         let statistics: Statistics
 
@@ -163,11 +163,14 @@
                         Text(L("%1% successful", String(Int((part * 100).rounded())))).role(.value).steadyDigits()
                     }
                 }
-                HStack(spacing: Space.hair) {
-                    share(statistics.completed, .accent)
-                    share(statistics.failed, .danger)
-                    share(statistics.stopped, .muted)
+                GeometryReader { area in
+                    HStack(spacing: Space.hair) {
+                        share(statistics.completed, .accent, of: area.size.width)
+                        share(statistics.failed, .danger, of: area.size.width)
+                        share(statistics.stopped, .muted, of: area.size.width)
+                    }
                 }
+                .frame(height: Self.height)
                 .accessibilityHidden(true)
                 VStack(spacing: 0) {
                     row(.check, .accent, L("Completed"), statistics.completed)
@@ -178,10 +181,14 @@
             .card()
         }
 
-        @ViewBuilder func share(_ count: Int, _ color: ColorToken) -> some View {
+        @ViewBuilder func share(_ count: Int, _ color: ColorToken, of width: Double) -> some View {
             if count > 0 {
+                let gaps = 2 * Space.hair
                 RoundedRectangle(cornerRadius: 4).fill(Color.app(color))
-                    .frame(width: max(Self.width * Double(count) / Double(statistics.prints), 6), height: 12)
+                    .frame(
+                        width: max((width - gaps) * Double(count) / Double(statistics.prints), 6),
+                        height: Self.height,
+                    )
             }
         }
 

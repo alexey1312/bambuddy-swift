@@ -231,22 +231,30 @@ public enum Words {
     /// Grams below one kilogram, and kilograms above it.
     public static func weight(_ grams: Double) -> String {
         guard grams >= 1000 else { return self.grams(grams) }
-        return L("%1 kg", (grams / 1000).formatted(.number.precision(.fractionLength(0 ... 1)).locale(Texts.locale)))
+        return L("%1 kg", decimal(grams / 1000, 10))
     }
 
     public static func length(_ meters: Double) -> String {
         guard meters >= 1000 else { return L("%1 m", String(Int(meters.rounded()))) }
-        return L("%1 km", (meters / 1000).formatted(.number.precision(.fractionLength(0 ... 1)).locale(Texts.locale)))
+        return L("%1 km", decimal(meters / 1000, 10))
     }
 
     public static func number(_ value: Double) -> String {
-        value.formatted(.number.locale(Texts.locale))
+        decimal(value, 1000)
+    }
+
+    /// The number formatter on Android writes a point in each language, so the separator comes from here.
+    static func decimal(_ value: Double, _ parts: Double) -> String {
+        let rounded = (value * parts).rounded() / parts
+        let text = rounded == rounded.rounded() ? String(Int(rounded)) : String(rounded)
+        let hasComma = ["ru", "kk"].contains(Texts.locale.language.languageCode?.identifier ?? "")
+        return text.replacingOccurrences(of: ".", with: hasComma ? "," : Texts.locale.decimalSeparator ?? ".")
     }
 
     public static func size(_ bytes: Int) -> String {
         let megabytes = Double(bytes) / 1_000_000
         guard megabytes >= 0.1 else { return L("%1 KB", String(max(bytes / 1000, 1))) }
-        return L("%1 MB", megabytes.formatted(.number.precision(.fractionLength(0 ... 1)).locale(Texts.locale)))
+        return L("%1 MB", decimal(megabytes, 10))
     }
 
     public static func duration(minutes: Int) -> String {

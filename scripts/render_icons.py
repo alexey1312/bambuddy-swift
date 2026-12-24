@@ -14,6 +14,12 @@ PAGE = (ROOT / "docs/design/index.html").read_text()
 BLOCK = PAGE[PAGE.index("const paths="):]
 PATHS = dict(re.findall(r"(\w+):'([^']+)'", BLOCK[: BLOCK.index("\n}")]))
 HEART = "M12 21C5 16 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 8-10 13Z"
+GEAR = (
+    "M10.3 5.1L10.5 2.7L13.5 2.7L13.7 5.1L15.7 5.9L17.5 4.4L19.6 6.5L18.1 8.3L18.9 10.3L21.3 10"
+    ".5L21.3 13.5L18.9 13.7L18.1 15.7L19.6 17.5L17.5 19.6L15.7 18.1L13.7 18.9L13.5 21.3L10.5 21"
+    ".3L10.3 18.9L8.3 18.1L6.5 19.6L4.4 17.5L5.9 15.7L5.1 13.7L2.7 13.5L2.7 10.5L5.1 10.3L5.9 8"
+    ".3L4.4 6.5L6.5 4.4L8.3 5.9ZM12 8.800a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400Z"
+)
 NAMES = {
     "printers": "printers", "queue": "queue", "archive": "archive", "filament": "filament", "chevron": "chevron",
     "down": "down", "up": "up", "more": "more", "warning": "warning", "check": "done", "light": "light",
@@ -44,6 +50,7 @@ with sync_playwright() as p:
         return page.screenshot(omit_background=True)
 
     drawings = {name: PATHS[source] for name, source in NAMES.items()}
+    drawings["gear"] = GEAR
     drawings["heart"] = drawings["heartfilled"] = HEART
     drawings["remove"] = "M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"
     drawings |= {

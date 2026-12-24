@@ -109,31 +109,39 @@
         }
 
         /// The push service changes an activity with the tokens of this phone.
+        ///
+        /// These loops do not run on the main actor. ActivityKit takes a lock at the start of a loop and waits for its
+        /// queue. A token that arrives at that moment holds the queue and waits for the lock.
+        /// On the main actor, this stops the app.
         private func followTokens() {
-            Task {
+            Task.detached { [weak self] in
                 for await token in Activity<PrintAttributes>.pushToStartTokenUpdates {
-                    startToken = token.hex
-                    if let printers = sent?.printers {
-                        syncPush(printers)
-                    }
+                    await self?.setStartToken(token.hex)
                 }
             }
-            Task {
+            Task.detached { [weak self] in
                 // An activity of the app and an activity of the push service both come here.
                 for await activity in Activity<PrintAttributes>.activityUpdates {
-                    follow(activity)
+                    let id = activity.id
+                    Task.detached { await self?.followToken(id) }
                 }
             }
         }
 
-        private func follow(_ activity: Activity<PrintAttributes>) {
-            Task {
-                for await token in activity.pushTokenUpdates {
-                    await instant?.setActivity(
-                        printer: activity.attributes.printerName, token: token.hex,
-                        progress: activity.content.state.progress,
-                    )
-                }
+        private nonisolated func followToken(_ id: String) async {
+            guard let activity = Activity<PrintAttributes>.activities.first(where: { $0.id == id }) else { return }
+            let printer = activity.attributes.printerName
+            for await token in activity.pushTokenUpdates {
+                await instant?.setActivity(
+                    printer: printer, token: token.hex, progress: activity.content.state.progress,
+                )
+            }
+        }
+
+        private func setStartToken(_ token: String) {
+            startToken = token
+            if let printers = sent?.printers {
+                syncPush(printers)
             }
         }
 

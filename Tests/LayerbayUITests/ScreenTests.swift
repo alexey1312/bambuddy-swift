@@ -283,6 +283,9 @@
                 Texts.select(language)
                 #expect(AppSection.allCases.map(\.word) != english)
                 #expect(Texts.locale.language.languageCode?.identifier == language.rawValue)
+                #expect(Words.weight(3240).contains("3,2"))
+                #expect(Words.weight(2000).contains("2 "))
+                #expect(Words.number(0.28) == "0,28")
             }
             Texts.select(.system)
             #expect(Texts.bundle == Texts.module)

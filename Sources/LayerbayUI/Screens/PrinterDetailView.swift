@@ -23,6 +23,15 @@
             store.state
         }
 
+        /// Large text needs one column.
+        var isLargeText: Bool {
+            #if os(Android)
+                AndroidText.isLarge
+            #else
+                textSize.isAccessibilitySize
+            #endif
+        }
+
         var status: PrinterStatus {
             state.status
         }
@@ -319,7 +328,9 @@
         }
 
         func slots(_ slots: [FilamentSlot], name: @escaping (Int) -> String) -> some View {
-            cellGrid(slots, minimum: 148, spacing: Space.small, androidColumns: 2) { slot in
+            cellGrid(
+                slots, minimum: isLargeText ? 300 : 148, spacing: Space.small, androidColumns: isLargeText ? 1 : 2,
+            ) { slot in
                 Button { store.send(.openPanel(.slot(slot.id))) } label: {
                     SlotView(
                         slot: slot, name: name(slots.firstIndex(of: slot) ?? 0), isActive: slot.isLoaded,
@@ -387,7 +398,7 @@
                 VStack(alignment: .leading, spacing: 0) {
                     Text(Words.list(name, slot.remaining.flatMap { slot.isEmpty ? nil : "\($0)%" })).role(.label)
                         .steadyDigits()
-                    Text(slot.isEmpty ? L("Empty") : slot.name ?? slot.material ?? "").role(.small, .muted).lineLimit(1)
+                    Text(slot.isEmpty ? L("Empty") : slot.name ?? slot.material ?? "").role(.small, .muted).lineLimit(2)
                 }
                 Spacer(minLength: 0)
             }

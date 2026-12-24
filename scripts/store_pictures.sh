@@ -28,9 +28,10 @@ pictures() { # NAME TYPE
     shot() { sleep 3; number=$((number + 1)); xcrun simctl io "$device" screenshot "$out/$name-$number-$1.png" 2>/dev/null; }
     name=$1
     "$reflex" do selectSection '{"section":"printers"}' >/dev/null
-    "$reflex" do closePrinter >/dev/null 2>&1 || true
+    # An iPad shows a printer next to the list.
+    [[ $name == pad ]] || "$reflex" do closePrinter >/dev/null 2>&1 || true
     shot printers
-    [[ $("$reflex" ls) == *'"from" : "printer"'* ]] || "$reflex" do openPrinter '{"id":1}' >/dev/null
+    [[ $name == phone && $("$reflex" ls) == *'"from" : "printer"'* ]] || "$reflex" do openPrinter '{"id":1}' >/dev/null || true
     shot printer
     "$reflex" do selectSection '{"section":"history"}' >/dev/null
     "$reflex" do selectHistoryPage '{"page":"statistics"}' >/dev/null
