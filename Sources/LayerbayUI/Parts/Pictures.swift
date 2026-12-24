@@ -37,8 +37,25 @@ public struct CameraView: View {
     }
 
     public var body: some View {
+        // The image is an overlay: Android must not take the height of the camera from the size of the image.
+        Color(RGB(red: 0.106, green: 0.125, blue: 0.149))
+            .frame(minWidth: 0, maxWidth: .infinity)
+            .aspectRatio(16.0 / 9.0, contentMode: .fit)
+            .overlay { picture }
+            .clipped()
+            .overlay(alignment: .topLeading) {
+                badge.padding(Space.medium)
+            }
+        #if !os(Android)
+            .accessibilityElement(children: .ignore)
+        #endif
+            .accessibilityLabel(Text(L("Camera")))
+            .onAppear { camera.send(.show(stream: isStream)) }
+            .onDisappear { camera.send(.hide(stream: isStream)) }
+    }
+
+    var picture: some View {
         ZStack {
-            Color(RGB(red: 0.106, green: 0.125, blue: 0.149))
             if let image = camera.state.image.flatMap({ Image(data: $0.bytes) }) {
                 image.resizable().scaledToFill()
                     .rotationEffect(.degrees(Double(rotation)))
@@ -49,18 +66,6 @@ public struct CameraView: View {
                 ProgressView().tint(Color.white)
             }
         }
-        .frame(minWidth: 0, maxWidth: .infinity)
-        .aspectRatio(16.0 / 9.0, contentMode: .fit)
-        .clipped()
-        .overlay(alignment: .topLeading) {
-            badge.padding(Space.medium)
-        }
-        #if !os(Android)
-        .accessibilityElement(children: .ignore)
-        #endif
-        .accessibilityLabel(Text(L("Camera")))
-        .onAppear { camera.send(.show(stream: isStream)) }
-        .onDisappear { camera.send(.hide(stream: isStream)) }
     }
 
     @ViewBuilder var badge: some View {

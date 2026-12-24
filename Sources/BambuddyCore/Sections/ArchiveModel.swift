@@ -336,9 +336,9 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
         return (.success(found), offset)
     }
 
-    /// Asks the language model when the rules do not know a word of a sentence.
+    /// Asks the language model about a described color. It invents conditions for other sentences.
     private func understand(_ filter: SearchFilter, _ text: String?) -> Effect<ArchiveMessage> {
-        guard let reader, let text, !filter.words.isEmpty, text.split(separator: " ").count > 2 else {
+        guard let reader, let text, !filter.words.isEmpty, SearchText.describesColor(text) else {
             return .cancel("understand")
         }
         return .run(id: "understand") { [clock] send in

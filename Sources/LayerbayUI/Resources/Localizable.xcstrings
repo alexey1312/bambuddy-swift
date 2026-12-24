@@ -1220,6 +1220,29 @@
         }
       }
     },
+    "Blue PETG under 2 hours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blue PETG under 2 hours"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көк PETG 2 сағатқа дейін"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синие PETG до 2 часов"
+          }
+        }
+      }
+    },
     "Brand": {
       "extractionState": "manual",
       "localizations": {
@@ -7173,29 +7196,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Поиск по библиотеке"
-          }
-        }
-      }
-    },
-    "Search: blue PETG under 2 hours": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search: blue PETG under 2 hours"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Мысалы: көк PETG 2 сағатқа дейін"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Например: синие из PETG до 2 часов"
           }
         }
       }

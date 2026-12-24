@@ -18,6 +18,13 @@ struct SearchText {
         text.lowercased().replacingOccurrences(of: "ё", with: "е")
     }
 
+    /// The text has a word such as "color", but the rules do not know the color.
+    static func describesColor(_ text: String) -> Bool {
+        tokens(clean(text)).contains { token in
+            ["цвет", "оттен", "color", "colour", "shade", "түс"].contains(where: token.hasPrefix)
+        }
+    }
+
     /// "2ч" gives "2" and "ч". "1,5" stays one number.
     private static func tokens(_ text: String) -> [String] {
         var tokens: [String] = []
@@ -217,6 +224,7 @@ enum SearchWords {
     которые из на в за с со и или до для меньше быстрее менее короче чем по цвета цвет цветом пластик пластика \
     пластиком филамент филамента филаментом последний последнюю последние последняя последних прошлый прошлой \
     прошлую прошлом этот эту эта этой этом занял заняла заняли занимает времени время длились шли \
+    нибудь оттенка оттенок something anything \
     find show search me all my the a an in on of from for with that which what were was is prints print printed \
     printing parts part models things made using filament color colour colored coloured less than under within up to \
     shorter below at most last past this took take takes time and or by \

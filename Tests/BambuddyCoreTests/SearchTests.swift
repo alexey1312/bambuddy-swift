@@ -88,6 +88,16 @@ extension BehaviorTests {
             await app.until("the complete list is back") { app.state["hasMore"] == .bool(true) }
         }
 
+        @Test("The model gets no sentence without a color")
+        func inventedConditions() async {
+            let app = await Driver(reader: FixedReader(filter: SearchFilter([.color(.red)])))
+            app.open("history")
+            await app.until("the prints are there") { !prints(app).isEmpty }
+            app.perform("search", text: "ваза для мамы на праздник")
+            await app.clock.advance(3)
+            #expect(app.app.main?.archive.state.filter == nil)
+        }
+
         @Test("The model helps with an unusual wording")
         func model() async {
             let app = await Driver(reader: FixedReader(filter: SearchFilter([.color(.blue)])))

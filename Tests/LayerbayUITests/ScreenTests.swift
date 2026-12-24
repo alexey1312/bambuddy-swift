@@ -53,7 +53,7 @@
                 host.layoutSubtreeIfNeeded()
                 try await Task.sleep(for: .milliseconds(name == "connection" ? 3000 : 1200))
                 host.layoutSubtreeIfNeeded()
-                let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                let bitmap = try #require(Self.bitmap(host))
                 host.cacheDisplay(in: host.bounds, to: bitmap)
                 let png = try #require(bitmap.representation(using: .png, properties: [:]))
                 // A widget is small, so its picture is small too.
@@ -436,6 +436,22 @@
             }
             window.contentView = nil
             app.close()
+        }
+    }
+
+    private extension ScreenTests {
+        /// `RENDER_SCALE=2` gives sharp pictures for the README.
+        static func bitmap(_ view: NSView) -> NSBitmapImageRep? {
+            guard let scale = ProcessInfo.processInfo.environment["RENDER_SCALE"].flatMap(Int.init) else {
+                return view.bitmapImageRepForCachingDisplay(in: view.bounds)
+            }
+            let bitmap = NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width) * scale,
+                pixelsHigh: Int(view.bounds.height) * scale, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0,
+            )
+            bitmap?.size = view.bounds.size
+            return bitmap
         }
     }
 #endif

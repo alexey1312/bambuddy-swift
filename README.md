@@ -1,3 +1,5 @@
+![Layerbay: your 3D printers in a native app. Open source, for a Bambuddy server.](docs/images/cover.png)
+
 # Layerbay: a native client for Bambuddy
 
 Layerbay is a native client for a self-hosted [Bambuddy](https://github.com/maziggy/bambuddy) server.

@@ -184,6 +184,7 @@
                         }
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(Space.regular)
             }
             .background(Color.app(.base))

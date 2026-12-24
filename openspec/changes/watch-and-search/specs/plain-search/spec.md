@@ -19,6 +19,10 @@ The app SHALL find old prints by material, color, time, result, date and favorit
 ### Requirement: Help of the language model
 The app SHALL use only a language model on the device, and the search SHALL work without one.
 
-#### Scenario: Unusual wording
-- **WHEN** the rules do not know a word of a sentence and the device has a model
-- **THEN** the model adds conditions, and the rules win when both give the same kind
+#### Scenario: Described color
+- **WHEN** a person writes "the color of the sea" and the device has a model
+- **THEN** the model selects the nearest color, and the rules read all other conditions
+
+#### Scenario: Sentence without a color
+- **WHEN** the text describes no color
+- **THEN** the app does not ask the model, because the model invents conditions

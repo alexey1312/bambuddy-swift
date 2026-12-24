@@ -125,7 +125,7 @@ public struct SearchFilter: Codable, Equatable, Sendable {
     }
 }
 
-/// Understands an unusual wording. The device does it, and no text leaves the device.
+/// Finds a described color. The device does it, and no text leaves the device.
 public protocol SearchReader: Sendable {
     /// nil when the model is not available or does not understand the text.
     func read(_ text: String) async -> SearchFilter?

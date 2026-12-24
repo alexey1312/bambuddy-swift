@@ -129,7 +129,7 @@
             .refreshable { store.send(.refresh) }
             .searchable(
                 text: Binding(get: { state.query }, set: { store.send(.search($0)) }),
-                prompt: Text(L("Search: blue PETG under 2 hours")),
+                prompt: Text(L("Blue PETG under 2 hours")),
             )
         }
 

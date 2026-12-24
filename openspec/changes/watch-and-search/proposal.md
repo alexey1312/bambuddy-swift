@@ -14,7 +14,8 @@ The text about ended filament is in English in each language, except on the page
 - The search in the history understands a sentence, for example "blue PETG under 2 hours",
   in English, Russian and Kazakh.
   It shows what it understood, and a tap removes one part.
-- On a device with Apple Intelligence, the language model of the device helps with an unusual wording.
+- On a device with Apple Intelligence, the language model of the device understands a described color,
+  for example "the color of the sea".
   The text does not leave the device.
 - The list, the watch, the TV and the messages have the text about ended filament in the language of the app.
 
