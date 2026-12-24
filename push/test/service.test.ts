@@ -93,6 +93,20 @@ describe('messages', () => {
   });
 });
 
+describe('a service without a correct key', () => {
+  it('answers Bambuddy and sends nothing', async () => {
+    const { hook } = await register();
+    const signer = env.SIGNER.get(env.SIGNER.idFromName('apple'));
+    await runInDurableObject(signer, async (object, state) => {
+      await state.storage.deleteAll();
+      Object.assign(object, { cached: undefined, env: { ...env, APNS_KEY: 'x' } });
+    });
+    expect((await event(hook, 'print_complete')).status).toBe(204);
+    expect(sent).toHaveLength(0);
+    await runInDurableObject(signer, async (object) => void Object.assign(object, { env }));
+  });
+});
+
 describe('Live Activity', () => {
   it('starts while the app is closed', async () => {
     const { hook } = await register({ startToken: START });

@@ -20,16 +20,16 @@ const GONE = new Set(['Unregistered', 'BadDeviceToken', 'DeviceTokenNotForTopic'
 
 export async function send(env: Env, push: Push): Promise<Result> {
   const host = push.isSandbox ? 'api.sandbox.push.apple.com' : 'api.push.apple.com';
-  const signer = env.SIGNER.get(env.SIGNER.idFromName('apple'));
-  const headers: Record<string, string> = {
-    authorization: `bearer ${await signer.token()}`,
-    'apns-topic': push.type === 'alert' ? env.BUNDLE_ID : `${env.BUNDLE_ID}.push-type.liveactivity`,
-    'apns-push-type': push.type,
-    'apns-priority': String(push.priority),
-    'apns-expiration': String(push.expires ?? Math.floor(Date.now() / 1000) + 3600),
-  };
-  if (push.collapse) headers['apns-collapse-id'] = push.collapse;
   try {
+    const signer = env.SIGNER.get(env.SIGNER.idFromName('apple'));
+    const headers: Record<string, string> = {
+      authorization: `bearer ${await signer.token()}`,
+      'apns-topic': push.type === 'alert' ? env.BUNDLE_ID : `${env.BUNDLE_ID}.push-type.liveactivity`,
+      'apns-push-type': push.type,
+      'apns-priority': String(push.priority),
+      'apns-expiration': String(push.expires ?? Math.floor(Date.now() / 1000) + 3600),
+    };
+    if (push.collapse) headers['apns-collapse-id'] = push.collapse;
     const answer = await fetch(`https://${host}/3/device/${push.token}`, {
       method: 'POST',
       headers,
