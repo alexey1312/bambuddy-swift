@@ -1,6 +1,6 @@
 # Privacy policy of Layerbay
 
-Date: 24 December 2026
+Date: 25 December 2026
 
 Layerbay is a client for a Bambuddy server that you or a person you trust operates.
 The app has no advertisements, no analytics and no tracking.
@@ -32,6 +32,13 @@ Your server then sends messages through the push service of Layerbay and through
   or when you do not start the app for 180 days.
 - **Companies:** the service operates on Cloudflare, and Apple delivers the message.
   Their own privacy policies apply to their part.
+
+## Siri and Apple Intelligence
+
+The app gives Siri and the Shortcuts app the names of your printers and of your sliced models, and the answer to your question.
+Apple processes a request to Siri, and the privacy policy of Apple applies to it.
+When the search in the history contains a described color, a language model on your device can read the text.
+The text does not leave the device.
 
 ## MakerWorld
 

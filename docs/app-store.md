@@ -12,6 +12,8 @@ gh workflow run apple.yml -f devices=audit  # the accessibility audit
 ## Before the first release
 
 - Make the repository public. The links to the policy and to the support page need this.
+- Decide about the name "Bambuddy" in the subtitle. It is the name of a different project.
+  Apple can ask for a permission. Without one, use "Client for your print server".
 - Read the Kazakh texts with a person who speaks the language.
 - Test a print, a message and a Live Activity with a real printer.
 - Set the version in App Store Connect to the version of the build.
@@ -25,3 +27,54 @@ gh workflow run apple.yml -f devices=audit  # the accessibility audit
 | Sign-in for the review | None; tell the reviewer to select "Try the demo" | The demo has all sections |
 | Site in the app | makerworld.com in a web view | The reviewer opens "Models", then "MakerWorld". It needs a server |
 | Rights to other content | The app shows a site of a different company | The person opens it, and the app reads only the address |
+
+### Age rating
+
+| Question | Answer | Reason |
+| --- | --- | --- |
+| Unrestricted web access | No | The web view loads only makerworld.com and its sign-in. Other links open the browser |
+| User-generated content | Yes | People publish the models on MakerWorld. The app itself has no place to publish |
+| Messaging, social media, advertising, gambling, contests | No | The app has none of them |
+| Violence, sexual content, drugs, medical information | None | The app has none of them |
+
+App Store Connect calculates the rating from these answers.
+
+### Other fields
+
+| Field | Value |
+| --- | --- |
+| Main category | Utilities |
+| Price | Free, without purchases |
+| Copyright | The year and the name of the owner |
+| Contact for the review | The owner writes the name, the email address and the telephone number. They are not in this repository |
+| Release | Manual, after the approval |
+
+### Notes for the review
+
+Copy this text into the field "Notes".
+
+```text
+Layerbay is a client for Bambuddy, an open-source server for 3D printers that people run at home.
+
+HOW TO TEST WITHOUT A PRINTER OR A SERVER
+1. Start the app and select "Try the demo".
+2. The demo has three simulated printers. All sections work: Printers, Queue, Models, History and Filament.
+3. The demo needs no account and sends nothing to a real printer.
+
+GOOD TO KNOW
+- "MakerWorld" in the section "Models" opens the site makerworld.com in a web view. It needs a real server to save a model.
+- The app connects to a server that the person operates. Such a server often has only an HTTP address in the
+  home network. For this reason the app permits HTTP. It shows a warning before it sends a password to a public
+  HTTP address.
+- The background mode "fetch" checks for the end of a print.
+- The notification at the end of a print needs a real server.
+- The app is independent. It has no connection to the Bambuddy project or to Bambu Lab. It uses the names only to
+  tell which server and which printers it works with.
+- The source code is open: https://github.com/alexey1312/bambuddy-swift
+```
+
+## Pictures
+
+Use these five first, in this order: printers, printer, history with statistics, filament, models.
+`apple.yml` with `devices=store` makes the pictures for an iPhone and an iPad.
+`scripts/duo_pictures.sh` makes the pictures for the iPhone Duo.
