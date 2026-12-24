@@ -1,0 +1,28 @@
+name: Problem
+description: Something does not work
+body:
+  - type: textarea
+    attributes:
+      label: What happens, and what do you expect?
+      description: Remove the address of your server, your keys and the names of people from the text and the pictures.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Device and version of the system
+      placeholder: iPhone 17 Pro, iOS 27.2
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version of Layerbay
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version of Bambuddy
+      description: The settings of the app show it.
+  - type: input
+    attributes:
+      label: Printer
+      placeholder: P1S with AMS

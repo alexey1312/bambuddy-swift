@@ -151,21 +151,18 @@
         @ViewBuilder func values(_ dryer: Dryer) -> some View {
             VStack(alignment: .leading, spacing: Space.small) {
                 Text(L("Temperature")).role(.label)
-                Slider(
-                    value: Binding(
-                        get: { Double(state.drying.temperature) },
-                        set: { store.send(.setDrying(temperature: Int($0), hours: state.drying.hours)) },
-                    ), in: Double(DryingDraft.lowest) ... Double(dryer.limit), step: 5,
-                )
-                .accessibilityLabel(Text(L("Temperature")))
-                .accessibilityValue(Text("\(state.drying.temperature)°C"))
+                StepSlider(
+                    value: Double(state.drying.temperature),
+                    range: Double(DryingDraft.lowest) ... Double(dryer.limit),
+                    step: 5,
+                ) { store.send(.setDrying(temperature: Int($0), hours: state.drying.hours)) }
+                    .accessibilityLabel(Text(L("Temperature")))
+                    .accessibilityValue(Text("\(state.drying.temperature)°C"))
                 Text(L("Time")).role(.label)
-                Slider(
-                    value: Binding(
-                        get: { Double(state.drying.hours) },
-                        set: { store.send(.setDrying(temperature: state.drying.temperature, hours: Int($0))) },
-                    ), in: 1 ... 24, step: 1,
-                )
+                StepSlider(value: Double(state.drying.hours), range: 1 ... 24, step: 1) { store.send(.setDrying(
+                    temperature: state.drying.temperature,
+                    hours: Int($0),
+                )) }
                 .accessibilityLabel(Text(L("Time")))
                 .accessibilityValue(Text(L("%1 h", String(state.drying.hours))))
                 if let recommended = state.drying.recommended {
@@ -211,7 +208,7 @@
                 FanWheel(speed: speed, size: 96)
                 Text(speed == 0 ? L("Off") : "\(speed)%").role(.screen).steadyDigits()
             }
-            Slider(value: Binding(get: { Double(speed) }, set: { speed = Int($0) }), in: 0 ... 100, step: 10)
+            StepSlider(value: Double(speed), range: 0 ... 100, step: 10) { speed = Int($0) }
                 .accessibilityLabel(Text(fan.word))
                 .accessibilityValue(Text("\(speed)%"))
             if store.state.status.phase.hasPrint {
@@ -241,12 +238,9 @@
                 detail: heater.value(in: store.state.status).map { L("Now %1", Words.temperature($0)) },
             )
             Text(target == 0 ? L("Off") : "\(target)°C").role(.screen).steadyDigits().frame(maxWidth: .infinity)
-            Slider(
-                value: Binding(get: { Double(target) }, set: { target = Int($0) }), in: 0 ... Double(heater.limit),
-                step: 5,
-            )
-            .accessibilityLabel(Text(heater.word(in: store.state.status)))
-            .accessibilityValue(Text("\(target)°C"))
+            StepSlider(value: Double(target), range: 0 ... Double(heater.limit), step: 5) { target = Int($0) }
+                .accessibilityLabel(Text(heater.word(in: store.state.status)))
+                .accessibilityValue(Text("\(target)°C"))
             Text(L("The heater starts immediately. Do not leave a hot printer alone.")).role(.small, .muted)
             PillButton(
                 title: target == 0 ? L("Switch off") : L("Heat to %1°C", String(target)),

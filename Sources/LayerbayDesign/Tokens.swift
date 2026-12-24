@@ -3,6 +3,7 @@ import Foundation
 /// The name of the product. A new name needs a change only here and in the app projects.
 public enum Product {
     public static let name = "Layerbay"
+    public static let privacyPolicy = URL(string: "https://github.com/alexey1312/bambuddy-swift/blob/main/PRIVACY.md")
 }
 
 public struct RGB: Equatable, Sendable {

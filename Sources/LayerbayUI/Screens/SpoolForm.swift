@@ -63,13 +63,13 @@
         func rest(_ draft: SpoolDraft) -> some View {
             VStack(alignment: .leading, spacing: Space.small) {
                 Text(L("Filament left")).role(.label)
-                Slider(
-                    value: Binding(
-                        get: { Double(draft.remainingGrams) }, set: { change(\.remainingGrams, Int($0)) },
-                    ), in: 0 ... Double(max(draft.labelGrams, 10)), step: 10,
-                )
-                .accessibilityLabel(Text(L("Filament left")))
-                .accessibilityValue(Text(Words.grams(Double(draft.remainingGrams))))
+                StepSlider(
+                    value: Double(draft.remainingGrams),
+                    range: 0 ... Double(max(draft.labelGrams, 10)),
+                    step: 10,
+                ) { change(\.remainingGrams, Int($0)) }
+                    .accessibilityLabel(Text(L("Filament left")))
+                    .accessibilityValue(Text(Words.grams(Double(draft.remainingGrams))))
                 Picker(L("Size of the spool"), selection: Binding(
                     get: { draft.labelGrams }, set: { change(\.labelGrams, $0) },
                 )) {

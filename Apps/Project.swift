@@ -28,7 +28,7 @@ let project = Project(
     packages: [.package(path: "..")],
     settings: .settings(
         base: [
-            "MARKETING_VERSION": "0.5.0",
+            "MARKETING_VERSION": "0.6.0",
             "CURRENT_PROJECT_VERSION": "1",
             "SWIFT_VERSION": "6.0",
             "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
@@ -57,7 +57,7 @@ let project = Project(
                 "CFBundleURLTypes": [["CFBundleURLName": .string(identifier), "CFBundleURLSchemes": ["layerbay"]]],
             ]),
             sources: ["Layerbay/**/*.swift", "Shared/**/*.swift"],
-            resources: ["Layerbay/Assets.xcassets"],
+            resources: ["Layerbay/Assets.xcassets", "Layerbay/PrivacyInfo.xcprivacy"],
             entitlements: .file(path: "Layerbay/Layerbay.entitlements"),
             dependencies: [
                 .package(product: "LayerbayUI"), .package(product: "BambuddyCore"), .package(product: "ReflexServer"),
@@ -66,6 +66,15 @@ let project = Project(
                 .target(name: "LayerbayWidgets"),
                 .package(product: "LayerbayWidget", condition: .when([.ios])),
             ],
+        ),
+        .target(
+            name: "LayerbayAudit",
+            destinations: [.iPhone, .iPad],
+            product: .uiTests,
+            bundleId: identifier + ".audit",
+            deploymentTargets: .iOS("18.0"),
+            sources: ["LayerbayAudit/**/*.swift"],
+            dependencies: [.target(name: "Layerbay")],
         ),
         .target(
             name: "LayerbayShare",
@@ -145,5 +154,10 @@ let project = Project(
             name: $0.0, shared: true, buildAction: .buildAction(targets: ["\($0.1)"]),
             runAction: .runAction(configuration: .debug, executable: "\($0.1)"),
         )
-    },
+    } + [
+        .scheme(
+            name: "LayerbayAudit", shared: true, buildAction: .buildAction(targets: ["Layerbay"]),
+            testAction: .targets(["LayerbayAudit"], configuration: .debug),
+        ),
+    ],
 )

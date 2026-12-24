@@ -1,4 +1,4 @@
-# Layerbay
+# Layerbay: a native client for Bambuddy
 
 Layerbay is a native client for a self-hosted [Bambuddy](https://github.com/maziggy/bambuddy) server.
 It shows your Bambu Lab printers on the phone, the tablet, the Mac, the TV and the watch.
@@ -6,7 +6,7 @@ It shows your Bambu Lab printers on the phone, the tablet, the Mac, the TV and t
 Layerbay is an independent app.
 It has no connection to the Bambuddy project or to Bambu Lab.
 
-**Status: 0.5, before the first public release.**
+**Status: 0.6, before the first public release.**
 The iPhone app works with the server of its author.
 
 ## What it does
@@ -97,7 +97,12 @@ one model for each screen, one place that changes the state, and tests without a
 - [Specification of the printer control](openspec/changes/printer-control)
 - [Specification of the widgets and the messages](openspec/changes/outside-the-app)
 - [Specification of the messages without a delay](openspec/changes/instant-messages)
+- [Specification of the statistics, the spools and the care](openspec/changes/records-and-care)
 - [Design](docs/design/DESIGN.md)
+
+## Help
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the [privacy policy](PRIVACY.md).
 
 ## Licence
 

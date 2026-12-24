@@ -63,6 +63,13 @@
                         Product.name,
                     ))
                     .role(.small, .muted)
+                    #if os(iOS) || os(macOS) || os(Android)
+                        if let policy = Product.privacyPolicy {
+                            Link(destination: policy) {
+                                Text(L("Privacy policy")).role(.label, .accent).frame(minHeight: Target.height)
+                            }
+                        }
+                    #endif
                     PillButton(title: L("Close"), kind: .normal, action: onClose)
                 }
                 .padding(Space.huge)

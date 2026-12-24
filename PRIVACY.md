@@ -1,0 +1,50 @@
+# Privacy policy of Layerbay
+
+Date: 24 December 2026
+
+Layerbay is a client for a Bambuddy server that you or a person you trust operates.
+The app has no advertisements, no analytics and no tracking.
+
+## Data on your device
+
+The app saves the address of your server, your session or API key, and your settings.
+They stay in the keychain of the device.
+On the iPhone, the app also keeps the numbers of the prints that it already told you about.
+"Disconnect" in the settings removes the session.
+The app sends your password only to your server, and it does not save the password.
+
+## Data on your server
+
+The printers, the pictures of the cameras, the files and the history are on your Bambuddy server.
+The app reads and changes them there. The owner of the server decides about this data.
+
+## Messages without a delay
+
+This function is off until you switch it on.
+Your server then sends messages through the push service of Layerbay and through Apple.
+
+- **The service keeps:** the push tokens of your device, the language of the app,
+  and hashes of the names of your printers and of the secrets of the connection.
+- **The service does not keep:** the names of prints and printers, and your address on the internet.
+  The names pass through the service while it sends a message.
+- **Time:** the service removes the data when you switch the function off,
+  or when you do not start the app for 180 days.
+- **Companies:** the service operates on Cloudflare, and Apple delivers the message.
+  Their own privacy policies apply to their part.
+
+## MakerWorld
+
+The page "MakerWorld" shows the site makerworld.com, which belongs to Bambu Lab.
+The site loads only after you open the page. It has its own cookies, its own analytics and its own privacy policy.
+The app reads only the address of the page.
+You can remove the data of the site in the settings of the app.
+
+## Children
+
+The app is not made for children, and it does not knowingly collect data about them.
+
+## Questions and changes
+
+Ask a question in the [issues of the project](https://github.com/alexey1312/bambuddy-swift/issues).
+Do not write private data there, because the issues are public.
+Each change of this policy is visible in the history of this file.
