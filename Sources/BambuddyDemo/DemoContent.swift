@@ -279,6 +279,18 @@ struct DemoPrint: Sendable {
     }
 }
 
+extension DemoPrint {
+    /// One line of the short list for the statistics.
+    var run: DemoServer.JSON {
+        [
+            "printer_id": printer, "status": status, "created_at": completedAt.formatted(.iso8601),
+            // A print that did not end used a part of its time and its filament.
+            "actual_time_seconds": job.minutes * (status == "completed" ? 60 : 20),
+            "filament_used_grams": job.grams * (status == "completed" ? 1 : 0.35), "filament_type": job.material,
+        ]
+    }
+}
+
 struct DemoContent {
     static let vase = DemoObject(
         name: "Spiral vase", shape: "vase", minutes: 156, grams: 86, layers: 310, material: "PLA", color: "22B69E",

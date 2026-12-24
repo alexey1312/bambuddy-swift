@@ -68,6 +68,11 @@ A ready job stays in the queue until the owner starts the job.
 | History item | Model, date, result, duration, weight | Search by name, printer, color, or material. Filter by result. Show the full record on selection. |
 | Print again | Previous job, target printer, queue action | Confirm the target before adding a copy to the queue. Keep the original record. |
 | Spool | Illustration, material, location, weight | Mark a spool below 100 g as low in the demo. Allow a weight change or a spool change. |
+| Spool form | Spool, slider, material, color swatches | Change the spool together with the fields. Send only the changed values. |
+| Statistics | Spool with weight and length, bars, results, materials | Use one color for the bars. A tap on a bar shows its date and numbers. |
+| Power | Plug, watts, switch | Keep the switch off during a print. Ask before the power goes off. |
+| Maintenance | Task, used part of the interval, "Done" | Put a late task first. Ask before the counter starts again. |
+| Timelapse | Video from the server | Show the button only if the print has a video that the device plays. |
 | Connection | Server address, API key or sign-in fields, demo entry | Keep the form available after an error. Explain how to check the address and network. |
 | Camera wall | One to four cameras, names, progress, status, focus outline | Move focus with the arrow keys. Select a camera to enlarge the view. Select the camera again to return. |
 
@@ -134,6 +139,7 @@ The durations are in [tokens.json](tokens.json).
 | Pause | The point stops with the other motion. The light stays. |
 | New value | The digits roll. Their width stays the same. |
 | Spool appears | The ring grows to the filament that is left. |
+| Statistics open or the period changes | The bars grow from the base line one time. |
 | Filament change | The spool turns, and the color goes along the tube to the nozzle. |
 | Fan speed changes | The wheel turns at the new speed. |
 | Dryer works | Warm air goes up and down in four columns. |

@@ -1,0 +1,61 @@
+import Foundation
+
+private struct PlugAction: Encodable {
+    let action: String
+}
+
+/// The requests for the statistics, the spools and the care of a printer.
+public extension BambuddyClient {
+    /// All runs since this day. The days follow the time zone.
+    func runs(since date: Date, calendar: Calendar) async throws -> [PrintRun] {
+        let day = calendar.dateComponents([.year, .month, .day], from: date)
+        let text = [day.year ?? 0, day.month ?? 0, day.day ?? 0]
+            .map { $0 < 10 ? "0\($0)" : String($0) }.joined(separator: "-")
+        return try await list("archives/slim", ["date_from": text, "tz": calendar.timeZone.identifier])
+    }
+
+    func addSpool(_ change: SpoolChange) async throws -> Spool {
+        try await decode(Spool.self, from: call("POST", "inventory/spools", body: change))
+    }
+
+    func changeSpool(_ id: Int, _ change: SpoolChange) async throws -> Spool {
+        try await decode(Spool.self, from: call("PATCH", "inventory/spools/\(id)", body: change))
+    }
+
+    /// The spool stays in the archive of the server.
+    func archiveSpool(_ id: Int) async throws {
+        try await command("inventory/spools/\(id)/archive")
+    }
+
+    func careTasks(of printer: Int) async throws -> [CareTask] {
+        try await get("maintenance/printers/\(printer)", as: CarePayload.self).tasks
+    }
+
+    func finishCareTask(_ id: Int) async throws {
+        _ = try await call("POST", "maintenance/items/\(id)/perform", body: [String: String]())
+    }
+
+    /// The plug with its state; nil when the printer has none.
+    func plug(of printer: Int) async throws -> SmartPlug? {
+        guard var plug = try await get("smart-plugs/by-printer/\(printer)", as: SmartPlug?.self) else { return nil }
+        if let status = try? await get("smart-plugs/\(plug.id)/status", as: PlugStatusPayload.self) {
+            plug.isOn = status.isOn
+            plug.watts = status.energy?.power
+            plug.today = status.energy?.today
+        }
+        return plug
+    }
+
+    func setPlug(_ id: Int, isOn: Bool) async throws {
+        _ = try await call("POST", "smart-plugs/\(id)/control", body: PlugAction(action: isOn ? "on" : "off"))
+    }
+
+    /// The address for a video player, which cannot send the header of the session.
+    func timelapseURL(print id: Int) async throws -> URL {
+        var query: [String: String] = [:]
+        if case .none = credential {} else {
+            query["token"] = try await decode(TokenPayload.self, from: call("POST", "auth/media-token")).token
+        }
+        return try url("archives/\(id)/timelapse", query)
+    }
+}

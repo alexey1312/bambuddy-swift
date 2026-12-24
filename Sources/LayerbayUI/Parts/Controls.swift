@@ -322,7 +322,7 @@ struct FactRow: View {
     /// A text field with its name above it.
     struct InputField: View {
         enum Kind {
-            case url, name, email, secret, code
+            case url, name, email, secret, code, text
         }
 
         let name: String
@@ -333,7 +333,7 @@ struct FactRow: View {
         let onChange: (String) -> Void
 
         init(
-            _ name: String, text: String, prompt: String = "", kind: Kind, onSubmit: @escaping () -> Void,
+            _ name: String, text: String, prompt: String = "", kind: Kind, onSubmit: @escaping () -> Void = {},
             onChange: @escaping (String) -> Void,
         ) {
             self.name = name
@@ -358,10 +358,12 @@ struct FactRow: View {
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
                 #if os(iOS) || os(tvOS) || os(Android)
-                    .textInputAutocapitalization(.never)
+                    .textInputAutocapitalization(kind == .text ? .sentences : .never)
                     .keyboardType(kind == .url ? .URL : kind == .email ? .emailAddress : .default)
                     .textContentType(
-                        kind == .name || kind == .email ? .username : kind == .secret ? .password : kind == .code ?
+                        kind == .text ? nil : kind == .name || kind == .email ? .username : kind == .secret ?
+                            .password :
+                            kind == .code ?
                             .oneTimeCode : .URL,
                     )
                 #endif

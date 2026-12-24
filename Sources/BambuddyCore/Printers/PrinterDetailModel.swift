@@ -118,6 +118,9 @@ public struct PrinterDetailState: Codable, Equatable, Sendable {
 }
 
 public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDetailAction, PrinterDetailMessage> {
+    /// The maintenance and the plug of this printer.
+    public let care: PrinterCareModel
+
     private let client: BambuddyClient
     private let clock: any AppClock
     private let onStatus: @MainActor (PrinterStatus) -> Void
@@ -129,6 +132,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         self.client = client
         self.clock = clock
         self.onStatus = onStatus
+        care = PrinterCareModel(printer: snapshot.id, status: snapshot.status, client: client, clock: clock)
         super.init(initialState: PrinterDetailState(snapshot: snapshot))
     }
 
@@ -354,5 +358,16 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         guard let command = state.command, command.isDone(state.status) else { return .none }
         state.command = nil
         return .cancel("command")
+    }
+
+    override public func stateDidChange(from old: PrinterDetailState, to new: PrinterDetailState) {
+        if old.snapshot.status != new.snapshot.status {
+            care.receive(.status(new.snapshot.status))
+        }
+    }
+
+    override public func close() {
+        super.close()
+        care.close()
     }
 }

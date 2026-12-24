@@ -83,6 +83,7 @@ public final class PrinterListModel: ScreenModel<PrinterListState, PrinterListAc
                 detail = PrinterDetailModel(snapshot: snapshot, client: client, clock: clock) { [weak self] status in
                     self?.onStatus?(snapshot.id, status)
                 }
+                detail?.care.send(.refresh)
             }
         } else if let detail, let snapshot = new.printers.first(where: { $0.id == new.opened }) {
             detail.receive(.snapshot(snapshot))

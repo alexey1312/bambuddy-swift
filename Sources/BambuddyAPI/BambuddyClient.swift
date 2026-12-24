@@ -342,7 +342,7 @@ public struct BambuddyClient: Sendable {
 
     // MARK: Requests
 
-    private func url(_ path: String, _ query: [String: String]) throws -> URL {
+    func url(_ path: String, _ query: [String: String]) throws -> URL {
         guard var parts = URLComponents(string: address.text + "/api/v1/" + path) else { throw APIError.badAnswer }
         if !query.isEmpty {
             parts.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }

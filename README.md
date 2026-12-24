@@ -6,7 +6,7 @@ It shows your Bambu Lab printers on the phone, the tablet, the Mac, the TV and t
 Layerbay is an independent app.
 It has no connection to the Bambuddy project or to Bambu Lab.
 
-**Status: 0.4, before the first public release.**
+**Status: 0.5, before the first public release.**
 The iPhone app works with the server of its author.
 
 ## What it does
@@ -18,8 +18,11 @@ The iPhone app works with the server of its author.
 - **Virtual printer:** a tray with the files from your slicer. You accept or discard a file that waits.
 - **Models:** the folders and files of your server, with search, slice and "add to the queue".
   The same section has the site of MakerWorld, with a button that saves a model to your server. See below.
-- **History:** old prints with search, favorites and "print again".
-- **Filament:** all spools, with a mark for a low spool.
+- **Care of a printer:** the maintenance tasks with their counters, and the switch of a smart plug.
+  The app does not switch the power off during a print.
+- **History:** old prints with search, favorites, "print again" and the timelapse.
+- **Statistics:** the print time, the filament and the results of a week, a month or a year.
+- **Filament:** all spools, with a mark for a low spool. You add, correct and archive a spool.
 - **Outside the app:** widgets for the Home Screen, the Lock Screen and the Mac.
   On the iPhone, a Live Activity shows each active print, and a message tells you about its end.
 - **Demo:** three simulated printers. It needs no server.

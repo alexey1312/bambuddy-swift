@@ -90,6 +90,58 @@ struct LibraryDecodingTests {
     }
 }
 
+@Suite("Records")
+struct RecordDecodingTests {
+    private func decode<Value: Decodable>(_: Value.Type, _ json: String) throws -> Value {
+        try JSONDecoder().decode(Value.self, from: Data(json.utf8))
+    }
+
+    @Test("A run takes the measured time, also when it is zero", arguments: [
+        (#""actual_time_seconds":0,"print_time_seconds":900"#, 0), (#""print_time_seconds":900"#, 900), (#""x":1"#, 0),
+    ])
+    func seconds(fields: String, seconds: Int) throws {
+        let run = try decode(PrintRun.self, #"{"status":"aborted","created_at":"2026-12-24T10:00:00",\#(fields)}"#)
+        #expect(run.seconds == seconds)
+        #expect(run.result == .failed)
+        #expect(throws: DecodingError.self) { try decode(PrintRun.self, "{}") }
+    }
+
+    @Test("Each unit of a task has its own rest", arguments: [
+        ("hours", 5.0), ("days", 6.0), ("prints", 7.0), ("grams", 7.0),
+    ])
+    func care(unit: String, left: Double) throws {
+        let task = try decode(CareTaskPayload.self, """
+        {"id":1,"maintenance_type_name":"Clean","interval_type":"\(unit)","interval_hours":10,"hours_until_due":5,
+        "days_until_due":6,"count_until_due":7,"is_due":false,"is_warning":true}
+        """).task
+        #expect(task.left == left)
+        #expect(task.isSoon)
+    }
+
+    @Test("A disabled task is not visible")
+    func disabledTask() throws {
+        let tasks = try decode(CarePayload.self, """
+        {"maintenance_items":[{"id":1,"enabled":false,"maintenance_type_name":"A"},
+        {"id":2,"maintenance_type_name":"B"}]}
+        """).tasks
+        #expect(tasks.map(\.id) == [2])
+    }
+
+    @Test("A plug that does not answer has no state")
+    func plug() throws {
+        #expect(try decode(PlugStatusPayload.self, #"{"state":"OFF","reachable":false}"#).isOn == nil)
+        #expect(try decode(PlugStatusPayload.self, #"{"state":"on","reachable":true}"#).isOn == true)
+        #expect(try !decode(SmartPlug.self, #"{"id":1,"name":"Meter","plug_type":"mqtt"}"#).hasSwitch)
+    }
+
+    @Test("Only a video that the device plays counts as a timelapse", arguments: [
+        ("\"a/b.mp4\"", true), ("\"a/b.avi\"", false), ("null", false),
+    ])
+    func timelapse(path: String, hasTimelapse: Bool) throws {
+        #expect(try decode(ArchivedPrint.self, #"{"id":1,"timelapse_path":\#(path)}"#).hasTimelapse == hasTimelapse)
+    }
+}
+
 @Suite("Tools of a printer")
 struct ToolDecodingTests {
     private func status(_ json: String) throws -> PrinterStatus {

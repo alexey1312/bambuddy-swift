@@ -40,6 +40,7 @@ public actor DemoServer: BambuddyTransport {
 
     var printers: [DemoPrinter]
     private var webhooks = 0
+    var care = DemoCare()
     var queue: [DemoJob]
     var archive: [DemoPrint]
     var spools: [JSON]
@@ -234,7 +235,9 @@ public actor DemoServer: BambuddyTransport {
         case (_, "printers"): return printerRoute(entry, parts)
         case (_, "queue"): return queueRoute(entry, parts)
         case (_, "archives"): return archiveRoute(entry, parts)
-        case ("GET", "inventory") where parts.last == "spools": return Self.json(spools)
+        case (_, "inventory"): return spoolRoute(entry, parts)
+        case (_, "maintenance"): return careRoute(entry, parts)
+        case (_, "smart-plugs"): return plugRoute(entry, parts)
         case (_, "makerworld"): return makerRoute(entry, parts)
         case ("POST", "cloud"): return cloudRoute(entry, parts)
         case (_, "library"): return libraryRoute(entry, parts)
@@ -264,6 +267,7 @@ public actor DemoServer: BambuddyTransport {
         case "login": return login(entry)
         case "verify": return verify(entry)
         case "ws-token": return Self.json(["token": newToken("ws")])
+        case "media-token": return Self.json(["token": newToken("media")])
         case "logout":
             tokens = []
             return Self.json(["message": "ok"])
@@ -369,6 +373,9 @@ public actor DemoServer: BambuddyTransport {
     }
 
     private func archiveRoute(_ entry: Entry, _ parts: [String]) -> HTTPResponse {
+        if entry.path == "archives/slim" {
+            return Self.json(archive.map(\.run))
+        }
         if entry.path == "archives/" || entry.path == "archives/search" {
             let text = entry.query["q"]?.lowercased() ?? ""
             let found = archive.filter { text.isEmpty || $0.job.name.lowercased().contains(text) }

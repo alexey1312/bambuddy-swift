@@ -28,7 +28,7 @@ let project = Project(
     packages: [.package(path: "..")],
     settings: .settings(
         base: [
-            "MARKETING_VERSION": "0.4.2",
+            "MARKETING_VERSION": "0.5.0",
             "CURRENT_PROJECT_VERSION": "1",
             "SWIFT_VERSION": "6.0",
             "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",

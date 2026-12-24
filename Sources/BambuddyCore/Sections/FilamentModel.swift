@@ -1,10 +1,17 @@
 import BambuddyAPI
+import Foundation
 import ReflexKit
 
 public enum FilamentAction: Sendable {
     case refresh
     case showLowOnly(Bool)
     case search(String)
+    case addSpool
+    case openSpool(Int)
+    case edit(SpoolDraft)
+    case save
+    case requestArchive, confirmArchive, cancelArchive
+    case closeSpool
 }
 
 public enum FilamentMessage: Sendable {
@@ -12,6 +19,69 @@ public enum FilamentMessage: Sendable {
     case changed
     case loaded(Result<[Spool], APIError>)
     case limit(Double)
+    case saved(Result<Spool, APIError>)
+    case archived(Int, Result<Bool, APIError>)
+}
+
+/// The values of the form for one spool.
+public struct SpoolDraft: Codable, Equatable, Sendable {
+    public static let materials = ["PLA", "PETG", "ABS", "ASA", "TPU", "PC", "PA", "PVA"]
+    public static let weights = [250, 500, 750, 1000]
+
+    /// nil for a new spool.
+    public var id: Int?
+    public var material = "PLA"
+    public var brand = ""
+    public var colorName = ""
+    public var color = "22B69E"
+    public var labelGrams = 1000
+    public var remainingGrams = 1000
+    public var place = ""
+
+    public init() {}
+
+    init(_ spool: Spool) {
+        id = spool.id
+        material = spool.material
+        brand = spool.brand ?? ""
+        colorName = spool.colorName ?? ""
+        color = spool.color ?? "9AA1A8"
+        labelGrams = Int(spool.labelGrams.rounded())
+        remainingGrams = Int(spool.remainingGrams.rounded())
+        place = spool.place ?? ""
+    }
+
+    /// From 0 to 1.
+    public var part: Double {
+        labelGrams > 0 ? min(Double(remainingGrams) / Double(labelGrams), 1) : 0
+    }
+
+    public var isComplete: Bool {
+        !material.trimmingCharacters(in: .whitespaces).isEmpty && labelGrams > 0
+    }
+
+    /// Only the changed values: the server locks a weight that it gets, so an old one must not go with a new name.
+    func change(from spool: Spool?) -> SpoolChange {
+        let old = spool.map(SpoolDraft.init)
+        func text(_ path: KeyPath<SpoolDraft, String>) -> String? {
+            let value = self[keyPath: path].trimmingCharacters(in: .whitespaces)
+            // A new spool needs no empty values. An old spool can lose its value.
+            return value == old?[keyPath: path] || (old == nil && value.isEmpty) ? nil : value
+        }
+        var change = SpoolChange()
+        change.material = text(\.material)
+        change.brand = text(\.brand)
+        change.colorName = text(\.colorName)
+        change.color = text(\.color)
+        change.place = text(\.place)
+        if labelGrams != old?.labelGrams {
+            change.labelGrams = labelGrams
+        }
+        if remainingGrams != old?.remainingGrams || labelGrams != old?.labelGrams {
+            change.usedGrams = Double(max(labelGrams - remainingGrams, 0))
+        }
+        return change
+    }
 }
 
 public struct FilamentState: Codable, Equatable, Sendable {
@@ -23,6 +93,10 @@ public struct FilamentState: Codable, Equatable, Sendable {
     /// The limit of the server in percent, for spools without their own limit.
     public var lowLimit = Spool.defaultLowPercent
     public var error: UserError?
+    /// The form is open while this has a value.
+    public var draft: SpoolDraft?
+    public var isSaving = false
+    public var asksArchive = false
 
     public func isLow(_ spool: Spool) -> Bool {
         spool.isLow(serverLimit: lowLimit)
@@ -58,6 +132,34 @@ public final class FilamentModel: ScreenModel<FilamentState, FilamentAction, Fil
         case .action(.refresh): return load()
         case let .action(.showLowOnly(isLowOnly)): state.isLowOnly = isLowOnly
         case let .action(.search(text)): state.query = text
+        case .action(.addSpool): open(&state, SpoolDraft())
+        case let .action(.openSpool(id)):
+            guard let spool = state.spools.first(where: { $0.id == id }) else { return .none }
+            open(&state, SpoolDraft(spool))
+        case let .action(.edit(draft)): edit(&state, draft)
+        case .action(.save): return save(&state)
+        case .action(.requestArchive): state.asksArchive = state.draft?.id != nil && !state.isSaving
+        case .action(.cancelArchive): state.asksArchive = false
+        case .action(.confirmArchive): return archive(&state)
+        case .action(.closeSpool): open(&state, nil)
+        case let .message(.saved(result)):
+            state.isSaving = false
+            switch result {
+            case let .success(spool):
+                state.spools = state.spools.filter { $0.id != spool.id } + [spool]
+                open(&state, nil)
+                // The server decides about the order.
+                return load()
+            case let .failure(error): state.error = UserError(error)
+            }
+        case let .message(.archived(id, result)):
+            state.isSaving = false
+            switch result {
+            case .success:
+                state.spools.removeAll { $0.id == id }
+                open(&state, nil)
+            case let .failure(error): state.error = UserError(error)
+            }
         case let .message(.setVisible(isVisible)):
             state.isVisible = isVisible
             return isVisible ? load() : .none
@@ -73,6 +175,57 @@ public final class FilamentModel: ScreenModel<FilamentState, FilamentAction, Fil
             state.lowLimit = limit
         }
         return .none
+    }
+
+    private func open(_ state: inout FilamentState, _ draft: SpoolDraft?) {
+        guard !state.isSaving else { return }
+        state.draft = draft
+        state.asksArchive = false
+        state.error = nil
+    }
+
+    private func edit(_ state: inout FilamentState, _ draft: SpoolDraft) {
+        guard let old = state.draft, !state.isSaving else { return }
+        var draft = draft
+        draft.id = old.id
+        if draft.labelGrams != old.labelGrams, old.remainingGrams == old.labelGrams {
+            // A full spool stays full with a different size.
+            draft.remainingGrams = draft.labelGrams
+        }
+        draft.remainingGrams = min(max(draft.remainingGrams, 0), max(draft.labelGrams, 0))
+        state.draft = draft
+    }
+
+    private func save(_ state: inout FilamentState) -> Effect<FilamentMessage> {
+        guard let draft = state.draft, draft.isComplete, !state.isSaving else { return .none }
+        let change = draft.change(from: state.spools.first { $0.id == draft.id })
+        guard !change.isEmpty else {
+            open(&state, nil)
+            return .none
+        }
+        state.isSaving = true
+        state.error = nil
+        return .run(id: "save") { [client] send in
+            await send(.saved(attempt {
+                if let id = draft.id {
+                    try await client.changeSpool(id, change)
+                } else {
+                    try await client.addSpool(change)
+                }
+            }))
+        }
+    }
+
+    private func archive(_ state: inout FilamentState) -> Effect<FilamentMessage> {
+        guard state.asksArchive, let id = state.draft?.id else { return .none }
+        state.asksArchive = false
+        state.isSaving = true
+        return .run(id: "save") { [client] send in
+            await send(.archived(id, attempt {
+                try await client.archiveSpool(id)
+                return true
+            }))
+        }
     }
 
     private func load() -> Effect<FilamentMessage> {

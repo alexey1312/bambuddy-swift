@@ -19,9 +19,19 @@ public enum ModelsPage: String, Codable, Sendable, CaseIterable, Identifiable {
     }
 }
 
+/// The two pages of the past.
+public enum HistoryPage: String, Codable, Sendable, CaseIterable, Identifiable {
+    case prints, statistics
+
+    public var id: String {
+        rawValue
+    }
+}
+
 public enum MainAction: Sendable {
     case selectSection(Section)
     case selectModelsPage(ModelsPage)
+    case selectHistoryPage(HistoryPage)
     case openSettings
     case closeSettings
     /// Reads the data of the section in focus again.
@@ -42,6 +52,7 @@ public enum MainMessage: Sendable {
 public struct MainState: Codable, Equatable, Sendable {
     public var section = Section.printers
     public var modelsPage = ModelsPage.library
+    public var historyPage = HistoryPage.prints
     public var isSettingsOpen = false
     public var isActive = false
     public var isDemo: Bool
@@ -62,6 +73,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let queue: QueueModel
     public let library: LibraryModel
     public let archive: ArchiveModel
+    public let statistics: StatisticsModel
     public let filament: FilamentModel
     public let browse: BrowseModel
     public let importer: ImportModel
@@ -87,6 +99,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         virtualPrinters = VirtualPrinterModel(client: client, clock: services.clock)
         library = LibraryModel(client: client)
         archive = ArchiveModel(client: client, clock: services.clock)
+        statistics = StatisticsModel(client: client, clock: services.clock)
         filament = FilamentModel(client: client)
         browse = BrowseModel(isDemo: session.isDemo, open: services.open)
         importer = ImportModel(client: client, clock: services.clock, open: services.open)
@@ -134,6 +147,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         switch event {
         case let .action(.selectSection(section)): state.section = section
         case let .action(.selectModelsPage(page)): state.modelsPage = page
+        case let .action(.selectHistoryPage(page)): state.historyPage = page
         case .action(.openSettings): state.isSettingsOpen = true
         case .action(.closeSettings): state.isSettingsOpen = false
         case .action(.refresh): refresh(state)
@@ -167,7 +181,9 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
                 camera.receive(.setActive(new.isActive))
             }
         }
-        if old.isActive != new.isActive || old.section != new.section || old.modelsPage != new.modelsPage {
+        if old.isActive != new.isActive || old.section != new.section || old.modelsPage != new.modelsPage
+            || old.historyPage != new.historyPage
+        {
             func isVisible(_ section: Section) -> Bool {
                 new.isActive && new.section == section
             }
@@ -175,7 +191,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             virtualPrinters.receive(.setVisible(isVisible(.printers)))
             queue.receive(.setVisible(isVisible(.queue)))
             library.receive(.setVisible(isVisible(.models) && new.modelsPage == .library))
-            archive.receive(.setVisible(isVisible(.history)))
+            archive.receive(.setVisible(isVisible(.history) && new.historyPage == .prints))
+            statistics.receive(.setVisible(isVisible(.history) && new.historyPage == .statistics))
             filament.receive(.setVisible(isVisible(.filament)))
             browse.receive(.setVisible(showsSite))
             if showsSite {
@@ -191,6 +208,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         switch state.section {
         case .printers: printers.send(.refresh)
         case .queue: queue.send(.refresh)
+        case .history where state.historyPage == .statistics: statistics.send(.refresh)
         case .history: archive.send(.refresh)
         case .filament: filament.send(.refresh)
         case .models where state.modelsPage == .library: library.send(.refresh)
@@ -211,6 +229,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         case .archiveChanged:
             queue.receive(.changed)
             archive.receive(.changed)
+            statistics.receive(.changed)
         case .inventoryChanged: filament.receive(.changed)
         case .status, .other: break
         }
@@ -224,6 +243,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         queue.close()
         library.close()
         archive.close()
+        statistics.close()
         filament.close()
         browse.close()
         importer.close()

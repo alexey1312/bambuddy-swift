@@ -1,0 +1,5 @@
+- [x] 1.1 API and demo server; check: tests with the field names of the server
+- [x] 1.2 Statistics, spools, care and timelapse in the core; check: a behavior test for each scenario
+- [x] 1.3 Screens and texts; check: pictures in light and dark, `scripts/check_sources.py`
+- [ ] 1.4 The screens on an Android emulator
+- [ ] 1.5 Maintenance, a plug and a timelapse on a real server

@@ -13,6 +13,7 @@ public enum ArchiveAction: Sendable {
     case selectPrinter(Int)
     case confirmPrintAgain
     case cancelPrintAgain
+    case openTimelapse, closeTimelapse
     case dismissError
 }
 
@@ -23,6 +24,7 @@ public enum ArchiveMessage: Sendable {
     case page(Result<[ArchivedPrint], APIError>, offset: Int)
     case favorite(id: Int, previous: Bool, Result<ArchivedPrint, APIError>)
     case sent(printer: String, APIError?)
+    case timelapse(print: Int, Result<URL, APIError>)
 }
 
 /// The dialog for a new print of an old one.
@@ -48,6 +50,9 @@ public struct ArchiveState: Codable, Equatable, Sendable {
     public var printAgain: PrintAgain?
     /// The name of the printer that got the last print. The screen shows it as a confirmation.
     public var sentTo: String?
+    /// The address of the video. It has a token that works for one hour.
+    public var timelapse: URL?
+    public var isOpeningTimelapse = false
     public var error: UserError?
 
     public var openedPrint: ArchivedPrint? {
@@ -111,6 +116,9 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
         case .closePrint:
             state.opened = nil
             state.printAgain = nil
+            state.timelapse = nil
+            state.isOpeningTimelapse = false
+            return .cancel("timelapse")
         case .requestPrintAgain:
             guard let print = state.openedPrint else { return .none }
             state.sentTo = nil
@@ -134,10 +142,22 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
                 case let .failure(error): send(.sent(printer: name, error))
                 }
             }
+        case .openTimelapse: return openTimelapse(&state)
+        case .closeTimelapse:
+            state.timelapse = nil
         case .dismissError:
             state.error = nil
         }
         return .none
+    }
+
+    private func openTimelapse(_ state: inout ArchiveState) -> Effect<ArchiveMessage> {
+        guard let print = state.openedPrint, print.hasTimelapse, !state.isOpeningTimelapse else { return .none }
+        state.isOpeningTimelapse = true
+        state.error = nil
+        return .run(id: "timelapse") { [client] send in
+            await send(.timelapse(print: print.id, attempt { try await client.timelapseURL(print: print.id) }))
+        }
     }
 
     private func handle(_ state: inout ArchiveState, _ message: ArchiveMessage) -> Effect<ArchiveMessage> {
@@ -177,6 +197,13 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
             case let .failure(error):
                 state.prints[index].isFavorite = previous
                 state.error = UserError(error)
+            }
+        case let .timelapse(print, result):
+            state.isOpeningTimelapse = false
+            guard state.opened == print else { return .none }
+            switch result {
+            case let .success(url): state.timelapse = url
+            case let .failure(error): state.error = UserError(error)
             }
         case let .sent(printer, error):
             state.printAgain = nil

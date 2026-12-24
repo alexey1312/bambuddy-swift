@@ -27,12 +27,44 @@
         }
 
         var body: some View {
+            if mainStore.state.historyPage == .statistics {
+                NavigationStack(path: .constant([Int]())) {
+                    VStack(spacing: 0) {
+                        pages
+                        StatisticsView(main: main)
+                    }
+                    .section(.history, mainStore)
+                }
+            } else {
+                prints
+            }
+        }
+
+        var pages: some View {
+            Picker(L("History"), selection: Binding(
+                get: { mainStore.state.historyPage }, set: { mainStore.send(.selectHistoryPage($0)) },
+            )) {
+                ForEach(HistoryPage.allCases) { page in
+                    Text(page.word).tag(page)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.horizontal, Space.regular)
+            .padding(.vertical, Space.small)
+            .readable(480)
+        }
+
+        @ViewBuilder var prints: some View {
             if isWide {
                 NavigationStack(path: .constant([Int]())) {
-                    HStack(spacing: 0) {
-                        list.frame(width: 380)
-                        Divider()
-                        detail.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    VStack(spacing: 0) {
+                        pages
+                        HStack(spacing: 0) {
+                            list.frame(width: 380)
+                            Divider()
+                            detail.frame(maxWidth: .infinity, maxHeight: .infinity)
+                        }
                     }
                     .section(.history, mainStore)
                 }
@@ -46,9 +78,12 @@
                     get: { state.opened.map { [$0] } ?? [] },
                     set: { if $0.isEmpty { store.send(.closePrint) } },
                 )) {
-                    list
-                        .section(.history, mainStore)
-                        .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
+                    VStack(spacing: 0) {
+                        pages
+                        list
+                    }
+                    .section(.history, mainStore)
+                    .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
                 }
             }
         }
@@ -164,6 +199,14 @@
                     }
                     PillButton(title: L("Print again"), icon: .repeatPrint) { store.send(.requestPrintAgain) }
                         .disabled(state.printers.isEmpty)
+                    #if os(iOS) || os(macOS)
+                        if print.hasTimelapse {
+                            PillButton(
+                                title: L("Watch the timelapse"), icon: .video, kind: .normal,
+                                isBusy: state.isOpeningTimelapse,
+                            ) { store.send(.openTimelapse) }
+                        }
+                    #endif
                     facts
                 }
                 .column()
@@ -178,6 +221,15 @@
                 )) {
                     PrintAgainSheet(name: print.name, store: store)
                 }
+            #if os(iOS) || os(macOS)
+                .sheet(isPresented: Binding(
+                    get: { state.timelapse != nil }, set: { if !$0 { store.send(.closeTimelapse) } },
+                )) {
+                    if let url = state.timelapse {
+                        TimelapsePlayer(url: url) { store.send(.closeTimelapse) }
+                    }
+                }
+            #endif
         }
 
         var facts: some View {

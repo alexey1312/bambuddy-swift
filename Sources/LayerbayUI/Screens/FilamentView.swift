@@ -22,7 +22,7 @@
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: Space.regular) {
                         ConnectionNotes(store: mainStore)
-                        if let error = state.error {
+                        if let error = state.error, state.draft == nil {
                             Banner(text: error.message, tone: .danger)
                         }
                         if state.hasLoaded, !state.spools.isEmpty {
@@ -40,14 +40,17 @@
                             EmptyNote(
                                 icon: .filament, title: L("No spools"),
                                 text: state.spools.isEmpty
-                                    ? L("Add your spools in Bambuddy. They then appear here.")
+                                    ? L("Add your first spool with the plus button.")
                                     : L("Nothing matches this filter."),
                             )
                         } else if !state.hasLoaded, state.error == nil {
                             ProgressView().frame(maxWidth: .infinity).padding(Space.section)
                         }
                         cellGrid(state.visible, minimum: 300, spacing: Space.medium) { spool in
-                            SpoolCard(spool: spool, isLow: state.isLow(spool))
+                            Button { store.send(.openSpool(spool.id)) } label: {
+                                SpoolCard(spool: spool, isLow: state.isLow(spool))
+                            }
+                            .pressable()
                         }
                     }
                     .padding(Space.regular)
@@ -58,6 +61,17 @@
                     prompt: Text(L("Search spools")),
                 )
                 .section(.filament, mainStore)
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { store.send(.addSpool) } label: { Icon.plus.bar }
+                            .accessibilityLabel(Text(L("New spool")))
+                    }
+                }
+                .sheet(isPresented: Binding(
+                    get: { state.draft != nil }, set: { if !$0 { store.send(.closeSpool) } },
+                )) {
+                    SpoolForm(store: store)
+                }
             }
         }
     }

@@ -72,7 +72,8 @@ extension MainModel: IntrospectionProviding {
                 virtualPrinters.state.opened == nil
                     ? printers.introspectionNode : virtualPrinters.introspectionNode
             case .queue: queue.introspectionNode
-            case .history: archive.introspectionNode
+            case .history:
+                state.historyPage == .statistics ? statistics.introspectionNode : archive.introspectionNode
             case .filament: filament.introspectionNode
             case .models:
                 if importer.state.isOpen {
@@ -89,6 +90,8 @@ extension MainModel: IntrospectionProviding {
             state: state,
             lentActions: [
                 IntrospectionAction("selectSection", "section", Section.self) { self.send(.selectSection($0)) },
+                IntrospectionAction("selectHistoryPage", "page", HistoryPage.self) { self.send(.selectHistoryPage($0))
+                },
                 IntrospectionAction("selectModelsPage", "page", ModelsPage.self) { self.send(.selectModelsPage($0)) },
                 IntrospectionAction("openVirtualPrinter", "id", Int.self) { self.virtualPrinters.send(.open($0)) },
                 IntrospectionAction("openSettings") { self.send(.openSettings) },
@@ -144,11 +147,17 @@ extension PrinterDetailModel: IntrospectionProviding {
                 IntrospectionAction("clearProblems") { self.send(.clearProblems) },
                 IntrospectionAction("dismissError") { self.send(.dismissError) },
             ] + panels,
+            child: care.state.isOpen ? care.introspectionNode : nil,
         )
     }
 
     private var panels: [IntrospectionAction] {
         [
+            IntrospectionAction("openTasks") { self.care.send(.openTasks) },
+            IntrospectionAction("refreshCare") { self.care.send(.refresh) },
+            IntrospectionAction("setPower", "isOn", Bool.self) { self.care.send(.setPower($0)) },
+            IntrospectionAction("confirmOff") { self.care.send(.confirmOff) },
+            IntrospectionAction("cancelOff") { self.care.send(.cancelOff) },
             IntrospectionAction("setTemperature", "heat", Heat.self) { self.send(.setTemperature($0.heater, $0.target))
             },
             IntrospectionAction("setFan", "wind", Wind.self) { self.send(.setFan($0.fan, $0.speed)) },
@@ -229,6 +238,8 @@ extension ArchiveModel: IntrospectionProviding {
                 IntrospectionAction("selectPrinter", "id", Int.self) { self.send(.selectPrinter($0)) },
                 IntrospectionAction("confirmPrintAgain") { self.send(.confirmPrintAgain) },
                 IntrospectionAction("cancelPrintAgain") { self.send(.cancelPrintAgain) },
+                IntrospectionAction("openTimelapse") { self.send(.openTimelapse) },
+                IntrospectionAction("closeTimelapse") { self.send(.closeTimelapse) },
                 IntrospectionAction("dismissError") { self.send(.dismissError) },
             ],
         )
@@ -289,6 +300,44 @@ extension FilamentModel: IntrospectionProviding {
                 IntrospectionAction("refresh") { self.send(.refresh) },
                 IntrospectionAction("showLowOnly", "isOn", Bool.self) { self.send(.showLowOnly($0)) },
                 IntrospectionAction("search", "text", String.self) { self.send(.search($0)) },
+                IntrospectionAction("addSpool") { self.send(.addSpool) },
+                IntrospectionAction("openSpool", "id", Int.self) { self.send(.openSpool($0)) },
+                IntrospectionAction("edit", "draft", SpoolDraft.self) { self.send(.edit($0)) },
+                IntrospectionAction("save") { self.send(.save) },
+                IntrospectionAction("requestArchive") { self.send(.requestArchive) },
+                IntrospectionAction("confirmArchive") { self.send(.confirmArchive) },
+                IntrospectionAction("cancelArchive") { self.send(.cancelArchive) },
+                IntrospectionAction("closeSpool") { self.send(.closeSpool) },
+            ],
+        )
+    }
+}
+
+extension StatisticsModel: IntrospectionProviding {
+    public var introspectionNode: IntrospectionNode {
+        IntrospectionNode(
+            name: "statistics",
+            state: state,
+            actions: [
+                IntrospectionAction("refresh") { self.send(.refresh) },
+                IntrospectionAction("selectPeriod", "period", StatisticsPeriod.self) { self.send(.selectPeriod($0)) },
+                IntrospectionAction("selectBar", "id", Int.self) { self.send(.selectBar($0)) },
+            ],
+        )
+    }
+}
+
+extension PrinterCareModel: IntrospectionProviding {
+    public var introspectionNode: IntrospectionNode {
+        IntrospectionNode(
+            name: "care",
+            state: state,
+            actions: [
+                IntrospectionAction("closeTasks") { self.send(.closeTasks) },
+                IntrospectionAction("requestDone", "id", Int.self) { self.send(.requestDone($0)) },
+                IntrospectionAction("confirmDone") { self.send(.confirmDone) },
+                IntrospectionAction("cancelDone") { self.send(.cancelDone) },
+                IntrospectionAction("dismissCareError") { self.send(.dismissError) },
             ],
         )
     }

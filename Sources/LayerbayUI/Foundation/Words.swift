@@ -220,6 +220,25 @@ public enum Words {
         date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: Texts.locale))
     }
 
+    public static func shortDay(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(locale: Texts.locale).day().month(.abbreviated))
+    }
+
+    public static func month(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(locale: Texts.locale).month(.abbreviated).year())
+    }
+
+    /// Grams below one kilogram, and kilograms above it.
+    public static func weight(_ grams: Double) -> String {
+        guard grams >= 1000 else { return self.grams(grams) }
+        return L("%1 kg", (grams / 1000).formatted(.number.precision(.fractionLength(0 ... 1)).locale(Texts.locale)))
+    }
+
+    public static func length(_ meters: Double) -> String {
+        guard meters >= 1000 else { return L("%1 m", String(Int(meters.rounded()))) }
+        return L("%1 km", (meters / 1000).formatted(.number.precision(.fractionLength(0 ... 1)).locale(Texts.locale)))
+    }
+
     public static func number(_ value: Double) -> String {
         value.formatted(.number.locale(Texts.locale))
     }

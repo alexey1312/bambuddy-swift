@@ -7,6 +7,7 @@
     struct PrinterDetailView: View {
         let main: MainModel
         let store: PrinterDetailStore
+        let careStore: PrinterCareStore
         @Environment(\.colorScheme) var scheme
         #if !os(Android)
             @Environment(\.dynamicTypeSize) var textSize
@@ -15,6 +16,7 @@
         init(main: MainModel, detail: PrinterDetailModel) {
             self.main = main
             store = Store.of(detail)
+            careStore = Store.of(detail.care)
         }
 
         var state: PrinterDetailState {
@@ -48,6 +50,7 @@
                     fans
                     units
                     lightAndSpeed
+                    CareSection(store: careStore)
                     tools
                 }
                 .column()

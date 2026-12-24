@@ -176,6 +176,8 @@ public struct ArchivedPrint: Codable, Equatable, Sendable, Identifiable {
     public var cost: Double?
     public var printCount: Int
     public var hasImage: Bool
+    /// Apple devices play this video. The server converts other formats after some time.
+    public var hasTimelapse = false
 
     public init(
         id: Int, name: String, printerID: Int? = nil, result: Result = .completed, completedAt: Date? = nil,
@@ -215,6 +217,7 @@ public extension ArchivedPrint {
         case "printing": .printing
         default: .archived
         }
+        hasTimelapse = source.string("timelapse_path")?.lowercased().hasSuffix(".mp4") ?? false
         completedAt = source.date("completed_at") ?? source.date("created_at")
         seconds = source.int("actual_time_seconds") ?? source.int("print_time_seconds")
         grams = source.double("filament_used_grams")

@@ -3,6 +3,7 @@
     import BambuddyAPI
     import BambuddyCore
     import BambuddyDemo
+    import LayerbayDesign
     @testable import LayerbayUI
     @testable import LayerbayWidget
     import SwiftUI
@@ -110,6 +111,39 @@
             )
             try await draw("settings", Self.phone, SettingsView(store: Store.of(main.settings)) {})
             app.close()
+        }
+
+        @Test func records() async throws {
+            let main = try #require(try await demo().main)
+            main.send(.selectSection(.history))
+            main.send(.selectHistoryPage(.statistics))
+            for _ in 0 ..< 200 where main.statistics.state.statistics == nil {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            try await draw("statistics", CGSize(width: 393, height: 1100), ArchiveView(main: main, isWide: false))
+            main.statistics.send(.selectBar(28))
+            try await draw("statistics-wide", Self.wide, ArchiveView(main: main, isWide: true))
+            main.send(.selectSection(.filament))
+            for _ in 0 ..< 200 where !main.filament.state.hasLoaded {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            main.filament.send(.openSpool(main.filament.state.spools[1].id))
+            try await draw(
+                "spool", CGSize(width: 393, height: 1180), SpoolForm(store: Store.of(main.filament)),
+            )
+        }
+
+        @Test func care() async throws {
+            let main = try #require(try await demo().main)
+            main.printers.send(.openPrinter(1))
+            let detail = try #require(main.printers.detail)
+            for _ in 0 ..< 200 where detail.care.state.tasks == nil || detail.care.state.plug == nil {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            let store = Store.of(detail.care)
+            try await draw("care", CGSize(width: 393, height: 220), CareSection(store: store).padding(Space.regular))
+            detail.care.send(.openTasks)
+            try await draw("care-tasks", CGSize(width: 393, height: 760), CareTasksView(store: store))
         }
 
         @Test func library() async throws {
