@@ -1,0 +1,4 @@
+- [x] 1.1 Sections of Android read the size of the window
+- [x] 1.2 Page that the app selected, with tests
+- [ ] 1.3 Check on an emulator: the window changes in both directions with an open printer
+- [x] 1.4 Change of the window in `scripts/android_smoke.sh`

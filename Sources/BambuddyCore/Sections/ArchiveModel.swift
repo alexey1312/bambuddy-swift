@@ -8,6 +8,8 @@ public enum ArchiveAction: Sendable {
     case search(String)
     case setFavorite(id: Int, Bool)
     case openPrint(Int)
+    /// A wide screen shows a print next to the list before the person selects one.
+    case showPrint(Int)
     case closePrint
     case requestPrintAgain
     case selectPrinter(Int)
@@ -48,6 +50,8 @@ public struct ArchiveState: Codable, Equatable, Sendable {
     public var hasMore = false
     public var isVisible = false
     public var opened: Int?
+    /// The app selected the opened print, not the person. A narrow screen then shows the list.
+    public var isPreselected = false
     public var printAgain: PrintAgain?
     /// The name of the printer that got the last print. The screen shows it as a confirmation.
     public var sentTo: String?
@@ -57,6 +61,11 @@ public struct ArchiveState: Codable, Equatable, Sendable {
     /// The currency of the costs; nil when the server does not tell it.
     public var currency: String?
     public var error: UserError?
+
+    /// The print that the person opened.
+    public var chosen: Int? {
+        isPreselected ? nil : opened
+    }
 
     public var openedPrint: ArchivedPrint? {
         prints.first { $0.id == opened }
@@ -113,16 +122,7 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
                 let result = await attempt { try await client.setFavorite(isFavorite, print: id) }
                 send(.favorite(id: id, previous: !isFavorite, result))
             }
-        case let .openPrint(id):
-            state.opened = state.prints.contains { $0.id == id } ? id : nil
-            state.sentTo = nil
-            return loadCurrency(state)
-        case .closePrint:
-            state.opened = nil
-            state.printAgain = nil
-            state.timelapse = nil
-            state.isOpeningTimelapse = false
-            return .cancel("timelapse")
+        case .openPrint, .showPrint, .closePrint: return select(&state, action)
         case .requestPrintAgain:
             guard let print = state.openedPrint else { return .none }
             state.sentTo = nil
@@ -153,6 +153,30 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
             state.error = nil
         }
         return .none
+    }
+
+    /// Changes the print next to the list or on its own page.
+    private func select(_ state: inout ArchiveState, _ action: ArchiveAction) -> Effect<ArchiveMessage> {
+        switch action {
+        case let .openPrint(id):
+            state.opened = state.prints.contains { $0.id == id } ? id : nil
+            state.isPreselected = false
+            state.sentTo = nil
+            return loadCurrency(state)
+        case let .showPrint(id):
+            guard state.opened == nil, state.prints.contains(where: { $0.id == id }) else { return .none }
+            state.opened = id
+            state.isPreselected = true
+            return loadCurrency(state)
+        case .closePrint:
+            state.opened = nil
+            state.isPreselected = false
+            state.printAgain = nil
+            state.timelapse = nil
+            state.isOpeningTimelapse = false
+            return .cancel("timelapse")
+        default: return .none
+        }
     }
 
     private func openTimelapse(_ state: inout ArchiveState) -> Effect<ArchiveMessage> {

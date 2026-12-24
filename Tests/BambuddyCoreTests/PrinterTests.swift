@@ -40,6 +40,24 @@ extension BehaviorTests {
             #expect(names(app).last == "Studio")
         }
 
+        @Test("A printer that the app selected is not a choice of the person")
+        func preselection() async throws {
+            let app = await Driver()
+            let list = try #require(app.app.main?.printers)
+            list.send(.showPrinter(1))
+            #expect(list.state.opened == 1)
+            #expect(list.state.chosen == nil)
+            list.send(.openPrinter(1))
+            #expect(list.state.chosen == 1)
+            // The wide screen does not replace the choice of the person.
+            list.send(.openPrinter(2))
+            list.send(.showPrinter(1))
+            #expect(list.state.chosen == 2)
+            list.send(.closePrinter)
+            list.send(.showPrinter(1))
+            #expect(list.state.chosen == nil)
+        }
+
         @Test("A message on the WebSocket changes the list and the detail screen")
         func liveMessage() async {
             let app = await Driver()

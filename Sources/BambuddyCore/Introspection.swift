@@ -146,6 +146,7 @@ extension PrinterListModel: IntrospectionProviding {
             actions: [
                 IntrospectionAction("refresh") { self.send(.refresh) },
                 IntrospectionAction("openPrinter", "id", Int.self) { self.send(.openPrinter($0)) },
+                IntrospectionAction("showPrinter", "id", Int.self) { self.send(.showPrinter($0)) },
             ],
             lentActions: [IntrospectionAction("closePrinter") { self.send(.closePrinter) }],
             child: detail?.introspectionNode,
@@ -260,6 +261,7 @@ extension ArchiveModel: IntrospectionProviding {
                     self.send(.setFavorite(id: $0.id, $0.isFavorite))
                 },
                 IntrospectionAction("openPrint", "id", Int.self) { self.send(.openPrint($0)) },
+                IntrospectionAction("showPrint", "id", Int.self) { self.send(.showPrint($0)) },
                 IntrospectionAction("closePrint") { self.send(.closePrint) },
                 IntrospectionAction("requestPrintAgain") { self.send(.requestPrintAgain) },
                 IntrospectionAction("selectPrinter", "id", Int.self) { self.send(.selectPrinter($0)) },

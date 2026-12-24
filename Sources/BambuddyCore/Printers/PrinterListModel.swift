@@ -5,6 +5,8 @@ import ReflexKit
 public enum PrinterListAction: Sendable {
     case refresh
     case openPrinter(Int)
+    /// A wide screen shows a printer next to the list before the person selects one.
+    case showPrinter(Int)
     case closePrinter
 }
 
@@ -18,12 +20,19 @@ public struct PrinterListState: Codable, Equatable, Sendable {
     public var printers: [PrinterSnapshot] = []
     public var hasLoaded = false
     public var opened: Int?
+    /// The app selected the opened printer, not the person. A narrow screen then shows the list.
+    public var isPreselected = false
     /// The printer of a link that came before the first read.
     public var requested: Int?
     public var error: UserError?
     public var isStale = false
     public var isLive = false
     public var lastUpdate: Date?
+
+    /// The printer that the person opened.
+    public var chosen: Int? {
+        isPreselected ? nil : opened
+    }
 }
 
 public final class PrinterListModel: ScreenModel<PrinterListState, PrinterListAction, PrinterListMessage> {
@@ -47,8 +56,14 @@ public final class PrinterListModel: ScreenModel<PrinterListState, PrinterListAc
         case let .action(.openPrinter(id)):
             guard state.printers.contains(where: { $0.id == id }) else { return .none }
             state.opened = id
+            state.isPreselected = false
+        case let .action(.showPrinter(id)):
+            guard state.opened == nil, state.printers.contains(where: { $0.id == id }) else { return .none }
+            state.opened = id
+            state.isPreselected = true
         case .action(.closePrinter):
             state.opened = nil
+            state.isPreselected = false
         case let .message(.open(id)):
             state.requested = id
             openRequested(&state)
@@ -61,6 +76,7 @@ public final class PrinterListModel: ScreenModel<PrinterListState, PrinterListAc
             state.error = hub.hasLoaded && !hub.isStale ? nil : hub.error.map(UserError.init)
             if let opened = state.opened, !state.printers.contains(where: { $0.id == opened }) {
                 state.opened = nil
+                state.isPreselected = false
             }
             openRequested(&state)
         }
@@ -72,6 +88,7 @@ public final class PrinterListModel: ScreenModel<PrinterListState, PrinterListAc
         state.requested = nil
         if state.printers.contains(where: { $0.id == id }) {
             state.opened = id
+            state.isPreselected = false
         }
     }
 

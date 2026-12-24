@@ -159,6 +159,16 @@ extension BehaviorTests {
             #expect(isFavorite() == .bool(true))
         }
 
+        @Test("A print that the app selected is not a choice of the person")
+        func preselection() async {
+            let app = await open()
+            app.perform("showPrint", id: 106)
+            #expect(app.state["opened"] == .number(106))
+            #expect(app.state["isPreselected"] == .bool(true))
+            app.perform("openPrint", id: 106)
+            #expect(app.state["isPreselected"] == .bool(false))
+        }
+
         @Test("Print again adds the print to the queue of the selected printer")
         func printAgain() async throws {
             let app = await open()

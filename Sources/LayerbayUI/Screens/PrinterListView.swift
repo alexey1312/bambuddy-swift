@@ -49,13 +49,13 @@
                 }
                 .task(id: store.state.printers.isEmpty) {
                     // A wide screen always shows a printer next to the list.
-                    if store.state.opened == nil, let first = store.state.printers.first {
-                        store.send(.openPrinter(first.id))
+                    if let first = store.state.printers.first {
+                        store.send(.showPrinter(first.id))
                     }
                 }
             } else {
                 NavigationStack(path: Binding(
-                    get: { store.state.opened.map { [$0] } ?? [] },
+                    get: { store.state.chosen.map { [$0] } ?? [] },
                     set: { if $0.isEmpty { store.send(.closePrinter) } },
                 )) {
                     list

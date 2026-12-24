@@ -38,6 +38,13 @@ tap "Try the demo"
 shot 2-printers
 tap "Office"
 shot 3-printer
+# The open printer stays on the screen when a foldable phone changes the size of the window.
+size=$(adb shell wm size | sed -n 's/^Physical size: //p' | tr -d '\r')
+adb shell wm size 2208x1840
+shot 3-printer-unfolded
+adb shell wm size "$size"
+shot 3-printer-folded
+adb shell wm size reset
 adb shell input keyevent BACK
 for section in Queue Models History Filament; do
   tap "$section"

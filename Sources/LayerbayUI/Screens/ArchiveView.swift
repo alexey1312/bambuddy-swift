@@ -69,13 +69,13 @@
                     .section(.history, mainStore)
                 }
                 .task(id: state.hasLoaded) {
-                    if state.opened == nil, let first = state.prints.first {
-                        store.send(.openPrint(first.id))
+                    if let first = state.prints.first {
+                        store.send(.showPrint(first.id))
                     }
                 }
             } else {
                 NavigationStack(path: Binding(
-                    get: { state.opened.map { [$0] } ?? [] },
+                    get: { state.chosen.map { [$0] } ?? [] },
                     set: { if $0.isEmpty { store.send(.closePrint) } },
                 )) {
                     VStack(spacing: 0) {

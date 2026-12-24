@@ -11,7 +11,7 @@
     struct MainView: View {
         let main: MainModel
         let store: MainStore
-        #if os(iOS) || os(Android)
+        #if os(iOS)
             @Environment(\.horizontalSizeClass) var sizeClass
         #endif
 
@@ -41,12 +41,12 @@
             #if os(macOS)
                 sidebar
             #elseif os(Android)
-                tabs(isWide: sizeClass == .regular)
+                tabs
             #else
                 if sizeClass == .regular {
                     sidebar
                 } else {
-                    tabs(isWide: false)
+                    tabs
                 }
             #endif
         }
@@ -55,10 +55,10 @@
             Binding(get: { store.state.section }, set: { store.send(.selectSection($0)) })
         }
 
-        func tabs(isWide: Bool) -> some View {
+        var tabs: some View {
             TabView(selection: selection) {
                 ForEach(AppSection.allCases) { section in
-                    screen(section, isWide: isWide)
+                    page(section)
                         .tabItem {
                             Label { Text(section.word) } icon: { section.icon.tab }
                         }
@@ -66,6 +66,14 @@
                         .tag(section)
                 }
             }
+        }
+
+        func page(_ section: AppSection) -> some View {
+            #if os(Android)
+                SizedSection(main: main, section: section)
+            #else
+                SectionScreen(main: main, section: section, isWide: false)
+            #endif
         }
 
         #if !os(Android)
@@ -101,14 +109,35 @@
                 } detail: {
                     // A list next to its detail needs this width. A narrow window shows one of them.
                     GeometryReader { area in
-                        screen(store.state.section, isWide: area.size.width >= 760)
+                        SectionScreen(main: main, section: store.state.section, isWide: area.size.width >= 760)
                             .id(store.state.section)
                     }
                 }
             }
         #endif
+    }
 
-        @ViewBuilder func screen(_ section: AppSection, isWide: Bool) -> some View {
+    #if os(Android)
+        /// A section that reads the size of the window itself.
+        /// On Android a tab keeps the values that it got when it opened. A value from the parent stays old after a
+        /// fold.
+        struct SizedSection: View {
+            let main: MainModel
+            let section: AppSection
+            @Environment(\.horizontalSizeClass) var sizeClass
+
+            var body: some View {
+                SectionScreen(main: main, section: section, isWide: sizeClass == .regular)
+            }
+        }
+    #endif
+
+    struct SectionScreen: View {
+        let main: MainModel
+        let section: AppSection
+        let isWide: Bool
+
+        var body: some View {
             // Each section has a path of the same type. SwiftUI stops the app when a split view gets a different type.
             switch section {
             case .printers: PrinterListView(main: main, isWide: isWide)
