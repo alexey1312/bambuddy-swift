@@ -129,7 +129,7 @@
             }
             main.filament.send(.openSpool(main.filament.state.spools[1].id))
             try await draw(
-                "spool", CGSize(width: 393, height: 1180), SpoolForm(store: Store.of(main.filament)),
+                "spool", CGSize(width: 440, height: 680), SpoolForm(store: Store.of(main.filament)),
             )
         }
 
@@ -143,7 +143,7 @@
             let store = Store.of(detail.care)
             try await draw("care", CGSize(width: 393, height: 220), CareSection(store: store).padding(Space.regular))
             detail.care.send(.openTasks)
-            try await draw("care-tasks", CGSize(width: 393, height: 760), CareTasksView(store: store))
+            try await draw("care-tasks", CGSize(width: 460, height: 620), CareTasksView(store: store))
         }
 
         @Test func library() async throws {
