@@ -88,6 +88,14 @@
         func saveLanguage(_ language: Language) {
             try? Keychain.shared.set(language.rawValue, forKey: Self.key)
         }
+
+        func loadTour() -> Bool {
+            (try? Keychain.shared.string(forKey: "tour")) != nil
+        }
+
+        func saveTour() {
+            try? Keychain.shared.set("seen", forKey: "tour")
+        }
     }
 
     /// The text size of the system. Skip does not give it to a view.

@@ -3,6 +3,9 @@ import Foundation
 /// The name of the product. A new name needs a change only here and in the app projects.
 public enum Product {
     public static let name = "Layerbay"
+    public static let serverPage = URL(string: "https://github.com/maziggy/bambuddy")
+    /// The page opens after the app is in the App Store.
+    public static let reviewPage = URL(string: "https://apps.apple.com/app/id6851534892?action=write-review")
     public static let privacyPolicy = URL(string: "https://github.com/alexey1312/bambuddy-swift/blob/main/PRIVACY.md")
 }
 
@@ -119,6 +122,7 @@ public enum Radius {
     public static let medium = 12.0
     public static let large = 16.0
     public static let card = 20.0
+    public static let section = 32.0
 }
 
 /// Durations in seconds.

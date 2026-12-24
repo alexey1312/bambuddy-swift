@@ -36,6 +36,8 @@ public enum MainAction: Sendable {
     case closeSettings
     /// Reads the data of the section in focus again.
     case refresh
+    /// The window for a rating was visible.
+    case ratingShown
 }
 
 public enum MainMessage: Sendable {
@@ -64,6 +66,8 @@ public struct MainState: Codable, Equatable, Sendable {
     /// The data is old, and the last reads failed.
     public var isStale = false
     public var lastUpdate: Date?
+    /// The view shows the window of the system for a rating.
+    public var asksForRating = false
 }
 
 /// The sections of a server and the live data that they share.
@@ -84,6 +88,9 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
 
     private let client: BambuddyClient
     private let clock: any AppClock
+    /// nil when the app does not ask for a rating here.
+    private var rating: RatingMemory?
+    private let preferences: any PreferenceStore
     private var cameras: [Int: CameraModel] = [:]
 
     init(session: SavedSession, services: AppServices, report: @escaping @MainActor @Sendable (AppMessage) -> Void) {
@@ -92,6 +99,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         }
         self.client = client
         clock = services.clock
+        preferences = services.preferences
+        rating = services.hasRating && !session.isDemo ? services.preferences.loadRating() : nil
         hub = PrinterHub(client: client, clock: services.clock)
         images = ImageLibrary(client: client)
         printers = PrinterListModel(client: client, clock: services.clock)
@@ -151,6 +160,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         case .action(.openSettings): state.isSettingsOpen = true
         case .action(.closeSettings): state.isSettingsOpen = false
         case .action(.refresh): refresh(state)
+        case .action(.ratingShown): state.asksForRating = false
         case .message(.activate): state.isActive = true
         case .message(.deactivate): state.isActive = false
         case let .message(.shared(text)):
@@ -166,6 +176,9 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             state.attention = hub.printers.count(where: \.status.needsUser)
             state.isStale = hub.isStale
             state.lastUpdate = hub.lastUpdate
+            if hub.hasLoaded, !hub.isStale, asksForRating(hub.printers) {
+                state.asksForRating = true
+            }
             printers.receive(.hub(hub))
             archive.receive(.printers(hub.printers.map(\.printer)))
             library.receive(.printers(hub.printers.map(\.printer)))
@@ -202,6 +215,16 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         if new.isSettingsOpen, !old.isSettingsOpen {
             settings.receive(.appeared)
         }
+    }
+
+    private func asksForRating(_ printers: [PrinterSnapshot]) -> Bool {
+        guard var memory = rating else { return false }
+        let asks = memory.update(printers, now: clock.now())
+        if memory != rating {
+            rating = memory
+            preferences.saveRating(memory)
+        }
+        return asks
     }
 
     private func refresh(_ state: MainState) {

@@ -11,6 +11,7 @@ public enum AppAction: Sendable {
     case openShared(String)
     /// A tap on a widget, an activity or a message.
     case openPrinter(Int)
+    case openTour
 }
 
 public enum AppMessage: Sendable {
@@ -18,6 +19,7 @@ public enum AppMessage: Sendable {
     case signedOut
     case sessionEnded
     case language(Language)
+    case tourEnded(startsDemo: Bool)
 }
 
 public struct AppState: Equatable, Sendable {
@@ -34,12 +36,15 @@ public struct AppState: Equatable, Sendable {
     /// The printer of a link waits for a connection too.
     public var linkedPrinter: Int?
     public var language = Language.system
+    /// The tour is above the route.
+    public var isTourOpen = false
 }
 
 /// The root: it decides between the connection screen and the main screen.
 public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
     public private(set) var connection: ConnectionModel?
     public private(set) var main: MainModel?
+    public private(set) var tour: TourModel?
     /// The host sends a new session to the watch here.
     public var onSession: (@MainActor (SavedSession?) -> Void)?
     /// The host shows the printers outside the app. nil after a sign-out.
@@ -61,12 +66,22 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
                 state.route = .main(saved)
             } else {
                 state.route = .connection(address: saved?.address.text ?? "", sessionEnded: false)
+                // A saved address means that the person knows the app.
+                state.isTourOpen = saved == nil && !services.preferences.loadTour()
             }
             return deliver(&state)
         case .action(.enterForeground):
             state.isActive = true
         case .action(.enterBackground):
             state.isActive = false
+        case .action(.openTour):
+            state.isTourOpen = true
+        case let .message(.tourEnded(startsDemo)):
+            guard state.isTourOpen else { return .none }
+            state.isTourOpen = false
+            services.preferences.saveTour()
+            guard startsDemo else { return .none }
+            return .run { [weak self] _ in self?.connection?.send(.startDemo) }
         case let .action(.openShared(text)):
             state.shared = text
             return deliver(&state)
@@ -77,6 +92,7 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             guard state.route != .main(session) else { return .none }
             services.store.save(session)
             state.route = .main(session)
+            state.isTourOpen = false
             return deliver(&state)
         case let .message(.signedIn(session)):
             services.store.save(session)
@@ -121,6 +137,16 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
     }
 
     override public func stateDidChange(from old: AppState, to new: AppState) {
+        if old.isTourOpen != new.isTourOpen {
+            tour?.close()
+            tour = nil
+            if new.isTourOpen {
+                let isFirst = if case .connection = new.route { true } else { false }
+                tour = TourModel(isFirst: isFirst, hasOutside: services.notifier != nil) { [weak self] end in
+                    self?.receive(.tourEnded(startsDemo: end == .demo))
+                }
+            }
+        }
         if old.route != new.route {
             connection?.close()
             connection = nil
@@ -141,6 +167,10 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
                     self?.receive(message)
                 }
                 self.main = main
+                main.settings.onTour = { [weak self, weak main] in
+                    main?.send(.closeSettings)
+                    self?.send(.openTour)
+                }
                 main.onPrinters = { [weak self] in self?.onPrinters?($0) }
                 if new.isActive {
                     main.receive(.activate)
@@ -155,5 +185,6 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         super.close()
         connection?.close()
         main?.close()
+        tour?.close()
     }
 }

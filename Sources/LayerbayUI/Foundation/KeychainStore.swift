@@ -88,6 +88,26 @@
             messages.save(isOn ? [true] : nil)
         }
 
+        private let tour = KeychainItem(service: "tour")
+
+        public func loadTour() -> Bool {
+            tour.load([Bool].self)?.first ?? false
+        }
+
+        public func saveTour() {
+            tour.save([true])
+        }
+
+        private let rating = KeychainItem(service: "rating")
+
+        public func loadRating() -> RatingMemory {
+            rating.load(RatingMemory.self) ?? RatingMemory()
+        }
+
+        public func saveRating(_ memory: RatingMemory) {
+            rating.save(memory)
+        }
+
         private let push = KeychainItem(service: "push")
 
         public func loadPush() -> PushRegistration? {

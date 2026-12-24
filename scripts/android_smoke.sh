@@ -33,6 +33,7 @@ shot() {
 }
 
 shot 1-connection
+tap "Skip"
 tap "Try the demo"
 shot 2-printers
 tap "Office"

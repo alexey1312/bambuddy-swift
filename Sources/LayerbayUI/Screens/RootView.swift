@@ -15,7 +15,7 @@
         }
 
         public var body: some View {
-            Group {
+            ZStack {
                 switch store.state.route {
                 case .starting:
                     Color.app(.group)
@@ -28,10 +28,14 @@
                         MainView(main).id(ObjectIdentifier(main))
                     }
                 }
+                if let tour = app.tour, store.state.isTourOpen {
+                    TourView(store: Store.of(tour)).transition(.opacity)
+                }
             }
             .tint(Color.app(.accent))
             .language(store.state.language)
             .animation(.smooth(duration: Motion.roll), value: store.state.route)
+            .animation(.smooth(duration: Motion.roll), value: store.state.isTourOpen)
             #if os(iOS) || os(macOS)
                 .onOpenURL { url in
                     if let printer = PrinterLink.printer(in: url) {

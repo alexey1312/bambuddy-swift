@@ -72,6 +72,32 @@
             try await draw("connection", Self.phone, ConnectionView(store: Store.of(#require(app.connection))))
         }
 
+        @Test func tour() async throws {
+            let app = AppModel(services: AppServices(
+                store: MemorySessionStore(), preferences: MemoryPreferenceStore(hasSeenTour: false),
+                notifier: NoNotifier(),
+            ))
+            app.send(.start)
+            let tour = try #require(app.tour)
+            for page in TourPage.allCases {
+                #expect(tour.state.page == page)
+                try await draw("tour-\(page.rawValue)", Self.phone, TourView(store: Store.of(tour)))
+                tour.send(.next)
+            }
+        }
+
+        struct NoNotifier: PrintNotifier {
+            let isSandbox = true
+
+            func authorize() async -> Bool {
+                false
+            }
+
+            func deviceToken() async -> String? {
+                nil
+            }
+        }
+
         @Test func printers() async throws {
             let app = try await demo()
             let main = try #require(app.main)

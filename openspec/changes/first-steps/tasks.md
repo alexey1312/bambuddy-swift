@@ -1,0 +1,4 @@
+- [x] 1.1 Tour: core, tests and introspection
+- [ ] 1.2 Tour: screen, texts and pictures in three languages
+- [ ] 1.3 Tour on Android
+- [x] 1.4 Rating: rules, tests and the window of the system

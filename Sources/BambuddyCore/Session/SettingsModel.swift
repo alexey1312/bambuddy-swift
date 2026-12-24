@@ -7,6 +7,7 @@ public enum SettingsAction: Sendable {
     case setMessages(Bool)
     /// Messages without a delay, through the push service.
     case setInstant(Bool)
+    case openTour
 }
 
 public enum SettingsMessage: Sendable {
@@ -46,6 +47,7 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
     private let instant: InstantMessages?
     private let onSignOut: @MainActor @Sendable () -> Void
     var onLanguage: (@MainActor (Language) -> Void)?
+    var onTour: (@MainActor () -> Void)?
 
     init(
         session: SavedSession, client: BambuddyClient, services: AppServices,
@@ -96,6 +98,8 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
             guard state.language != language else { return .none }
             state.language = language
             return .run { [weak self] _ in self?.onLanguage?(language) }
+        case .action(.openTour):
+            return .run { [weak self] _ in self?.onTour?() }
         case let .action(.setMessages(isOn)):
             guard state.hasMessages != nil else { return .none }
             state.isRefused = false

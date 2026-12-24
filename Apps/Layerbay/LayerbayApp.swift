@@ -24,6 +24,7 @@ struct LayerbayApp: App {
                 #endif
             },
         )
+        services.hasRating = true
         #if os(iOS)
             services.notifier = SystemNotifier()
             services.push = PushService.address.map { PushService(address: $0, transport: URLSessionTransport()) }

@@ -77,10 +77,27 @@ public protocol PreferenceStore: Sendable {
     /// The connection to the push service. It has secrets, so it stays in protected storage.
     func loadPush() -> PushRegistration?
     func savePush(_ registration: PushRegistration?)
+    /// The person saw the tour, or skipped it.
+    func loadTour() -> Bool
+    func saveTour()
+    func loadRating() -> RatingMemory
+    func saveRating(_ memory: RatingMemory)
 }
 
-/// A platform without messages keeps no choice.
+/// A platform without messages, a tour or a rating keeps no choice.
 public extension PreferenceStore {
+    func loadTour() -> Bool {
+        true
+    }
+
+    func saveTour() {}
+
+    func loadRating() -> RatingMemory {
+        RatingMemory()
+    }
+
+    func saveRating(_: RatingMemory) {}
+
     func loadMessages() -> Bool {
         false
     }
@@ -99,9 +116,28 @@ public final class MemoryPreferenceStore: PreferenceStore, @unchecked Sendable {
     private var language: Language
     private var hasMessages = false
     private var push: PushRegistration?
+    private var hasSeenTour: Bool
+    private var rating = RatingMemory()
 
-    public init(_ language: Language = .system) {
+    public init(_ language: Language = .system, hasSeenTour: Bool = true) {
         self.language = language
+        self.hasSeenTour = hasSeenTour
+    }
+
+    public func loadTour() -> Bool {
+        lock.withLock { hasSeenTour }
+    }
+
+    public func saveTour() {
+        lock.withLock { hasSeenTour = true }
+    }
+
+    public func loadRating() -> RatingMemory {
+        lock.withLock { rating }
+    }
+
+    public func saveRating(_ memory: RatingMemory) {
+        lock.withLock { rating = memory }
     }
 
     public func loadLanguage() -> Language {
@@ -142,6 +178,8 @@ public struct AppServices: Sendable {
     public var notifier: (any PrintNotifier)?
     /// nil when the platform has no messages without a delay.
     public var push: PushService?
+    /// The platform has a window for a rating.
+    public var hasRating = false
     /// Makes the simulated server for the demo.
     public var makeDemo: @Sendable () -> any BambuddyTransport
     public var open: OpenURL

@@ -1197,6 +1197,29 @@
         }
       }
     },
+    "Choose a model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a model"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельді таңдаңыз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите модель"
+          }
+        }
+      }
+    },
     "Clean the build plate": {
       "extractionState": "manual",
       "localizations": {
@@ -1404,6 +1427,29 @@
         }
       }
     },
+    "Close the app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the app"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданбаны жабуға болады"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можно закрыть приложение"
+          }
+        }
+      }
+    },
     "Close the gap between the nozzle and the bed": {
       "extractionState": "manual",
       "localizations": {
@@ -1519,6 +1565,29 @@
         }
       }
     },
+    "Connect my server": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect my server"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверімді қосу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключить мой сервер"
+          }
+        }
+      }
+    },
     "Connect on your iPhone": {
       "extractionState": "manual",
       "localizations": {
@@ -1561,6 +1630,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подключение к серверу"
+          }
+        }
+      }
+    },
+    "Connect your workshop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect your workshop"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шеберханаңызды қосыңыз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключите мастерскую"
           }
         }
       }
@@ -2462,6 +2554,29 @@
         }
       }
     },
+    "Follow one print": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow one print"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бір басып шығарудың жолы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Путь одной печати"
+          }
+        }
+      }
+    },
     "Go to the start position": {
       "extractionState": "manual",
       "localizations": {
@@ -2550,6 +2665,121 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нагреть до %1°C"
+          }
+        }
+      }
+    },
+    "Here are all your spools. The app marks a spool that is almost empty.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here are all your spools. The app marks a spool that is almost empty."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мұнда барлық катушкаларыңыз бар. Қолданба таусылуға жақын катушканы белгілейді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь все ваши катушки. Приложение отметит ту, что почти закончилась."
+          }
+        }
+      }
+    },
+    "Here are the camera, the temperatures and the control. Try the pause button.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here are the camera, the temperatures and the control. Try the pause button."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мұнда камера, температура және басқару бар. Кідірту түймесін басып көріңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь камера, температуры и управление. Попробуйте кнопку паузы."
+          }
+        }
+      }
+    },
+    "Here are the files of your server and the site of MakerWorld.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here are the files of your server and the site of MakerWorld."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мұнда серверіңіздің файлдары мен MakerWorld сайты бар."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь файлы вашего сервера и сайт MakerWorld."
+          }
+        }
+      }
+    },
+    "Here is each old print. Print it again, or look at your statistics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here is each old print. Print it again, or look at your statistics."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мұнда барлық бұрынғы басып шығарулар бар. Қайта басып шығарыңыз немесе статистиканы қараңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь все прошлые печати. Повторите любую или загляните в статистику."
+          }
+        }
+      }
+    },
+    "Here you see what prints next. Change the order and start a job.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here you see what prints next. Change the order and start a job."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мұнда әрі қарай не басылатыны көрінеді. Ретін өзгертіп, тапсырманы бастаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь видно, что печатается дальше. Меняйте порядок и запускайте задания."
           }
         }
       }
@@ -2711,6 +2941,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Готово: «%1»?"
+          }
+        }
+      }
+    },
+    "It shows you where everything is. The way takes less than a minute.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It shows you where everything is. The way takes less than a minute."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ол не қайда екенін көрсетеді. Бұл бір минуттан аз уақыт алады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На её примере видно, где что находится. Это займёт меньше минуты."
+          }
+        }
+      }
+    },
+    "Know your filament": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Know your filament"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Филаментті қадағалаңыз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Следите за филаментом"
           }
         }
       }
@@ -3171,6 +3447,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проверьте принтер %1."
+          }
+        }
+      }
+    },
+    "Look back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look back"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тарихқа қараңыз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загляните в историю"
           }
         }
       }
@@ -5245,6 +5544,29 @@
         }
       }
     },
+    "Put it in the queue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put it in the queue"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кезекке қойыңыз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поставьте в очередь"
+          }
+        }
+      }
+    },
     "Queue": {
       "extractionState": "manual",
       "localizations": {
@@ -5264,6 +5586,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Очередь"
+          }
+        }
+      }
+    },
+    "Rate the app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rate the app"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданбаны бағалау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оценить приложение"
           }
         }
       }
@@ -5866,6 +6211,29 @@
         }
       }
     },
+    "Show me": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show me"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көрсету"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать"
+          }
+        }
+      }
+    },
     "Show more": {
       "extractionState": "manual",
       "localizations": {
@@ -6418,6 +6786,29 @@
         }
       }
     },
+    "Step %1 of %2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %1 of %2"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2 қадамның %1-қадамы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаг %1 из %2"
+          }
+        }
+      }
+    },
     "Stop": {
       "extractionState": "manual",
       "localizations": {
@@ -6717,6 +7108,29 @@
         }
       }
     },
+    "The Lock Screen shows the progress. Switch on the messages in the settings to know about the end.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Lock Screen shows the progress. Switch on the messages in the settings to know about the end."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барысы құлып экранында көрінеді. Аяқталғанын білу үшін баптаулардан хабарларды қосыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ход печати виден на экране блокировки. Включите сообщения в настройках, чтобы узнать, когда всё готово."
+          }
+        }
+      }
+    },
     "The answer is not from a Bambuddy server.": {
       "extractionState": "manual",
       "localizations": {
@@ -6736,6 +7150,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Это ответ не от сервера Bambuddy."
+          }
+        }
+      }
+    },
+    "The app needs your own Bambuddy server. It is a free program for a computer or a NAS.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app needs your own Bambuddy server. It is a free program for a computer or a NAS."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданбаға өзіңіздің Bambuddy серверіңіз керек. Бұл — компьютерге немесе NAS-қа арналған тегін бағдарлама."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложению нужен ваш сервер Bambuddy. Это бесплатная программа для компьютера или NAS."
           }
         }
       }
@@ -8258,6 +8695,29 @@
         }
       }
     },
+    "Tour of the app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tour of the app"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданбамен танысу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знакомство с приложением"
+          }
+        }
+      }
+    },
     "Try again": {
       "extractionState": "manual",
       "localizations": {
@@ -8419,6 +8879,29 @@
         }
       }
     },
+    "Watch it print": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch it print"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығаруды бақылаңыз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смотрите, как печатает"
+          }
+        }
+      }
+    },
     "Watch the timelapse": {
       "extractionState": "manual",
       "localizations": {
@@ -8484,6 +8967,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вес"
+          }
+        }
+      }
+    },
+    "What is Bambuddy?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is Bambuddy?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambuddy деген не?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что такое Bambuddy?"
           }
         }
       }

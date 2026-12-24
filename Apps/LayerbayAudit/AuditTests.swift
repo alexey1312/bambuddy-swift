@@ -33,24 +33,49 @@ final class AuditTests: XCTestCase {
         button.tap()
     }
 
+    /// Only the first start shows the tour.
+    private func skipTour() {
+        let skip = app.buttons["Skip"]
+        if skip.waitForExistence(timeout: 5) {
+            skip.tap()
+        }
+    }
+
+    private func openDemo() {
+        skipTour()
+        tap("Try the demo")
+    }
+
+    /// The settings open the tour again, so this test does not depend on the first start.
+    func testTour() throws {
+        openDemo()
+        tap("Settings")
+        tap("Tour of the app")
+        for page in ["welcome", "models", "queue", "printers", "filament", "history", "outside"] {
+            try audit("tour-\(page)")
+            tap(page == "welcome" ? "Show me" : page == "outside" ? "Done" : "Next")
+        }
+        XCTAssertTrue(app.tabBars.buttons["Queue"].waitForExistence(timeout: 10))
+    }
+
     func testConnection() throws {
+        skipTour()
         try audit("connection")
     }
 
     /// An activity from an earlier start gives its token during the start. The app must not stop at that moment.
     func testStarts() {
-        tap("Try the demo")
+        openDemo()
         XCTAssertTrue(app.tabBars.buttons["Queue"].waitForExistence(timeout: 10))
         for number in 1 ... 12 {
             app.launch()
-            XCTAssertTrue(app.buttons["Try the demo"].waitForExistence(timeout: 10), "start \(number)")
-            tap("Try the demo")
+            openDemo()
             XCTAssertTrue(app.tabBars.buttons["Queue"].waitForExistence(timeout: 10), "start \(number)")
         }
     }
 
     func testSections() throws {
-        tap("Try the demo")
+        openDemo()
         try audit("printers")
         for section in ["Queue", "Models", "History", "Filament"] {
             app.tabBars.buttons[section].tap()
@@ -68,7 +93,7 @@ final class AuditTests: XCTestCase {
     }
 
     func testPrinter() throws {
-        tap("Try the demo")
+        openDemo()
         app.staticTexts["Studio"].firstMatch.tap()
         try audit("printer")
         app.swipeUp()
@@ -78,7 +103,7 @@ final class AuditTests: XCTestCase {
     }
 
     func testSettings() throws {
-        tap("Try the demo")
+        openDemo()
         tap("Settings")
         try audit("settings")
     }

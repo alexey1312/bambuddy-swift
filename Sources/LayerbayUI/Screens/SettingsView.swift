@@ -64,6 +64,16 @@
                     ))
                     .role(.small, .muted)
                     #if os(iOS) || os(macOS) || os(Android)
+                        PillButton(title: L("Tour of the app"), icon: .play, kind: .normal) { store.send(.openTour) }
+                    #endif
+                    #if os(iOS) || os(macOS)
+                        if let page = Product.reviewPage {
+                            Link(destination: page) {
+                                Text(L("Rate the app")).role(.label, .accent).frame(minHeight: Target.height)
+                            }
+                        }
+                    #endif
+                    #if os(iOS) || os(macOS) || os(Android)
                         if let policy = Product.privacyPolicy {
                             Link(destination: policy) {
                                 Text(L("Privacy policy")).role(.label, .accent).frame(minHeight: Target.height)

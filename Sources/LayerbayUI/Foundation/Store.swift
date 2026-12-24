@@ -40,6 +40,7 @@ public final class Store<State: Equatable & Sendable, Action: Sendable, Message:
 
 public typealias AppStore = Store<AppState, AppAction, AppMessage>
 public typealias ConnectionStore = Store<ConnectionState, ConnectionAction, ConnectionMessage>
+public typealias TourStore = Store<TourState, TourAction, TourMessage>
 public typealias MainStore = Store<MainState, MainAction, MainMessage>
 public typealias PrinterListStore = Store<PrinterListState, PrinterListAction, PrinterListMessage>
 public typealias PrinterDetailStore = Store<PrinterDetailState, PrinterDetailAction, PrinterDetailMessage>

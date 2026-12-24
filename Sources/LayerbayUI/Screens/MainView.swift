@@ -2,6 +2,9 @@
     import BambuddyCore
     import LayerbayDesign
     import SwiftUI
+    #if os(iOS) || os(macOS)
+        import StoreKit
+    #endif
 
     typealias AppSection = BambuddyCore.Section
 
@@ -29,6 +32,9 @@
                 )) {
                     SettingsView(store: Store.of(main.settings)) { store.send(.closeSettings) }
                 }
+            #if os(iOS) || os(macOS)
+                .modifier(RatingQuestion(store: store))
+            #endif
         }
 
         @ViewBuilder var content: some View {
@@ -113,6 +119,25 @@
             }
         }
     }
+
+    #if os(iOS) || os(macOS)
+        /// Shows the window of the system for a rating. The system decides if the person sees it.
+        struct RatingQuestion: ViewModifier {
+            let store: MainStore
+            @Environment(\.requestReview) var requestReview
+
+            func body(content: Content) -> some View {
+                content.task(id: store.state.asksForRating) {
+                    guard store.state.asksForRating else { return }
+                    // The person sees the finished print first.
+                    try? await Task.sleep(for: .seconds(3))
+                    guard !Task.isCancelled else { return }
+                    requestReview()
+                    store.send(.ratingShown)
+                }
+            }
+        }
+    #endif
 
     /// The title, the settings button and the notes that all sections have.
     struct SectionFrame: ViewModifier {

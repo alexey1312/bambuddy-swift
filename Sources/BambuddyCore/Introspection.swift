@@ -20,8 +20,20 @@ extension AppModel: IntrospectionProviding {
                 IntrospectionAction("openShared", "text", String.self) { self.send(.openShared($0)) },
                 IntrospectionAction("openLink", "id", Int.self) { self.send(.openPrinter($0)) },
             ],
-            child: connection?.introspectionNode ?? main?.introspectionNode,
+            child: tour?.introspectionNode ?? connection?.introspectionNode ?? main?.introspectionNode,
         )
+    }
+}
+
+extension TourModel: IntrospectionProviding {
+    public var introspectionNode: IntrospectionNode {
+        IntrospectionNode(name: "tour", state: state, actions: [
+            IntrospectionAction("next") { self.send(.next) },
+            IntrospectionAction("back") { self.send(.back) },
+            IntrospectionAction("togglePause") { self.send(.togglePause) },
+            IntrospectionAction("close") { self.send(.close) },
+            IntrospectionAction("startDemo") { self.send(.startDemo) },
+        ])
     }
 }
 
@@ -96,6 +108,7 @@ extension MainModel: IntrospectionProviding {
                 IntrospectionAction("openVirtualPrinter", "id", Int.self) { self.virtualPrinters.send(.open($0)) },
                 IntrospectionAction("openSettings") { self.send(.openSettings) },
                 IntrospectionAction("closeSettings") { self.send(.closeSettings) },
+                IntrospectionAction("ratingShown") { self.send(.ratingShown) },
             ],
             child: child,
         )
@@ -109,6 +122,7 @@ extension SettingsModel: IntrospectionProviding {
                 IntrospectionAction("signOut") { self.send(.signOut) },
                 IntrospectionAction("setMessages", "isOn", Bool.self) { self.send(.setMessages($0)) },
                 IntrospectionAction("setInstant", "isOn", Bool.self) { self.send(.setInstant($0)) },
+                IntrospectionAction("openTour") { self.send(.openTour) },
                 IntrospectionAction("selectLanguage", "language", Language.self) { self.send(.selectLanguage($0)) },
             ],
         )

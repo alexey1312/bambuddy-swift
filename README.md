@@ -26,6 +26,8 @@ The iPhone app works with the server of its author.
 - **Outside the app:** widgets for the Home Screen, the Lock Screen and the Mac.
   On the iPhone, a Live Activity shows each active print, and a message tells you about its end.
 - **Demo:** three simulated printers. It needs no server.
+- **Tour:** the first start shows the way of one print through the app.
+  The settings open the tour again.
 
 The interface is in English, Russian and Kazakh.
 It follows the system, or you select the language in the settings.
