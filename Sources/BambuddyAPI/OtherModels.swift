@@ -95,6 +95,8 @@ public struct QueueItem: Codable, Equatable, Sendable, Identifiable {
     public var printerName: String?
     public var position: Int
     public var archiveID: Int?
+    /// The file of the library, when the item did not come from an old print.
+    public var fileID: Int?
     public var seconds: Int?
     public var grams: Double?
     public var material: String?
@@ -106,8 +108,9 @@ public struct QueueItem: Codable, Equatable, Sendable, Identifiable {
 
     public init(
         id: Int, status: Status = .pending, name: String, printerID: Int? = nil, printerName: String? = nil,
-        position: Int, archiveID: Int? = nil, seconds: Int? = nil, grams: Double? = nil, material: String? = nil,
-        color: String? = nil, scheduledAt: Date? = nil, needsManualStart: Bool = false, lacksFilament: Bool = false,
+        position: Int, archiveID: Int? = nil, fileID: Int? = nil, seconds: Int? = nil, grams: Double? = nil,
+        material: String? = nil, color: String? = nil, scheduledAt: Date? = nil, needsManualStart: Bool = false,
+        lacksFilament: Bool = false,
         waitingReason: String? = nil,
     ) {
         self.id = id
@@ -117,6 +120,7 @@ public struct QueueItem: Codable, Equatable, Sendable, Identifiable {
         self.printerName = printerName
         self.position = position
         self.archiveID = archiveID
+        self.fileID = fileID
         self.seconds = seconds
         self.grams = grams
         self.material = material
@@ -139,6 +143,7 @@ public extension QueueItem {
         printerName = source.string("printer_name") ?? source.string("target_model")
         position = source.int("position") ?? 0
         archiveID = source.int("archive_id")
+        fileID = source.int("library_file_id")
         seconds = source.int("print_time_seconds")
         grams = source.double("filament_used_grams")
         material = source.string("filament_type")
@@ -302,6 +307,7 @@ public enum ServerEvent: Equatable, Sendable {
     case archiveChanged
     case inventoryChanged
     case queueChanged
+    case libraryChanged
     /// A message that the app does not use. It proves that the connection works.
     case other
 }
@@ -333,6 +339,8 @@ extension ServerEvent {
             self = .inventoryChanged
         } else if envelope.type.hasPrefix("queue_") {
             self = .queueChanged
+        } else if envelope.type.hasPrefix("library_") {
+            self = .libraryChanged
         } else {
             self = .other
         }

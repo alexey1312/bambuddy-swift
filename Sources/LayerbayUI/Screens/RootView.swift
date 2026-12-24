@@ -30,6 +30,7 @@
                 }
             }
             .tint(Color.app(.accent))
+            .language(store.state.language)
             .animation(.smooth(duration: Motion.roll), value: store.state.route)
             .onChange(of: scenePhase) { _, phase in
                 #if os(macOS)

@@ -3,7 +3,16 @@ import Foundation
 import ReflexKit
 
 public enum Section: String, Codable, Sendable, CaseIterable, Identifiable {
-    case printers, queue, makerWorld, archive, filament
+    case printers, queue, models, history, filament
+
+    public var id: String {
+        rawValue
+    }
+}
+
+/// The two places of a model: the library of the server and the site.
+public enum ModelsPage: String, Codable, Sendable, CaseIterable, Identifiable {
+    case library, makerWorld
 
     public var id: String {
         rawValue
@@ -12,6 +21,7 @@ public enum Section: String, Codable, Sendable, CaseIterable, Identifiable {
 
 public enum MainAction: Sendable {
     case selectSection(Section)
+    case selectModelsPage(ModelsPage)
     case openSettings
     case closeSettings
     /// Reads the data of the section in focus again.
@@ -22,18 +32,23 @@ public enum MainMessage: Sendable {
     case activate
     case deactivate
     case hub(HubState)
+    /// The number of files that wait for a decision.
+    case waitingFiles(Int)
     /// A text from the share sheet of the system.
     case shared(String)
 }
 
 public struct MainState: Codable, Equatable, Sendable {
     public var section = Section.printers
+    public var modelsPage = ModelsPage.library
     public var isSettingsOpen = false
     public var isActive = false
     public var isDemo: Bool
     public var serverName: String
     /// The number of printers that need the user: the badge of the section.
     public var attention = 0
+    /// The files that a virtual printer received and that wait for a decision.
+    public var waitingFiles = 0
     /// The data is old, and the last reads failed.
     public var isStale = false
     public var lastUpdate: Date?
@@ -42,7 +57,9 @@ public struct MainState: Codable, Equatable, Sendable {
 /// The sections of a server and the live data that they share.
 public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let printers: PrinterListModel
+    public let virtualPrinters: VirtualPrinterModel
     public let queue: QueueModel
+    public let library: LibraryModel
     public let archive: ArchiveModel
     public let filament: FilamentModel
     public let browse: BrowseModel
@@ -65,11 +82,15 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         images = ImageLibrary(client: client)
         printers = PrinterListModel(client: client, clock: services.clock)
         queue = QueueModel(client: client, clock: services.clock)
+        virtualPrinters = VirtualPrinterModel(client: client, clock: services.clock)
+        library = LibraryModel(client: client)
         archive = ArchiveModel(client: client, clock: services.clock)
         filament = FilamentModel(client: client)
         browse = BrowseModel(isDemo: session.isDemo, open: services.open)
         importer = ImportModel(client: client, clock: services.clock, open: services.open)
-        settings = SettingsModel(session: session, client: client) { report(.signedOut) }
+        settings = SettingsModel(
+            session: session, client: client, language: services.preferences.loadLanguage(),
+        ) { report(.signedOut) }
         super.init(initialState: MainState(isDemo: session.isDemo, serverName: session.address.displayName))
         hub.onChange = { [weak self] in
             guard let self else { return }
@@ -77,7 +98,20 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         }
         hub.onEvent = { [weak self] in self?.forward($0) }
         browse.onImport = { [weak self] in self?.importer.receive(.open($0)) }
-        printers.onRefresh = { [weak self] in self?.hub.send(.refresh) }
+        settings.onLanguage = { report(.language($0)) }
+        library.onSlice = { [weak self] in self?.importer.receive(.openFile($0)) }
+        virtualPrinters.onWaiting = { [weak self] in self?.receive(.waitingFiles($0)) }
+        virtualPrinters.onQueue = { [weak self] in self?.send(.selectSection(.queue)) }
+        virtualPrinters.onLibrary = { [weak self] folder in
+            self?.library.receive(.showFolder(folder))
+            self?.send(.selectModelsPage(.library))
+            self?.send(.selectSection(.models))
+        }
+        importer.onClose = { [weak self] in self?.library.receive(.changed) }
+        printers.onRefresh = { [weak self] in
+            self?.hub.send(.refresh)
+            self?.virtualPrinters.send(.refresh)
+        }
         printers.onStatus = { [weak self] in self?.hub.receive(.status(printerID: $0, $1)) }
     }
 
@@ -94,21 +128,24 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     override public func update(_ state: inout MainState, _ event: Event) -> Effect<MainMessage> {
         switch event {
         case let .action(.selectSection(section)): state.section = section
+        case let .action(.selectModelsPage(page)): state.modelsPage = page
         case .action(.openSettings): state.isSettingsOpen = true
         case .action(.closeSettings): state.isSettingsOpen = false
-        case .action(.refresh): refresh(state.section)
+        case .action(.refresh): refresh(state)
         case .message(.activate): state.isActive = true
         case .message(.deactivate): state.isActive = false
         case let .message(.shared(text)):
-            state.section = .makerWorld
+            state.section = .models
             state.isSettingsOpen = false
             importer.receive(.openText(text))
+        case let .message(.waitingFiles(count)): state.waitingFiles = count
         case let .message(.hub(hub)):
             state.attention = hub.printers.count(where: \.status.needsUser)
             state.isStale = hub.isStale
             state.lastUpdate = hub.lastUpdate
             printers.receive(.hub(hub))
             archive.receive(.printers(hub.printers.map(\.printer)))
+            library.receive(.printers(hub.printers.map(\.printer)))
             importer.receive(.printers(hub.printers.map(\.printer)))
         }
         return .none
@@ -121,12 +158,18 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
                 camera.receive(.setActive(new.isActive))
             }
         }
-        if old.isActive != new.isActive || old.section != new.section {
-            queue.receive(.setVisible(new.isActive && new.section == .queue))
-            archive.receive(.setVisible(new.isActive && new.section == .archive))
-            filament.receive(.setVisible(new.isActive && new.section == .filament))
-            browse.receive(.setVisible(new.isActive && new.section == .makerWorld))
-            if new.isActive, new.section == .makerWorld {
+        if old.isActive != new.isActive || old.section != new.section || old.modelsPage != new.modelsPage {
+            func isVisible(_ section: Section) -> Bool {
+                new.isActive && new.section == section
+            }
+            let showsSite = isVisible(.models) && new.modelsPage == .makerWorld
+            virtualPrinters.receive(.setVisible(isVisible(.printers)))
+            queue.receive(.setVisible(isVisible(.queue)))
+            library.receive(.setVisible(isVisible(.models) && new.modelsPage == .library))
+            archive.receive(.setVisible(isVisible(.history)))
+            filament.receive(.setVisible(isVisible(.filament)))
+            browse.receive(.setVisible(showsSite))
+            if showsSite {
                 importer.receive(.loadRecent)
             }
         }
@@ -135,13 +178,14 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         }
     }
 
-    private func refresh(_ section: Section) {
-        switch section {
-        case .printers: hub.send(.refresh)
+    private func refresh(_ state: MainState) {
+        switch state.section {
+        case .printers: printers.send(.refresh)
         case .queue: queue.send(.refresh)
-        case .archive: archive.send(.refresh)
+        case .history: archive.send(.refresh)
         case .filament: filament.send(.refresh)
-        case .makerWorld:
+        case .models where state.modelsPage == .library: library.send(.refresh)
+        case .models:
             browse.send(.reload)
             importer.receive(.loadRecent)
         }
@@ -149,7 +193,12 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
 
     private func forward(_ event: ServerEvent) {
         switch event {
-        case .queueChanged: queue.receive(.changed)
+        case .queueChanged:
+            queue.receive(.changed)
+            virtualPrinters.receive(.changed)
+        case .libraryChanged:
+            library.receive(.changed)
+            virtualPrinters.receive(.changed)
         case .archiveChanged:
             queue.receive(.changed)
             archive.receive(.changed)
@@ -162,7 +211,9 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         super.close()
         hub.close()
         printers.close()
+        virtualPrinters.close()
         queue.close()
+        library.close()
         archive.close()
         filament.close()
         browse.close()

@@ -56,7 +56,7 @@
                         .tabItem {
                             Label { Text(section.word) } icon: { section.icon.tab }
                         }
-                        .badge(section == .printers ? store.state.attention : 0)
+                        .badge(section == .printers ? store.state.attention + store.state.waitingFiles : 0)
                         .tag(section)
                 }
             }
@@ -71,7 +71,7 @@
                     )) {
                         ForEach(AppSection.allCases) { section in
                             Label { Text(section.word) } icon: { section.icon.image }
-                                .badge(section == .printers ? store.state.attention : 0)
+                                .badge(section == .printers ? store.state.attention + store.state.waitingFiles : 0)
                                 .tag(section)
                         }
                     }
@@ -107,9 +107,9 @@
             switch section {
             case .printers: PrinterListView(main: main, isWide: isWide)
             case .queue: QueueView(main: main)
-            case .archive: ArchiveView(main: main, isWide: isWide)
+            case .models: ModelsView(main: main, isWide: isWide)
+            case .history: ArchiveView(main: main, isWide: isWide)
             case .filament: FilamentView(main: main)
-            case .makerWorld: MakerWorldView(main: main)
             }
         }
     }
@@ -147,7 +147,7 @@
             if store.state.isStale {
                 Banner(text: Words.list(
                     L("The server does not answer. This data is old."),
-                    store.state.lastUpdate.map { L("Last update: %1", $0.formatted(date: .omitted, time: .shortened)) },
+                    store.state.lastUpdate.map { L("Last update: %1", Words.time($0)) },
                 ))
             }
             if store.state.isDemo {

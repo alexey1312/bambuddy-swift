@@ -15,6 +15,7 @@ public enum AppMessage: Sendable {
     case signedIn(SavedSession)
     case signedOut
     case sessionEnded
+    case language(Language)
 }
 
 public struct AppState: Equatable, Sendable {
@@ -28,6 +29,7 @@ public struct AppState: Equatable, Sendable {
     public var isActive = true
     /// The shared text waits for a connection to a server.
     public var shared: String?
+    public var language = Language.system
 }
 
 /// The root: it decides between the connection screen and the main screen.
@@ -41,7 +43,7 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
 
     public init(services: AppServices) {
         self.services = services
-        super.init(initialState: AppState())
+        super.init(initialState: AppState(language: services.preferences.loadLanguage()))
     }
 
     override public func update(_ state: inout AppState, _ event: Event) -> Effect<AppMessage> {
@@ -71,6 +73,9 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             services.store.save(session)
             state.route = .main(session)
             return deliver(&state)
+        case let .message(.language(language)):
+            services.preferences.saveLanguage(language)
+            state.language = language
         case .message(.signedOut):
             leave(&state, sessionEnded: false)
         case .message(.sessionEnded):

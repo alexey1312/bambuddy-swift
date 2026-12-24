@@ -17,7 +17,7 @@ func info(_ keys: [String: Plist.Value]) -> InfoPlist {
         "CFBundleDisplayName": "Layerbay",
         "CFBundleShortVersionString": "$(MARKETING_VERSION)",
         "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
-        "CFBundleLocalizations": ["en", "ru"],
+        "CFBundleLocalizations": ["en", "ru", "kk"],
         "ITSAppUsesNonExemptEncryption": false,
     ].merging(network) { $1 }.merging(keys) { $1 })
 }
@@ -28,7 +28,7 @@ let project = Project(
     packages: [.package(path: "..")],
     settings: .settings(
         base: [
-            "MARKETING_VERSION": "0.1.0",
+            "MARKETING_VERSION": "0.2.0",
             "CURRENT_PROJECT_VERSION": "1",
             "SWIFT_VERSION": "6.0",
             "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",

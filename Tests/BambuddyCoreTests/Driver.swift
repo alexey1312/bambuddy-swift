@@ -118,12 +118,17 @@ final class Driver {
     let clock: TestClock
     let server: DemoServer
     let store: MemorySessionStore
+    let preferences: MemoryPreferenceStore
     let app: AppModel
     let session: IntrospectionSession
     let opened = OpenedLinks()
 
     /// `signedIn` starts on the printer list; without it, the test starts on the connection screen.
-    init(signedIn: Bool = true, saved: SavedSession? = nil, forbidsNetwork: Bool = false) async {
+    init(
+        signedIn: Bool = true, saved: SavedSession? = nil, forbidsNetwork: Bool = false,
+        preferences: MemoryPreferenceStore = MemoryPreferenceStore(),
+    ) async {
+        self.preferences = preferences
         let clock = TestClock()
         self.clock = clock
         server = DemoServer(now: { clock.now() }, sleep: { try await clock.sleep($0) })
@@ -132,7 +137,8 @@ final class Driver {
         store = MemorySessionStore(saved ?? (signedIn ? open : nil))
         let opened = opened
         app = AppModel(services: AppServices(
-            transport: forbidsNetwork ? ForbiddenTransport() : server, store: store, clock: clock,
+            transport: forbidsNetwork ? ForbiddenTransport() : server, store: store,
+            preferences: preferences, clock: clock,
             open: { opened.urls.append($0) },
         ))
         session = IntrospectionSession(app)
@@ -172,6 +178,12 @@ final class Driver {
 
     func open(_ section: String) {
         perform("selectSection", .object(["section": .string(section)]))
+    }
+
+    /// Opens the site of MakerWorld in the section "Models".
+    func openSite() {
+        open("models")
+        perform("selectModelsPage", .object(["page": .string("makerWorld")]))
     }
 
     /// Waits for real asynchronous work, two seconds at most. The simulated time does not move.

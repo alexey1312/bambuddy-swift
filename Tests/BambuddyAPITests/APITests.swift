@@ -32,6 +32,64 @@ struct ServerAddressTests {
     }
 }
 
+@Suite("Library and virtual printers")
+struct LibraryDecodingTests {
+    private func decode<Value: Decodable>(_: Value.Type, _ json: String) throws -> Value {
+        try JSONDecoder().decode(Value.self, from: Data(json.utf8))
+    }
+
+    @Test("A tree of folders becomes a list with each parent before its children")
+    func folders() throws {
+        let tree = try decode(FolderPayload.self, """
+        {"id":1,"name":"Home","parent_id":null,"file_count":2,"children":[
+          {"id":2,"name":"Kitchen","parent_id":1,"children":[{"id":3,"name":"Hooks","parent_id":2}]},{"name":"no id"}]}
+        """)
+        #expect(tree.folders.map(\.id) == [1, 2, 3])
+        #expect(tree.folders.map(\.parentID) == [nil, 1, 2])
+    }
+
+    @Test(arguments: [
+        ("Vase.gcode.3mf", "Vase", "G-code", true, false), ("Vase.3mf", "Vase", "3MF", false, true),
+        ("part.STL", "part", "STL", false, true), ("notes.pdf", "notes.pdf", "PDF", false, false),
+        ("no ending", "no ending", "?", false, false),
+    ])
+    func names(name: String, title: String, kind: String, isSliced: Bool, canSlice: Bool) {
+        let file = StoredFile(id: 1, filename: name)
+        #expect(file.title == title)
+        #expect(file.isSliced == isSliced)
+        #expect(file.canSlice == canSlice)
+        #expect(file.kind == kind)
+    }
+
+    @Test(arguments: [
+        ("review", VirtualPrinter.Mode.review), ("print_queue", .queue), ("queue", .queue), ("immediate", .library),
+        ("archive", .library), ("proxy", .proxy), ("new_mode", .other),
+    ])
+    func modes(name: String, mode: VirtualPrinter.Mode) throws {
+        let answer = try decode(VirtualPrintersPayload.self, """
+        {"printers":[{"id":1,"name":"Inbox","enabled":true,"mode":"\(name)","model":"N1","model_name":null,
+        "library_folder_id":7,"status":{"running":true,"pending_files":2}},{"name":"no id"}],"models":{}}
+        """)
+        #expect(answer.printers == [
+            VirtualPrinter(id: 1, name: "Inbox", model: "N1", mode: mode, folderID: 7),
+        ])
+    }
+
+    @Test("A waiting file has the name that a person gave it")
+    func upload() throws {
+        let upload = try decode(PendingUpload.self, """
+        {"id":4,"filename":"a_b.gcode.3mf","display_name":"Vase","file_size":1200,"uploaded_at":"2026-12-24T10:00:00"}
+        """)
+        #expect(upload.title == "Vase")
+        #expect(upload.date != nil)
+        #expect(try decode(PendingUpload.self, #"{"id":4,"filename":"a.gcode.3mf"}"#).title == "a")
+    }
+
+    @Test func event() {
+        #expect(ServerEvent(text: #"{"type":"library_files_changed","data":{}}"#) == .libraryChanged)
+    }
+}
+
 @Suite("Decoding")
 struct DecodingTests {
     private func status(_ json: String) throws -> PrinterStatus {

@@ -46,11 +46,12 @@ run() { # NAME TYPE RUNTIME APP BUNDLE PORT
     wait "$video" || true
   fi
   if [[ $1 == phone || $1 == pad ]]; then
-    for section in queue makerWorld archive filament; do
+    for section in queue models history filament; do
       "$reflex" do selectSection "{\"section\":\"$section\"}" >/dev/null
       shot "$1-4-$section"
     done
-    "$reflex" do selectSection '{"section":"makerWorld"}' >/dev/null
+    "$reflex" do selectSection '{"section":"models"}' >/dev/null
+    "$reflex" do selectModelsPage '{"page":"makerWorld"}' >/dev/null
     save_model
     shot "$1-4-model"
     "$reflex" do save >/dev/null
@@ -72,7 +73,8 @@ run() { # NAME TYPE RUNTIME APP BUNDLE PORT
   if [[ $1 == tv ]]; then
     # A phone makes the import. The TV shows the last ones.
     "$reflex" do closePrinter >/dev/null
-    "$reflex" do selectSection '{"section":"makerWorld"}' >/dev/null
+    "$reflex" do selectSection '{"section":"models"}' >/dev/null
+    "$reflex" do selectModelsPage '{"page":"makerWorld"}' >/dev/null
     save_model
     "$reflex" do save >/dev/null
     sleep 2

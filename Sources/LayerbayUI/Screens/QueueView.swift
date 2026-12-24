@@ -34,7 +34,7 @@
                         } else if state.items.isEmpty {
                             EmptyNote(
                                 icon: .queue, title: L("The queue is empty"),
-                                text: L("Open a print in the archive and select “Print again”."),
+                                text: L("Open a model or an old print and add it to the queue."),
                             )
                         }
                         if !state.printing.isEmpty {
@@ -103,10 +103,13 @@
             .card(padding: Space.medium)
         }
 
-        /// A print that did not start from the archive has only the cover of its printer.
+        /// A print that did not start from the history or the library has only the cover of its printer.
         func picture(of item: QueueItem) -> ImageLibrary.Picture? {
             if let id = item.archiveID {
                 return .archive(id)
+            }
+            if let id = item.fileID {
+                return .file(id)
             }
             return item.status == .printing ? item.printerID.map { .cover(printer: $0, job: item.name) } : nil
         }

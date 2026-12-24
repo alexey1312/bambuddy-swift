@@ -32,6 +32,7 @@
                 }
             }
             .preferredColorScheme(.dark)
+            .language(store.state.language)
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
                     store.send(.enterForeground)
@@ -164,7 +165,7 @@
                 Text(mainStore.state.isDemo ? L("Demo") : mainStore.state.serverName).role(.heading)
                 Spacer()
                 TimelineView(.everyMinute) { context in
-                    Text(context.date.formatted(date: .omitted, time: .shortened)).role(.heading).steadyDigits()
+                    Text(Words.time(context.date)).role(.heading).steadyDigits()
                 }
                 PillButton(title: L("Settings"), icon: .gear, kind: .normal) { mainStore.send(.openSettings) }
                     .frame(width: 320)

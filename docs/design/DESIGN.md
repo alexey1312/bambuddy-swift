@@ -55,7 +55,10 @@ A ready job stays in the queue until the owner starts the job.
 | Runout notice | Warning symbol, material, color, action | Identify the empty supply. Show a compatible spool and the required weight before resumption. |
 | Plate clearance | Finished object, duration, weight, next job, confirmation | Ask the owner to clear the plate. Show the next job for review after confirmation. |
 | Queue item | Model, target printer, estimate, filament, position | Move the job in Edit mode. Block the start if the printer is busy or a filament is missing. |
-| Archive item | Model, date, result, duration, weight | Search by name, printer, color, or material. Filter by result. Show the full record on selection. |
+| Virtual printer | Name, state, tray with files, number of files | Show a tray and no camera. Put each new file into the tray. Draw layers for a file without a picture. |
+| Folder | Bin with up to three models, name, number of files | Open the folder in the same list. Show the way back above the files. |
+| Library file | Picture, name, print time or file type | Offer the queue for a sliced file and the slicer for a different file. |
+| History item | Model, date, result, duration, weight | Search by name, printer, color, or material. Filter by result. Show the full record on selection. |
 | Print again | Previous job, target printer, queue action | Confirm the target before adding a copy to the queue. Keep the original record. |
 | Spool | Illustration, material, location, weight | Mark a spool below 100 g as low in the demo. Allow a weight change or a spool change. |
 | Connection | Server address, API key or sign-in fields, demo entry | Keep the form available after an error. Explain how to check the address and network. |
@@ -95,7 +98,7 @@ Use the numeric layer count when a model has little visible detail.
 
 | Platform | Logical size | Layout |
 | --- | --- | --- |
-| iPhone | 393 × 852 pt | Use four tabs at the root. Push the printer and archive details onto the navigation stack. |
+| iPhone | 393 × 852 pt | Use five tabs at the root. Push the printer, file and history details onto the navigation stack. |
 | iPad | 1194 × 834 pt | Keep the sidebar, printer list, and detail visible together. |
 | Mac | 1360 × 860 pt | Use a window toolbar, a compact sidebar, and a selection in the middle column. |
 | Apple Watch | 205 × 251 pt | Show one printer at a time. Keep the controls separate from the progress view. |
@@ -124,6 +127,7 @@ The durations are in [tokens.json](tokens.json).
 | Pause | The point stops with the other motion. The light stays. |
 | New value | The digits roll. Their width stays the same. |
 | Spool appears | The ring grows to the filament that is left. |
+| File arrives | It falls into the tray or the folder and comes to rest at a small angle. |
 | Press | The control becomes smaller and springs back. The iPhone gives a haptic tap for a command. |
 | A printer needs the user | Its card moves to the first position. |
 | Pause and stop | The controls float above the content on glass. Older systems show a material. |

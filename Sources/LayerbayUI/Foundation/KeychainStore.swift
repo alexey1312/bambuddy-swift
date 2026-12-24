@@ -3,16 +3,11 @@
     import Foundation
     import Security
 
-    /// Keeps the session in the keychain of this device.
-    public struct KeychainSessionStore: SessionStore {
-        private let service: String
+    /// One item in the keychain of this device.
+    struct KeychainItem: Sendable {
+        let service: String
         /// The share extension reads the same item. nil when the app has no signature with this group.
-        private let group: String?
-
-        public init(service: String = "session") {
-            self.service = service
-            group = Bundle.main.object(forInfoDictionaryKey: "SessionKeychainGroup") as? String
-        }
+        let group = Bundle.main.object(forInfoDictionaryKey: "SessionKeychainGroup") as? String
 
         /// The shared item first, then the item of this app alone.
         private var queries: [[CFString: Any]] {
@@ -26,22 +21,22 @@
             return [shared, own]
         }
 
-        public func load() -> SavedSession? {
+        func load<Value: Decodable>(_: Value.Type) -> Value? {
             for var query in queries {
                 query[kSecReturnData] = true
                 var item: CFTypeRef?
                 if SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess, let data = item as? Data {
-                    return try? JSONDecoder().decode(SavedSession.self, from: data)
+                    return try? JSONDecoder().decode(Value.self, from: data)
                 }
             }
             return nil
         }
 
-        public func save(_ session: SavedSession?) {
+        func save(_ value: (some Encodable)?) {
             for query in queries {
                 SecItemDelete(query as CFDictionary)
             }
-            guard let session, let data = try? JSONEncoder().encode(session) else { return }
+            guard let value, let data = try? JSONEncoder().encode(value) else { return }
             for var item in queries {
                 item[kSecValueData] = data
                 item[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
@@ -49,6 +44,38 @@
                     return
                 }
             }
+        }
+    }
+
+    /// Keeps the session in the keychain of this device.
+    public struct KeychainSessionStore: SessionStore {
+        private let item: KeychainItem
+
+        public init(service: String = "session") {
+            item = KeychainItem(service: service)
+        }
+
+        public func load() -> SavedSession? {
+            item.load(SavedSession.self)
+        }
+
+        public func save(_ session: SavedSession?) {
+            item.save(session)
+        }
+    }
+
+    /// Keeps the language next to the session, so the share extension uses it too.
+    public struct KeychainPreferenceStore: PreferenceStore {
+        private let item = KeychainItem(service: "language")
+
+        public init() {}
+
+        public func loadLanguage() -> Language {
+            item.load([Language].self)?.first ?? .system
+        }
+
+        public func saveLanguage(_ language: Language) {
+            item.save(language == .system ? nil : [language])
         }
     }
 #endif

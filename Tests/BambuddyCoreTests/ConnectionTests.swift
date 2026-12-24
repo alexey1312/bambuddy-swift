@@ -142,11 +142,11 @@ extension BehaviorTests {
             await app.until("the printers are loaded") { app.state["hasLoaded"] == .bool(true) }
             #expect(app.state(of: "main")["isDemo"] == .bool(true))
             #expect(app.store.load()?.isDemo == true)
-            for section in ["queue", "archive", "filament"] {
+            for section in ["queue", "models", "history", "filament"] {
                 app.open(section)
                 await app.until("\(section) is loaded") { app.state["hasLoaded"] == .bool(true) }
             }
-            app.open("makerWorld")
+            app.openSite()
             await app.until("the imports are loaded") { app.app.main?.importer.state.hasLoadedRecent == true }
             app.perform("openSettings")
             app.perform("signOut")
@@ -157,11 +157,11 @@ extension BehaviorTests {
         @Test("All requests go to the host of the server")
         func oneHost() async {
             let app = await Driver()
-            for section in ["queue", "archive", "filament"] {
+            for section in ["queue", "models", "history", "filament"] {
                 app.open(section)
                 await app.until("\(section) is loaded") { app.state["hasLoaded"] == .bool(true) }
             }
-            app.open("makerWorld")
+            app.openSite()
             await app.until("the imports are loaded") { app.app.main?.importer.state.hasLoadedRecent == true }
             let hosts = await Set(app.server.log.map(\.host))
             #expect(hosts == ["bambuddy.local"])

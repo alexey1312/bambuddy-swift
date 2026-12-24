@@ -44,6 +44,8 @@ Skip accepts this code and shows no error, but the app then has an empty place, 
 
 - Write the list of platforms, for example `#if os(iOS) || os(Android)`.
   Skip ignores a view or an `@Environment` value in `#if !os(macOS)`. The lint finds this.
+- Look for a language with `url(forResource: "Localizable", …, localization:)`.
+  Skip does not find the folder `kk.lproj` as a resource.
 - Use `cellGrid` and not `LazyVGrid`.
   Skip draws no grid that has a neighbor in its scroll view.
 - Use `readable(480)` and not `frame(maxWidth: 480)` for a column.

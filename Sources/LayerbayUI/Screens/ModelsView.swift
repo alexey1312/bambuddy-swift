@@ -1,0 +1,369 @@
+#if os(iOS) || os(macOS) || os(Android)
+    import BambuddyAPI
+    import BambuddyCore
+    import LayerbayDesign
+    import SwiftUI
+
+    /// All models: the files on the server and the site with new ones.
+    struct ModelsView: View {
+        let main: MainModel
+        let isWide: Bool
+        let store: LibraryStore
+        let importStore: ImportStore
+        let mainStore: MainStore
+        #if os(Android)
+            let zoom = ZoomSpace()
+        #else
+            @Namespace var zoom
+        #endif
+
+        init(main: MainModel, isWide: Bool) {
+            self.main = main
+            self.isWide = isWide
+            store = Store.of(main.library)
+            importStore = Store.of(main.importer)
+            mainStore = Store.of(main)
+        }
+
+        var state: LibraryState {
+            store.state
+        }
+
+        var body: some View {
+            NavigationStack(path: Binding(
+                get: { isWide ? [] : state.opened.map { [$0] } ?? [] },
+                set: { if $0.isEmpty, !isWide { store.send(.closeFile) } },
+            )) {
+                VStack(spacing: 0) {
+                    pages
+                    if mainStore.state.modelsPage == .makerWorld {
+                        MakerWorldView(main: main)
+                    } else if isWide {
+                        HStack(spacing: 0) {
+                            library
+                            if state.opened != nil {
+                                Divider()
+                                detail.frame(width: 380)
+                            }
+                        }
+                    } else {
+                        library
+                    }
+                }
+                .section(.models, mainStore)
+                #if os(iOS)
+                    .navigationBarTitleDisplayMode(.inline)
+                #endif
+                    .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
+            }
+            .sheet(isPresented: Binding(
+                get: { importStore.state.isOpen }, set: { if !$0 { importStore.send(.close) } },
+            )) {
+                ImportView(store: importStore, images: main.images)
+            }
+        }
+
+        var pages: some View {
+            Picker(L("Models"), selection: Binding(
+                get: { mainStore.state.modelsPage }, set: { mainStore.send(.selectModelsPage($0)) },
+            )) {
+                ForEach(ModelsPage.allCases) { page in
+                    Text(page.word).tag(page)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.horizontal, Space.regular)
+            .padding(.vertical, Space.small)
+            .readable(480)
+        }
+
+        var library: some View {
+            LibraryView(main: main, isWide: isWide, zoom: zoom)
+        }
+
+        @ViewBuilder var detail: some View {
+            if let file = state.openedFile {
+                FileDetailView(file: file, store: store, images: main.images).id(file.id)
+            } else {
+                Color.app(.base)
+            }
+        }
+    }
+
+    /// The folders are bins with models. The files are on the shelf below them.
+    struct LibraryView: View {
+        let main: MainModel
+        let isWide: Bool
+        let zoom: ZoomSpace
+        let store: LibraryStore
+        let mainStore: MainStore
+        @Environment(\.accessibilityReduceMotion) var reduceMotion
+        #if !os(Android)
+            @Environment(\.dynamicTypeSize) var textSize
+        #endif
+
+        init(main: MainModel, isWide: Bool, zoom: ZoomSpace) {
+            self.main = main
+            self.isWide = isWide
+            self.zoom = zoom
+            store = Store.of(main.library)
+            mainStore = Store.of(main)
+        }
+
+        var state: LibraryState {
+            store.state
+        }
+
+        var isLargeText: Bool {
+            #if os(Android)
+                AndroidText.isLarge
+            #else
+                textSize.isAccessibilitySize
+            #endif
+        }
+
+        var body: some View {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: Space.regular) {
+                    ConnectionNotes(store: mainStore)
+                    if let error = state.error, state.opened == nil {
+                        Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
+                    }
+                    if state.activeQuery == nil, let folder = state.openedFolder {
+                        way(folder)
+                    }
+                    if !state.hasLoaded {
+                        if state.error == nil {
+                            ProgressView().frame(maxWidth: .infinity).padding(Space.section)
+                        }
+                    } else if state.folders.isEmpty, state.files.isEmpty {
+                        empty
+                    }
+                    if !state.folders.isEmpty {
+                        cellGrid(
+                            state.folders, minimum: isLargeText ? 300 : 150, spacing: Space.medium,
+                            androidColumns: isLargeText ? 1 : 2,
+                        ) { folder in
+                            FolderBin(folder: folder, files: state.preview(of: folder), images: main.images) {
+                                store.send(.openFolder(folder.id))
+                            }
+                        }
+                    }
+                    if !state.files.isEmpty {
+                        files
+                    }
+                }
+                .padding(Space.regular)
+                .readable(1000)
+                .animation(reduceMotion ? nil : .snappy(duration: Motion.change), value: state.folder)
+            }
+            .refreshable { store.send(.refresh) }
+            .searchable(
+                text: Binding(get: { state.query }, set: { store.send(.search($0)) }),
+                prompt: Text(L("Search the library")),
+            )
+        }
+
+        @ViewBuilder var files: some View {
+            cellGrid(
+                Array(state.files.prefix(state.limit)), minimum: isLargeText ? 300 : 150, spacing: Space.medium,
+                androidColumns: isLargeText ? 1 : 2,
+            ) { file in
+                Button { store.send(.openFile(file.id)) } label: {
+                    FileCard(file: file, images: main.images, isSelected: isWide && state.opened == file.id)
+                        .zoomSource(file.id, in: zoom)
+                }
+                .pressable()
+            }
+            if state.files.count > state.limit {
+                PillButton(title: L("Show more"), kind: .normal) { store.send(.showMore) }
+            }
+        }
+
+        func way(_ folder: LibraryFolder) -> some View {
+            Button { store.send(.closeFolder) } label: {
+                HStack(spacing: Space.small) {
+                    IconView(.back).role(.label, .accent)
+                    Text(folder.name).role(.heading).lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: Target.height)
+                .background(Color.app(.group))
+            }
+            .pressable()
+            .accessibilityLabel(Text(L("Back from %1", folder.name)))
+        }
+
+        var empty: some View {
+            EmptyNote(
+                icon: .models,
+                title: state.activeQuery != nil ? L("No files") : state.folder != nil
+                    ? L("The folder is empty") : L("The library is empty"),
+                text: state.activeQuery != nil
+                    ? L("Nothing matches this search.") : L("Save a model from MakerWorld, or add a file in Bambuddy."),
+                button: state.activeQuery == nil && state.folder == nil ? L("Open MakerWorld") : nil,
+            ) { mainStore.send(.selectModelsPage(.makerWorld)) }
+        }
+    }
+
+    struct FolderBin: View {
+        let folder: LibraryFolder
+        let files: [StoredFile]
+        let images: ImageLibrary
+        let action: () -> Void
+
+        var body: some View {
+            Button(action: action) {
+                VStack(alignment: .leading, spacing: Space.small) {
+                    Bin(
+                        items: files.map { BinItem(id: String($0.id), picture: .file($0.id)) }, images: images,
+                        size: 60, limit: 3,
+                    )
+                    HStack(spacing: Space.tiny) {
+                        Text(folder.name).role(.label).lineLimit(1)
+                        Spacer(minLength: 0)
+                        if folder.fileCount > 0 {
+                            Text(String(folder.fileCount)).role(.detail, .muted).steadyDigits()
+                        }
+                    }
+                }
+                .card(padding: Space.medium)
+                .spokenAsOne()
+            }
+            .pressable()
+        }
+    }
+
+    struct FileCard: View {
+        let file: StoredFile
+        let images: ImageLibrary
+        let isSelected: Bool
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: Space.small) {
+                PrintPicture(file.hasImage ? .file(file.id) : nil, images: images, size: 116)
+                    .frame(maxWidth: .infinity)
+                Text(file.title).role(.label).lineLimit(1)
+                if file.isSliced {
+                    HStack(spacing: Space.tiny) {
+                        IconView(.check).role(.small, .accent)
+                        Text(file.seconds.map { Words.duration(seconds: $0) } ?? L("Sliced"))
+                            .role(.small, .muted).lineLimit(1)
+                    }
+                    .accessibilityLabel(Text(Words.list(
+                        L("Sliced"), file.seconds.map { Words.duration(seconds: $0) },
+                    )))
+                } else {
+                    Text(Words.list(file.kind, L("Not sliced"))).role(.small, .muted).lineLimit(1)
+                }
+            }
+            .card(padding: Space.medium)
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.card).selectionStroke(isSelected)
+            }
+            .spokenAsOne()
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+        }
+    }
+
+    struct FileDetailView: View {
+        let file: StoredFile
+        let store: LibraryStore
+        let images: ImageLibrary
+
+        var state: LibraryState {
+            store.state
+        }
+
+        var body: some View {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.large) {
+                    PrintPicture(file.hasImage ? .file(file.id) : nil, images: images, part: 1, size: 240)
+                        .frame(maxWidth: .infinity)
+                        .padding(Space.regular)
+                        .background(Color.app(.group))
+                        .clipShape(RoundedRectangle(cornerRadius: Radius.large))
+                    VStack(alignment: .leading, spacing: Space.tiny) {
+                        Text(file.title).role(.value).accessibilityAddTraits(.isHeader)
+                        Text(file.isSliced ? L("Sliced") : L("Not sliced")).role(.detail, .muted)
+                    }
+                    if let error = state.error, state.order == nil {
+                        Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
+                    }
+                    if let printer = state.sentTo {
+                        Banner(text: L("The print is in the queue of %1.", printer), tone: .active)
+                    }
+                    if file.isSliced {
+                        PillButton(title: L("Add to the queue"), icon: .queue) { store.send(.requestQueue) }
+                            .disabled(state.printers.isEmpty)
+                    } else if file.canSlice {
+                        PillButton(title: L("Slice"), icon: .slice) { store.send(.slice) }
+                    }
+                    facts
+                    if !file.isExternal {
+                        PillButton(title: L("Move to the trash"), kind: .danger, isBusy: state.isRemoving) {
+                            store.send(.requestRemoval)
+                        }
+                        .disabled(state.isRemoving)
+                    }
+                }
+                .column()
+            }
+            .background(Color.app(.base))
+            .navigationTitle(file.title)
+            #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+            #endif
+                .confirmationDialog(
+                    L("Move “%1” to the trash?", file.title), isPresented: Binding(
+                        get: { state.asksRemoval }, set: { if !$0 { store.send(.cancelRemoval) } },
+                    ), titleVisibility: .visible,
+                ) {
+                    Button(L("Move to the trash"), role: .destructive) { store.send(.confirmRemoval) }
+                    Button(L("Cancel"), role: .cancel) { store.send(.cancelRemoval) }
+                } message: {
+                    Text(L("You can restore the file in Bambuddy."))
+                }
+                .sheet(isPresented: Binding(
+                    get: { state.order != nil }, set: { if !$0 { store.send(.cancelQueue) } },
+                )) {
+                    order
+                }
+        }
+
+        var order: some View {
+            PrinterChoice(
+                title: L("Print “%1”", file.title), printers: state.printers, selected: state.order?.printerID,
+                isSending: state.order?.isSending ?? false,
+                note: { state.fits(file, $0) == false ? L("The file is for a different model") : nil },
+                onSelect: { store.send(.selectPrinter($0)) }, onConfirm: { store.send(.confirmQueue) },
+                onCancel: { store.send(.cancelQueue) },
+            )
+        }
+
+        var facts: some View {
+            VStack(spacing: 0) {
+                FactRow(name: L("File type"), value: file.kind)
+                if file.bytes > 0 {
+                    FactRow(name: L("Size"), value: Words.size(file.bytes))
+                }
+                if let model = file.printerModel {
+                    FactRow(name: L("Printer"), value: model)
+                }
+                if let seconds = file.seconds {
+                    FactRow(name: L("Print time"), value: Words.duration(seconds: seconds))
+                }
+                if let grams = file.grams {
+                    FactRow(name: L("Weight"), value: Words.grams(grams))
+                }
+                if let date = file.date {
+                    FactRow(name: L("Date"), value: Words.moment(date))
+                }
+                if file.printCount > 0 {
+                    FactRow(name: L("Prints"), value: String(file.printCount))
+                }
+            }
+        }
+    }
+#endif

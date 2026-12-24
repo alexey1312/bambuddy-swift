@@ -1,6 +1,52 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%1 KB": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 KB"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 КБ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 КБ"
+          }
+        }
+      }
+    },
+    "%1 MB": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 MB"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 МБ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 МБ"
+          }
+        }
+      }
+    },
     "%1 g": {
       "extractionState": "manual",
       "localizations": {
@@ -8,6 +54,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1 g"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 г"
           }
         },
         "ru": {
@@ -27,6 +79,12 @@
             "value": "%1 h %2 min"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 сағ %2 мин"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -42,6 +100,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1 is an independent app. It has no connection to the Bambuddy project or to Bambu Lab."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 — тәуелсіз қолданба. Оның Bambuddy жобасымен және Bambu Lab компаниясымен байланысы жоқ."
           }
         },
         "ru": {
@@ -61,6 +125,12 @@
             "value": "%1 left"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 қалды"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -76,6 +146,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1 min"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 мин"
           }
         },
         "ru": {
@@ -95,6 +171,12 @@
             "value": "%1 mm"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 мм"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -112,6 +194,12 @@
             "value": "%1 s ago"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 с бұрын"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -124,6 +212,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AMS %1"
+          }
+        },
+        "kk": {
           "stringUnit": {
             "state": "translated",
             "value": "AMS %1"
@@ -146,10 +240,39 @@
             "value": "API key"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API кілті"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "API-ключ"
+          }
+        }
+      }
+    },
+    "Accept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accept"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қабылдау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принять"
           }
         }
       }
@@ -161,6 +284,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Access"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қол жеткізу"
           }
         },
         "ru": {
@@ -180,6 +309,12 @@
             "value": "Account"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тіркелгі"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -195,6 +330,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Actions for %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Әрекеттер: %1"
           }
         },
         "ru": {
@@ -214,6 +355,12 @@
             "value": "Add a printer in Bambuddy. It then appears here."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambuddy-ге принтер қосыңыз, сонда ол осында пайда болады."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -229,6 +376,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add to favorites"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таңдаулыларға қосу"
           }
         },
         "ru": {
@@ -248,6 +401,12 @@
             "value": "Add to the queue"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кезекке қосу"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -263,6 +422,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add your spools in Bambuddy. They then appear here."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambuddy-ге катушкаларды қосыңыз, сонда олар осында пайда болады."
           }
         },
         "ru": {
@@ -282,27 +447,16 @@
             "value": "All"
           }
         },
-        "ru": {
+        "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Все"
-          }
-        }
-      }
-    },
-    "Archive": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Archive"
+            "value": "Барлығы"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Архив"
+            "value": "Все"
           }
         }
       }
@@ -316,10 +470,39 @@
             "value": "Back"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Артқа"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Назад"
+          }
+        }
+      }
+    },
+    "Back from %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back from %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» қалтасынан артқа"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад из папки «%1»"
           }
         }
       }
@@ -331,6 +514,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Back to the model"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельге оралу"
           }
         },
         "ru": {
@@ -350,6 +539,12 @@
             "value": "Bambu Cloud did not accept this sign-in."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambu Cloud кіруді қабылдамады."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -365,6 +560,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bambu Lab does not accept a sign-in from your server now. Try again later."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambu Lab қазір серверіңізден кіруді қабылдамайды. Кейінірек қайталап көріңіз."
           }
         },
         "ru": {
@@ -384,6 +585,12 @@
             "value": "Bambu Lab sent a code to %1."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambu Lab кодты %1 мекенжайына жіберді."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -399,6 +606,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bambuddy version"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambuddy нұсқасы"
           }
         },
         "ru": {
@@ -418,6 +631,12 @@
             "value": "Bed"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үстел"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -433,6 +652,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Busy"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бос емес"
           }
         },
         "ru": {
@@ -452,6 +677,12 @@
             "value": "By %1"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Авторы: %1"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -467,6 +698,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Camera"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камера"
           }
         },
         "ru": {
@@ -486,6 +723,12 @@
             "value": "Cancel"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бас тарту"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -501,6 +744,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chamber"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару камерасы"
           }
         },
         "ru": {
@@ -520,6 +769,12 @@
             "value": "Change"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өзгерту"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -535,6 +790,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check the internet connection of this device."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осы құрылғының интернет байланысын тексеріңіз."
           }
         },
         "ru": {
@@ -554,6 +815,12 @@
             "value": "Clear the build plate"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үстелді босатыңыз"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -569,6 +836,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clear the plate"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үстелді босатыңыз"
           }
         },
         "ru": {
@@ -588,6 +861,12 @@
             "value": "Clear the plate before the print starts."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару басталғанға дейін үстелді босатыңыз."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -603,6 +882,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Close"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жабу"
           }
         },
         "ru": {
@@ -622,6 +907,12 @@
             "value": "Code"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -637,6 +928,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Completed"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайын"
           }
         },
         "ru": {
@@ -656,6 +953,12 @@
             "value": "Connect"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қосылу"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -671,6 +974,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connect on your iPhone"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone арқылы қосылыңыз"
           }
         },
         "ru": {
@@ -690,6 +999,12 @@
             "value": "Connect to your server"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверге қосылу"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -705,6 +1020,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continue"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жалғастыру"
           }
         },
         "ru": {
@@ -724,6 +1045,12 @@
             "value": "Continue printing"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығаруды жалғастыру"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -739,6 +1066,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Controls"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басқару"
           }
         },
         "ru": {
@@ -758,6 +1091,12 @@
             "value": "Date"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Күні"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -773,6 +1112,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Demo"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Демо"
           }
         },
         "ru": {
@@ -792,10 +1137,62 @@
             "value": "Demo data. No real printer is connected."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Демо деректер. Нақты принтер қосылмаған."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Демоданные. Настоящий принтер не подключён."
+          }
+        }
+      }
+    },
+    "Discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қабылдамау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отклонить"
+          }
+        }
+      }
+    },
+    "Discard “%1”?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard “%1”?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» файлын қабылдамайсыз ба?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отклонить «%1»?"
           }
         }
       }
@@ -809,10 +1206,39 @@
             "value": "Disconnect"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ажырату"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Отключиться"
+          }
+        }
+      }
+    },
+    "Does not work": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Does not work"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жұмыс істемейді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не работает"
           }
         }
       }
@@ -826,10 +1252,108 @@
             "value": "Done"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайын"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Готово"
+          }
+        }
+      }
+    },
+    "Each file from the slicer goes to a real printer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each file from the slicer goes to a real printer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слайсерден келген файлдар нақты принтерге жіберіледі."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлы из слайсера уходят на настоящий принтер."
+          }
+        }
+      }
+    },
+    "Each file from the slicer goes to the library.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each file from the slicer goes to the library."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слайсерден келген файлдар кітапханаға түседі."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлы из слайсера попадают в библиотеку."
+          }
+        }
+      }
+    },
+    "Each file from the slicer goes to the queue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each file from the slicer goes to the queue."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слайсерден келген файлдар бірден кезекке тұрады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлы из слайсера сразу встают в очередь."
+          }
+        }
+      }
+    },
+    "Each file from the slicer waits for your decision.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each file from the slicer waits for your decision."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слайсерден келген файлдар шешіміңізді күтеді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлы из слайсера ждут вашего решения."
           }
         }
       }
@@ -841,6 +1365,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Email of your Bambu Lab account"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambu Lab тіркелгісінің поштасы"
           }
         },
         "ru": {
@@ -860,6 +1390,12 @@
             "value": "Empty"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бос"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -875,6 +1411,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "End the demo"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Демоны аяқтау"
           }
         },
         "ru": {
@@ -894,6 +1436,12 @@
             "value": "Ends at %1"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аяқталуы: %1"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -909,6 +1457,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter the address of your Bambuddy server. You find it in the browser."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambuddy серверінің мекенжайын енгізіңіз. Ол браузердің мекенжай жолағында көрінеді."
           }
         },
         "ru": {
@@ -928,6 +1482,12 @@
             "value": "Enter the code of your authenticator app or a backup code."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аутентификатор қолданбасындағы кодты немесе резервтік кодты енгізіңіз."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -943,6 +1503,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter the code of your authenticator app."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аутентификатор қолданбасындағы кодты енгізіңіз."
           }
         },
         "ru": {
@@ -962,6 +1528,12 @@
             "value": "External"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сыртқы"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -977,6 +1549,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "External spool"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сыртқы катушка"
           }
         },
         "ru": {
@@ -996,6 +1574,12 @@
             "value": "Failed"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қате"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1013,10 +1597,85 @@
             "value": "Filament"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Филамент"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Филамент"
+          }
+        }
+      }
+    },
+    "File of your library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File of your library"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кітапханадағы файл"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл из библиотеки"
+          }
+        }
+      }
+    },
+    "File type": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File type"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Түрі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тип"
+          }
+        }
+      }
+    },
+    "Files: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлдар: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлов: %1"
           }
         }
       }
@@ -1028,6 +1687,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filter"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сүзгі"
           }
         },
         "ru": {
@@ -1047,6 +1712,12 @@
             "value": "Find a model and save it to your server. The demo has one example and does not load the site."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель тауып, оны серверіңізге сақтаңыз. Демода бір мысал бар, сайт жүктелмейді."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1062,6 +1733,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finished"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайын"
           }
         },
         "ru": {
@@ -1081,6 +1758,12 @@
             "value": "Fits your printer"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтеріңізге сәйкес келеді"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1096,6 +1779,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heat to %1°C"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1°C дейін қыздыру"
           }
         },
         "ru": {
@@ -1115,10 +1804,39 @@
             "value": "Hide these messages"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хабарларды жасыру"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Скрыть сообщения"
+          }
+        }
+      }
+    },
+    "History": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тарих"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История"
           }
         }
       }
@@ -1130,6 +1848,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Humidity %1%"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ылғалдылық %1%"
           }
         },
         "ru": {
@@ -1149,6 +1873,12 @@
             "value": "Idle"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бос тұр"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1166,10 +1896,62 @@
             "value": "In the queue"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кезекте"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "В очереди"
+          }
+        }
+      }
+    },
+    "Language": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тіл"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Язык"
+          }
+        }
+      }
+    },
+    "Language of the system": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language of the system"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жүйедегідей"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как в системе"
           }
         }
       }
@@ -1181,6 +1963,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Last saved"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соңғы сақталғандар"
           }
         },
         "ru": {
@@ -1200,6 +1988,12 @@
             "value": "Last update: %1"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңартылған уақыты: %1"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1215,6 +2009,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Layer %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1-қабат"
           }
         },
         "ru": {
@@ -1234,6 +2034,12 @@
             "value": "Layer %1 of %2"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қабат: %1 / %2"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1249,6 +2055,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Layer height"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қабат биіктігі"
           }
         },
         "ru": {
@@ -1268,10 +2080,39 @@
             "value": "Layers"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қабаттар"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Слои"
+          }
+        }
+      }
+    },
+    "Library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кітапхана"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Библиотека"
           }
         }
       }
@@ -1283,6 +2124,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Licence: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лицензия: %1"
           }
         },
         "ru": {
@@ -1302,6 +2149,12 @@
             "value": "Light"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жарық"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1317,6 +2170,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Light off"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жарықты өшіру"
           }
         },
         "ru": {
@@ -1336,6 +2195,12 @@
             "value": "Light on"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жарықты қосу"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1351,6 +2216,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Link of MakerWorld"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld сілтемесі"
           }
         },
         "ru": {
@@ -1370,6 +2241,12 @@
             "value": "Live"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тікелей"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1385,6 +2262,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Load the page again"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бетті қайта жүктеу"
           }
         },
         "ru": {
@@ -1404,6 +2287,12 @@
             "value": "Low"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аз"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1419,6 +2308,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Low: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аз қалды: %1"
           }
         },
         "ru": {
@@ -1438,6 +2333,12 @@
             "value": "Ludicrous"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ең жылдам"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1455,6 +2356,12 @@
             "value": "Make a key in the settings of Bambuddy. The key decides what this app can do."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambuddy баптауларында кілт жасаңыз. Қолданбаның не істей алатынын кілттің рұқсаттары анықтайды."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1467,6 +2374,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld"
+          }
+        },
+        "kk": {
           "stringUnit": {
             "state": "translated",
             "value": "MakerWorld"
@@ -1489,6 +2402,12 @@
             "value": "MakerWorld does not answer your server now. Try again later."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld қазір серверіңізге жауап бермейді. Кейінірек қайталап көріңіз."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1504,6 +2423,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "MakerWorld does not open"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld ашылмайды"
           }
         },
         "ru": {
@@ -1523,6 +2448,12 @@
             "value": "MakerWorld gives files only with a sign-in to Bambu Cloud. Your server keeps it, not this app."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld файлдарды тек Bambu Cloud-қа кіргеннен кейін береді. Кіру деректерін қолданба емес, серверіңіз сақтайды."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1538,6 +2469,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "MakerWorld has no model with this link."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld-та бұл сілтеме бойынша модель жоқ."
           }
         },
         "ru": {
@@ -1557,6 +2494,12 @@
             "value": "Method"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тәсіл"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1574,10 +2517,39 @@
             "value": "Model %1"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 моделі"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Модель %1"
+          }
+        }
+      }
+    },
+    "Models": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Models"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельдер"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модели"
           }
         }
       }
@@ -1589,6 +2561,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Move down"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Төмен жылжыту"
           }
         },
         "ru": {
@@ -1608,10 +2586,39 @@
             "value": "Move to the start"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басына жылжыту"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "В начало"
+          }
+        }
+      }
+    },
+    "Move to the trash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to the trash"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Себетке жіберу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить в корзину"
           }
         }
       }
@@ -1625,10 +2632,39 @@
             "value": "Move up"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоғары жылжыту"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Выше"
+          }
+        }
+      }
+    },
+    "Move “%1” to the trash?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move “%1” to the trash?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» файлын себетке жібересіз бе?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить «%1» в корзину?"
           }
         }
       }
@@ -1640,6 +2676,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Next"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Келесі"
           }
         },
         "ru": {
@@ -1659,6 +2701,12 @@
             "value": "No camera image"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камерадан кескін жоқ"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1674,6 +2722,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No connection"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Байланыс жоқ"
           }
         },
         "ru": {
@@ -1693,10 +2747,39 @@
             "value": "No data yet"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Әзірге дерек жоқ"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Данных пока нет"
+          }
+        }
+      }
+    },
+    "No files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No files"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлдар жоқ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет файлов"
           }
         }
       }
@@ -1708,6 +2791,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No printers"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтерлер жоқ"
           }
         },
         "ru": {
@@ -1727,6 +2816,12 @@
             "value": "No prints"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельдер жоқ"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1742,6 +2837,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No spools"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушкалар жоқ"
           }
         },
         "ru": {
@@ -1761,6 +2862,12 @@
             "value": "Not enough filament"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Филамент жетпейді"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1778,10 +2885,39 @@
             "value": "Not printed"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығарылмаған"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Не печаталось"
+          }
+        }
+      }
+    },
+    "Not sliced": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sliced"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кесілмеген"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не нарезано"
           }
         }
       }
@@ -1793,6 +2929,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nothing matches this filter."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл сүзгіге ештеңе сәйкес келмейді."
           }
         },
         "ru": {
@@ -1812,6 +2954,12 @@
             "value": "Nothing matches this search."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл сұрау бойынша ештеңе табылмады."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1827,6 +2975,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Now printing"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қазір басылып жатыр"
           }
         },
         "ru": {
@@ -1846,6 +3000,12 @@
             "value": "Nozzle"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шүмек"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1861,6 +3021,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nozzle 2"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-шүмек"
           }
         },
         "ru": {
@@ -1880,6 +3046,12 @@
             "value": "Off"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өшірулі"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1895,6 +3067,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Offline"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Желіде жоқ"
           }
         },
         "ru": {
@@ -1914,6 +3092,12 @@
             "value": "Old data"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деректер ескірген"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1929,6 +3113,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open Layerbay and connect to your server first."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Алдымен Layerbay қолданбасын ашып, серверге қосылыңыз."
           }
         },
         "ru": {
@@ -1948,6 +3138,12 @@
             "value": "Open Layerbay on your iPhone and connect to the server. The watch gets the connection."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone-да Layerbay қолданбасын ашып, серверге қосылыңыз. Сағат қосылымды өзі алады."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1965,6 +3161,12 @@
             "value": "Open Layerbay to slice the model or to print it."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельді кесу немесе басып шығару үшін Layerbay қолданбасын ашыңыз."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1973,19 +3175,48 @@
         }
       }
     },
-    "Open a print in the archive and select “Print again”.": {
+    "Open MakerWorld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open a print in the archive and select “Print again”."
+            "value": "Open MakerWorld"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld ашу"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Откройте модель в архиве и нажмите «Напечатать ещё раз»."
+            "value": "Открыть MakerWorld"
+          }
+        }
+      }
+    },
+    "Open a model or an old print and add it to the queue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open a model or an old print and add it to the queue."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельді немесе бұрынғы басылымды ашып, кезекке қосыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте модель или прошлую печать и добавьте её в очередь."
           }
         }
       }
@@ -1997,6 +3228,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open in Bambu Studio"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambu Studio-да ашу"
           }
         },
         "ru": {
@@ -2016,6 +3253,12 @@
             "value": "Open in the browser"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Браузерде ашу"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2031,6 +3274,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Page"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бет"
           }
         },
         "ru": {
@@ -2050,6 +3299,12 @@
             "value": "Password"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Құпиясөз"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2065,6 +3320,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Paste a link"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сілтемені қою"
           }
         },
         "ru": {
@@ -2084,6 +3345,12 @@
             "value": "Pause"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кідірту"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2099,6 +3366,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Paused"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кідіртілген"
           }
         },
         "ru": {
@@ -2118,6 +3391,12 @@
             "value": "Plates"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үстелдер"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2133,6 +3412,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Preparing"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайындалуда"
           }
         },
         "ru": {
@@ -2152,6 +3437,12 @@
             "value": "Print again"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қайта басып шығару"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2167,6 +3458,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Print profile"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару профилі"
           }
         },
         "ru": {
@@ -2186,10 +3483,39 @@
             "value": "Print time"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару уақыты"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Время печати"
+          }
+        }
+      }
+    },
+    "Print “%1”": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Print “%1”"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» моделін басып шығару"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напечатать «%1»"
           }
         }
       }
@@ -2201,6 +3527,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Print “%1” again"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» моделін қайта басып шығару"
           }
         },
         "ru": {
@@ -2220,6 +3552,12 @@
             "value": "Printer"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2235,6 +3573,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Printers"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтерлер"
           }
         },
         "ru": {
@@ -2254,10 +3598,39 @@
             "value": "Printing"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып жатыр"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Печатает"
+          }
+        }
+      }
+    },
+    "Prints": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prints"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басылым саны"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печатей"
           }
         }
       }
@@ -2269,6 +3642,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Problem %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ақау %1"
           }
         },
         "ru": {
@@ -2288,6 +3667,12 @@
             "value": "Process"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Процесс"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2303,6 +3688,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profile %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 профилі"
           }
         },
         "ru": {
@@ -2322,10 +3713,39 @@
             "value": "Queue"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кезек"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Очередь"
+          }
+        }
+      }
+    },
+    "Ready to receive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready to receive"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл қабылдауға дайын"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принимает файлы"
           }
         }
       }
@@ -2337,6 +3757,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Refresh"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңарту"
           }
         },
         "ru": {
@@ -2356,6 +3782,12 @@
             "value": "Remove"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Алып тастау"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2371,6 +3803,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove from favorites"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таңдаулылардан алып тастау"
           }
         },
         "ru": {
@@ -2390,6 +3828,12 @@
             "value": "Remove the data of MakerWorld"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld деректерін жою"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2405,6 +3849,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove the print. The next print in the queue can start after your confirmation."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайын модельді алыңыз. Кезектегі келесі басып шығару растағаныңыздан кейін басталады."
           }
         },
         "ru": {
@@ -2424,6 +3874,12 @@
             "value": "Remove “%1” from the queue?"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» моделін кезектен алып тастайсыз ба?"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2439,6 +3895,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resume"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жалғастыру"
           }
         },
         "ru": {
@@ -2458,10 +3920,39 @@
             "value": "Save a model"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельді сақтау"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Сохранить модель"
+          }
+        }
+      }
+    },
+    "Save a model from MakerWorld, or add a file in Bambuddy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save a model from MakerWorld, or add a file in Bambuddy."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld-тан модель сақтаңыз немесе Bambuddy-ге файл қосыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохраните модель с MakerWorld или добавьте файл в Bambuddy."
           }
         }
       }
@@ -2473,6 +3964,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save to Bambuddy"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambuddy-ге сақтау"
           }
         },
         "ru": {
@@ -2492,6 +3989,12 @@
             "value": "Saved from MakerWorld"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld-тан сақталған"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2509,27 +4012,16 @@
             "value": "Saved in your library"
           }
         },
-        "ru": {
+        "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сохранено в библиотеке"
-          }
-        }
-      }
-    },
-    "Search prints": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search prints"
+            "value": "Кітапханаңызға сақталды"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Поиск по архиву"
+            "value": "Сохранено в библиотеке"
           }
         }
       }
@@ -2543,10 +4035,62 @@
             "value": "Search spools"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушкаларды іздеу"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Поиск катушек"
+          }
+        }
+      }
+    },
+    "Search the history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search the history"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тарихтан іздеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск по истории"
+          }
+        }
+      }
+    },
+    "Search the library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search the library"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кітапханадан іздеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск по библиотеке"
           }
         }
       }
@@ -2558,6 +4102,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Server"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер"
           }
         },
         "ru": {
@@ -2577,6 +4127,12 @@
             "value": "Server address"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер мекенжайы"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2592,6 +4148,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Settings"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Баптаулар"
           }
         },
         "ru": {
@@ -2611,6 +4173,12 @@
             "value": "Show more"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тағы көрсету"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2626,6 +4194,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show the model"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельді көрсету"
           }
         },
         "ru": {
@@ -2645,6 +4219,12 @@
             "value": "Sign in"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кіру"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2660,6 +4240,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign in to Bambu Cloud"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambu Cloud-қа кіру"
           }
         },
         "ru": {
@@ -2679,10 +4265,39 @@
             "value": "Silent"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тыныш"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Тихая"
+          }
+        }
+      }
+    },
+    "Size": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өлшемі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Размер"
           }
         }
       }
@@ -2696,10 +4311,39 @@
             "value": "Slice"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кесу"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Нарезать"
+          }
+        }
+      }
+    },
+    "Sliced": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sliced"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кесілген"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нарезано"
           }
         }
       }
@@ -2711,6 +4355,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Speed"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жылдамдық"
           }
         },
         "ru": {
@@ -2730,6 +4380,12 @@
             "value": "Sport"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спорт"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2745,6 +4401,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Standard"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қалыпты"
           }
         },
         "ru": {
@@ -2764,6 +4426,12 @@
             "value": "Start"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бастау"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2779,6 +4447,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start page of MakerWorld"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld басты беті"
           }
         },
         "ru": {
@@ -2798,6 +4472,12 @@
             "value": "Stop"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тоқтату"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2813,6 +4493,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop the print"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығаруды тоқтату"
           }
         },
         "ru": {
@@ -2832,6 +4518,12 @@
             "value": "Stop this print?"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығаруды тоқтатасыз ба?"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2847,6 +4539,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stopped"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тоқтатылды"
           }
         },
         "ru": {
@@ -2866,6 +4564,12 @@
             "value": "Switch off"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өшіру"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2881,6 +4585,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The answer is not from a Bambuddy server."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл жауап Bambuddy серверінен емес."
           }
         },
         "ru": {
@@ -2900,6 +4610,12 @@
             "value": "The author made them for the printer of the profile."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автор оларды профильдегі принтерге арнап жасаған."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2915,6 +4631,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The data of the site is removed"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сайт деректері жойылды"
           }
         },
         "ru": {
@@ -2934,10 +4656,62 @@
             "value": "The demo shows three printers. It needs no server and no network."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Демо үш принтерді көрсетеді. Сервер де, желі де қажет емес."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Демо показывает три принтера. Сервер и сеть не нужны."
+          }
+        }
+      }
+    },
+    "The file is for a different model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is for a different model"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл басқа принтер моделіне арналған"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл для другой модели принтера"
+          }
+        }
+      }
+    },
+    "The folder is empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The folder is empty"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қалта бос"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Папка пуста"
           }
         }
       }
@@ -2949,6 +4723,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The heater starts immediately. Do not leave a hot printer alone."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қыздыру бірден басталады. Ыстық принтерді қараусыз қалдырмаңыз."
           }
         },
         "ru": {
@@ -2968,10 +4748,39 @@
             "value": "The library already had this file, so the server did not download it again."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл кітапханада бұрыннан бар, сондықтан сервер оны қайта жүктемеді."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Файл уже был в библиотеке, сервер не скачивал его повторно."
+          }
+        }
+      }
+    },
+    "The library is empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The library is empty"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кітапхана бос"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Библиотека пуста"
           }
         }
       }
@@ -2983,6 +4792,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The limit is %1°C."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шегі — %1°C."
           }
         },
         "ru": {
@@ -3002,6 +4817,12 @@
             "value": "The plate is clear"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үстел бос"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3017,6 +4838,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The print goes to the end of the queue. Clear the plate before it starts."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель кезектің соңына тұрады. Басталғанға дейін үстелді босатыңыз."
           }
         },
         "ru": {
@@ -3036,6 +4863,12 @@
             "value": "The print is in the queue of %1."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель %1 принтерінің кезегіне қосылды."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3051,6 +4884,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The printer did not confirm the command. Look at the printer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер пәрменді растамады. Принтерді тексеріңіз."
           }
         },
         "ru": {
@@ -3070,6 +4909,12 @@
             "value": "The queue is empty"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кезек бос"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3085,6 +4930,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The server cannot get this model."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер бұл модельді ала алмайды."
           }
         },
         "ru": {
@@ -3104,10 +4955,39 @@
             "value": "The server cannot get this model: %1"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер бұл модельді ала алмайды: %1"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Сервер не может получить эту модель: %1"
+          }
+        }
+      }
+    },
+    "The server deletes this file. You can send it again from the slicer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server deletes this file. You can send it again from the slicer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер бұл файлды жояды. Оны слайсерден қайта жіберуге болады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер удалит этот файл. Его можно снова отправить из слайсера."
           }
         }
       }
@@ -3119,6 +4999,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The server did not accept this sign-in."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер кіру деректерін қабылдамады."
           }
         },
         "ru": {
@@ -3138,6 +5024,12 @@
             "value": "The server does not accept makerworld.com.cn. Use a link of makerworld.com."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер makerworld.com.cn мекенжайын қабылдамайды. makerworld.com сілтемесін пайдаланыңыз."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3153,6 +5045,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The server does not answer. Check the address and the network."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер жауап бермейді. Мекенжай мен желіні тексеріңіз."
           }
         },
         "ru": {
@@ -3172,6 +5070,12 @@
             "value": "The server does not answer. This data is old."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер жауап бермейді. Деректер ескірген."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3187,6 +5091,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The server refused the request."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер сұрауды қабылдамады."
           }
         },
         "ru": {
@@ -3206,6 +5116,12 @@
             "value": "The server slices the model…"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер модельді кесіп жатыр…"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3221,6 +5137,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The session ended. Sign in again."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сеанс аяқталды. Қайта кіріңіз."
           }
         },
         "ru": {
@@ -3240,6 +5162,12 @@
             "value": "The sign-in of your server to Bambu Cloud ended. MakerWorld gives files only with a sign-in."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверіңіздің Bambu Cloud-қа кіруі аяқталды. MakerWorld файлдарды кірусіз бермейді."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3255,6 +5183,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The site opens here"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сайт осында ашылады"
           }
         },
         "ru": {
@@ -3274,6 +5208,12 @@
             "value": "The slicer stopped."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кесу тоқтады."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3291,10 +5231,39 @@
             "value": "The slicer stopped: %1"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кесу тоқтады: %1"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Нарезка остановилась: %1"
+          }
+        }
+      }
+    },
+    "The tray is empty. Send a file from the slicer to this printer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tray is empty. Send a file from the slicer to this printer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Науа бос. Слайсерден осы принтерге файл жіберіңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лоток пуст. Отправьте файл из слайсера на этот принтер."
           }
         }
       }
@@ -3306,6 +5275,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This address has no encryption. Other people can read your password on the way."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Байланыс шифрланбаған: құпиясөзіңізді жолда басқалар оқи алады."
           }
         },
         "ru": {
@@ -3325,10 +5300,39 @@
             "value": "This address has no encryption. Other people on the network can read your password."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл мекенжай шифрланбаған. Құпиясөзіңізді желідегі басқа адамдар оқи алады."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Этот адрес без шифрования. Пароль могут прочитать другие люди в сети."
+          }
+        }
+      }
+    },
+    "This app does not know the mode of this printer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app does not know the mode of this printer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданба бұл принтердің режимін білмейді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение не знает режим этого принтера."
           }
         }
       }
@@ -3340,6 +5344,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This ends your sign-in to the site. The files on the server stay."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сайттағы тіркелгіңізден шығасыз. Сервердегі файлдар қалады."
           }
         },
         "ru": {
@@ -3359,6 +5369,12 @@
             "value": "This file has no print data. Slice it in Bambu Studio, or set up a slicer in Bambuddy."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлда басып шығару деректері жоқ. Оны Bambu Studio-да кесіңіз немесе Bambuddy-де слайсерді баптаңыз."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3374,6 +5390,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This is not a server address."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл сервер мекенжайы емес."
           }
         },
         "ru": {
@@ -3393,6 +5415,12 @@
             "value": "This is not the link of a model on MakerWorld."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл MakerWorld моделінің сілтемесі емес."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3408,6 +5436,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This profile is for a different printer. Slice the model again for yours."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профиль басқа принтерге арналған. Модельді өз принтеріңізге қайта кесіңіз."
           }
         },
         "ru": {
@@ -3427,6 +5461,12 @@
             "value": "This server needs a sign-in."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл серверге кіру қажет."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3442,6 +5482,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Try again"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қайталау"
           }
         },
         "ru": {
@@ -3461,6 +5507,12 @@
             "value": "Try the demo"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Демоны ашу"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3476,6 +5528,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Use the settings of the file"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлдағы баптаулар"
           }
         },
         "ru": {
@@ -3495,10 +5553,39 @@
             "value": "User name"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пайдаланушы аты"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Имя пользователя"
+          }
+        }
+      }
+    },
+    "Virtual printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виртуалды принтер"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виртуальный принтер"
           }
         }
       }
@@ -3510,6 +5597,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weight"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Салмағы"
           }
         },
         "ru": {
@@ -3529,10 +5622,39 @@
             "value": "Without a sign-in"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кірусіз"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Без входа"
+          }
+        }
+      }
+    },
+    "You can restore the file in Bambuddy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can restore the file in Bambuddy."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлды Bambuddy-де қалпына келтіруге болады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл можно восстановить в Bambuddy."
           }
         }
       }
@@ -3544,6 +5666,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "You cannot continue a print after a stop."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тоқтатқаннан кейін басып шығаруды жалғастыру мүмкін емес."
           }
         },
         "ru": {
@@ -3563,6 +5691,12 @@
             "value": "Your account does not permit this action."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тіркелгіңізде бұл әрекетке рұқсат жоқ."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3578,6 +5712,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your finished prints appear here."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайын модельдер осында пайда болады."
           }
         },
         "ru": {
@@ -3597,6 +5737,12 @@
             "value": "Your library has a file from this model."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кітапханаңызда бұл модельдің файлы бар."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3612,6 +5758,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your server downloads the files, not this device. Use “Save to Bambuddy”."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлдарды бұл құрылғы емес, серверіңіз жүктейді. «Bambuddy-ге сақтау» түймесін басыңыз."
           }
         },
         "ru": {
@@ -3631,6 +5783,12 @@
             "value": "Your server needs a sign-in to Bambu Cloud."
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверіңіз Bambu Cloud-қа кіруі керек."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -3648,10 +5806,39 @@
             "value": "Your server reads the model…"
           }
         },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверіңіз модельді оқып жатыр…"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Сервер читает модель…"
+          }
+        }
+      }
+    },
+    "“%1” is in your library.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1” is in your library."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» енді кітапханаңызда."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» теперь в библиотеке."
           }
         }
       }

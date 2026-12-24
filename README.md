@@ -6,20 +6,23 @@ It shows your Bambu Lab printers on the phone, the tablet, the Mac, the TV and t
 Layerbay is an independent app.
 It has no connection to the Bambuddy project or to Bambu Lab.
 
-**Status: 0.1, before the first release.**
-The app was not yet used with a real printer.
+**Status: 0.2, before the first public release.**
+The iPhone app works with the server of its author.
 
 ## What it does
 
 - **Printers:** the camera, the progress, the temperatures, the filament and the problems of each printer.
 - **Control:** pause, resume, stop, light, speed and temperatures.
 - **Queue:** the order, the start and the removal of jobs.
-- **Archive:** search, favorites and "print again".
-- **MakerWorld:** the site in the app, with a button that saves a model to your server. See below.
+- **Virtual printer:** a tray with the files from your slicer. You accept or discard a file that waits.
+- **Models:** the folders and files of your server, with search, slice and "add to the queue".
+  The same section has the site of MakerWorld, with a button that saves a model to your server. See below.
+- **History:** old prints with search, favorites and "print again".
 - **Filament:** all spools, with a mark for a low spool.
 - **Demo:** three simulated printers. It needs no server.
 
-The interface is in English and Russian.
+The interface is in English, Russian and Kazakh.
+It follows the system, or you select the language in the settings.
 
 ## Platforms
 
@@ -34,9 +37,9 @@ The interface is in English and Russian.
 ## MakerWorld and your data
 
 The app has no analytics, and it sends its requests only to your Bambuddy server.
-One section is different: "MakerWorld" shows the site makerworld.com in a web view.
+One page is different: "MakerWorld" in the section "Models" shows the site makerworld.com in a web view.
 
-- The site loads only after you open this section.
+- The site loads only after you open this page.
 - The site has its own cookies and its own analytics. The settings of the app can remove its data.
 - The app reads only the address of the page. It runs no script in the page and reads no content and no cookies.
 - Your server downloads the model, not the app.
@@ -74,6 +77,7 @@ one model for each screen, one place that changes the state, and tests without a
 
 - [Specification](openspec/changes/layerbay-v0-1)
 - [Specification of the MakerWorld import](openspec/changes/makerworld-import)
+- [Specification of the library and the virtual printer](openspec/changes/models-and-virtual-printer)
 - [Design](docs/design/DESIGN.md)
 
 ## Licence

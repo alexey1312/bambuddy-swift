@@ -227,6 +227,24 @@ public struct BambuddyClient: Sendable {
 
     // MARK: Library
 
+    /// All folders, each parent before its children.
+    public func folders() async throws -> [LibraryFolder] {
+        try await list("library/folders", as: FolderPayload.self).flatMap(\.folders)
+    }
+
+    /// The files of one folder, or all files of the library, with the newest first.
+    public func files(folder: Int? = nil) async throws -> [StoredFile] {
+        let query = folder.map { ["folder_id": String($0)] } ?? ["include_root": "false"]
+        return try await list("library/files", query, as: StoredFile.self).sorted {
+            ($0.date ?? .distantPast, $0.id) > ($1.date ?? .distantPast, $1.id)
+        }
+    }
+
+    /// The server keeps the file in its trash for some days.
+    public func removeFile(_ id: Int) async throws {
+        _ = try await call("DELETE", "library/files/\(id)")
+    }
+
     public func fileImage(_ id: Int) async throws -> Data {
         try await call("GET", "library/files/\(id)/thumbnail")
     }
@@ -249,9 +267,14 @@ public struct BambuddyClient: Sendable {
     }
 
     /// Without a printer in the request, the server selects the printer model from the file.
-    public func addToQueue(file: Int) async throws {
+    public func addToQueue(file: Int, printer: Int? = nil) async throws {
+        struct Order: Encodable {
+            let file_ids: [Int] // swiftlint:disable:this identifier_name
+            let printer_id: Int? // swiftlint:disable:this identifier_name
+        }
+        let order = Order(file_ids: [file], printer_id: printer)
         let answer = try await decode(
-            AddedPayload.self, from: call("POST", "library/files/add-to-queue", body: ["file_ids": [file]]),
+            AddedPayload.self, from: call("POST", "library/files/add-to-queue", body: order),
         )
         if let reason = answer.reason {
             throw APIError.rejected(status: 200, message: reason)
@@ -269,6 +292,25 @@ public struct BambuddyClient: Sendable {
             throw APIError.badAnswer
         }
         return url
+    }
+
+    // MARK: Virtual printers
+
+    public func virtualPrinters() async throws -> [VirtualPrinter] {
+        try await get("virtual-printers", as: VirtualPrintersPayload.self).printers
+    }
+
+    public func pendingUploads() async throws -> [PendingUpload] {
+        try await list("pending-uploads/")
+    }
+
+    /// Moves the file to the library.
+    public func acceptUpload(_ id: Int) async throws {
+        try await command("pending-uploads/\(id)/archive")
+    }
+
+    public func discardUpload(_ id: Int) async throws {
+        _ = try await call("DELETE", "pending-uploads/\(id)")
     }
 
     // MARK: Images

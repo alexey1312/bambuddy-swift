@@ -13,7 +13,7 @@ extension BehaviorTests {
 
         private func open() async -> Driver {
             let app = await Driver()
-            app.open("makerWorld")
+            app.openSite()
             return app
         }
 
@@ -72,7 +72,7 @@ extension BehaviorTests {
         func closed() async {
             let app = await Driver()
             #expect(app.app.main?.browse.state.hasOpened == false)
-            app.open("makerWorld")
+            app.openSite()
             #expect(app.app.main?.browse.state.hasOpened == true)
         }
 
@@ -123,7 +123,7 @@ extension BehaviorTests {
             await app.until("the card is open") {
                 app.screen == "import" && app.state["step"] == .string("card")
             }
-            #expect(app.state(of: "main")["section"] == .string("makerWorld"))
+            #expect(app.state(of: "main")["section"] == .string("models"))
         }
 
         @Test("A text that comes before the connection waits for it")

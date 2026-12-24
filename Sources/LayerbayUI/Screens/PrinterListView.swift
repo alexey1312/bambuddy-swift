@@ -9,6 +9,7 @@
         let isWide: Bool
         let store: PrinterListStore
         let mainStore: MainStore
+        let trayStore: VirtualPrinterStore
         #if os(Android)
             let zoom = ZoomSpace()
         #else
@@ -20,6 +21,7 @@
             self.isWide = isWide
             store = Store.of(main.printers)
             mainStore = Store.of(main)
+            trayStore = Store.of(main.virtualPrinters)
         }
 
         #if !os(Android)
@@ -103,11 +105,19 @@
                         }
                         .pressable()
                     }
+                    if !trayStore.state.content.printers.isEmpty {
+                        VirtualPrinterList(store: trayStore, images: main.images)
+                    }
                 }
                 .column()
                 .animation(.smooth(duration: Motion.roll), value: store.state.printers.map(\.id))
             }
             .refreshable { store.send(.refresh) }
+            .sheet(isPresented: Binding(
+                get: { trayStore.state.opened != nil }, set: { if !$0 { trayStore.send(.close) } },
+            )) {
+                VirtualPrinterView(store: trayStore, images: main.images)
+            }
         }
     }
 

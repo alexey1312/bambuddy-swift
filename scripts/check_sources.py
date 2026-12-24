@@ -15,7 +15,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CORE = ["ReflexKit", "ReflexServer", "BambuddyAPI", "BambuddyDemo", "BambuddyCore"]
 FORBIDDEN = {"SwiftUI", "UIKit", "AppKit", "WatchKit", "Combine", "ActivityKit", "SkipFuse", "SkipFuseUI", "Observation"}
-LANGUAGES = ["ru"]
+LANGUAGES = ["ru", "kk"]
 CATALOG = ROOT / "Sources/LayerbayUI/Resources/Localizable.xcstrings"
 KEY = re.compile(r'\bL\(\s*"((?:[^"\\]|\\.)*)"')
 VALUE = re.compile(r"%\d")

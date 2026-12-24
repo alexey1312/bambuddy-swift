@@ -40,6 +40,7 @@
             }
             .frame(minWidth: 320, minHeight: 320)
             .background(Color.app(.base))
+            .language(services.preferences.loadLanguage())
             .task {
                 guard importer == nil else { return }
                 guard let session = services.store.load(), session.credential != nil else {

@@ -97,7 +97,7 @@ extension BehaviorTests {
     struct ArchiveTests {
         private func open() async -> Driver {
             let app = await Driver()
-            app.open("archive")
+            app.open("history")
             await app.until("the archive is loaded") { app.state["hasLoaded"] == .bool(true) }
             return app
         }

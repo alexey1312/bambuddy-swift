@@ -67,11 +67,20 @@ extension MainModel: IntrospectionProviding {
             settings.introspectionNode
         } else {
             switch state.section {
-            case .printers: printers.introspectionNode
+            case .printers:
+                virtualPrinters.state.opened == nil
+                    ? printers.introspectionNode : virtualPrinters.introspectionNode
             case .queue: queue.introspectionNode
-            case .archive: archive.introspectionNode
+            case .history: archive.introspectionNode
             case .filament: filament.introspectionNode
-            case .makerWorld: importer.state.isOpen ? importer.introspectionNode : browse.introspectionNode
+            case .models:
+                if importer.state.isOpen {
+                    importer.introspectionNode
+                } else if state.modelsPage == .library {
+                    library.introspectionNode
+                } else {
+                    browse.introspectionNode
+                }
             }
         }
         return IntrospectionNode(
@@ -79,6 +88,8 @@ extension MainModel: IntrospectionProviding {
             state: state,
             lentActions: [
                 IntrospectionAction("selectSection", "section", Section.self) { self.send(.selectSection($0)) },
+                IntrospectionAction("selectModelsPage", "page", ModelsPage.self) { self.send(.selectModelsPage($0)) },
+                IntrospectionAction("openVirtualPrinter", "id", Int.self) { self.virtualPrinters.send(.open($0)) },
                 IntrospectionAction("openSettings") { self.send(.openSettings) },
                 IntrospectionAction("closeSettings") { self.send(.closeSettings) },
             ],
@@ -90,7 +101,10 @@ extension MainModel: IntrospectionProviding {
 extension SettingsModel: IntrospectionProviding {
     public var introspectionNode: IntrospectionNode {
         IntrospectionNode(
-            name: "settings", state: state, actions: [IntrospectionAction("signOut") { self.send(.signOut) }],
+            name: "settings", state: state, actions: [
+                IntrospectionAction("signOut") { self.send(.signOut) },
+                IntrospectionAction("selectLanguage", "language", Language.self) { self.send(.selectLanguage($0)) },
+            ],
         )
     }
 }
@@ -178,6 +192,51 @@ extension ArchiveModel: IntrospectionProviding {
                 IntrospectionAction("selectPrinter", "id", Int.self) { self.send(.selectPrinter($0)) },
                 IntrospectionAction("confirmPrintAgain") { self.send(.confirmPrintAgain) },
                 IntrospectionAction("cancelPrintAgain") { self.send(.cancelPrintAgain) },
+                IntrospectionAction("dismissError") { self.send(.dismissError) },
+            ],
+        )
+    }
+}
+
+extension VirtualPrinterModel: IntrospectionProviding {
+    public var introspectionNode: IntrospectionNode {
+        IntrospectionNode(
+            name: "virtualPrinter",
+            state: state,
+            actions: [
+                IntrospectionAction("refresh") { self.send(.refresh) },
+                IntrospectionAction("close") { self.send(.close) },
+                IntrospectionAction("accept", "id", Int.self) { self.send(.accept($0)) },
+                IntrospectionAction("requestDiscard", "id", Int.self) { self.send(.requestDiscard($0)) },
+                IntrospectionAction("confirmDiscard") { self.send(.confirmDiscard) },
+                IntrospectionAction("cancelDiscard") { self.send(.cancelDiscard) },
+                IntrospectionAction("dismissError") { self.send(.dismissError) },
+            ],
+        )
+    }
+}
+
+extension LibraryModel: IntrospectionProviding {
+    public var introspectionNode: IntrospectionNode {
+        IntrospectionNode(
+            name: "library",
+            state: state,
+            actions: [
+                IntrospectionAction("refresh") { self.send(.refresh) },
+                IntrospectionAction("openFolder", "id", Int.self) { self.send(.openFolder($0)) },
+                IntrospectionAction("closeFolder") { self.send(.closeFolder) },
+                IntrospectionAction("search", "text", String.self) { self.send(.search($0)) },
+                IntrospectionAction("showMore") { self.send(.showMore) },
+                IntrospectionAction("openFile", "id", Int.self) { self.send(.openFile($0)) },
+                IntrospectionAction("closeFile") { self.send(.closeFile) },
+                IntrospectionAction("slice") { self.send(.slice) },
+                IntrospectionAction("requestQueue") { self.send(.requestQueue) },
+                IntrospectionAction("selectPrinter", "id", Int.self) { self.send(.selectPrinter($0)) },
+                IntrospectionAction("confirmQueue") { self.send(.confirmQueue) },
+                IntrospectionAction("cancelQueue") { self.send(.cancelQueue) },
+                IntrospectionAction("requestRemoval") { self.send(.requestRemoval) },
+                IntrospectionAction("confirmRemoval") { self.send(.confirmRemoval) },
+                IntrospectionAction("cancelRemoval") { self.send(.cancelRemoval) },
                 IntrospectionAction("dismissError") { self.send(.dismissError) },
             ],
         )

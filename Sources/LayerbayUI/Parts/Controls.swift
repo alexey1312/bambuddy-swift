@@ -248,6 +248,44 @@ public struct EmptyNote: View {
     }
 }
 
+/// One of several choices. The selected one has a mark and a different color.
+struct ChoiceRow: View {
+    let title: String
+    let detail: String?
+    let isSelected: Bool
+    let action: () -> Void
+
+    init(title: String, detail: String? = nil, isSelected: Bool, action: @escaping () -> Void) {
+        self.title = title
+        self.detail = detail
+        self.isSelected = isSelected
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Space.medium) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title).role(.label)
+                    if let detail {
+                        Text(detail).role(.small, .muted).multilineTextAlignment(.leading)
+                    }
+                }
+                Spacer(minLength: 0)
+                if isSelected {
+                    IconView(.check).role(.heading, .accent)
+                }
+            }
+            .padding(Space.medium)
+            .frame(minHeight: Target.height)
+            .background(Color.app(isSelected ? .tint : .group))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.medium))
+        }
+        .pressable()
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
 /// Two texts on one line: the name of a value and the value.
 struct FactRow: View {
     let name: String

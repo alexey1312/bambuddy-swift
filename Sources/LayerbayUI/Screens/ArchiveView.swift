@@ -34,7 +34,7 @@
                         Divider()
                         detail.frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
-                    .section(.archive, mainStore)
+                    .section(.history, mainStore)
                 }
                 .task(id: state.hasLoaded) {
                     if state.opened == nil, let first = state.prints.first {
@@ -47,7 +47,7 @@
                     set: { if $0.isEmpty { store.send(.closePrint) } },
                 )) {
                     list
-                        .section(.archive, mainStore)
+                        .section(.history, mainStore)
                         .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
                 }
             }
@@ -88,7 +88,8 @@
             }
             .refreshable { store.send(.refresh) }
             .searchable(
-                text: Binding(get: { state.query }, set: { store.send(.search($0)) }), prompt: Text(L("Search prints")),
+                text: Binding(get: { state.query }, set: { store.send(.search($0)) }),
+                prompt: Text(L("Search the history")),
             )
         }
 
@@ -99,7 +100,7 @@
                     VStack(alignment: .leading, spacing: Space.tiny) {
                         Text(print.name).role(.label).lineLimit(2).multilineTextAlignment(.leading)
                         Text(Words.list(
-                            print.completedAt?.formatted(date: .abbreviated, time: .omitted),
+                            print.completedAt.map(Words.day),
                             print.seconds.map { Words.duration(seconds: $0) },
                         ))
                         .role(.detail, .muted)
@@ -182,7 +183,7 @@
         var facts: some View {
             VStack(spacing: 0) {
                 if let date = print.completedAt {
-                    FactRow(name: L("Date"), value: date.formatted(date: .abbreviated, time: .shortened))
+                    FactRow(name: L("Date"), value: Words.moment(date))
                 }
                 if let printer = state.printerName(print.printerID) {
                     FactRow(name: L("Printer"), value: printer)
@@ -194,7 +195,7 @@
                     FactRow(name: L("Filament"), value: Words.list(print.material, Words.grams(grams)))
                 }
                 if let height = print.layerHeight {
-                    FactRow(name: L("Layer height"), value: L("%1 mm", height.formatted()))
+                    FactRow(name: L("Layer height"), value: L("%1 mm", Words.number(height)))
                 }
                 if let layers = print.totalLayers {
                     FactRow(name: L("Layers"), value: String(layers))
@@ -208,37 +209,42 @@
         let store: ArchiveStore
 
         var body: some View {
+            PrinterChoice(
+                title: L("Print “%1” again", name), printers: store.state.printers,
+                selected: store.state.printAgain?.printerID, isSending: store.state.printAgain?.isSending ?? false,
+                onSelect: { store.send(.selectPrinter($0)) }, onConfirm: { store.send(.confirmPrintAgain) },
+                onCancel: { store.send(.cancelPrintAgain) },
+            )
+        }
+    }
+
+    /// The sheet that sends a print to the queue of one printer.
+    struct PrinterChoice: View {
+        let title: String
+        let printers: [Printer]
+        let selected: Int?
+        let isSending: Bool
+        /// A reason against a printer, for example a file for a different model.
+        var note: (Printer) -> String? = { _ in nil }
+        let onSelect: (Int) -> Void
+        let onConfirm: () -> Void
+        let onCancel: () -> Void
+
+        var body: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.regular) {
-                    Text(L("Print “%1” again", name)).role(.heading).accessibilityAddTraits(.isHeader)
+                    Text(title).role(.heading).accessibilityAddTraits(.isHeader)
                     Text(L("The print goes to the end of the queue. Clear the plate before it starts."))
                         .role(.detail, .muted)
-                    ForEach(store.state.printers) { printer in
-                        let isSelected = store.state.printAgain?.printerID == printer.id
-                        Button { store.send(.selectPrinter(printer.id)) } label: {
-                            HStack(spacing: Space.medium) {
-                                VStack(alignment: .leading, spacing: 0) {
-                                    Text(printer.name).role(.label)
-                                    Text(printer.model ?? "").role(.small, .muted)
-                                }
-                                Spacer()
-                                if isSelected {
-                                    IconView(.check).role(.heading, .accent)
-                                }
-                            }
-                            .padding(Space.medium)
-                            .frame(minHeight: Target.height)
-                            .background(Color.app(isSelected ? .tint : .group))
-                            .clipShape(RoundedRectangle(cornerRadius: Radius.medium))
-                        }
-                        .pressable()
-                        .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    ForEach(printers) { printer in
+                        ChoiceRow(
+                            title: printer.name, detail: Words.list(printer.model, note(printer)),
+                            isSelected: selected == printer.id,
+                        ) { onSelect(printer.id) }
                     }
-                    PillButton(title: L("Add to the queue"), isBusy: store.state.printAgain?.isSending ?? false) {
-                        store.send(.confirmPrintAgain)
-                    }
-                    .disabled(store.state.printAgain?.printerID == nil)
-                    PillButton(title: L("Cancel"), kind: .normal) { store.send(.cancelPrintAgain) }
+                    PillButton(title: L("Add to the queue"), isBusy: isSending, action: onConfirm)
+                        .disabled(selected == nil)
+                    PillButton(title: L("Cancel"), kind: .normal, action: onCancel)
                 }
                 .padding(Space.huge)
                 .readable(480)

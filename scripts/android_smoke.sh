@@ -38,7 +38,7 @@ shot 2-printers
 tap "Office"
 shot 3-printer
 adb shell input keyevent BACK
-for section in Queue MakerWorld Archive Filament; do
+for section in Queue Models History Filament; do
   tap "$section"
   shot "4-$section"
 done

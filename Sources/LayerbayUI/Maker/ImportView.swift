@@ -74,7 +74,7 @@
                                 Text(item.name).role(.detail).lineLimit(2)
                                 Spacer(minLength: 0)
                                 if let date = item.date {
-                                    Text(date.formatted(date: .abbreviated, time: .omitted)).role(.small, .muted)
+                                    Text(Words.day(date)).role(.small, .muted)
                                 }
                             }
                             .spokenAsOne()
@@ -180,7 +180,7 @@
                     FactRow(name: L("Weight"), value: Words.grams(grams))
                 }
                 if let height = plate.layerHeight {
-                    FactRow(name: L("Layer height"), value: L("%1 mm", height.formatted()))
+                    FactRow(name: L("Layer height"), value: L("%1 mm", Words.number(height)))
                 }
                 if plate.count > 1 {
                     FactRow(name: L("Plates"), value: String(plate.count))
@@ -270,8 +270,11 @@
                     .background(Color.app(.group))
                     .clipShape(RoundedRectangle(cornerRadius: Radius.large))
                 VStack(alignment: .leading, spacing: Space.tiny) {
-                    Text(state.isInQueue ? L("In the queue") : L("Saved in your library")).role(.value)
-                        .accessibilityAddTraits(.isHeader)
+                    Text(
+                        state.isInQueue ? L("In the queue") : state.isFromLibrary
+                            ? L("File of your library") : L("Saved in your library"),
+                    )
+                    .role(.value).accessibilityAddTraits(.isHeader)
                     Text(file.name).role(.detail, .muted)
                 }
                 if file.wasThere {

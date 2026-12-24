@@ -8,13 +8,17 @@ struct LayerbayApp: App {
     @State private var app: AppModel
 
     init() {
-        let app = AppModel(services: AppServices(store: KeychainSessionStore(), open: { url in
-            #if os(macOS)
-                NSWorkspace.shared.open(url)
-            #else
-                UIApplication.shared.open(url)
-            #endif
-        }))
+        let app = AppModel(services: AppServices(
+            store: KeychainSessionStore(),
+            preferences: KeychainPreferenceStore(),
+            open: { url in
+                #if os(macOS)
+                    NSWorkspace.shared.open(url)
+                #else
+                    UIApplication.shared.open(url)
+                #endif
+            },
+        ))
         _app = State(initialValue: app)
         #if os(iOS)
             WatchLink.shared.start(app)

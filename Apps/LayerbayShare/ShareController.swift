@@ -28,7 +28,10 @@ final class ShareController: SystemController {
     #endif
 
     private var content: ShareView {
-        ShareView(services: AppServices(store: KeychainSessionStore())) { [weak self] in
+        ShareView(services: AppServices(
+            store: KeychainSessionStore(),
+            preferences: KeychainPreferenceStore(),
+        )) { [weak self] in
             await self?.sharedText() ?? ""
         } onClose: { [weak self] in
             self?.extensionContext?.completeRequest(returningItems: nil)

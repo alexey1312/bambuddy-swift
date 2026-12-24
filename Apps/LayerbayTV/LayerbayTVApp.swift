@@ -8,7 +8,7 @@ struct LayerbayTVApp: App {
     @State private var app: AppModel
 
     init() {
-        let app = AppModel(services: AppServices(store: KeychainSessionStore()))
+        let app = AppModel(services: AppServices(store: KeychainSessionStore(), preferences: KeychainPreferenceStore()))
         _app = State(initialValue: app)
         startIntrospection(app)
         app.send(.start)

@@ -61,7 +61,7 @@ public extension PrinterStatus {
     func endText(from now: Date = Date()) -> String? {
         guard let remainingMinutes, phase == .printing else { return nil }
         let end = now.addingTimeInterval(Double(remainingMinutes) * 60)
-        return L("Ends at %1", end.formatted(date: .omitted, time: .shortened))
+        return L("Ends at %1", Words.time(end))
     }
 
     var layerText: String? {
@@ -134,9 +134,9 @@ public extension Section {
         switch self {
         case .printers: L("Printers")
         case .queue: L("Queue")
-        case .archive: L("Archive")
+        case .models: L("Models")
+        case .history: L("History")
         case .filament: L("Filament")
-        case .makerWorld: L("MakerWorld")
         }
     }
 
@@ -144,14 +144,78 @@ public extension Section {
         switch self {
         case .printers: .printers
         case .queue: .queue
-        case .archive: .archive
+        case .models: .models
+        case .history: .history
         case .filament: .filament
-        case .makerWorld: .globe
+        }
+    }
+}
+
+public extension Language {
+    /// Each language has its own name, so a person finds it in a foreign interface.
+    var word: String {
+        switch self {
+        case .system: L("Language of the system")
+        case .english: "English"
+        case .russian: "Русский"
+        case .kazakh: "Қазақша"
+        }
+    }
+}
+
+public extension ModelsPage {
+    var word: String {
+        switch self {
+        case .library: L("Library")
+        case .makerWorld: L("MakerWorld")
+        }
+    }
+}
+
+public extension VirtualPrinter {
+    var word: String {
+        !isEnabled ? L("Off") : isRunning ? L("Ready to receive") : L("Does not work")
+    }
+
+    var tone: PrinterStatus.Tone {
+        !isEnabled ? .calm : isRunning ? .active : .danger
+    }
+
+    /// What the server does with a file.
+    var explanation: String {
+        switch mode {
+        case .queue: L("Each file from the slicer goes to the queue.")
+        case .library: L("Each file from the slicer goes to the library.")
+        case .review: L("Each file from the slicer waits for your decision.")
+        case .proxy: L("Each file from the slicer goes to a real printer.")
+        case .other: L("This app does not know the mode of this printer.")
         }
     }
 }
 
 public enum Words {
+    public static func time(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: Texts.locale))
+    }
+
+    public static func day(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: Texts.locale))
+    }
+
+    public static func moment(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: Texts.locale))
+    }
+
+    public static func number(_ value: Double) -> String {
+        value.formatted(.number.locale(Texts.locale))
+    }
+
+    public static func size(_ bytes: Int) -> String {
+        let megabytes = Double(bytes) / 1_000_000
+        guard megabytes >= 0.1 else { return L("%1 KB", String(max(bytes / 1000, 1))) }
+        return L("%1 MB", megabytes.formatted(.number.precision(.fractionLength(0 ... 1)).locale(Texts.locale)))
+    }
+
     public static func duration(minutes: Int) -> String {
         minutes < 60 ? L("%1 min", String(max(minutes, 0))) : L(
             "%1 h %2 min",

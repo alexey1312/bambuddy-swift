@@ -20,6 +20,24 @@ public struct DemoMaker: Sendable {
         var link: ModelLink?
         var object: DemoObject
         var date: Date
+        var folder: Int?
+        var printerModel: String?
+        var isExternal = false
+
+        var isSliced: Bool {
+            FileName.isSliced(name)
+        }
+
+        var json: DemoServer.JSON {
+            [
+                "id": id, "folder_id": folder ?? NSNull(), "filename": name, "is_external": isExternal,
+                "file_type": isSliced ? "gcode.3mf" : "3mf", "file_size": Int(object.grams * 41000),
+                "thumbnail_path": "demo", "print_count": 0, "created_at": date.formatted(.iso8601),
+                "print_time_seconds": isSliced ? object.minutes * 60 : NSNull(),
+                "filament_used_grams": isSliced ? object.grams : NSNull(),
+                "sliced_for_model": printerModel ?? NSNull(), "tags": [DemoServer.JSON](),
+            ]
+        }
     }
 
     struct Job: Sendable {
@@ -33,8 +51,45 @@ public struct DemoMaker: Sendable {
     var hasCaptcha = false
     /// The reason of the next failed slice job.
     var sliceFailure: String?
-    var files: [File] = []
+    var files: [File]
     var jobs: [Job] = []
+
+    /// The folders of the library: identifier, name and parent.
+    static let folders: [(id: Int, name: String, parent: Int?)] = [
+        (1, "MakerWorld", nil), (2, "Home", nil), (3, "Kitchen", 2), (4, "Virtual Printer", nil),
+    ]
+
+    init(start: Date) {
+        func file(
+            _ id: Int, _ object: DemoObject, _ ending: String, folder: Int?, hours: Double, model: String? = nil,
+            isExternal: Bool = false,
+        ) -> File {
+            File(
+                id: id, name: object.name + ending, link: nil, object: object,
+                date: start.addingTimeInterval(-hours * 3600), folder: folder, printerModel: model,
+                isExternal: isExternal,
+            )
+        }
+        files = [
+            file(201, DemoContent.vase, ".gcode.3mf", folder: nil, hours: 3, model: "X1C"),
+            file(202, DemoContent.gear, ".3mf", folder: nil, hours: 20),
+            file(203, DemoContent.stand, ".gcode.3mf", folder: nil, hours: 30, model: "A1"),
+            file(204, DemoContent.tray, ".3mf", folder: 2, hours: 50),
+            file(205, DemoContent.lamp, ".3mf", folder: 2, hours: 70),
+            file(206, DemoContent.box, ".gcode.3mf", folder: 3, hours: 90, model: "P1S"),
+            file(207, DemoContent.tray, ".gcode.3mf", folder: 4, hours: 5, model: "X1C"),
+            file(208, DemoContent.stand, ".3mf", folder: 2, hours: 400, isExternal: true),
+        ]
+    }
+
+    static func tree(_ parent: Int?, _ files: [File]) -> [DemoServer.JSON] {
+        folders.filter { $0.parent == parent }.map { folder in
+            [
+                "id": folder.id, "name": folder.name, "parent_id": folder.parent ?? NSNull(), "is_external": false,
+                "file_count": files.count { $0.folder == folder.id }, "children": tree(folder.id, files),
+            ]
+        }
+    }
 
     static func object(_ model: Int) -> DemoObject? {
         switch model {
@@ -167,11 +222,13 @@ extension DemoServer {
         ])
     }
 
-    private func addFile(_ name: String, _ object: DemoObject, link: ModelLink?) -> DemoMaker.File {
+    func addFile(_ name: String, _ object: DemoObject, link: ModelLink?, folder: Int? = nil) -> DemoMaker.File {
         let file = DemoMaker.File(
-            id: 300 + maker.files.count, name: name, link: link, object: object, date: now(),
+            id: max(maker.files.map(\.id).max() ?? 0, 299) + 1, name: name, link: link, object: object, date: now(),
+            folder: link == nil ? folder : 1,
         )
         maker.files.append(file)
+        broadcast(#"{"type":"library_files_changed","data":{}}"#)
         return file
     }
 
@@ -206,6 +263,19 @@ extension DemoServer {
     func libraryRoute(_ entry: Entry, _ parts: [String]) -> HTTPResponse {
         if parts.last == "add-to-queue" {
             return addFilesToQueue(entry)
+        }
+        if entry.path == "library/folders" {
+            return Self.json(DemoMaker.tree(nil, maker.files))
+        }
+        if entry.path == "library/files" {
+            let folder = Int(entry.query["folder_id"] ?? "")
+            let isAll = entry.query["include_root"] == "false"
+            return Self.json(maker.files.filter { folder == nil && isAll || $0.folder == folder }.map(\.json))
+        }
+        if entry.method == "DELETE", let index = maker.files.firstIndex(where: { $0.id == Int(parts.last ?? "") }) {
+            maker.files.remove(at: index)
+            broadcast(#"{"type":"library_files_changed","data":{}}"#)
+            return Self.json(["status": "success", "trashed": true])
         }
         guard parts.count == 4, let file = maker.files.first(where: { $0.id == Int(parts[2]) }) else {
             return Self.error(404, "File not found")
@@ -251,7 +321,7 @@ extension DemoServer {
                 errors.append(["file_id": id, "filename": "", "error": "Only sliced files can be added"])
                 continue
             }
-            let job = appendJob(file.object)
+            let job = appendJob(file.object, printer: entry.json?["printer_id"] as? Int, file: id)
             added.append(["file_id": id, "filename": file.name, "queue_item_id": job.id])
         }
         return Self.json(["added": added, "errors": errors])

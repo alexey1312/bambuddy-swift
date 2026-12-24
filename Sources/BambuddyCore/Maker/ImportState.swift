@@ -31,6 +31,8 @@ public enum ImportMessage: Sendable {
     case open(ModelLink?)
     /// A text from the share sheet of the system.
     case openText(String)
+    /// Opens the step after an import for a file of the library.
+    case openFile(LibraryFile)
     case loadRecent
     case printers([Printer])
     case recent(Result<[RecentImport], APIError>)
@@ -135,6 +137,8 @@ public struct ImportState: Codable, Equatable, Sendable {
     /// The share extension stops after the import: the system can end it at any time.
     public var stopsWhenSaved: Bool
     var printerModels: [String] = []
+    /// The file was in the library before: the card does not speak about an import.
+    public var isFromLibrary = false
 
     public init(isExposed: Bool = false, stopsWhenSaved: Bool = false) {
         self.isExposed = isExposed

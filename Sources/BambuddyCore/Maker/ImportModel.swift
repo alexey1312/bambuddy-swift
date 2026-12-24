@@ -9,6 +9,8 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
     private let client: BambuddyClient
     private let clock: any AppClock
     private let open: OpenURL
+    /// The library can have a new file after an import or a slice.
+    var onClose: (@MainActor () -> Void)?
 
     public init(client: BambuddyClient, clock: any AppClock, stopsWhenSaved: Bool = false, open: @escaping OpenURL) {
         self.client = client
@@ -43,7 +45,7 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
             return .run { [open] _ in open(url) }
         case .dismissError: state.error = nil
         case .loadRecent: return handle(&state, .loadRecent)
-        case .close: return close(&state)
+        case .close: return .merge(close(&state), .run { [weak self] _ in self?.onClose?() })
         case .setEmail, .setPassword, .setCode, .signIn, .cancelSignIn: return actOnSignIn(&state, action)
         case .slice, .selectPreset, .setFileSettings, .confirmSlice, .cancelSlice, .addToQueue, .openInStudio:
             return actOnFile(&state, action)
@@ -203,6 +205,11 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
             state.isOpen = true
             state.text = text
             return resolve(&state)
+        case let .openFile(file):
+            let end = close(&state)
+            state.isOpen = true
+            state.isFromLibrary = true
+            return .merge(end, saved(&state, .success(file)))
         case .loadRecent:
             return .run(id: "recent") { [client] send in
                 await send(.recent(attempt { try await client.recentImports() }))

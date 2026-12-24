@@ -53,6 +53,8 @@ with sync_playwright() as p:
         "back": "m15 4-8 8 8 8",
         "home": "M4 11 12 4l8 7v9h-5v-6H9v6H4Z",
         "outside": "M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9",
+        "models": "M12 3 20 7.500v9L12 21l-8-4.500v-9ZM4 7.500l8 4.500 8-4.500M12 12v9",
+        "history": "M4 5v5h5M4.500 10a8 8 0 1 1-.5 4M12 8v4.500l3 2",
         "slice": "M4 7h16M4 12h10M4 17h16M17 10l3 2-3 2",
     }
     for name, path in drawings.items():

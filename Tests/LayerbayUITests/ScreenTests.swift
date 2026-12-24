@@ -18,8 +18,7 @@
 
         init() throws {
             if let language = ProcessInfo.processInfo.environment["RENDER_LANGUAGE"] {
-                let folder = try #require(Texts.module.path(forResource: language, ofType: "lproj"))
-                Texts.bundle = try #require(Bundle(path: folder))
+                try Texts.select(#require(Language(rawValue: language)))
             }
         }
 
@@ -93,7 +92,7 @@
                 try await Task.sleep(for: .milliseconds(300))
             }
             try await draw("queue", Self.phone, QueueView(main: main))
-            try await draw("archive", Self.phone, ArchiveView(main: main, isWide: false).list)
+            try await draw("history", Self.phone, ArchiveView(main: main, isWide: false).list)
             try await draw("filament", Self.phone, FilamentView(main: main))
             let print = try #require(main.archive.state.prints.first)
             main.archive.send(.openPrint(print.id))
@@ -110,6 +109,78 @@
             app.close()
         }
 
+        @Test func library() async throws {
+            let app = try await demo()
+            let main = try #require(app.main)
+            main.send(.selectSection(.models))
+            func settle(_ isDone: () -> Bool) async throws {
+                for _ in 0 ..< 200 where !isDone() {
+                    try await Task.sleep(for: .milliseconds(20))
+                }
+                try #require(isDone())
+            }
+            let library = main.library
+            try await settle { library.state.hasLoaded }
+            try await draw("library", Self.phone, ModelsView(main: main, isWide: false))
+            library.send(.openFolder(2))
+            try await draw("library-folder", Self.phone, ModelsView(main: main, isWide: false))
+            library.send(.closeFolder)
+            let file = try #require(library.state.files.first)
+            library.send(.openFile(file.id))
+            try await draw(
+                "file", CGSize(width: 393, height: 960),
+                FileDetailView(file: file, store: Store.of(library), images: main.images),
+            )
+            try await draw("library-wide", Self.wide, ModelsView(main: main, isWide: true))
+            library.send(.requestQueue)
+            try await draw(
+                "file-queue", CGSize(width: 393, height: 600),
+                FileDetailView(file: file, store: Store.of(library), images: main.images).order,
+            )
+            app.close()
+        }
+
+        @Test func virtualPrinter() async throws {
+            let app = try await demo()
+            let main = try #require(app.main)
+            let model = main.virtualPrinters
+            for _ in 0 ..< 200 where model.state.content.printers.isEmpty {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            let printer = try #require(model.state.content.printers.first)
+            let store = Store.of(model)
+            try await draw(
+                "virtual-card", CGSize(width: 393, height: 340),
+                VirtualPrinterList(store: store, images: main.images).padding(16).background(Color.app(.group)),
+            )
+            let queue = [11, 12, 13, 14, 15].map { TrayItem(id: "queue-\($0)", name: "", archiveID: 100 + $0 - 10) }
+            try await draw(
+                "virtual-queue", CGSize(width: 393, height: 340),
+                VirtualPrinterCard(
+                    printer: VirtualPrinter(id: 1, name: printer.name, mode: .queue), items: queue, images: main.images,
+                ).padding(16).background(Color.app(.group)),
+            )
+            model.send(.open(printer.id))
+            try await draw("virtual-review", Self.phone, VirtualPrinterView(store: store, images: main.images))
+            app.close()
+        }
+
+        /// The names of the languages do not change, the other texts do.
+        @Test func languages() {
+            let before = Texts.language
+            defer { Texts.select(before) }
+            Texts.select(.english)
+            let english = AppSection.allCases.map(\.word)
+            #expect(english.last == "Filament")
+            for language in [Language.russian, .kazakh] {
+                Texts.select(language)
+                #expect(AppSection.allCases.map(\.word) != english)
+                #expect(Texts.locale.language.languageCode?.identifier == language.rawValue)
+            }
+            Texts.select(.system)
+            #expect(Texts.bundle == Texts.module)
+        }
+
         /// The demo does not load the site, so these pictures need no network.
         @Test func makerWorld() async throws {
             let app = try await demo()
@@ -120,8 +191,9 @@
                 }
                 try #require(isDone())
             }
-            main.send(.selectSection(.makerWorld))
-            try await draw("makerworld", Self.phone, MakerWorldView(main: main))
+            main.send(.selectSection(.models))
+            main.send(.selectModelsPage(.makerWorld))
+            try await draw("makerworld", Self.phone, ModelsView(main: main, isWide: false))
             let importer = main.importer
             main.browse.send(.save)
             try await settle { importer.state.step == .card }
@@ -162,9 +234,10 @@
             ))
             app.send(.start)
             let main = try #require(app.main)
-            main.send(.selectSection(.makerWorld))
+            main.send(.selectSection(.models))
+            main.send(.selectModelsPage(.makerWorld))
             let browse = main.browse
-            let host = NSHostingView(rootView: MakerWorldView(main: main).frame(width: 430, height: 860))
+            let host = NSHostingView(rootView: ModelsView(main: main, isWide: false).frame(width: 430, height: 860))
             let window = NSWindow(
                 contentRect: CGRect(x: 0, y: 0, width: 430, height: 860), styleMask: [.titled], backing: .buffered,
                 defer: false,
@@ -227,7 +300,7 @@
             try await settle()
             main.printers.send(.openPrinter(1))
             try await settle()
-            for section in [AppSection.queue, .makerWorld, .archive, .filament, .printers] {
+            for section in [AppSection.queue, .models, .history, .filament, .printers] {
                 main.send(.selectSection(section))
                 try await settle()
                 #expect(main.state.section == section)

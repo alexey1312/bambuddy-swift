@@ -8,14 +8,12 @@
     struct MakerWorldView: View {
         let main: MainModel
         let store: BrowseStore
-        let importStore: ImportStore
         let mainStore: MainStore
         @Environment(\.accessibilityReduceMotion) var reduceMotion
 
         init(main: MainModel) {
             self.main = main
             store = Store.of(main.browse)
-            importStore = Store.of(main.importer)
             mainStore = Store.of(main)
         }
 
@@ -24,48 +22,37 @@
         }
 
         var body: some View {
-            NavigationStack(path: .constant([Int]())) {
-                VStack(spacing: 0) {
-                    notes
-                    if state.isDemo {
-                        example
-                    } else {
-                        site
-                    }
+            VStack(spacing: 0) {
+                notes
+                if state.isDemo {
+                    example
+                } else {
+                    site
                 }
-                .toolbar {
-                    ToolbarItem(placement: .navigation) {
-                        if state.canGoBack {
-                            Button { store.send(.goBack) } label: { Icon.back.bar }
-                                .accessibilityLabel(Text(L("Back")))
-                        }
-                    }
-                    ToolbarItem(placement: .primaryAction) {
-                        Button { store.send(.enterLink) } label: { Icon.link.bar }
-                            .accessibilityLabel(Text(L("Paste a link")))
-                    }
-                    if !state.isDemo {
-                        ToolbarItem(placement: .primaryAction) {
-                            Menu {
-                                Button(L("Start page of MakerWorld")) { store.send(.goHome) }
-                                Button(L("Load the page again")) { store.send(.reload) }
-                                Button(L("Open in the browser")) { store.send(.openInBrowser) }
-                            } label: {
-                                Icon.more.bar
-                            }
-                            .accessibilityLabel(Text(L("Page")))
-                        }
-                    }
-                }
-                .section(.makerWorld, mainStore)
-                #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                #endif
             }
-            .sheet(isPresented: Binding(
-                get: { importStore.state.isOpen }, set: { if !$0 { importStore.send(.close) } },
-            )) {
-                ImportView(store: importStore, images: main.images)
+            .toolbar {
+                ToolbarItem(placement: .navigation) {
+                    if state.canGoBack {
+                        Button { store.send(.goBack) } label: { Icon.back.bar }
+                            .accessibilityLabel(Text(L("Back")))
+                    }
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button { store.send(.enterLink) } label: { Icon.link.bar }
+                        .accessibilityLabel(Text(L("Paste a link")))
+                }
+                if !state.isDemo {
+                    ToolbarItem(placement: .primaryAction) {
+                        Menu {
+                            Button(L("Start page of MakerWorld")) { store.send(.goHome) }
+                            Button(L("Load the page again")) { store.send(.reload) }
+                            Button(L("Open in the browser")) { store.send(.openInBrowser) }
+                        } label: {
+                            Icon.more.bar
+                        }
+                        .accessibilityLabel(Text(L("Page")))
+                    }
+                }
             }
         }
 

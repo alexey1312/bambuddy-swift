@@ -3,6 +3,7 @@ import ReflexKit
 
 public enum SettingsAction: Sendable {
     case signOut
+    case selectLanguage(Language)
 }
 
 public enum SettingsMessage: Sendable {
@@ -21,13 +22,18 @@ public struct SettingsState: Codable, Equatable, Sendable {
     public var access: Access
     public var account: String?
     public var serverVersion: String?
+    public var language: Language
 }
 
 public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, SettingsMessage> {
     private let client: BambuddyClient
     private let onSignOut: @MainActor @Sendable () -> Void
+    var onLanguage: (@MainActor (Language) -> Void)?
 
-    init(session: SavedSession, client: BambuddyClient, onSignOut: @escaping @MainActor @Sendable () -> Void) {
+    init(
+        session: SavedSession, client: BambuddyClient, language: Language,
+        onSignOut: @escaping @MainActor @Sendable () -> Void,
+    ) {
         self.client = client
         self.onSignOut = onSignOut
         let access: SettingsState.Access = if session.isDemo {
@@ -40,7 +46,7 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
             }
         }
         super.init(initialState: SettingsState(
-            serverName: session.address.displayName, address: session.address.text, access: access,
+            serverName: session.address.displayName, address: session.address.text, access: access, language: language,
         ))
     }
 
@@ -55,6 +61,10 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
                 }
                 onSignOut()
             }
+        case let .action(.selectLanguage(language)):
+            guard state.language != language else { return .none }
+            state.language = language
+            return .run { [weak self] _ in self?.onLanguage?(language) }
         case .message(.appeared):
             let hasAccount = state.access == .account
             return .run(id: "load") { [client] send in

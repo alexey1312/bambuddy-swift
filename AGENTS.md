@@ -17,7 +17,7 @@ Read `openspec/changes/` for the behavior and `docs/design/DESIGN.md` for the ap
 - Start a new feature with an OpenSpec change. Run `mise run spec:validate`.
 - Add a behavior test for each new behavior. Use the demo server, not the network.
 - Run `mise run lint` and `mise run test` before a commit. See `docs/testing.md`.
-- Put a text for the user in `L("…")`. Then add the Russian text to `scripts/translations_ru.json`
+- Put a text for the user in `L("…")`. Then add the text to `scripts/translations_ru.json` and `scripts/translations_kk.json`,
   and run `python3 scripts/update_catalog.py`.
 - Use the tokens for a color, a size and a distance. Do not write a number for them in a view.
 - Write English in short sentences with the active voice. Write Markdown with semantic line breaks.

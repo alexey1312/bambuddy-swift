@@ -42,7 +42,8 @@ public actor DemoServer: BambuddyTransport {
     var queue: [DemoJob]
     var archive: [DemoPrint]
     var spools: [JSON]
-    var maker = DemoMaker()
+    var maker: DemoMaker
+    var inbox: DemoInbox
 
     public init(
         now: @escaping @Sendable () -> Date = { Date() },
@@ -55,6 +56,8 @@ public actor DemoServer: BambuddyTransport {
         queue = content.queue
         archive = content.archive
         spools = DemoContent.spools
+        maker = DemoMaker(start: now())
+        inbox = DemoInbox(start: now())
     }
 
     // MARK: Control of a test
@@ -234,6 +237,8 @@ public actor DemoServer: BambuddyTransport {
         case (_, "makerworld"): return makerRoute(entry, parts)
         case ("POST", "cloud"): return cloudRoute(entry, parts)
         case (_, "library"): return libraryRoute(entry, parts)
+        case ("GET", "virtual-printers"): return inboxRoute()
+        case (_, "pending-uploads"): return uploadRoute(entry, parts)
         case ("GET", "slice-jobs"): return sliceJobRoute(parts)
         case ("GET", "slicer"): return Self.json(DemoMaker.presets)
         default: return Self.error(404, "Not found")
@@ -320,10 +325,10 @@ public actor DemoServer: BambuddyTransport {
         }
     }
 
-    func appendJob(_ object: DemoObject, printer: Int? = nil, archive: Int? = nil) -> DemoJob {
+    func appendJob(_ object: DemoObject, printer: Int? = nil, archive: Int? = nil, file: Int? = nil) -> DemoJob {
         serial += 1
         let job = DemoJob(
-            id: 1000 + serial, printer: printer, archive: archive, job: object,
+            id: 1000 + serial, printer: printer, archive: archive, file: file, job: object,
             position: (queue.map(\.position).max() ?? 0) + 1,
         )
         queue.append(job)

@@ -180,8 +180,7 @@ public struct LibraryFile: Codable, Equatable, Sendable {
 
     /// Only a sliced file can go to the queue.
     public var isSliced: Bool {
-        let name = name.lowercased()
-        return name.hasSuffix(".gcode") || name.hasSuffix(".gcode.3mf")
+        FileName.isSliced(name)
     }
 
     public init(from decoder: any Decoder) throws {
@@ -206,7 +205,7 @@ public struct RecentImport: Codable, Equatable, Identifiable, Sendable {
     public init(from decoder: any Decoder) throws {
         let source = try LenientContainer(decoder)
         id = try source.id("library_file_id")
-        name = Self.title(source.string("filename") ?? "#\(id)")
+        name = FileName.title(source.string("filename") ?? "#\(id)")
         link = source.string("source_url").flatMap { ModelLink(page: $0) }
         date = source.date("created_at")
     }
@@ -221,13 +220,6 @@ public struct RecentImport: Codable, Equatable, Identifiable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case id = "library_file_id", name = "filename", link = "source_url", date = "created_at"
-    }
-
-    private static func title(_ file: String) -> String {
-        for suffix in [".gcode.3mf", ".3mf", ".gcode", ".stl"] where file.lowercased().hasSuffix(suffix) {
-            return String(file.dropLast(suffix.count))
-        }
-        return file
     }
 }
 

@@ -73,6 +73,8 @@ struct ContractTests {
         #expect(spools.count == 2)
         #expect(spools.filter { $0.isLow(serverLimit: limit) }.map(\.colorName) == ["Tangerine"])
 
+        try await checkLibrary(client)
+
         var hasStatus = false
         for try await event in try await client.events() {
             if case let .status(id, _) = event, id == printer.id {
@@ -81,6 +83,18 @@ struct ContractTests {
             }
         }
         #expect(hasStatus)
+    }
+
+    /// These requests change nothing.
+    private func checkLibrary(_ client: BambuddyClient) async throws {
+        _ = try await client.virtualPrinters()
+        _ = try await client.pendingUploads()
+        let folders = try await client.folders()
+        let files = try await client.files()
+        for folder in folders {
+            #expect(try await client.files(folder: folder.id).allSatisfy { $0.folderID == folder.id })
+        }
+        #expect(Set(files.compactMap(\.folderID)).isSubset(of: Set(folders.map(\.id))))
     }
 
     @Test(.enabled(if: environment["CONTRACT_USER"] == nil))

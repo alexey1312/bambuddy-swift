@@ -33,6 +33,7 @@
                             FactRow(name: L("Bambuddy version"), value: version)
                         }
                     }
+                    languages
                     PillButton(title: state.access == .demo ? L("End the demo") : L("Disconnect"), kind: .danger) {
                         store.send(.signOut)
                     }
@@ -66,8 +67,19 @@
             }
             .background(Color.app(.base))
             #if os(macOS)
-                .frame(width: 440, height: 440)
+                .frame(width: 440, height: 640)
             #endif
+        }
+
+        var languages: some View {
+            VStack(alignment: .leading, spacing: Space.small) {
+                Text(L("Language")).role(.label).accessibilityAddTraits(.isHeader)
+                ForEach(Language.allCases) { language in
+                    ChoiceRow(title: language.word, isSelected: state.language == language) {
+                        store.send(.selectLanguage(language))
+                    }
+                }
+            }
         }
 
         var siteButton: String {

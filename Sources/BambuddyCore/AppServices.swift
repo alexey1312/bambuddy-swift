@@ -58,6 +58,38 @@ public final class MemorySessionStore: SessionStore, @unchecked Sendable {
     }
 }
 
+/// The language of the interface.
+public enum Language: String, Codable, Sendable, CaseIterable, Identifiable {
+    case system, english = "en", russian = "ru", kazakh = "kk"
+
+    public var id: String {
+        rawValue
+    }
+}
+
+/// Keeps the choices that do not belong to a server. They stay after a sign-out.
+public protocol PreferenceStore: Sendable {
+    func loadLanguage() -> Language
+    func saveLanguage(_ language: Language)
+}
+
+public final class MemoryPreferenceStore: PreferenceStore, @unchecked Sendable {
+    private let lock = NSLock()
+    private var language: Language
+
+    public init(_ language: Language = .system) {
+        self.language = language
+    }
+
+    public func loadLanguage() -> Language {
+        lock.withLock { language }
+    }
+
+    public func saveLanguage(_ language: Language) {
+        lock.withLock { self.language = language }
+    }
+}
+
 /// Opens an address outside the app: in the browser or in a different app.
 public typealias OpenURL = @MainActor @Sendable (URL) -> Void
 
@@ -65,6 +97,7 @@ public typealias OpenURL = @MainActor @Sendable (URL) -> Void
 public struct AppServices: Sendable {
     public var transport: any BambuddyTransport
     public var store: any SessionStore
+    public var preferences: any PreferenceStore
     public var clock: any AppClock
     /// Makes the simulated server for the demo.
     public var makeDemo: @Sendable () -> any BambuddyTransport
@@ -73,6 +106,7 @@ public struct AppServices: Sendable {
     public init(
         transport: any BambuddyTransport = URLSessionTransport(),
         store: any SessionStore,
+        preferences: any PreferenceStore = MemoryPreferenceStore(),
         clock: any AppClock = SystemClock(),
         makeDemo: (@Sendable () -> any BambuddyTransport)? = nil,
         open: @escaping OpenURL = { _ in },
@@ -80,6 +114,7 @@ public struct AppServices: Sendable {
         self.open = open
         self.transport = transport
         self.store = store
+        self.preferences = preferences
         self.clock = clock
         self.makeDemo = makeDemo ?? {
             DemoServer(now: { clock.now() }, sleep: { try await clock.sleep($0) })

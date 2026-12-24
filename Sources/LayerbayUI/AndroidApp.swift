@@ -9,7 +9,9 @@
     /// The start of the Android app. `Android/app/src/main/kotlin/Main.kt` calls this file.
     @MainActor
     enum AndroidHost {
-        static let app = AppModel(services: AppServices(store: AndroidSessionStore(), open: open))
+        static let app = AppModel(services: AppServices(
+            store: AndroidSessionStore(), preferences: AndroidPreferenceStore(), open: open,
+        ))
 
         /// Skip has only the async form of `open`.
         static func open(_ url: URL) {
@@ -73,6 +75,18 @@
                 return
             }
             try? Keychain.shared.set(String(decoding: data, as: UTF8.self), forKey: Self.key)
+        }
+    }
+
+    struct AndroidPreferenceStore: PreferenceStore {
+        static let key = "language"
+
+        func loadLanguage() -> Language {
+            (try? Keychain.shared.string(forKey: Self.key)).flatMap { Language(rawValue: $0) } ?? .system
+        }
+
+        func saveLanguage(_ language: Language) {
+            try? Keychain.shared.set(language.rawValue, forKey: Self.key)
         }
     }
 

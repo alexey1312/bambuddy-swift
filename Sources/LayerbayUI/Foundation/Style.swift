@@ -1,6 +1,11 @@
+import BambuddyCore
 import Foundation
 import LayerbayDesign
+import Observation
 import SwiftUI
+#if os(Android)
+    import SkipFuse
+#endif
 
 public extension Color {
     static func app(_ token: ColorToken) -> Color {
@@ -73,10 +78,56 @@ public extension View {
     }
 }
 
-/// The bundle of the text catalog. A test selects one language here.
+/// The language of the interface. Each text reads it, so a view that has a text follows a change.
+@Observable
+final class TextSource: @unchecked Sendable {
+    var bundle: Bundle
+    var locale: Locale
+
+    init(bundle: Bundle, locale: Locale) {
+        self.bundle = bundle
+        self.locale = locale
+    }
+}
+
 enum Texts {
     static let module = Bundle.module
-    nonisolated(unsafe) static var bundle = module
+    static let source = TextSource(bundle: module, locale: .current)
+    @MainActor static var language = Language.system
+
+    static var bundle: Bundle {
+        source.bundle
+    }
+
+    static var locale: Locale {
+        source.locale
+    }
+
+    @MainActor static func select(_ language: Language) {
+        guard language != Self.language else { return }
+        Self.language = language
+        // Android has an index of files and not of folders, so look for the file with the texts.
+        guard language != .system, let file = module.url(
+            forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language.rawValue,
+        ), let bundle = Bundle(url: file.deletingLastPathComponent())
+        else {
+            source.bundle = module
+            source.locale = .current
+            return
+        }
+        source.bundle = bundle
+        // The region of the device stays: it decides about the form of dates and numbers.
+        let region = Locale.current.region.map { "_" + $0.identifier } ?? ""
+        source.locale = Locale(identifier: language.rawValue + region)
+    }
+}
+
+public extension View {
+    /// Uses this language for all texts, dates and numbers of the app.
+    func language(_ language: Language) -> some View {
+        Texts.select(language)
+        return environment(\.locale, Texts.locale)
+    }
 }
 
 // swiftlint:disable identifier_name
