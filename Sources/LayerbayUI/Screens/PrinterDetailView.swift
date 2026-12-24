@@ -8,6 +8,7 @@
         let main: MainModel
         let store: PrinterDetailStore
         let careStore: PrinterCareStore
+        let mainStore: MainStore
         @Environment(\.colorScheme) var scheme
         #if !os(Android)
             @Environment(\.dynamicTypeSize) var textSize
@@ -17,6 +18,7 @@
             self.main = main
             store = Store.of(detail)
             careStore = Store.of(detail.care)
+            mainStore = Store.of(main)
         }
 
         var state: PrinterDetailState {
@@ -42,13 +44,13 @@
                     if let error = state.error {
                         Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
                     }
-                    CameraView(main.camera(for: state.snapshot.id), printer: state.snapshot, isStream: true)
-                        .clipShape(RoundedRectangle(cornerRadius: Radius.large))
+                    PrinterAgeNote(status: status, main: mainStore)
+                    CameraButton(camera: main.camera(for: state.snapshot.id), store: store)
                     title
                     if status.needsClearPlate {
                         clearPlate
                     }
-                    problems
+                    ProblemList(store: store)
                     if status.phase.hasPrint || status.phase == .finished {
                         progress
                     }
@@ -99,10 +101,25 @@
                     Text(L("You cannot continue a print after a stop."))
                 }
                 .sheet(isPresented: Binding(
-                    get: { state.panel != nil }, set: { if !$0 { store.send(.closePanel) } },
+                    get: { state.panel != nil && state.panel != .camera }, set: { if !$0 { store.send(.closePanel) } },
                 )) {
                     PrinterPanelView(store: store)
                 }
+            #if os(macOS)
+                .sheet(isPresented: showsCamera) { fullCamera.frame(width: 960, height: 600) }
+            #else
+                .fullScreenCover(isPresented: showsCamera) { fullCamera }
+            #endif
+        }
+
+        var showsCamera: Binding<Bool> {
+            Binding(get: { state.panel == .camera }, set: { if !$0 { store.send(.closePanel) } })
+        }
+
+        var fullCamera: some View {
+            CameraScreen(camera: main.camera(for: state.snapshot.id), printer: state.snapshot) {
+                store.send(.closePanel)
+            }
         }
 
         /// Large text needs the full screen, so the controls are then a part of the page.
@@ -139,24 +156,6 @@
             .padding(Space.regular)
             .background(Color.app(.warningTint))
             .clipShape(RoundedRectangle(cornerRadius: Radius.large))
-        }
-
-        @ViewBuilder var problems: some View {
-            if !status.problems.isEmpty {
-                VStack(alignment: .leading, spacing: Space.small) {
-                    ForEach(status.problems) { problem in
-                        Banner(
-                            text: problem.message,
-                            tone: problem.severity == .error ? .danger : problem.needsUser ? .warning : .calm,
-                        )
-                    }
-                    Button { store.send(.clearProblems) } label: {
-                        Text(L("Hide these messages")).role(.label, .accent).frame(minHeight: Target.height)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(!state.canSend(.clearProblems))
-                }
-            }
         }
 
         var progress: some View {

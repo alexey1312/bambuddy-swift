@@ -46,7 +46,7 @@
             case .filament: Place(x: 98, y: 58, scale: 0.5)
             case .history: Place(x: 92, y: 56, scale: 0.56)
             case .outside: Place(x: -62, y: 92, scale: 0.17)
-            case .start: Place(x: -112, y: 158, scale: 0.36)
+            case .start: Place(y: 176, scale: 0.48)
             }
         }
 
@@ -218,15 +218,22 @@
 
         var way: some View {
             ZStack(alignment: .bottom) {
-                Capsule().fill(Color.app(.divider)).frame(width: 224, height: 4).offset(y: -122)
-                TourSignal().offset(y: -118)
+                plate(width: 118).offset(y: -160)
                 HStack(alignment: .top, spacing: 0) {
                     stop(.printers, L("Printer"))
                     stop(.server, "Bambuddy")
                     stop(.layers, Product.name)
                 }
+                .background(alignment: .top) {
+                    // The line goes through the centers of the circles.
+                    ZStack {
+                        Capsule().fill(Color.app(.divider)).frame(width: 224, height: 4)
+                        TourSignal()
+                    }
+                    .frame(height: 64)
+                }
                 .frame(width: 336)
-                .offset(y: -60)
+                .offset(y: -44)
             }
         }
 

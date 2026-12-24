@@ -28,9 +28,18 @@ public extension Color {
 
     /// The color of a filament as text on the surfaces of the app. It always has a contrast of 4.5:1.
     static func ink(filament hex: String?, in scheme: ColorScheme) -> Color {
+        readable(hex, in: scheme, ratio: 4.5)
+    }
+
+    /// The color of a filament as a bar or a shape. A contrast of 3:1 is enough, so more colors stay as they are.
+    static func mark(filament hex: String?, in scheme: ColorScheme) -> Color {
+        readable(hex, in: scheme, ratio: 3)
+    }
+
+    private static func readable(_ hex: String?, in scheme: ColorScheme, ratio: Double) -> Color {
         guard let rgb = hex.flatMap(RGB.init(hex:)) else { return .app(.accent) }
         let surfaces = [ColorToken.base, .group].compactMap { RGB(hex: scheme == .dark ? $0.dark : $0.light) }
-        return Color(rgb.readable(on: surfaces))
+        return Color(rgb.readable(on: surfaces, ratio: ratio))
     }
 }
 

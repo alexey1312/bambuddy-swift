@@ -88,6 +88,12 @@ extension BehaviorTests {
             app.perform("openSettings")
             #expect(app.screen == "settings")
             app.perform("signOut")
+            #expect(app.state["asksSignOut"] == .bool(true))
+            app.perform("cancelSignOut")
+            app.perform("confirmSignOut")
+            #expect(app.screen == "settings")
+            app.perform("signOut")
+            app.perform("confirmSignOut")
             await app.until("the connection screen is open") { app.screen == "connection" }
             #expect(app.state["address"] == .string("http://bambuddy.local:8000"))
             #expect(app.store.load()?.credential == nil)

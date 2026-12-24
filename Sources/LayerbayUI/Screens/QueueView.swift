@@ -24,13 +24,11 @@
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: Space.regular) {
                         ConnectionNotes(store: mainStore)
-                        if let error = state.error {
+                        if let error = state.error, state.hasLoaded, !isKnown(error, mainStore) {
                             Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
                         }
                         if !state.hasLoaded {
-                            if state.error == nil {
-                                ProgressView().frame(maxWidth: .infinity).padding(Space.section)
-                            }
+                            LoadNote(error: state.error) { store.send(.refresh) }
                         } else if state.items.isEmpty {
                             EmptyNote(
                                 icon: .queue, title: L("The queue is empty"),
@@ -62,6 +60,32 @@
                     Button(L("Cancel"), role: .cancel) { store.send(.cancelRemoval) }
                 }
             }
+            .confirmationDialog(
+                startQuestion, isPresented: question(state.start != nil) { store.send(.cancelStart) },
+                titleVisibility: .visible,
+            ) {
+                Button(state.startItem?.lacksFilament == true ? L("Check and start") : L("Start the print")) {
+                    store.send(.confirmStart)
+                }
+                Button(L("Cancel"), role: .cancel) { store.send(.cancelStart) }
+            } message: {
+                Text(startAdvice)
+            }
+        }
+
+        var startQuestion: String {
+            state.startItem?.printerName.map { L("Is the plate of %1 clear?", $0) } ?? L("Is the plate clear?")
+        }
+
+        var startAdvice: String {
+            state.startItem?.lacksFilament == true
+                ? L("The spool does not have enough filament. Change it first: the server checks it again.")
+                : L("The print starts immediately. An old print on the plate can damage the printer.")
+        }
+
+        /// The place of the button after the start: the server gives the print to the printer.
+        func isStarting(_ item: QueueItem) -> Bool {
+            state.started.contains(item.id)
         }
 
         func row(_ item: QueueItem, place: Int?) -> some View {
@@ -73,13 +97,15 @@
                         item.printerName, item.seconds.map { Words.duration(seconds: $0) }, item.grams.map(Words.grams),
                     ))
                     .role(.detail, .muted)
-                    if item.lacksFilament {
+                    if isStarting(item) {
+                        StatusLabel(word: L("The print starts"), tone: .active)
+                    } else if item.lacksFilament {
                         StatusLabel(word: L("Not enough filament"), tone: .warning)
                     } else if let reason = item.waitingReason {
                         Text(reason).role(.detail, .muted)
                     }
                     if place != nil, item.needsManualStart {
-                        Button { store.send(.start(item.id)) } label: {
+                        Button { store.send(.requestStart(item.id)) } label: {
                             HStack(spacing: Space.tiny) {
                                 if state.busyItem == item.id {
                                     ProgressView()

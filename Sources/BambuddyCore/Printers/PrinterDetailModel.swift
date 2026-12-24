@@ -41,6 +41,8 @@ public enum PrinterPanel: Codable, Equatable, Sendable {
     case fan(Fan)
     case objects
     case movement
+    /// The camera on the full screen.
+    case camera
 }
 
 /// The values of the dryer before the start.
@@ -101,7 +103,7 @@ public struct Movement: Codable, Equatable, Sendable {
 
 public struct PrinterDetailState: Codable, Equatable, Sendable {
     public var snapshot: PrinterSnapshot
-    /// The command that is in progress. The app sends no other command during this time.
+    /// The command that is in progress. Only a pause or a stop can replace it.
     public var command: PrinterCommand?
     public var confirmsStop = false
     public var error: UserError?
@@ -119,7 +121,8 @@ public struct PrinterDetailState: Codable, Equatable, Sendable {
 
     /// The button for this command is active.
     public func canSend(_ command: PrinterCommand) -> Bool {
-        self.command == nil && status.allows(command)
+        guard status.allows(command) else { return false }
+        return self.command.map { command.replaces($0) } ?? true
     }
 
     public func canMove(_ move: PrinterMove) -> Bool {

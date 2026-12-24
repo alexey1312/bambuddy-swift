@@ -51,13 +51,22 @@ extension BehaviorTests {
         @Test("Start works for an item with a manual start, and the reason of a refusal is visible")
         func start() async {
             let app = await open()
-            app.perform("start", id: 11)
+            app.perform("requestStart", id: 11)
+            app.perform("confirmStart")
             #expect(await app.requests("queue/11/start").isEmpty)
-            app.perform("start", id: 12)
+            app.perform("requestStart", id: 12)
+            #expect(app.state["start"] == .number(12))
+            app.perform("cancelStart")
+            app.perform("confirmStart")
+            #expect(await app.requests("queue/12/start").isEmpty)
+            app.perform("requestStart", id: 12)
+            app.perform("confirmStart")
             await app.until("the item starts") {
                 app.state["items"]?.arrayValue?.first { $0["id"] == .number(12) }?["needsManualStart"] == .bool(false)
             }
-            app.perform("start", id: 13)
+            #expect(app.state["started"] == .array([.number(12)]))
+            app.perform("requestStart", id: 13)
+            app.perform("confirmStart")
             await app.until("the reason is visible") {
                 app.state["error"]?["reason"] == .string("Not enough filament on the spool")
             }

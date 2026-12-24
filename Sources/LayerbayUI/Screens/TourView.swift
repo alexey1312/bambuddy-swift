@@ -82,7 +82,8 @@
 
         var words: some View {
             VStack(spacing: Space.small) {
-                Text(state.page.title).role(.screen).accessibilityAddTraits(.isHeader)
+                Text(state.page.title).role(.screen).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
                 Text(state.page.explanation).role(.body, .muted)
                 if state.page == .start, let page = Product.serverPage {
                     Link(destination: page) {

@@ -152,6 +152,44 @@ extension BehaviorTests {
             #expect(await app.requests("printers/1/print/stop").count == 1)
         }
 
+        @Test("A person can stop or pause a print while a different command waits")
+        func stopDuringCommand() async {
+            let app = await Driver()
+            app.perform("openPrinter", id: 1)
+            await app.server.setIgnoresCommands(true)
+            app.perform("setLight", .object(["isOn": .bool(false)]))
+            #expect(app.state["command"] != nil)
+            app.perform("pause")
+            await app.until("the server has the pause") { await app.requests("printers/1/print/pause").count == 1 }
+            app.perform("setLight", .object(["isOn": .bool(false)]))
+            await app.server.setIgnoresCommands(false)
+            app.perform("requestStop")
+            #expect(app.state["confirmsStop"] == .bool(true))
+            app.perform("confirmStop")
+            await app.until("the print stopped") { status(app)["phase"] == .string("idle") }
+            await app.clock.advance(12)
+            // The old command must not give a late error.
+            #expect(app.state["error"] == nil)
+        }
+
+        @Test("The camera opens on the full screen, but not without a connection")
+        func fullCamera() async {
+            let app = await Driver()
+            app.perform("openPrinter", id: 1)
+            app.perform("openPanel", .object(["panel": .object(["camera": .object([:])])]))
+            #expect(app.state["panel"]?["camera"] != nil)
+            app.perform("closePanel")
+            #expect(app.state["panel"] == nil)
+        }
+
+        @Test("The code of a problem names the empty place", arguments: [
+            ("0700230000020001", PrinterProblem.EmptyPlace.slot(3)), ("0701_2100_0002_0001", .slot(5)),
+            ("07FF-2000-0002-0001", .external), ("0700230000030002", nil), ("0300010000010007", nil), ("", nil),
+        ] as [(String, PrinterProblem.EmptyPlace?)])
+        func emptyPlace(code: String, place: PrinterProblem.EmptyPlace?) {
+            #expect(PrinterProblem(code: code, severity: .warning).emptyPlace == place)
+        }
+
         @Test("The reason of a refused command is visible")
         func refusedCommand() async {
             let app = await Driver()

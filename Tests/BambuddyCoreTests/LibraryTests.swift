@@ -261,6 +261,7 @@ extension BehaviorTests {
             await app.until("the app has the language") { app.app.state.language == .kazakh }
             #expect(app.state["language"] == .string("kk"))
             app.perform("signOut")
+            app.perform("confirmSignOut")
             await app.until("the session ended") { app.screen == "connection" }
             let next = await Driver(preferences: app.preferences)
             #expect(next.app.state.language == .kazakh)

@@ -24,7 +24,7 @@
                 let print = context.attributes.print(context.state)
                 return DynamicIsland {
                     DynamicIslandExpandedRegion(.leading) {
-                        LayerStack(progress: print.progress, color: print.color, size: 52)
+                        LayerStack(progress: print.progress, color: print.color, size: 52).onIsland()
                     }
                     DynamicIslandExpandedRegion(.trailing) {
                         Text("\(print.progress)%").font(.title2.bold()).monospacedDigit()
@@ -34,7 +34,7 @@
                     }
                     DynamicIslandExpandedRegion(.bottom) {
                         VStack(spacing: Space.small) {
-                            ProgressBar(progress: print.progress, color: print.color)
+                            ProgressBar(progress: print.progress, color: print.color).onIsland()
                             HStack {
                                 Text(context.isStale ? L("Open the app to see the result") : print.headline)
                                 Spacer(minLength: Space.small)
@@ -45,15 +45,22 @@
                         .language(context.attributes.language)
                     }
                 } compactLeading: {
-                    LayerStack(progress: print.progress, color: print.color, size: 22)
+                    LayerStack(progress: print.progress, color: print.color, size: 22).onIsland()
                 } compactTrailing: {
                     Text("\(print.progress)%").monospacedDigit()
                 } minimal: {
-                    LayerStack(progress: print.progress, color: print.color, size: 20)
+                    LayerStack(progress: print.progress, color: print.color, size: 20).onIsland()
                 }
                 .widgetURL(PrinterLink.url(context.attributes.printerID))
-                .keylineTint(Color(filament: print.color))
+                .keylineTint(Color.mark(filament: print.color, in: .dark))
             }
+        }
+    }
+
+    private extension View {
+        /// The Dynamic Island is black in the light mode too.
+        func onIsland() -> some View {
+            environment(\.colorScheme, .dark)
         }
     }
 #endif

@@ -15,9 +15,9 @@ with sync_playwright() as p:
         kind='planter' if k=='planter' else k
         im=shot(f"svg('m','-5 -5 210 230','x',object('{kind}','{c}',1))",420,460); im.thumbnail((336,368))
         f=io.BytesIO(); im.quantize(192,method=Image.Quantize.FASTOCTREE).save(f,'PNG',optimize=True); out['model_'+k]=f.getvalue()
-    for name,k,l in [('empty',None,0),('vase20','vase',.2),('vase46','vase',.46),('vase70','vase',.7),('vase90','vase',.9),('vase100','vase',1),('box62','box',.62),('box100','box',1)]:
+    for name,k,l in [('empty',None,0),('open',None,0),('vase20','vase',.2),('vase46','vase',.46),('vase70','vase',.7),('vase90','vase',.9),('vase100','vase',1),('box62','box',.62),('box100','box',1)]:
         job='null' if k is None else f"{{kind:'{k}',c:'{C[k]}',name:'x'}}"
-        im=shot(f"cam({job},{l},true)",960,523).convert('RGB').resize((800,436))
+        im=shot(f"cam({job},{l},true,{str(name=='open').lower()})",960,523).convert('RGB').resize((800,436))
         f=io.BytesIO(); im.save(f,'JPEG',quality=78,optimize=True); out['camera_'+name]=f.getvalue()
     A=repo/'Sources/LayerbayUI/Resources/Module.xcassets'; A.mkdir(parents=True,exist_ok=True)
     (A/'Contents.json').write_text('{"info":{"author":"xcode","version":1}}\n')

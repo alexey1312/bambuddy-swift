@@ -125,6 +125,8 @@ extension SettingsModel: IntrospectionProviding {
         IntrospectionNode(
             name: "settings", state: state, actions: [
                 IntrospectionAction("signOut") { self.send(.signOut) },
+                IntrospectionAction("confirmSignOut") { self.send(.confirmSignOut) },
+                IntrospectionAction("cancelSignOut") { self.send(.cancelSignOut) },
                 IntrospectionAction("setMessages", "isOn", Bool.self) { self.send(.setMessages($0)) },
                 IntrospectionAction("setInstant", "isOn", Bool.self) { self.send(.setInstant($0)) },
                 IntrospectionAction("openTour") { self.send(.openTour) },
@@ -227,7 +229,9 @@ extension QueueModel: IntrospectionProviding {
             state: state,
             actions: [
                 IntrospectionAction("refresh") { self.send(.refresh) },
-                IntrospectionAction("start", "id", Int.self) { self.send(.start($0)) },
+                IntrospectionAction("requestStart", "id", Int.self) { self.send(.requestStart($0)) },
+                IntrospectionAction("confirmStart") { self.send(.confirmStart) },
+                IntrospectionAction("cancelStart") { self.send(.cancelStart) },
                 IntrospectionAction("move", "item", Move.self) { self.send(.move(id: $0.id, to: $0.to)) },
                 IntrospectionAction("requestRemoval", "id", Int.self) { self.send(.requestRemoval($0)) },
                 IntrospectionAction("confirmRemoval") { self.send(.confirmRemoval) },

@@ -2,7 +2,9 @@ import BambuddyAPI
 import ReflexKit
 
 public enum SettingsAction: Sendable {
+    /// A real server needs a confirmation. The demo ends immediately.
     case signOut
+    case confirmSignOut, cancelSignOut
     case selectLanguage(Language)
     case setMessages(Bool)
     /// Messages without a delay, through the push service.
@@ -41,6 +43,7 @@ public struct SettingsState: Codable, Equatable, Sendable {
     public var isInstant: Bool?
     public var isInstantBusy = false
     public var instantError: UserError?
+    public var asksSignOut = false
 }
 
 public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, SettingsMessage> {
@@ -81,23 +84,11 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
 
     override public func update(_ state: inout SettingsState, _ event: Event) -> Effect<SettingsMessage> {
         switch event {
-        case .action(.signOut):
-            let endsSession = state.access == .account
-            return .run { [client, onSignOut, instant, preferences] _ in
-                // The next server has different printers. The clean-up needs the session, so it comes first.
-                if let instant, preferences.loadPush() != nil {
-                    Task.detached {
-                        await instant.disable(client)
-                        if endsSession {
-                            try? await client.logout()
-                        }
-                    }
-                } else if endsSession {
-                    // The sign-out on this device does not wait for the server. An error here changes nothing.
-                    Task.detached { try? await client.logout() }
-                }
-                onSignOut()
-            }
+        case .action(.signOut) where state.access != .demo: state.asksSignOut = true
+        case .action(.cancelSignOut): state.asksSignOut = false
+        case .action(.confirmSignOut) where !state.asksSignOut: break
+        case .action(.signOut), .action(.confirmSignOut):
+            return signOut(&state)
         case let .action(.selectLanguage(language)):
             guard state.language != language else { return .none }
             state.language = language
@@ -141,6 +132,26 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
         case let .message(.account(name)): state.account = name
         }
         return .none
+    }
+
+    private func signOut(_ state: inout SettingsState) -> Effect<SettingsMessage> {
+        state.asksSignOut = false
+        let endsSession = state.access == .account
+        return .run { [client, onSignOut, instant, preferences] _ in
+            // The next server has different printers. The clean-up needs the session, so it comes first.
+            if let instant, preferences.loadPush() != nil {
+                Task.detached {
+                    await instant.disable(client)
+                    if endsSession {
+                        try? await client.logout()
+                    }
+                }
+            } else if endsSession {
+                // The sign-out on this device does not wait for the server. An error here changes nothing.
+                Task.detached { try? await client.logout() }
+            }
+            onSignOut()
+        }
     }
 
     private func setInstant(_ state: inout SettingsState, _ isOn: Bool) -> Effect<SettingsMessage> {

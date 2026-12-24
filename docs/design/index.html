@@ -1061,8 +1061,8 @@ function model(job,level=1,ghost=false){
  <g clip-path="url(#${id})">${object(job.kind,c)}</g>
  <path d="M4 ${198-level*180}H196" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`:object(job.kind,c,level))
 }
-function cam(job,level=1,light=true){
- const id=fresh(),done=level===1||!job, x=done?563:398,y=done?40:job.kind==="pot"?166:job.kind==="box"?177:184
+function cam(job,level=1,light=true,open=false){
+ const id=fresh(),done=level===1||!job, x=open&&done?610:done?563:398,y=open&&done?150:done?40:job.kind==="pot"?166:job.kind==="box"?177:184
  const bolt=(x,y,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#171b21" stroke="#68727A" stroke-width="2"/><path d="M${x-3} ${y}h6" stroke="#A7AEAE" stroke-width="1.5"/>`
  return svg('camera-art','0 0 720 392',job?`${job.name} on the build plate at ${Math.round(level*100)} percent`:'Empty build plate',`
  <defs>
@@ -1080,14 +1080,15 @@ function cam(job,level=1,light=true){
  ${rep(2,i=>`<g transform="translate(${i?720:0} 0) scale(${i?-1:1} 1)"><path d="M0 0h47v280L0 329Z" fill="#3C434A"/><path d="M13 0h14v295H13Z" fill="#151C22"/><rect x="71" y="0" width="24" height="275" fill="url(#${id}head)"/><rect x="107" y="0" width="13" height="222" fill="#80858A"/>${rep(31,j=>`<path d="M107 ${j*7}l13 3" stroke="#283034" stroke-width="3"/>`)}<path d="M43 162h63v35H43Z" fill="#171B20"/>${bolt(55,180)}${bolt(89,180)}<path d="M5 100h17v112H5Z" fill="#D8E7E8" opacity=".85"/></g>`)}
  <g transform="translate(518 123)"><circle r="53" fill="#101519" stroke="#485156" stroke-width="4"/>${rep(11,i=>`<path d="M0 0Q-25-18-10-48L5-47Q-9-19 0 0" transform="rotate(${i*32.73})" fill="#353E45"/>`)}<circle r="15" fill="#161D21" stroke="#484F55"/></g>
  <path d="M161 146H390v24H161Z" fill="#0E1316"/>${rep(23,i=>`<path d="M${167+i*10} 149v18" stroke="#3A4146" stroke-width="3"/>`)}
- <path d="M0 292 143 176H577L720 292V392H0Z" fill="#101419"/>
+ ${open?room(id):''}
+ <path d="${open?'M96 338 150 186H570L624 338Z':'M0 292 143 176H577L720 292V392H0Z'}" fill="#101419"/>
  <path d="M0 348H720V377H0Z" fill="#4F585D"/>
  <use href="#${id}bed" fill="url(#${id}plate)" stroke="#DBBE8A" stroke-width="3"/>
  <use href="#${id}bed" fill="url(#${id}grain)"/>
  <path d="M45 336 148 206H572L675 336Z" fill="none" stroke="#F1DCB6" stroke-width="2" opacity=".65"/>
  <path d="M81 319h32l14-17H96Z M128 319h10l14-17h-10ZM545 213h15l6 9h-15Z" fill="#423B32"/>
  ${job&&level>0?`<ellipse cx="367" cy="312" rx="186" ry="49" fill="url(#${id}shadow)"/><g transform="${job.kind==="pot"?"translate(216 110) scale(1.44 1.16)":job.kind==="box"?"translate(208 2) scale(1.52)":done?"translate(211 21) scale(1.49)":"translate(200 2) scale(1.59)"}">${object(job.kind,job.c,level)}</g>`:""}
- <g transform="translate(0 ${y-184})" opacity="${done?0:1}">
+ <g transform="translate(0 ${y-184})" opacity="${done&&!open?0:1}">
  <path d="M0 0H720V46H0Z" fill="#171A20"/><rect y="39" width="720" height="20" fill="url(#${id}rail)"/>
  <rect y="3" width="720" height="20" fill="url(#${id}rail)"/>
  <g transform="translate(${x} 0)">
@@ -1102,6 +1103,12 @@ function cam(job,level=1,light=true){
  ${rep(12,i=>`<rect x="${-46+i*8}" y="95" width="4" height="20" rx="2" fill="#20262B"/>`)}
  </g></g>
  ${light?'':'<rect width="720" height="392" fill="#060B12" opacity=".54"/>'}`)
+}
+/** An open printer has a table and a wall behind it, and two posts that hold the beam of the head. */
+function room(id){
+ return `<path d="M0 0H720V230H0Z" fill="#59636B"/><path d="M0 0H720V60H0Z" fill="#4D575F"/>
+ <path d="M0 230H720V392H0Z" fill="#6B5B4B"/><path d="M0 226H720v8H0Z" fill="#40382F"/><path d="M0 286H720M0 344H720" stroke="#5B4D40" stroke-width="3"/>
+ ${[24,660].map(x=>`<rect x="${x}" y="0" width="36" height="316" fill="url(#${id}head)"/><rect x="${x+13}" y="0" width="10" height="316" fill="#39424A"/><rect x="${x-14}" y="306" width="64" height="30" rx="8" fill="#2A3137"/>`).join('')}`
 }
 function machine(open,paused=false){
  let id=fresh()

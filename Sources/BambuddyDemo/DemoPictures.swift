@@ -14,9 +14,9 @@ enum DemoPictures {
         return Data(base64Encoded: text) ?? Data()
     }
 
-    static func camera(_ shape: String?, part: Double, isLightOn _: Bool) -> Data {
+    static func camera(_ shape: String?, part: Double, isOpen: Bool) -> Data {
         let text = switch shape {
-        case nil: DemoPictureData.cameraempty
+        case nil: isOpen ? DemoPictureData.cameraopen : DemoPictureData.cameraempty
         case "box": part < 1 ? DemoPictureData.camerabox62 : DemoPictureData.camerabox100
         default:
             switch part {

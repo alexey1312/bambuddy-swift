@@ -182,6 +182,29 @@
         }
     }
 
+    /// The note about the old data already tells the person that the server does not answer.
+    @MainActor
+    func isKnown(_ error: UserError, _ main: MainStore) -> Bool {
+        main.state.isStale && error.kind == .unreachable
+    }
+
+    /// A section before its first data: it loads, or it has a reason and a second try.
+    struct LoadNote: View {
+        let error: UserError?
+        let onRetry: () -> Void
+
+        var body: some View {
+            if let error {
+                EmptyNote(
+                    icon: .server, title: L("No connection"), text: error.message, button: L("Try again"),
+                    action: onRetry,
+                )
+            } else {
+                ProgressView().frame(maxWidth: .infinity).padding(Space.section)
+            }
+        }
+    }
+
     extension View {
         func section(_ section: AppSection, _ store: MainStore) -> some View {
             modifier(SectionFrame(store: store, section: section))

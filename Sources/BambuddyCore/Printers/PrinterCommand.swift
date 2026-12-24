@@ -72,6 +72,16 @@ public enum PrinterCommand: Codable, Equatable, Sendable {
     case clearPlate
     case clearProblems
 
+    /// A person must not wait for the answer to a different command to pause or stop a print.
+    func replaces(_ current: PrinterCommand) -> Bool {
+        switch (self, current) {
+        // The app reads the objects again after a skip, and this takes less than a second.
+        case (.stop, .stop), (.pause, .pause), (.pause, .resume), (.pause, .stop), (.pause, .skip): false
+        case (.stop, _), (.pause, _): true
+        default: false
+        }
+    }
+
     /// The status never shows the result, so the command ends when the server accepts it.
     var hasNoResult: Bool {
         switch self {

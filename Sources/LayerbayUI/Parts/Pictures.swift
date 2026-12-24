@@ -64,7 +64,9 @@ public struct CameraView: View {
     }
 
     @ViewBuilder var badge: some View {
-        if camera.state.image != nil {
+        if isOffline {
+            CameraNote(icon: .warning, text: L("Offline"))
+        } else if camera.state.image != nil {
             if let age = camera.state.age {
                 CameraNote(icon: .clock, text: L("%1 s ago", String(age)))
             } else if !camera.state.hasFailed {

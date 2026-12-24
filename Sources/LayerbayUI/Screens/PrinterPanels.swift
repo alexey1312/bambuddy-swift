@@ -25,7 +25,8 @@
                     case let .fan(fan): FanPanel(fan: fan, store: store)
                     case .objects: ObjectsPanel(store: store)
                     case .movement: MovementPanel(store: store)
-                    case nil: EmptyView()
+                    // The camera has its own screen.
+                    case .camera, nil: EmptyView()
                     }
                     PillButton(title: L("Close"), kind: .normal) { store.send(.closePanel) }
                 }

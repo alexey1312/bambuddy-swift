@@ -233,7 +233,7 @@ public struct DemoPrinter: Sendable {
     }
 
     func cameraImage(at now: Date) -> Data {
-        DemoPictures.camera(job?.shape, part: part(at: now), isLightOn: isLightOn)
+        DemoPictures.camera(job?.shape, part: part(at: now), isOpen: model.hasPrefix("A1"))
     }
 }
 
@@ -372,7 +372,7 @@ struct DemoContent {
                 id: 3, name: "Office", model: "P1S", activity: .paused, job: Self.box, doneBefore: 0.62, since: start,
                 nozzleTarget: 245, bedTarget: 70,
                 problem: (
-                    "0700200000020001", 2, "AMS A slot 4 has run out of filament. Insert a new filament.", ["resume"],
+                    "0700230000020001", 2, "AMS A slot 4 has run out of filament. Insert a new filament.", ["resume"],
                 ),
                 slots: [
                     ("PETG", "PETG HF", "F3CA45", 88), ("PETG", "PETG HF", "24282D", 47),

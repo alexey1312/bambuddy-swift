@@ -1,0 +1,9 @@
+- [x] 1.1 Pause and stop at each time, with tests
+- [x] 1.2 Question and state of a start from the queue, with tests
+- [x] 1.3 Old data on the page of a printer
+- [x] 1.4 Question before the app disconnects, with tests
+- [x] 1.5 Contrast of the progress in the Live Activity and the widgets
+- [x] 1.6 Next step for an empty slot, with tests
+- [x] 1.7 Camera on the full screen
+- [x] 1.8 One error with a second try, the word "Mark" and the complete titles of the tour
+- [x] 1.9 Scenes of the tour and of the demo

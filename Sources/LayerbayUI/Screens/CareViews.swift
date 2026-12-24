@@ -166,7 +166,7 @@
                         if state.busyTask == task.id {
                             ProgressView()
                         } else {
-                            Text(L("Done")).role(.label, .accent)
+                            Text(L("Mark")).role(.label, .accent)
                         }
                     }
                     .padding(.horizontal, Space.regular)
@@ -176,7 +176,7 @@
                 }
                 .pressable()
                 .disabled(state.busyTask != nil)
-                .accessibilityLabel(Text(L("Done: %1", task.title)))
+                .accessibilityLabel(Text(L("Mark “%1” as done", task.title)))
             }
             .padding(Space.regular)
             .background(Color.app(.group))

@@ -1197,6 +1197,29 @@
         }
       }
     },
+    "Camera on the full screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera on the full screen"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камера толық экранда"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камера на весь экран"
+          }
+        }
+      }
+    },
     "Cancel": {
       "extractionState": "manual",
       "localizations": {
@@ -1308,6 +1331,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Изменить"
+          }
+        }
+      }
+    },
+    "Check and start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check and start"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тексеріп, бастау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить и начать"
           }
         }
       }
@@ -2071,6 +2117,29 @@
         }
       }
     },
+    "Disconnect from %1?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect from %1?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 серверінен ажыратылу керек пе?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключиться от %1?"
+          }
+        }
+      }
+    },
     "Does not work": {
       "extractionState": "manual",
       "localizations": {
@@ -2113,29 +2182,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Готово"
-          }
-        }
-      }
-    },
-    "Done: %1": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done: %1"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Орындалды: %1"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сделано: %1"
           }
         }
       }
@@ -3313,6 +3359,52 @@
         }
       }
     },
+    "Is the plate clear?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is the plate clear?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үстел бос па?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стол свободен?"
+          }
+        }
+      }
+    },
+    "Is the plate of %1 clear?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is the plate of %1 clear?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 принтерінің үстелі бос па?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стол принтера %1 свободен?"
+          }
+        }
+      }
+    },
     "Is “%1” done?": {
       "extractionState": "manual",
       "localizations": {
@@ -3424,6 +3516,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Как в системе"
+          }
+        }
+      }
+    },
+    "Larger": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larger"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үлкейту"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увеличить"
           }
         }
       }
@@ -4160,6 +4275,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "На MakerWorld нет модели по этой ссылке."
+          }
+        }
+      }
+    },
+    "Mark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белгілеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отметить"
+          }
+        }
+      }
+    },
+    "Mark “%1” as done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark “%1” as done"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» орындалды деп белгілеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отметить «%1» как сделанное"
           }
         }
       }
@@ -6073,6 +6234,29 @@
         }
       }
     },
+    "Put %1 in slot %2. Then tap “%3”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put %1 in slot %2. Then tap “%3”."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2 ұясына %1 салыңыз. Содан кейін «%3» түймесін басыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставьте %1 в слот %2. Затем нажмите «%3»."
+          }
+        }
+      }
+    },
     "Put a spool into this slot first.": {
       "extractionState": "manual",
       "localizations": {
@@ -6115,6 +6299,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Поставьте в очередь"
+          }
+        }
+      }
+    },
+    "Put new filament in slot %1. Then tap “%2”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put new filament in slot %1. Then tap “%2”."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 ұясына жаңа филамент салыңыз. Содан кейін «%2» түймесін басыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставьте новый филамент в слот %1. Затем нажмите «%2»."
+          }
+        }
+      }
+    },
+    "Put new filament in the external holder. Then tap “%1”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put new filament in the external holder. Then tap “%1”."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сыртқы ұстағышқа жаңа катушка қойыңыз. Содан кейін «%1» түймесін басыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поставьте новую катушку на внешний держатель. Затем нажмите «%1»."
           }
         }
       }
@@ -7200,6 +7430,29 @@
         }
       }
     },
+    "Smaller": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smaller"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кішірейту"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уменьшить"
+          }
+        }
+      }
+    },
     "Speed": {
       "extractionState": "manual",
       "localizations": {
@@ -7380,6 +7633,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Главная MakerWorld"
+          }
+        }
+      }
+    },
+    "Start the print": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the print"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығаруды бастау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начать печать"
           }
         }
       }
@@ -7867,6 +8143,29 @@
         }
       }
     },
+    "The app then needs the address and the sign-in again. The prints continue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app then needs the address and the sign-in again. The prints continue."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кейін қайта қосылып, кіру керек болады. Басып шығару жалғаса береді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потом придётся снова подключаться и входить. Печать продолжится."
+          }
+        }
+      }
+    },
     "The author made them for the printer of the profile.": {
       "extractionState": "manual",
       "localizations": {
@@ -8001,6 +8300,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сушка не началась"
+          }
+        }
+      }
+    },
+    "The filament ended": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The filament ended"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Филамент бітті"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Филамент закончился"
           }
         }
       }
@@ -8396,6 +8718,52 @@
         }
       }
     },
+    "The print starts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The print starts"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару басталуда"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печать запускается"
+          }
+        }
+      }
+    },
+    "The print starts immediately. An old print on the plate can damage the printer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The print starts immediately. An old print on the plate can damage the printer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару бірден басталады. Үстелдегі ескі бұйым принтерді зақымдауы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печать начнётся сразу. Старая деталь на столе может повредить принтер."
+          }
+        }
+      }
+    },
     "The printer changes the filament": {
       "extractionState": "manual",
       "localizations": {
@@ -8507,6 +8875,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Принтер их не допечатает. Отменить это будет нельзя."
+          }
+        }
+      }
+    },
+    "The printer has no connection to the server. This is its last state.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer has no connection to the server. This is its last state."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер серверге қосылмаған. Соңғы күйі көрсетілген."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер не на связи с сервером. Показано его последнее состояние."
           }
         }
       }
@@ -9013,6 +9404,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нарезка остановилась: %1"
+          }
+        }
+      }
+    },
+    "The spool does not have enough filament. Change it first: the server checks it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The spool does not have enough filament. Change it first: the server checks it again."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушкада филамент жетпейді. Алдымен оны ауыстырыңыз: сервер қайта тексереді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На катушке не хватит филамента. Сначала замените её: сервер проверит ещё раз."
           }
         }
       }

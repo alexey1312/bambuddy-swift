@@ -24,7 +24,7 @@
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: Space.regular) {
                         ConnectionNotes(store: mainStore)
-                        if let error = state.error, state.draft == nil {
+                        if let error = state.error, state.hasLoaded, state.draft == nil, !isKnown(error, mainStore) {
                             Banner(text: error.message, tone: .danger)
                         }
                         if state.hasLoaded, !state.spools.isEmpty {
@@ -48,8 +48,8 @@
                                     ? L("Add your first spool with the plus button.")
                                     : L("Nothing matches this filter."),
                             )
-                        } else if !state.hasLoaded, state.error == nil {
-                            ProgressView().frame(maxWidth: .infinity).padding(Space.section)
+                        } else if !state.hasLoaded {
+                            LoadNote(error: state.error) { store.send(.refresh) }
                         }
                         cellGrid(state.visible, minimum: 300, spacing: Space.medium) { spool in
                             Button { store.send(.openSpool(spool.id)) } label: {

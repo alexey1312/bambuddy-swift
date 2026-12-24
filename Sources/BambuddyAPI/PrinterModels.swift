@@ -107,6 +107,28 @@ public struct PrinterProblem: Codable, Equatable, Sendable, Identifiable {
 }
 
 public extension PrinterProblem {
+    /// The place that has no filament.
+    enum EmptyPlace: Equatable, Sendable {
+        /// The same number as `FilamentSlot.id`.
+        case slot(Int)
+        case external
+    }
+
+    /// The module 07 is the AMS: `07`, the unit, `2` and the slot, `00`, and then the problem `0002 0001`.
+    /// The unit `FF` is the holder outside of the AMS.
+    var emptyPlace: EmptyPlace? {
+        let digits = code.uppercased().filter(\.isHexDigit)
+        guard digits.count == 16, digits.hasPrefix("07"), digits.hasSuffix("0000020001") else { return nil }
+        let parts = Array(digits)
+        if parts[2 ... 3] == ["F", "F"] {
+            return .external
+        }
+        guard parts[4] == "2", let unit = Int(String(parts[2 ... 3]), radix: 16), unit < 4,
+              let slot = parts[5].hexDigitValue, slot < 4
+        else { return nil }
+        return .slot(unit * 4 + slot)
+    }
+
     init(from decoder: any Decoder) throws {
         let source = try LenientContainer(decoder)
         // The server uses the severity 0 for an invalid level.

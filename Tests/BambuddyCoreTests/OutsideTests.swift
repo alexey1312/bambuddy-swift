@@ -153,6 +153,7 @@ extension BehaviorTests {
             await app.until("the host has the printers") { last?.count == 3 }
             app.perform("openSettings")
             app.perform("signOut")
+            app.perform("confirmSignOut")
             await app.until("the host has nothing") { last == nil }
         }
 
@@ -263,6 +264,7 @@ extension BehaviorTests {
             let app = try await instantDriver(push)
             if action == "signOut" {
                 app.perform("signOut")
+                app.perform("confirmSignOut")
             } else {
                 app.perform("setMessages", .object(["isOn": .bool(false)]))
             }

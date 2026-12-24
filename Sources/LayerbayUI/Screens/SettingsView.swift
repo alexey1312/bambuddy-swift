@@ -37,9 +37,6 @@
                         messages(hasMessages)
                     }
                     languages
-                    PillButton(title: state.access == .demo ? L("End the demo") : L("Disconnect"), kind: .danger) {
-                        store.send(.signOut)
-                    }
                     #if os(iOS) || os(macOS) || os(Android)
                         if state.access != .demo {
                             VStack(alignment: .leading, spacing: Space.small) {
@@ -81,13 +78,25 @@
                         }
                     #endif
                     PillButton(title: L("Close"), kind: .normal, action: onClose)
+                    PillButton(title: state.access == .demo ? L("End the demo") : L("Disconnect"), kind: .danger) {
+                        store.send(.signOut)
+                    }
                 }
                 .padding(Space.huge)
                 .readable(480)
             }
             .background(Color.app(.base))
+            .confirmationDialog(
+                L("Disconnect from %1?", state.serverName),
+                isPresented: question(state.asksSignOut) { store.send(.cancelSignOut) }, titleVisibility: .visible,
+            ) {
+                Button(L("Disconnect"), role: .destructive) { store.send(.confirmSignOut) }
+                Button(L("Cancel"), role: .cancel) { store.send(.cancelSignOut) }
+            } message: {
+                Text(L("The app then needs the address and the sign-in again. The prints continue."))
+            }
             #if os(macOS)
-                .frame(width: 440, height: 640)
+            .frame(width: 440, height: 640)
             #endif
         }
 

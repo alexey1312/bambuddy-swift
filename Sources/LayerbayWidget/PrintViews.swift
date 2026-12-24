@@ -12,6 +12,7 @@
         let size: Double
 
         static let count = 9
+        @Environment(\.colorScheme) var scheme
 
         var body: some View {
             VStack(spacing: size * 0.03) {
@@ -19,7 +20,7 @@
                     // The first row is the top layer.
                     let isPrinted = Double(Self.count - index) / Double(Self.count) * 100 <= Double(max(progress, 4)) +
                         6
-                    Capsule().fill(isPrinted ? Color(filament: color) : Color.secondary.opacity(0.3))
+                    Capsule().fill(isPrinted ? Color.mark(filament: color, in: scheme) : Color.secondary.opacity(0.3))
                         .frame(width: width(index), height: size * 0.075)
                 }
             }
@@ -60,12 +61,13 @@
     struct ProgressBar: View {
         let progress: Int
         let color: String?
+        @Environment(\.colorScheme) var scheme
 
         var body: some View {
             GeometryReader { space in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.secondary.opacity(0.25))
-                    Capsule().fill(Color(filament: color))
+                    Capsule().fill(Color.mark(filament: color, in: scheme))
                         .frame(width: max(space.size.width * Double(progress) / 100, 6))
                 }
             }
