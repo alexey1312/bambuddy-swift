@@ -1,4 +1,6 @@
 # Each push: the style, the specification and the core on Linux. These checks take a few minutes.
+# While the repository is private, each job runs in a new virtual machine on the Mac mini of the owner.
+# A public repository uses the runners of GitHub: a fork must not run code on that Mac.
 # The apps have their own workflows, `apple.yml` and `android.yml`, because their runs cost more.
 name: CI
 
@@ -17,22 +19,28 @@ permissions:
 
 jobs:
   style:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","Linux","ARM64","bambuddy-mini"]') || 'ubuntu-24.04' }}
     timeout-minutes: 15
+    env:
+      # xcsift has no build for Linux on ARM, and no step here uses it.
+      MISE_DISABLE_TOOLS: pkl,xcsift
+      MISE_LOCKED: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@v5
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5
         with:
           version: "2026.12.15"
           experimental: true
+          cache: ${{ !github.event.repository.private }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
       - run: mise run lint
       - run: mise run spec:validate
 
   core:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","Linux","ARM64","bambuddy-mini"]') || 'ubuntu-24.04' }}
     timeout-minutes: 20
-    container: swift:6.4.2-noble@sha256:23d9b28ad97fb1cf1999edc3a0cb265ee915ed42299a9344e7173d5a6d2b05f4
+    # The virtual machine has the same version of Swift.
+    container: ${{ !github.event.repository.private && 'swift:6.4.2-noble@sha256:23d9b28ad97fb1cf1999edc3a0cb265ee915ed42299a9344e7173d5a6d2b05f4' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: swift build --build-tests
