@@ -1,7 +1,7 @@
 - [x] 1.1 Verdict, alarm and history of the failure detection, with tests
 - [x] 1.2 Screens for the phone, the Mac, the TV and the watch
 - [x] 1.3 Message of the webhook in the push service, with tests
-- [ ] 1.4 New version of the push service on Cloudflare
+- [x] 1.4 New version of the push service on Cloudflare
 - [x] 2.1 Rules for the search in three languages, with tests
 - [x] 2.2 Language model as a help for the rules
 - [x] 2.3 Parts of the search on the screen
