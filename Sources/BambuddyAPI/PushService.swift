@@ -161,6 +161,11 @@ private struct Webhook: Encodable {
     }
 }
 
+private struct TestPayload: Decodable {
+    let success: Bool
+    let message: String?
+}
+
 private struct CreatedPayload: Decodable {
     let id: Int
 }
@@ -181,8 +186,9 @@ public extension BambuddyClient {
         _ = try await call("DELETE", "notifications/\(id)")
     }
 
-    /// The server sends one test event now.
+    /// The server sends one test event now. A failed test is an error with the reason of the server.
     func testWebhook(_ id: Int) async throws {
-        try await command("notifications/\(id)/test")
+        let result = try await decode(TestPayload.self, from: call("POST", "notifications/\(id)/test"))
+        guard result.success else { throw APIError.rejected(status: 502, message: result.message) }
     }
 }

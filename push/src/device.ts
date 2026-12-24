@@ -62,12 +62,13 @@ export class Device extends DurableObject<Env> {
     return true;
   }
 
-  async receive(hook: string, event: PrintEvent): Promise<boolean> {
+  /** `refused` says that Apple did not take the message. */
+  async receive(hook: string, event: PrintEvent): Promise<'done' | 'unknown' | 'refused'> {
     const device = await this.open(hook, 'hookHash');
-    if (!device) return false;
+    if (!device) return 'unknown';
     const results = await Promise.all([this.sendMessage(device, event), this.sendActivity(device, event)]);
     if (results[0] === 'gone') await this.forget();
-    return true;
+    return results[0] === 'sent' ? 'done' : 'refused';
   }
 
   override async alarm(): Promise<void> {

@@ -36,11 +36,16 @@ public struct InstantMessages: Sendable {
         let keys = try await push.add(profile)
         do {
             let webhook = try await client.addWebhook(name: "Layerbay", url: push.webhook(keys))
+            do {
+                // The user sees a message now, so they know that it works.
+                try await client.testWebhook(webhook)
+            } catch {
+                try? await client.removeWebhook(webhook)
+                throw error
+            }
             services.preferences.savePush(PushRegistration(
                 keys: keys, webhook: webhook, server: client.address.text,
             ))
-            // The user sees a message now, so they know that it works.
-            try? await client.testWebhook(webhook)
         } catch {
             // Without the webhook, the phone has no use on the service.
             try? await push.remove(keys)

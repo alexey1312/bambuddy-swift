@@ -85,6 +85,14 @@ describe('messages', () => {
     expect(sent).toHaveLength(1);
   });
 
+  it('shows a problem only for a test message', async () => {
+    const { hook } = await register();
+    expect((await event(hook, 'test')).status).toBe(204);
+    answer = () => Response.json({ reason: 'InvalidProviderToken' }, { status: 403 });
+    expect((await event(hook, 'print_complete')).status).toBe(204);
+    expect((await event(hook, 'test')).status).toBe(502);
+  });
+
   it('keeps the phone after a different error', async () => {
     const { hook } = await register();
     answer = () => Response.json({ reason: 'InternalServerError' }, { status: 500 });

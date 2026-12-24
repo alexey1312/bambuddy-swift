@@ -61,7 +61,11 @@ async function hook(request: Request, env: Env, key: string): Promise<Response> 
   if (body === null) return refuse(400, 'Incorrect event.');
   const event = readEvent(body);
   // An event without a meaning for the app is not an error: Bambuddy must not repeat it.
-  return event ? done(await access.device.receive(access.secret, event)) : new Response(null, { status: 204 });
+  if (!event) return new Response(null, { status: 204 });
+  const result = await access.device.receive(access.secret, event);
+  // The user waits for a test message, so its answer shows a problem. Other events must not disturb Bambuddy.
+  if (result === 'refused' && event.kind === 'test') return refuse(502, 'Apple refused the message.');
+  return done(result !== 'unknown');
 }
 
 function find(env: Env, key: string) {

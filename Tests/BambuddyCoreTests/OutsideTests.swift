@@ -240,6 +240,23 @@ extension BehaviorTests {
             #expect(await push.lines() == ["POST /v1/devices", "DELETE /v1/device"])
         }
 
+        @Test("A failed test message shows its reason and leaves nothing behind")
+        func instantTestFails() async throws {
+            let push = FakePush()
+            let url = try #require(URL(string: "https://push.test"))
+            let app = await Driver(
+                notifier: FakeNotifier(isPermitted: true), push: PushService(address: url, transport: push),
+            )
+            await app.server.fail("notifications/1/test", status: 200, body: #"{"success":false,"message":"HTTP 502"}"#)
+            app.perform("openSettings")
+            app.perform("setMessages", .object(["isOn": .bool(true)]))
+            app.perform("setInstant", .object(["isOn": .bool(true)]))
+            await app.until("the reason is visible") { app.state["instantError"]?["reason"] == .string("HTTP 502") }
+            #expect(app.preferences.loadPush() == nil)
+            #expect(await app.requests("notifications/1").map(\.method) == ["DELETE"])
+            #expect(await push.lines() == ["POST /v1/devices", "DELETE /v1/device"])
+        }
+
         @Test("Messages off, and a sign-out, end the messages without a delay", arguments: ["setMessages", "signOut"])
         func instantEnds(action: String) async throws {
             let push = FakePush()

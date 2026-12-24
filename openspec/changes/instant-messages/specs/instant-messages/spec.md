@@ -7,6 +7,14 @@ A person SHALL switch the messages without a delay on and off in the settings of
 - **WHEN** the person switches them on
 - **THEN** the service knows the phone, Bambuddy has a webhook, and a test message arrives
 
+#### Scenario: Open app
+- **WHEN** a message arrives while the app is open
+- **THEN** the phone shows it
+
+#### Scenario: Failed test message
+- **WHEN** Apple or the service refuses the test message
+- **THEN** the switch stays off and the app shows the reason
+
 #### Scenario: No permission on the server
 - **WHEN** Bambuddy refuses the webhook
 - **THEN** the switch stays off, the app shows the reason, and the service forgets the phone

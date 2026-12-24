@@ -301,6 +301,13 @@
     }
 
     extension OutsideLink: UNUserNotificationCenterDelegate {
+        /// Without this, the system hides each message while the app is open. The test message comes at that time.
+        nonisolated func userNotificationCenter(
+            _: UNUserNotificationCenter, willPresent _: UNNotification,
+        ) async -> UNNotificationPresentationOptions {
+            [.banner, .list, .sound]
+        }
+
         nonisolated func userNotificationCenter(
             _: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
         ) async {
