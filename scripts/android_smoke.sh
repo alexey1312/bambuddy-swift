@@ -5,6 +5,10 @@ cd "$(dirname "$0")/.."
 out=.artifacts/android/screens
 app=dev.proteinunit.layerbay
 mkdir -p "$out"
+# The size of a usual phone, on each emulator.
+trap 'adb shell wm size reset; adb shell wm density reset' EXIT
+phone() { adb shell wm size 1080x2400 && adb shell wm density 420; }
+phone
 apk=$(find .artifacts/android -name '*.apk' | head -1)
 adb install -r "$apk"
 adb logcat -c
@@ -38,13 +42,20 @@ tap "Try the demo"
 shot 2-printers
 tap "Office"
 shot 3-printer
-# The open printer stays on the screen when a foldable phone changes the size of the window.
-size=$(adb shell wm size | sed -n 's/^Physical size: //p' | tr -d '\r')
-adb shell wm size 2208x1840
-shot 3-printer-unfolded
-adb shell wm size "$size"
-shot 3-printer-folded
-adb shell wm size reset
+# A foldable phone changes the size of the window. The layout must follow it, and the page stays open.
+adb shell wm size 2208x1768
+sleep 3
+shot 3-printer-open-phone
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null
+adb shell cat /sdcard/ui.xml | python3 scripts/find_text.py "Workshop" || { echo "No list next to the printer"; exit 1; }
+phone
+sleep 3
+shot 3-printer-closed-phone
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null
+if adb shell cat /sdcard/ui.xml | python3 scripts/find_text.py "Workshop"; then
+  echo "The layout stays wide"
+  exit 1
+fi
 adb shell input keyevent BACK
 for section in Queue Models History Filament; do
   tap "$section"

@@ -9,6 +9,7 @@
         let main: MainModel
         let store: BrowseStore
         let mainStore: MainStore
+        @State var shape: WindowShape?
         @Environment(\.accessibilityReduceMotion) var reduceMotion
 
         init(main: MainModel) {
@@ -30,6 +31,7 @@
                     site
                 }
             }
+            .readsWindow { shape = $0 }
             .toolbar {
                 ToolbarItem(placement: .navigation) {
                     if state.canGoBack {
@@ -84,13 +86,19 @@
                         .frame(maxHeight: .infinity)
                         .background(Color.app(.base))
                 }
-                saveButton
+                // The page of the site crosses the fold. The button of the app is next to it.
+                saveButton.padding(.leading, buttonStart)
             }
             .overlay(alignment: .top) {
                 if state.isLoading {
                     LayerLine()
                 }
             }
+        }
+
+        var buttonStart: Double {
+            guard let sides = shape?.sides, shape?.fold?.isActive == true else { return 0 }
+            return sides.first + sides.gap
         }
 
         /// The button comes up from the plate when the page has a model.
@@ -125,6 +133,7 @@
                     Text(exampleText)
                         .role(.body, .muted)
                     PillButton(title: L("Save to Bambuddy"), icon: .save) { store.send(.save) }
+                        .padding(.leading, buttonStart)
                 }
                 .column()
             }

@@ -6,7 +6,8 @@
 
     struct PrinterListView: View {
         let main: MainModel
-        let isWide: Bool
+        /// The layout before the first measurement.
+        let startsWide: Bool
         let store: PrinterListStore
         let mainStore: MainStore
         let trayStore: VirtualPrinterStore
@@ -19,7 +20,7 @@
 
         init(main: MainModel, isWide: Bool) {
             self.main = main
-            self.isWide = isWide
+            startsWide = isWide
             store = Store.of(main.printers)
             mainStore = Store.of(main)
             trayStore = Store.of(main.virtualPrinters)
@@ -29,6 +30,18 @@
         #if !os(Android)
             @Environment(\.dynamicTypeSize) var textSize
         #endif
+
+        @State var shape: WindowShape?
+        @State var places = ScrollPlaces()
+
+        var isWide: Bool {
+            shape?.isWide ?? startsWide
+        }
+
+        /// The phone is open and has one printer. A list of one printer helps nobody.
+        var showsOnePrinter: Bool {
+            shape?.sides != nil && store.state.printers.count == 1 && trayStore.state.content.printers.isEmpty
+        }
 
         /// Large text needs one column.
         var isLargeText: Bool {
@@ -40,29 +53,41 @@
         }
 
         var body: some View {
-            if isWide {
-                NavigationStack(path: .constant([Int]())) {
-                    HStack(spacing: 0) {
-                        list.frame(width: 340)
-                        Divider()
-                        detail.frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                    .section(.printers, mainStore)
-                }
-                .task(id: store.state.printers.isEmpty) {
-                    // A wide screen always shows a printer next to the list.
-                    if let first = store.state.printers.first {
-                        store.send(.showPrinter(first.id))
+            content
+                .readsWindow { shape = $0 }
+                .onChange(of: store.state.opened) { places.offsets["printer"] = nil }
+            #if os(iOS) || os(macOS)
+                // The panels are not a part of the page: a fold makes the page again and would close them.
+                .background {
+                    if let detail = main.printers.detail {
+                        Color.clear.modifier(PrinterDialogs(main: main, detail: detail)).id(detail.state.snapshot.id)
                     }
                 }
-            } else {
-                NavigationStack(path: Binding(
-                    get: { store.state.chosen.map { [$0] } ?? [] },
-                    set: { if $0.isEmpty { store.send(.closePrinter) } },
-                )) {
-                    list
-                        .section(.printers, mainStore)
-                        .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
+            #endif
+        }
+
+        /// One stack for each width, so a fold does not make the navigation again.
+        var content: some View {
+            NavigationStack(path: Binding(
+                get: { isWide ? [] : store.state.chosen.map { [$0] } ?? [] },
+                set: { if $0.isEmpty, !isWide, !store.state.isPreselected { store.send(.closePrinter) } },
+            )) {
+                Group {
+                    if !isWide {
+                        list
+                    } else if showsOnePrinter {
+                        detail
+                    } else {
+                        ListAndDetail { list } second: { detail }
+                    }
+                }
+                .section(.printers, mainStore)
+                .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
+            }
+            .task(id: isWide && !store.state.printers.isEmpty) {
+                // A wide screen always shows a printer next to the list.
+                if isWide, store.state.opened == nil, let first = store.state.printers.first {
+                    store.send(.showPrinter(first.id))
                 }
             }
         }
@@ -73,7 +98,7 @@
 
         @ViewBuilder var detail: some View {
             if let detail = main.printers.detail {
-                PrinterDetailView(main: main, detail: detail).id(detail.state.snapshot.id)
+                PrinterDetailView(main: main, detail: detail, places: places).id(detail.state.snapshot.id)
             } else {
                 Color.app(.base)
             }
@@ -102,8 +127,12 @@
                         store.state.printers, minimum: isLargeText ? 600 : 280, spacing: Space.regular,
                     ) { printer in
                         Button { store.send(.openPrinter(printer.id)) } label: {
-                            if printer.status.phase.hasPrint, !isWide {
+                            if printer.status.phase.hasPrint, !isWide || shape?.sides != nil {
                                 PrinterCard(main: main, printer: printer, alarm: alarm(printer.id))
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: Radius.card)
+                                            .selectionStroke(isWide && store.state.opened == printer.id)
+                                    }
                                     .zoomSource(printer.id, in: zoom)
                             } else {
                                 PrinterRow(
@@ -122,6 +151,7 @@
                 .column()
                 .animation(.smooth(duration: Motion.roll), value: store.state.printers.map(\.id))
             }
+            .keepsScroll("list", in: places)
             .refreshable { store.send(.refresh) }
             .sheet(isPresented: Binding(
                 get: { trayStore.state.opened != nil }, set: { if !$0 { trayStore.send(.close) } },

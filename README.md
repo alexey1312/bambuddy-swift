@@ -94,6 +94,7 @@ cd bambuddy-swift
 ```
 
 For Android, see [docs/android.md](docs/android.md).
+For the layouts of foldable phones, see [docs/foldables.md](docs/foldables.md).
 For all checks, see [docs/testing.md](docs/testing.md).
 
 ## How it is made

@@ -6,7 +6,8 @@
 
     struct ArchiveView: View {
         let main: MainModel
-        let isWide: Bool
+        /// The layout before the first measurement.
+        let startsWide: Bool
         let store: ArchiveStore
         let mainStore: MainStore
         #if os(Android)
@@ -17,9 +18,16 @@
 
         init(main: MainModel, isWide: Bool) {
             self.main = main
-            self.isWide = isWide
+            startsWide = isWide
             store = Store.of(main.archive)
             mainStore = Store.of(main)
+        }
+
+        @State var shape: WindowShape?
+        @State var places = ScrollPlaces()
+
+        var isWide: Bool {
+            shape?.isWide ?? startsWide
         }
 
         var state: ArchiveState {
@@ -27,6 +35,16 @@
         }
 
         var body: some View {
+            content
+                .readsWindow { shape = $0 }
+                .onChange(of: state.opened) { places.offsets["print"] = nil }
+            #if os(iOS) || os(macOS)
+                // A fold makes the page again and would close its dialogs.
+                .background { Color.clear.modifier(PrintDialogs(store: store)) }
+            #endif
+        }
+
+        @ViewBuilder var content: some View {
             if mainStore.state.historyPage == .statistics {
                 NavigationStack(path: .constant([Int]())) {
                     VStack(spacing: 0) {
@@ -55,42 +73,33 @@
             .readable(480)
         }
 
-        @ViewBuilder var prints: some View {
-            if isWide {
-                NavigationStack(path: .constant([Int]())) {
-                    VStack(spacing: 0) {
-                        pages
-                        HStack(spacing: 0) {
-                            list.frame(width: 380)
-                            Divider()
-                            detail.frame(maxWidth: .infinity, maxHeight: .infinity)
-                        }
-                    }
-                    .section(.history, mainStore)
-                }
-                .task(id: state.hasLoaded) {
-                    if let first = state.prints.first {
-                        store.send(.showPrint(first.id))
-                    }
-                }
-            } else {
-                NavigationStack(path: Binding(
-                    get: { state.chosen.map { [$0] } ?? [] },
-                    set: { if $0.isEmpty { store.send(.closePrint) } },
-                )) {
-                    VStack(spacing: 0) {
-                        pages
+        /// One stack for each width, so a fold does not make the navigation again.
+        var prints: some View {
+            NavigationStack(path: Binding(
+                get: { isWide ? [] : state.chosen.map { [$0] } ?? [] },
+                set: { if $0.isEmpty, !isWide, !state.isPreselected { store.send(.closePrint) } },
+            )) {
+                VStack(spacing: 0) {
+                    pages
+                    if isWide {
+                        ListAndDetail(width: 380) { list } second: { detail }
+                    } else {
                         list
                     }
-                    .section(.history, mainStore)
-                    .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
+                }
+                .section(.history, mainStore)
+                .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
+            }
+            .task(id: isWide && state.hasLoaded) {
+                if isWide, state.opened == nil, let first = state.prints.first {
+                    store.send(.showPrint(first.id))
                 }
             }
         }
 
         @ViewBuilder var detail: some View {
             if let print = state.openedPrint {
-                PrintDetailView(print: print, store: store, images: main.images).id(print.id)
+                PrintDetailView(print: print, store: store, images: main.images, places: places).id(print.id)
             } else {
                 Color.app(.base)
             }
@@ -126,6 +135,7 @@
                 }
                 .column()
             }
+            .keepsScroll("list", in: places)
             .refreshable { store.send(.refresh) }
             .searchable(
                 text: Binding(get: { state.query }, set: { store.send(.search($0)) }),
@@ -170,6 +180,7 @@
         let print: ArchivedPrint
         let store: ArchiveStore
         let images: ImageLibrary
+        var places: ScrollPlaces?
 
         var state: ArchiveState {
             store.state
@@ -216,24 +227,14 @@
                 }
                 .column()
             }
+            .keepsScroll("print", in: places)
             .background(Color.app(.base))
             .navigationTitle(print.name)
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
-                .sheet(isPresented: Binding(
-                    get: { state.printAgain != nil }, set: { if !$0 { store.send(.cancelPrintAgain) } },
-                )) {
-                    PrintAgainSheet(name: print.name, store: store)
-                }
-            #if os(iOS) || os(macOS)
-                .sheet(isPresented: Binding(
-                    get: { state.timelapse != nil }, set: { if !$0 { store.send(.closeTimelapse) } },
-                )) {
-                    if let url = state.timelapse {
-                        TimelapsePlayer(url: url) { store.send(.closeTimelapse) }
-                    }
-                }
+            #if os(Android)
+            .modifier(PrintDialogs(store: store))
             #endif
         }
 
@@ -261,6 +262,33 @@
                     FactRow(name: L("Layers"), value: String(layers))
                 }
             }
+        }
+    }
+
+    /// The dialogs of an old print.
+    struct PrintDialogs: ViewModifier {
+        let store: ArchiveStore
+
+        var state: ArchiveState {
+            store.state
+        }
+
+        func body(content: Content) -> some View {
+            content
+                .sheet(isPresented: Binding(
+                    get: { state.printAgain != nil }, set: { if !$0 { store.send(.cancelPrintAgain) } },
+                )) {
+                    PrintAgainSheet(name: state.openedPrint?.name ?? "", store: store)
+                }
+            #if os(iOS) || os(macOS)
+                .sheet(isPresented: Binding(
+                    get: { state.timelapse != nil }, set: { if !$0 { store.send(.closeTimelapse) } },
+                )) {
+                    if let url = state.timelapse {
+                        TimelapsePlayer(url: url) { store.send(.closeTimelapse) }
+                    }
+                }
+            #endif
         }
     }
 

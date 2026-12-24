@@ -111,6 +111,7 @@ Use the numeric layer count when a model has little visible detail.
 | Platform | Logical size | Layout |
 | --- | --- | --- |
 | iPhone | 393 × 852 pt | Use five tabs at the root. Push the printer, file and history details onto the navigation stack. |
+| iPhone Duo and Android foldable, open | 951 × 669 pt | Keep the tabs. Put a list on one side of the fold and its detail on the other side. See [foldables.md](../foldables.md). |
 | iPad | 1194 × 834 pt | Keep the sidebar, printer list, and detail visible together. |
 | Mac | 1360 × 860 pt | Use a window toolbar, a compact sidebar, and a selection in the middle column. |
 | Apple Watch | 205 × 251 pt | Show one printer at a time. Keep the controls separate from the progress view. |

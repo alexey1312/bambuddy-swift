@@ -7,7 +7,8 @@
     /// All models: the files on the server and the site with new ones.
     struct ModelsView: View {
         let main: MainModel
-        let isWide: Bool
+        /// The layout before the first measurement.
+        let startsWide: Bool
         let store: LibraryStore
         let importStore: ImportStore
         let mainStore: MainStore
@@ -19,10 +20,17 @@
 
         init(main: MainModel, isWide: Bool) {
             self.main = main
-            self.isWide = isWide
+            startsWide = isWide
             store = Store.of(main.library)
             importStore = Store.of(main.importer)
             mainStore = Store.of(main)
+        }
+
+        @State var shape: WindowShape?
+        @State var places = ScrollPlaces()
+
+        var isWide: Bool {
+            shape?.isWide ?? startsWide
         }
 
         var state: LibraryState {
@@ -38,6 +46,18 @@
                     pages
                     if mainStore.state.modelsPage == .makerWorld {
                         MakerWorldView(main: main)
+                    } else if shape?.sides != nil {
+                        WindowReader { shape in
+                            HStack(spacing: 0) {
+                                if state.opened != nil, let sides = shape.sides {
+                                    library.frame(width: sides.first)
+                                    Color.app(.group).frame(width: sides.gap)
+                                    detail.frame(maxWidth: .infinity)
+                                } else {
+                                    library
+                                }
+                            }
+                        }
                     } else if isWide {
                         HStack(spacing: 0) {
                             library
@@ -56,11 +76,22 @@
                 #endif
                     .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
             }
-            .sheet(isPresented: Binding(
-                get: { importStore.state.isOpen }, set: { if !$0 { importStore.send(.close) } },
-            )) {
-                ImportView(store: importStore, images: main.images)
-            }
+            .readsWindow { shape = $0 }
+            .onChange(of: state.opened) { places.offsets["file"] = nil }
+            .onChange(of: state.folder) { places.offsets["library"] = nil }
+            #if os(iOS) || os(macOS)
+                // A fold makes the page again and would close its dialogs.
+                .background {
+                    if let file = state.openedFile {
+                        Color.clear.modifier(FileDialogs(file: file, store: store)).id(file.id)
+                    }
+                }
+            #endif
+                .sheet(isPresented: Binding(
+                    get: { importStore.state.isOpen }, set: { if !$0 { importStore.send(.close) } },
+                )) {
+                    ImportView(store: importStore, images: main.images)
+                }
         }
 
         var pages: some View {
@@ -79,12 +110,12 @@
         }
 
         var library: some View {
-            LibraryView(main: main, isWide: isWide, zoom: zoom)
+            LibraryView(main: main, isWide: isWide, zoom: zoom, places: places)
         }
 
         @ViewBuilder var detail: some View {
             if let file = state.openedFile {
-                FileDetailView(file: file, store: store, images: main.images).id(file.id)
+                FileDetailView(file: file, store: store, images: main.images, places: places).id(file.id)
             } else {
                 Color.app(.base)
             }
@@ -96,6 +127,7 @@
         let main: MainModel
         let isWide: Bool
         let zoom: ZoomSpace
+        let places: ScrollPlaces
         let store: LibraryStore
         let mainStore: MainStore
         @Environment(\.accessibilityReduceMotion) var reduceMotion
@@ -103,7 +135,8 @@
             @Environment(\.dynamicTypeSize) var textSize
         #endif
 
-        init(main: MainModel, isWide: Bool, zoom: ZoomSpace) {
+        init(main: MainModel, isWide: Bool, zoom: ZoomSpace, places: ScrollPlaces) {
+            self.places = places
             self.main = main
             self.isWide = isWide
             self.zoom = zoom
@@ -158,6 +191,7 @@
                 .readable(1000)
                 .animation(reduceMotion ? nil : .snappy(duration: Motion.change), value: state.folder)
             }
+            .keepsScroll("library", in: places)
             .refreshable { store.send(.refresh) }
             .searchable(
                 text: Binding(get: { state.query }, set: { store.send(.search($0)) }),
@@ -271,6 +305,7 @@
         let file: StoredFile
         let store: LibraryStore
         let images: ImageLibrary
+        var places: ScrollPlaces?
 
         var state: LibraryState {
             store.state
@@ -310,11 +345,53 @@
                 }
                 .column()
             }
+            .keepsScroll("file", in: places)
             .background(Color.app(.base))
             .navigationTitle(file.title)
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
+            #if os(Android)
+            .modifier(FileDialogs(file: file, store: store))
+            #endif
+        }
+
+        var facts: some View {
+            VStack(spacing: 0) {
+                FactRow(name: L("File type"), value: file.kind)
+                if file.bytes > 0 {
+                    FactRow(name: L("Size"), value: Words.size(file.bytes))
+                }
+                if let model = file.printerModel {
+                    FactRow(name: L("Printer"), value: model)
+                }
+                if let seconds = file.seconds {
+                    FactRow(name: L("Print time"), value: Words.duration(seconds: seconds))
+                }
+                if let grams = file.grams {
+                    FactRow(name: L("Weight"), value: Words.grams(grams))
+                }
+                if let date = file.date {
+                    FactRow(name: L("Date"), value: Words.moment(date))
+                }
+                if file.printCount > 0 {
+                    FactRow(name: L("Prints"), value: String(file.printCount))
+                }
+            }
+        }
+    }
+
+    /// The questions about a file of the library.
+    struct FileDialogs: ViewModifier {
+        let file: StoredFile
+        let store: LibraryStore
+
+        var state: LibraryState {
+            store.state
+        }
+
+        func body(content: Content) -> some View {
+            content
                 .confirmationDialog(
                     L("Move “%1” to the trash?", file.title),
                     isPresented: question(state.asksRemoval) { store.send(.cancelRemoval) },
@@ -340,30 +417,6 @@
                 onSelect: { store.send(.selectPrinter($0)) }, onConfirm: { store.send(.confirmQueue) },
                 onCancel: { store.send(.cancelQueue) },
             )
-        }
-
-        var facts: some View {
-            VStack(spacing: 0) {
-                FactRow(name: L("File type"), value: file.kind)
-                if file.bytes > 0 {
-                    FactRow(name: L("Size"), value: Words.size(file.bytes))
-                }
-                if let model = file.printerModel {
-                    FactRow(name: L("Printer"), value: model)
-                }
-                if let seconds = file.seconds {
-                    FactRow(name: L("Print time"), value: Words.duration(seconds: seconds))
-                }
-                if let grams = file.grams {
-                    FactRow(name: L("Weight"), value: Words.grams(grams))
-                }
-                if let date = file.date {
-                    FactRow(name: L("Date"), value: Words.moment(date))
-                }
-                if file.printCount > 0 {
-                    FactRow(name: L("Prints"), value: String(file.printCount))
-                }
-            }
         }
     }
 #endif
