@@ -77,6 +77,13 @@ public struct FilamentGlow: View {
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State var isLarge = false
 
+    #if os(Android)
+        /// Compose gives the parent the width of its largest part, so the light must be less wide than the screen.
+        static let size = 290.0
+    #else
+        static let size = 600.0
+    #endif
+
     public init(color: Color, isActive: Bool) {
         self.color = color
         self.isActive = isActive
@@ -85,9 +92,9 @@ public struct FilamentGlow: View {
     public var body: some View {
         RadialGradient(
             colors: [color.opacity(0.42), color.opacity(0.14), color.opacity(0)],
-            center: .center, startRadius: 0, endRadius: 300,
+            center: .center, startRadius: 0, endRadius: Self.size / 2,
         )
-        .frame(width: 600, height: 600)
+        .frame(width: Self.size, height: Self.size)
         .scaleEffect(isLarge ? 1.12 : 0.92)
         .animation(
             isActive && !reduceMotion

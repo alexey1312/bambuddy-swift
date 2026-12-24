@@ -31,8 +31,7 @@
                     }
                 }
                 .padding(Space.huge)
-                .frame(maxWidth: 480)
-                .frame(maxWidth: .infinity)
+                .readable(480)
             }
             .background(Color.app(.base))
         }

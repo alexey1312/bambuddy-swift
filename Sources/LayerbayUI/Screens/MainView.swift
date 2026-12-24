@@ -8,7 +8,7 @@
     struct MainView: View {
         let main: MainModel
         let store: MainStore
-        #if !os(macOS)
+        #if os(iOS) || os(Android)
             @Environment(\.horizontalSizeClass) var sizeClass
         #endif
 
@@ -54,7 +54,7 @@
                 ForEach(AppSection.allCases) { section in
                     screen(section, isWide: isWide)
                         .tabItem {
-                            Label { Text(section.word) } icon: { section.icon.image }
+                            Label { Text(section.word) } icon: { section.icon.tab }
                         }
                         .badge(section == .printers ? store.state.attention : 0)
                         .tag(section)
@@ -125,12 +125,12 @@
                 .navigationTitle(section.word)
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) {
-                        Button { store.send(.openSettings) } label: { Icon.gear.image }
+                        Button { store.send(.openSettings) } label: { Icon.gear.bar }
                             .accessibilityLabel(Text(L("Settings")))
                     }
                     #if os(macOS)
                         ToolbarItem(placement: .primaryAction) {
-                            Button { store.send(.refresh) } label: { Icon.repeatPrint.image }
+                            Button { store.send(.refresh) } label: { Icon.repeatPrint.bar }
                                 .accessibilityLabel(Text(L("Refresh")))
                                 .keyboardShortcut("r")
                         }
@@ -164,7 +164,7 @@
 
         /// A column with a readable width on a large screen.
         func column() -> some View {
-            padding(Space.regular).frame(maxWidth: 760).frame(maxWidth: .infinity)
+            padding(Space.regular).readable(760)
         }
     }
 #endif

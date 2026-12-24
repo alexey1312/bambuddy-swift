@@ -62,6 +62,27 @@ public enum Icon: String, CaseIterable, Sendable {
     #endif
 }
 
+public extension Icon {
+    /// The icon of a button in a bar.
+    var bar: some View {
+        drawing(24)
+    }
+
+    /// The icon of a tab. Skip shows it 1.5 times as large.
+    var tab: some View {
+        drawing(16)
+    }
+
+    /// Android draws an image of the catalog in the size of its file, so it needs a frame.
+    internal func drawing(_ size: Double) -> some View {
+        #if os(Android)
+            image.renderingMode(.template).resizable().scaledToFit().frame(width: size, height: size)
+        #else
+            image
+        #endif
+    }
+}
+
 /// An icon that is as large as the text next to it.
 public struct IconView: View {
     let icon: Icon
@@ -72,9 +93,7 @@ public struct IconView: View {
 
     public var body: some View {
         #if os(Android)
-            icon.image.renderingMode(.template).resizable().scaledToFit()
-                .frame(width: 20, height: 20)
-                .accessibilityHidden(true)
+            icon.drawing(20).accessibilityHidden(true)
         #else
             icon.image.accessibilityHidden(true)
         #endif

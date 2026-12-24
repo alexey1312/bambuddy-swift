@@ -116,7 +116,7 @@
                 .card(padding: Space.medium)
                 .overlay {
                     RoundedRectangle(cornerRadius: Radius.card)
-                        .stroke(Color.app(.accent), lineWidth: isWide && state.opened == print.id ? 2 : 0)
+                        .selectionStroke(isWide && state.opened == print.id)
                 }
                 .spokenAsOne()
             }
@@ -241,8 +241,7 @@
                     PillButton(title: L("Cancel"), kind: .normal) { store.send(.cancelPrintAgain) }
                 }
                 .padding(Space.huge)
-                .frame(maxWidth: 480)
-                .frame(maxWidth: .infinity)
+                .readable(480)
             }
             .background(Color.app(.base))
             #if os(macOS)

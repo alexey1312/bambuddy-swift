@@ -36,12 +36,12 @@
                 .toolbar {
                     ToolbarItem(placement: .navigation) {
                         if state.canGoBack {
-                            Button { store.send(.goBack) } label: { Icon.back.image }
+                            Button { store.send(.goBack) } label: { Icon.back.bar }
                                 .accessibilityLabel(Text(L("Back")))
                         }
                     }
                     ToolbarItem(placement: .primaryAction) {
-                        Button { store.send(.enterLink) } label: { Icon.link.image }
+                        Button { store.send(.enterLink) } label: { Icon.link.bar }
                             .accessibilityLabel(Text(L("Paste a link")))
                     }
                     if !state.isDemo {
@@ -51,7 +51,7 @@
                                 Button(L("Load the page again")) { store.send(.reload) }
                                 Button(L("Open in the browser")) { store.send(.openInBrowser) }
                             } label: {
-                                Icon.more.image
+                                Icon.more.bar
                             }
                             .accessibilityLabel(Text(L("Page")))
                         }

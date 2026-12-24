@@ -260,13 +260,11 @@
         }
 
         func slots(_ slots: [FilamentSlot], name: @escaping (Int) -> String) -> some View {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 148), spacing: Space.small)], spacing: Space.small) {
-                ForEach(slots) { slot in
-                    SlotView(
-                        slot: slot, name: name(slots.firstIndex(of: slot) ?? 0), isActive: slot.id == status.activeSlot,
-                        isPrinting: status.phase == .printing,
-                    )
-                }
+            cellGrid(slots, minimum: 148, spacing: Space.small, androidColumns: 2) { slot in
+                SlotView(
+                    slot: slot, name: name(slots.firstIndex(of: slot) ?? 0), isActive: slot.id == status.activeSlot,
+                    isPrinting: status.phase == .printing,
+                )
             }
         }
 
@@ -334,7 +332,7 @@
             .background(Color.app(isActive ? .tint : .group))
             .clipShape(RoundedRectangle(cornerRadius: Radius.medium))
             .overlay {
-                RoundedRectangle(cornerRadius: Radius.medium).stroke(Color.app(.accent), lineWidth: isActive ? 2 : 0)
+                RoundedRectangle(cornerRadius: Radius.medium).selectionStroke(isActive)
             }
             .spokenAsOne()
             .accessibilityAddTraits(isActive ? .isSelected : [])
@@ -408,7 +406,7 @@
                 PillButton(title: L("Cancel"), kind: .normal, action: onCancel)
             }
             .padding(Space.huge)
-            .frame(maxWidth: 480)
+            .readable(480)
             .presentationDetents([.medium, .large])
         }
     }

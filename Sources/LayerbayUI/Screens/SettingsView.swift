@@ -36,7 +36,7 @@
                     PillButton(title: state.access == .demo ? L("End the demo") : L("Disconnect"), kind: .danger) {
                         store.send(.signOut)
                     }
-                    #if !os(tvOS)
+                    #if os(iOS) || os(macOS) || os(Android)
                         if state.access != .demo {
                             VStack(alignment: .leading, spacing: Space.small) {
                                 PillButton(
@@ -62,8 +62,7 @@
                     PillButton(title: L("Close"), kind: .normal, action: onClose)
                 }
                 .padding(Space.huge)
-                .frame(maxWidth: 480)
-                .frame(maxWidth: .infinity)
+                .readable(480)
             }
             .background(Color.app(.base))
             #if os(macOS)

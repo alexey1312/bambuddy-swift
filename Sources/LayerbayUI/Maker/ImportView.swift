@@ -39,8 +39,7 @@
                     }
                 }
                 .padding(Space.huge)
-                .frame(maxWidth: 520)
-                .frame(maxWidth: .infinity)
+                .readable(520)
                 .animation(reduceMotion ? nil : .snappy(duration: Motion.change), value: state.step)
             }
             .background(Color.app(.base))

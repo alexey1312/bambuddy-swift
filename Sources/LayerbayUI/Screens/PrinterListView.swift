@@ -90,25 +90,18 @@
                         )
                     }
                     // A list with much space has two columns.
-                    LazyVGrid(
-                        columns: [GridItem(
-                            .adaptive(minimum: isLargeText ? 600 : 280),
-                            spacing: Space.regular,
-                            alignment: .top,
-                        )],
-                        spacing: Space.regular,
-                    ) {
-                        ForEach(store.state.printers) { printer in
-                            Button { store.send(.openPrinter(printer.id)) } label: {
-                                if printer.status.phase.hasPrint, !isWide {
-                                    PrinterCard(main: main, printer: printer).zoomSource(printer.id, in: zoom)
-                                } else {
-                                    PrinterRow(printer: printer, isSelected: isWide && store.state.opened == printer.id)
-                                        .zoomSource(printer.id, in: zoom)
-                                }
+                    cellGrid(
+                        store.state.printers, minimum: isLargeText ? 600 : 280, spacing: Space.regular,
+                    ) { printer in
+                        Button { store.send(.openPrinter(printer.id)) } label: {
+                            if printer.status.phase.hasPrint, !isWide {
+                                PrinterCard(main: main, printer: printer).zoomSource(printer.id, in: zoom)
+                            } else {
+                                PrinterRow(printer: printer, isSelected: isWide && store.state.opened == printer.id)
+                                    .zoomSource(printer.id, in: zoom)
                             }
-                            .pressable()
                         }
+                        .pressable()
                     }
                 }
                 .column()
@@ -202,7 +195,7 @@
             .card()
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.card)
-                    .stroke(Color.app(.accent), lineWidth: isSelected ? 2 : 0)
+                    .selectionStroke(isSelected)
             }
             .spokenAsOne()
             .accessibilityAddTraits(isSelected ? .isSelected : [])

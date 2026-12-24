@@ -46,12 +46,8 @@
                         } else if !state.hasLoaded, state.error == nil {
                             ProgressView().frame(maxWidth: .infinity).padding(Space.section)
                         }
-                        LazyVGrid(
-                            columns: [GridItem(.adaptive(minimum: 300), spacing: Space.medium)], spacing: Space.medium,
-                        ) {
-                            ForEach(state.visible) { spool in
-                                SpoolCard(spool: spool, isLow: state.isLow(spool))
-                            }
+                        cellGrid(state.visible, minimum: 300, spacing: Space.medium) { spool in
+                            SpoolCard(spool: spool, isLow: state.isLow(spool))
                         }
                     }
                     .padding(Space.regular)

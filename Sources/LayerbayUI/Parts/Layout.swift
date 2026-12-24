@@ -1,0 +1,51 @@
+import LayerbayDesign
+import SwiftUI
+
+public extension View {
+    /// A column in the middle of the screen that is not wider than this.
+    /// Skip gives a view its largest width even when the screen is less wide, so Android has no limit.
+    func readable(_ width: Double) -> some View {
+        #if os(Android)
+            frame(maxWidth: .infinity)
+        #else
+            frame(maxWidth: width).frame(maxWidth: .infinity)
+        #endif
+    }
+}
+
+extension RoundedRectangle {
+    /// The outline of the selected item. Android draws a thin line for the width 0, so the color goes away too.
+    func selectionStroke(_ isSelected: Bool) -> some View {
+        stroke(isSelected ? Color.app(.accent) : Color.clear, lineWidth: isSelected ? 2 : 0)
+    }
+}
+
+/// Cells next to each other, as many as the width permits.
+/// Skip draws no grid that has a neighbor in its scroll view, so Android makes rows with a fixed number of cells.
+@MainActor func cellGrid<Item: Identifiable>(
+    _ items: [Item], minimum: Double, spacing: Double, androidColumns: Int = 1,
+    @ViewBuilder cell: @escaping (Item) -> some View,
+) -> some View {
+    #if os(Android)
+        VStack(spacing: spacing) {
+            ForEach(Array(stride(from: 0, to: items.count, by: androidColumns)), id: \.self) { start in
+                HStack(alignment: .top, spacing: spacing) {
+                    ForEach(0 ..< androidColumns, id: \.self) { column in
+                        if start + column < items.count {
+                            cell(items[start + column]).frame(maxWidth: .infinity)
+                        } else {
+                            Color.clear.frame(maxWidth: .infinity).frame(height: 1)
+                        }
+                    }
+                }
+            }
+        }
+    #else
+        LazyVGrid(
+            columns: [GridItem(.adaptive(minimum: minimum), spacing: spacing, alignment: .top)],
+            spacing: spacing,
+        ) {
+            ForEach(items) { cell($0) }
+        }
+    #endif
+}

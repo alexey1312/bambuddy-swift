@@ -12,7 +12,7 @@ adb shell am start -W -n "$app/layerbay.ui.MainActivity"
 
 # Wait for a text on the screen and tap it.
 tap() {
-  for _ in $(seq 1 30); do
+  for _ in $(seq 1 15); do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
     if point=$(adb shell cat /sdcard/ui.xml | python3 scripts/find_text.py "$1"); then
       # shellcheck disable=SC2086 # the point has two numbers
@@ -35,10 +35,10 @@ shot() {
 shot 1-connection
 tap "Try the demo"
 shot 2-printers
-tap "Workshop"
+tap "Office"
 shot 3-printer
 adb shell input keyevent BACK
-for section in Queue Archive Filament; do
+for section in Queue MakerWorld Archive Filament; do
   tap "$section"
   shot "4-$section"
 done

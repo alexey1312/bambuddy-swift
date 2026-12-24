@@ -264,7 +264,7 @@ struct FactRow: View {
     }
 }
 
-#if !os(watchOS)
+#if os(iOS) || os(macOS) || os(tvOS) || os(Android)
     /// A text field with its name above it.
     struct InputField: View {
         enum Kind {
@@ -303,7 +303,7 @@ struct FactRow: View {
                 }
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
-                #if !os(macOS)
+                #if os(iOS) || os(tvOS) || os(Android)
                     .textInputAutocapitalization(.never)
                     .keyboardType(kind == .url ? .URL : kind == .email ? .emailAddress : .default)
                     .textContentType(
@@ -314,7 +314,7 @@ struct FactRow: View {
                     .role(.body)
                     .onSubmit(onSubmit)
                     .accessibilityLabel(Text(name))
-                #if !os(tvOS)
+                #if os(iOS) || os(macOS) || os(Android)
                     // The TV draws its own field.
                     .padding(.horizontal, Space.regular)
                     .frame(minHeight: Target.height)

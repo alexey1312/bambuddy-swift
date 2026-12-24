@@ -37,3 +37,16 @@ BAMBUDDY_ANDROID=1 swift build --scratch-path .build/android --target LayerbayUI
 - Code for one platform is in `#if os(Android)` or `#if !os(Android)`.
 - The credential is in encrypted storage from `skip-keychain`.
 - The APK of CI has a debug signature. A store release needs a key of the owner.
+
+## Rules for the interface
+
+Skip accepts this code and shows no error, but the app then has an empty place, a wrong size or a crash.
+
+- Write the list of platforms, for example `#if os(iOS) || os(Android)`.
+  Skip ignores a view or an `@Environment` value in `#if !os(macOS)`. The lint finds this.
+- Use `cellGrid` and not `LazyVGrid`.
+  Skip draws no grid that has a neighbor in its scroll view.
+- Use `readable(480)` and not `frame(maxWidth: 480)` for a column.
+  Skip makes the column that wide on a smaller screen too.
+- Use `Icon.bar` in a bar and `Icon.tab` in a tab.
+  Skip draws an image in the size of its file.

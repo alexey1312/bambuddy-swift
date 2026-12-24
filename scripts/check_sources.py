@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Checks three rules that no linter knows.
+"""Checks four rules that no linter knows.
 
 1. The core has no interface: its modules import no UI framework.
 2. Each text of the interface is in the catalog and has all languages.
 3. The web view reads only the address of the page: no scripts, no content, no cookies, no downloads.
+4. The module for Android names its platforms: Skip ignores the code in `#if !os(macOS)`.
 """
 
 import json
@@ -54,6 +55,11 @@ for path in (ROOT / "Sources").rglob("*.swift"):
     if re.search(r"^\s*import (WebKit|android\.webkit)", text, re.M):
         for word in sorted(set(BEYOND.findall(text))):
             errors.append(f"{path.relative_to(ROOT)}: the web view must not use {word}")
+
+# Skip makes no Android view and no environment value from such code. The app then has an empty place or stops.
+for path in (ROOT / "Sources/LayerbayUI").rglob("*.swift"):
+    for name in re.findall(r"#(?:if|elseif)\b.*!os\((?!Android\))(\w+)\)", path.read_text()):
+        errors.append(f"{path.relative_to(ROOT)}: Skip ignores `#if !os({name})`. Write the list of platforms with os(Android)")
 
 print("\n".join(errors) or f"The core is clean. The catalog has {len(strings)} texts.")
 sys.exit(bool(errors))
