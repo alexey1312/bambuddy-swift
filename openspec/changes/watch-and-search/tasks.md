@@ -6,4 +6,4 @@
 - [x] 2.2 Language model as a help for the rules
 - [x] 2.3 Parts of the search on the screen
 - [x] 3.1 Text about ended filament in the list, on the watch, on the TV and in the messages
-- [ ] 3.2 Check on an Android emulator
+- [x] 3.2 Check on an Android emulator

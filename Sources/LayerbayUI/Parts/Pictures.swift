@@ -37,10 +37,10 @@ public struct CameraView: View {
     }
 
     public var body: some View {
-        // The image is an overlay: Android must not take the height of the camera from the size of the image.
-        Color(RGB(red: 0.106, green: 0.125, blue: 0.149))
+        ground
             .frame(minWidth: 0, maxWidth: .infinity)
             .aspectRatio(16.0 / 9.0, contentMode: .fit)
+            .background(Color(RGB(red: 0.106, green: 0.125, blue: 0.149)))
             .overlay { picture }
             .clipped()
             .overlay(alignment: .topLeading) {
@@ -52,6 +52,16 @@ public struct CameraView: View {
             .accessibilityLabel(Text(L("Camera")))
             .onAppear { camera.send(.show(stream: isStream)) }
             .onDisappear { camera.send(.hide(stream: isStream)) }
+    }
+
+    /// A color also grows in height. On Android, a card then takes its height from the width of its text,
+    /// and the camera loses its shape. A spacer in a row grows in width only.
+    var ground: some View {
+        #if os(Android)
+            HStack(spacing: 0) { Spacer(minLength: 0) }
+        #else
+            Color.clear
+        #endif
     }
 
     var picture: some View {
