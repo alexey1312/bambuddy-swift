@@ -9,6 +9,8 @@ public enum AppAction: Sendable {
     case adopt(SavedSession)
     /// A person shares a text or a link with the app.
     case openShared(String)
+    /// A tap on a widget, an activity or a message.
+    case openPrinter(Int)
 }
 
 public enum AppMessage: Sendable {
@@ -29,6 +31,8 @@ public struct AppState: Equatable, Sendable {
     public var isActive = true
     /// The shared text waits for a connection to a server.
     public var shared: String?
+    /// The printer of a link waits for a connection too.
+    public var linkedPrinter: Int?
     public var language = Language.system
 }
 
@@ -38,6 +42,8 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
     public private(set) var main: MainModel?
     /// The host sends a new session to the watch here.
     public var onSession: (@MainActor (SavedSession?) -> Void)?
+    /// The host shows the printers outside the app. nil after a sign-out.
+    public var onPrinters: (@MainActor ([PrinterSnapshot]?) -> Void)?
 
     private let services: AppServices
 
@@ -63,6 +69,9 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             state.isActive = false
         case let .action(.openShared(text)):
             state.shared = text
+            return deliver(&state)
+        case let .action(.openPrinter(id)):
+            state.linkedPrinter = id
             return deliver(&state)
         case let .action(.adopt(session)):
             guard state.route != .main(session) else { return .none }
@@ -95,11 +104,20 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         }
     }
 
-    /// Gives the shared text to the main screen when there is one.
+    /// Gives the shared text or the linked printer to the main screen when there is one.
     private func deliver(_ state: inout AppState) -> Effect<AppMessage> {
-        guard case .main = state.route, let text = state.shared else { return .none }
+        guard case .main = state.route else { return .none }
+        let (text, printer) = (state.shared, state.linkedPrinter)
         state.shared = nil
-        return .run { [weak self] _ in self?.main?.receive(.shared(text)) }
+        state.linkedPrinter = nil
+        return .run { [weak self] _ in
+            if let text {
+                self?.main?.receive(.shared(text))
+            }
+            if let printer {
+                self?.main?.receive(.openPrinter(printer))
+            }
+        }
     }
 
     override public func stateDidChange(from old: AppState, to new: AppState) {
@@ -113,6 +131,7 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
                 break
             case let .connection(address, sessionEnded):
                 onSession?(nil)
+                onPrinters?(nil)
                 connection = ConnectionModel(
                     services: services, address: address, sessionEnded: sessionEnded,
                 ) { [weak self] in self?.receive(.signedIn($0)) }
@@ -122,6 +141,7 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
                     self?.receive(message)
                 }
                 self.main = main
+                main.onPrinters = { [weak self] in self?.onPrinters?($0) }
                 if new.isActive {
                     main.receive(.activate)
                 }

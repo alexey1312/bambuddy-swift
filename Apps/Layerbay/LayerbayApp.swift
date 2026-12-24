@@ -6,9 +6,12 @@ import SwiftUI
 @main
 struct LayerbayApp: App {
     @State private var app: AppModel
+    #if os(iOS)
+        @Environment(\.scenePhase) private var phase
+    #endif
 
     init() {
-        let app = AppModel(services: AppServices(
+        var services = AppServices(
             store: KeychainSessionStore(),
             preferences: KeychainPreferenceStore(),
             open: { url in
@@ -18,10 +21,15 @@ struct LayerbayApp: App {
                     UIApplication.shared.open(url)
                 #endif
             },
-        ))
+        )
+        #if os(iOS)
+            services.notifier = SystemNotifier()
+        #endif
+        let app = AppModel(services: services)
         _app = State(initialValue: app)
         #if os(iOS)
             WatchLink.shared.start(app)
+            OutsideLink.shared.start(app, services: services)
         #endif
         startIntrospection(app)
         app.send(.start)
@@ -36,6 +44,14 @@ struct LayerbayApp: App {
         #else
             WindowGroup {
                 RootView(app)
+                    .onChange(of: phase) { _, phase in
+                        if phase == .background {
+                            OutsideLink.shared.schedule()
+                        }
+                    }
+            }
+            .backgroundTask(.appRefresh(OutsideLink.refreshTask)) {
+                await OutsideLink.shared.refresh()
             }
         #endif
     }

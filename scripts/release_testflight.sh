@@ -66,15 +66,15 @@ verify() (
   trap '/bin/rm -rf "$work"' EXIT
   ditto -x -k "$ipa" "$work"
   app=$work/Payload/Layerbay.app
-  for item in ".:" "PlugIns/LayerbayShare.appex:.share" "Watch/LayerbayWatchApp.app:.watch"; do
+  for item in ".:" "PlugIns/LayerbayShare.appex:.share" "PlugIns/LayerbayWidgets.appex:.widgets" "Watch/LayerbayWatchApp.app:.watch"; do
     bundle=$app/${item%%:*}
     codesign --verify --deep --strict "$bundle"
     [[ $(plutil -extract CFBundleIdentifier raw "$bundle/Info.plist") == "$identifier${item#*:}" ]]
     [[ $(plutil -extract CFBundleVersion raw "$bundle/Info.plist") == \
       "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" ]]
   done
-  # The app and the share extension must have the same keychain group, or the extension finds no session.
-  for bundle in "$app" "$app/PlugIns/LayerbayShare.appex"; do
+  # The app and its extensions must have the same keychain group, or an extension finds no session.
+  for bundle in "$app" "$app/PlugIns/LayerbayShare.appex" "$app/PlugIns/LayerbayWidgets.appex"; do
     codesign -d --entitlements - --xml "$bundle" >"$work/entitlements.plist" 2>/dev/null
     grep -q "<string>$APPLE_TEAM_ID.$identifier.shared</string>" "$work/entitlements.plist"
     [[ $(plutil -extract SessionKeychainGroup raw "$bundle/Info.plist") == "$APPLE_TEAM_ID.$identifier.shared" ]]

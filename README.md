@@ -6,7 +6,7 @@ It shows your Bambu Lab printers on the phone, the tablet, the Mac, the TV and t
 Layerbay is an independent app.
 It has no connection to the Bambuddy project or to Bambu Lab.
 
-**Status: 0.3, before the first public release.**
+**Status: 0.4, before the first public release.**
 The iPhone app works with the server of its author.
 
 ## What it does
@@ -20,6 +20,8 @@ The iPhone app works with the server of its author.
   The same section has the site of MakerWorld, with a button that saves a model to your server. See below.
 - **History:** old prints with search, favorites and "print again".
 - **Filament:** all spools, with a mark for a low spool.
+- **Outside the app:** widgets for the Home Screen, the Lock Screen and the Mac.
+  On the iPhone, a Live Activity shows each active print, and a message tells you about its end.
 - **Demo:** three simulated printers. It needs no server.
 
 The interface is in English, Russian and Kazakh.
@@ -47,6 +49,10 @@ One page is different: "MakerWorld" in the section "Models" shows the site maker
 - MakerWorld gives files only with a sign-in to Bambu Cloud.
   The app sends your password to your server one time and does not save it.
 
+The widgets and the messages also ask only your Bambuddy server.
+There is no push server, so iOS decides when the app looks for a finished print, and a message can be late.
+For a message without a delay, use the notifications of Bambuddy, for example through ntfy or Telegram.
+
 MakerWorld belongs to Bambu Lab.
 The site has no official interface for other apps, so a change of the site can stop this function.
 
@@ -73,13 +79,15 @@ one model for each screen, one place that changes the state, and tests without a
 ```
  Bambuddy server ◄── BambuddyAPI ◄── BambuddyCore ◄─┬─ LayerbayUI     iPhone, iPad, Mac, Android
                      BambuddyDemo ──────┘           ├─ LayerbayTV     Apple TV
-                                                    └─ LayerbayWatch  Apple Watch
+                                                    ├─ LayerbayWatch  Apple Watch
+                                                    └─ LayerbayWidget widgets, Live Activity
 ```
 
 - [Specification](openspec/changes/layerbay-v0-1)
 - [Specification of the MakerWorld import](openspec/changes/makerworld-import)
 - [Specification of the library and the virtual printer](openspec/changes/models-and-virtual-printer)
 - [Specification of the printer control](openspec/changes/printer-control)
+- [Specification of the widgets and the messages](openspec/changes/outside-the-app)
 - [Design](docs/design/DESIGN.md)
 
 ## Licence

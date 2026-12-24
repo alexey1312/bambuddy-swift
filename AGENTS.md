@@ -10,6 +10,7 @@ Read `openspec/changes/` for the behavior and `docs/design/DESIGN.md` for the ap
 - A view reads `state` and calls `send`. It does nothing else with the model.
 - Navigation is state of the core.
 - Each model has an introspection node. A new action needs an entry in `Sources/BambuddyCore/Introspection.swift`.
+- `LayerbayWidget` has the widgets and the Live Activity. It has no part in the Android app.
 - `LayerbayUI` is the only module that Skip compiles. Do not import Skip in a different module.
 
 ## Work

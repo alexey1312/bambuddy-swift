@@ -28,7 +28,7 @@ let project = Project(
     packages: [.package(path: "..")],
     settings: .settings(
         base: [
-            "MARKETING_VERSION": "0.3.0",
+            "MARKETING_VERSION": "0.4.0",
             "CURRENT_PROJECT_VERSION": "1",
             "SWIFT_VERSION": "6.0",
             "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
@@ -51,6 +51,10 @@ let project = Project(
                 ],
                 "LSApplicationCategoryType": "public.app-category.utilities",
                 "SessionKeychainGroup": sessionGroup,
+                "NSSupportsLiveActivities": true,
+                "UIBackgroundModes": ["fetch"],
+                "BGTaskSchedulerPermittedIdentifiers": [.string(identifier + ".refresh")],
+                "CFBundleURLTypes": [["CFBundleURLName": .string(identifier), "CFBundleURLSchemes": ["layerbay"]]],
             ]),
             sources: ["Layerbay/**/*.swift", "Shared/**/*.swift"],
             resources: ["Layerbay/Assets.xcassets"],
@@ -59,6 +63,8 @@ let project = Project(
                 .package(product: "LayerbayUI"), .package(product: "BambuddyCore"), .package(product: "ReflexServer"),
                 .target(name: "LayerbayWatchApp", condition: .when([.ios])),
                 .target(name: "LayerbayShare"),
+                .target(name: "LayerbayWidgets"),
+                .package(product: "LayerbayWidget", condition: .when([.ios])),
             ],
         ),
         .target(
@@ -83,6 +89,21 @@ let project = Project(
             sources: ["LayerbayShare/**/*.swift"],
             entitlements: .file(path: "LayerbayShare/LayerbayShare.entitlements"),
             dependencies: [.package(product: "LayerbayUI"), .package(product: "BambuddyCore")],
+        ),
+        .target(
+            name: "LayerbayWidgets",
+            destinations: [.iPhone, .iPad, .mac],
+            product: .appExtension,
+            bundleId: identifier + ".widgets",
+            deploymentTargets: .multiplatform(iOS: "18.0", macOS: "15.0"),
+            infoPlist: info([
+                "SessionKeychainGroup": sessionGroup,
+                "NSSupportsLiveActivities": true,
+                "NSExtension": ["NSExtensionPointIdentifier": "com.apple.widgetkit-extension"],
+            ]),
+            sources: ["LayerbayWidgets/**/*.swift"],
+            entitlements: .file(path: "LayerbayWidgets/LayerbayWidgets.entitlements"),
+            dependencies: [.package(product: "LayerbayWidget"), .package(product: "BambuddyCore")],
         ),
         .target(
             name: "LayerbayTVApp",

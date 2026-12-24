@@ -11,7 +11,7 @@ translations = {
     language: json.loads((ROOT / f"scripts/translations_{language}.json").read_text()) for language in ["kk", "ru"]
 }
 keys = set()
-for module in ["LayerbayUI", "LayerbayTV", "LayerbayWatch"]:
+for module in ["LayerbayUI", "LayerbayTV", "LayerbayWatch", "LayerbayWidget"]:
     for path in (ROOT / "Sources" / module).rglob("*.swift"):
         keys.update(KEY.findall(path.read_text()))
 

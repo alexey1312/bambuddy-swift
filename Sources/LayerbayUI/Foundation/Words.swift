@@ -193,6 +193,20 @@ public extension VirtualPrinter {
     }
 }
 
+public extension PrintEvent {
+    var title: String {
+        switch kind {
+        case .finished: L("“%1” is ready", job)
+        case .failed: L("“%1” failed", job)
+        case .paused: L("“%1” is paused", job)
+        }
+    }
+
+    var message: String {
+        reason ?? (kind == .finished ? L("Take the print from %1.", printerName) : L("Look at %1.", printerName))
+    }
+}
+
 public enum Words {
     public static func time(_ date: Date) -> String {
         date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: Texts.locale))

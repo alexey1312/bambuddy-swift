@@ -1,0 +1,180 @@
+#if os(iOS)
+    import ActivityKit
+    import BackgroundTasks
+    import BambuddyCore
+    import LayerbayUI
+    import LayerbayWidget
+    import UIKit
+    import UserNotifications
+    import WidgetKit
+
+    /// Asks the system for the permission to show messages.
+    struct SystemNotifier: PrintNotifier {
+        func authorize() async -> Bool {
+            await (try? UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+        }
+    }
+
+    /// Shows the printers outside the app: activities, widgets and messages.
+    @MainActor
+    final class OutsideLink: NSObject {
+        static let shared = OutsideLink()
+        static let refreshTask = "dev.proteinunit.layerbay.refresh"
+        private static let memoryKey = "printerMemory"
+        private static let startedKey = "startedActivities"
+
+        private weak var app: AppModel?
+        private var services: AppServices?
+        private var shown: [String: LivePrint] = [:]
+        private var phases: [Int: String] = [:]
+
+        func start(_ app: AppModel, services: AppServices) {
+            self.app = app
+            self.services = services
+            app.onPrinters = { [weak self] in self?.show($0) }
+            UNUserNotificationCenter.current().delegate = self
+        }
+
+        // MARK: The app is open
+
+        private func show(_ snapshots: [PrinterSnapshot]?) {
+            guard let snapshots else {
+                endAll()
+                WidgetCenter.shared.reloadAllTimelines()
+                return
+            }
+            // The user sees the change in the app, so there is no message.
+            _ = remember(snapshots)
+            Task { await updateActivities(snapshots, canStart: UIApplication.shared.applicationState == .active) }
+            let new = Dictionary(uniqueKeysWithValues: snapshots.map {
+                ($0.id, $0.status.phase.rawValue + ($0.status.jobName ?? ""))
+            })
+            if new != phases {
+                phases = new
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+        }
+
+        // MARK: The app is in the background
+
+        func schedule() {
+            let request = BGAppRefreshTaskRequest(identifier: Self.refreshTask)
+            request.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
+            try? BGTaskScheduler.shared.submit(request)
+        }
+
+        /// The system starts this from time to time.
+        func refresh() async {
+            schedule()
+            guard let services, services.store.load()?.isDemo == false,
+                  case let .success(snapshots) = await PrinterReader.read(services)
+            else { return }
+            let events = remember(snapshots)
+            await updateActivities(snapshots, canStart: false)
+            WidgetCenter.shared.reloadAllTimelines()
+            guard services.preferences.loadMessages() else { return }
+            for event in events {
+                await post(event)
+            }
+        }
+
+        private func remember(_ snapshots: [PrinterSnapshot]) -> [PrintEvent] {
+            let store = UserDefaults.standard
+            var memory = store.data(forKey: Self.memoryKey)
+                .flatMap { try? JSONDecoder().decode(PrinterMemory.self, from: $0) } ?? PrinterMemory()
+            let old = memory
+            let events = memory.update(snapshots)
+            if memory != old {
+                store.set(try? JSONEncoder().encode(memory), forKey: Self.memoryKey)
+            }
+            return events
+        }
+
+        private func post(_ event: PrintEvent) async {
+            let content = UNMutableNotificationContent()
+            content.title = event.title
+            content.body = event.message
+            content.sound = .default
+            content.userInfo = ["printer": event.printerID]
+            // A new message about the same printer replaces the old one.
+            let request = UNNotificationRequest(
+                identifier: "printer-\(event.printerID)",
+                content: content,
+                trigger: nil,
+            )
+            try? await UNUserNotificationCenter.current().add(request)
+        }
+
+        // MARK: Activities
+
+        private func updateActivities(_ snapshots: [PrinterSnapshot], canStart: Bool) async {
+            let now = Date()
+            let prints = snapshots.compactMap { LivePrint($0, now: now) }
+            let offline = Set(snapshots.filter { $0.status.phase == .offline || $0.status.phase == .unknown }.map(\.id))
+            for activity in Activity<PrintAttributes>.activities where activity.activityState != .dismissed {
+                let print = prints.first { $0.key == activity.attributes.key }
+                if let print, print.isActive {
+                    guard shown[print.key].map({ print.isNews(after: $0) }) ?? true else { continue }
+                    shown[print.key] = print
+                    await activity.update(content(print, now))
+                } else if !offline.contains(activity.attributes.printerID), activity.activityState != .ended {
+                    // A result stays for one hour. A stopped print has none.
+                    await activity.end(
+                        print.map { content($0, now) },
+                        dismissalPolicy: print == nil
+                            ? .immediate : .after(now.addingTimeInterval(3600)),
+                    )
+                }
+            }
+            let active = prints.filter(\.isActive)
+            var started = Set(UserDefaults.standard.stringArray(forKey: Self.startedKey) ?? [])
+            let old = started
+            // An offline printer can still have its print.
+            started = started.filter { key in
+                active.contains { $0.key == key } || offline.contains { key.hasPrefix("\($0)/") }
+            }
+            if canStart, ActivityAuthorizationInfo().areActivitiesEnabled {
+                for print in active where !started.contains(print.key) {
+                    let attributes = PrintAttributes(
+                        language: services?.preferences.loadLanguage() ?? .system, print: print,
+                    )
+                    // The system can refuse one more activity. Then the next read tries again.
+                    guard (try? Activity.request(attributes: attributes, content: content(print, now))) != nil
+                    else { break }
+                    started.insert(print.key)
+                    shown[print.key] = print
+                }
+            }
+            if started != old {
+                UserDefaults.standard.set(Array(started), forKey: Self.startedKey)
+            }
+        }
+
+        private func content(_ print: LivePrint, _ now: Date) -> ActivityContent<PrintAttributes.ContentState> {
+            // After the end time, the activity says that its value is old.
+            let stale = print.end?.addingTimeInterval(120) ?? now.addingTimeInterval(3600)
+            return ActivityContent(state: .init(print: print, date: now), staleDate: stale)
+        }
+
+        private func endAll() {
+            shown = [:]
+            phases = [:]
+            UserDefaults.standard.removeObject(forKey: Self.startedKey)
+            UserDefaults.standard.removeObject(forKey: Self.memoryKey)
+            Task {
+                for activity in Activity<PrintAttributes>.activities {
+                    await activity.end(nil, dismissalPolicy: .immediate)
+                }
+            }
+        }
+    }
+
+    extension OutsideLink: UNUserNotificationCenterDelegate {
+        nonisolated func userNotificationCenter(
+            _: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+        ) async {
+            guard let id = response.notification.request.content.userInfo["printer"] as? Int else { return }
+            await MainActor.run { OutsideLink.shared.app?.send(.openPrinter(id)) }
+        }
+    }
+#endif

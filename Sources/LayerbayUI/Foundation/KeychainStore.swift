@@ -77,5 +77,15 @@
         public func saveLanguage(_ language: Language) {
             item.save(language == .system ? nil : [language])
         }
+
+        private let messages = KeychainItem(service: "messages")
+
+        public func loadMessages() -> Bool {
+            messages.load([Bool].self)?.first ?? false
+        }
+
+        public func saveMessages(_ isOn: Bool) {
+            messages.save(isOn ? [true] : nil)
+        }
     }
 #endif

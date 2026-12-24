@@ -60,6 +60,8 @@ A ready job stays in the queue until the owner starts the job.
 | Filament route | Spool, tube, nozzle | Fill the tube with the color of the filament. A drop shows a loaded nozzle. |
 | Dryer | Warm air, time left, temperature | Start with the recommended values. Warn above them. |
 | Plate map | Numbers at the places of the objects | Select an object on the map or in the list. Keep one object. |
+| Widget | Picture, progress, end time, printer | Show the last confirmed progress. Color the picture up to the last layer. |
+| Live Activity | Stack of layers in the color of the filament, progress, end time | Say that the value is old after the end time. |
 | Movement | Arrows around the plate, gap between nozzle and bed, step | Keep the arrows off until the printer is at its start position. |
 | Folder | Bin with up to three models, name, number of files | Open the folder in the same list. Show the way back above the files. |
 | Library file | Picture, name, print time or file type | Offer the queue for a sliced file and the slicer for a different file. |

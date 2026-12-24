@@ -33,6 +33,9 @@
                             FactRow(name: L("Bambuddy version"), value: version)
                         }
                     }
+                    if let hasMessages = state.hasMessages {
+                        messages(hasMessages)
+                    }
                     languages
                     PillButton(title: state.access == .demo ? L("End the demo") : L("Disconnect"), kind: .danger) {
                         store.send(.signOut)
@@ -69,6 +72,29 @@
             #if os(macOS)
                 .frame(width: 440, height: 640)
             #endif
+        }
+
+        func messages(_ isOn: Bool) -> some View {
+            VStack(alignment: .leading, spacing: Space.small) {
+                HStack {
+                    Text(L("Messages about prints")).role(.label)
+                    Spacer()
+                    Toggle(
+                        L("Messages about prints"),
+                        isOn: Binding(get: { isOn }, set: { store.send(.setMessages($0)) }),
+                    )
+                    .labelsHidden()
+                }
+                .frame(minHeight: Target.height)
+                if state.isRefused {
+                    Text(L("The system does not permit messages. Change this in the settings of the iPhone."))
+                        .role(.small, .warning)
+                }
+                Text(L("A message can be late: the iPhone decides when the app asks the server."))
+                    .role(.small, .muted)
+                Text(L("Bambuddy sends messages without a delay, for example through ntfy or Telegram."))
+                    .role(.small, .muted)
+            }
         }
 
         var languages: some View {

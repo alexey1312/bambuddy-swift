@@ -71,11 +71,24 @@ public enum Language: String, Codable, Sendable, CaseIterable, Identifiable {
 public protocol PreferenceStore: Sendable {
     func loadLanguage() -> Language
     func saveLanguage(_ language: Language)
+    /// The user wants a message at the end of a print.
+    func loadMessages() -> Bool
+    func saveMessages(_ isOn: Bool)
+}
+
+/// A platform without messages keeps no choice.
+public extension PreferenceStore {
+    func loadMessages() -> Bool {
+        false
+    }
+
+    func saveMessages(_: Bool) {}
 }
 
 public final class MemoryPreferenceStore: PreferenceStore, @unchecked Sendable {
     private let lock = NSLock()
     private var language: Language
+    private var hasMessages = false
 
     public init(_ language: Language = .system) {
         self.language = language
@@ -88,6 +101,14 @@ public final class MemoryPreferenceStore: PreferenceStore, @unchecked Sendable {
     public func saveLanguage(_ language: Language) {
         lock.withLock { self.language = language }
     }
+
+    public func loadMessages() -> Bool {
+        lock.withLock { hasMessages }
+    }
+
+    public func saveMessages(_ isOn: Bool) {
+        lock.withLock { hasMessages = isOn }
+    }
 }
 
 /// Opens an address outside the app: in the browser or in a different app.
@@ -99,6 +120,8 @@ public struct AppServices: Sendable {
     public var store: any SessionStore
     public var preferences: any PreferenceStore
     public var clock: any AppClock
+    /// nil when the platform shows no messages.
+    public var notifier: (any PrintNotifier)?
     /// Makes the simulated server for the demo.
     public var makeDemo: @Sendable () -> any BambuddyTransport
     public var open: OpenURL
@@ -108,6 +131,7 @@ public struct AppServices: Sendable {
         store: any SessionStore,
         preferences: any PreferenceStore = MemoryPreferenceStore(),
         clock: any AppClock = SystemClock(),
+        notifier: (any PrintNotifier)? = nil,
         makeDemo: (@Sendable () -> any BambuddyTransport)? = nil,
         open: @escaping OpenURL = { _ in },
     ) {
@@ -116,6 +140,7 @@ public struct AppServices: Sendable {
         self.store = store
         self.preferences = preferences
         self.clock = clock
+        self.notifier = notifier
         self.makeDemo = makeDemo ?? {
             DemoServer(now: { clock.now() }, sleep: { try await clock.sleep($0) })
         }

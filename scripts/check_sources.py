@@ -30,7 +30,7 @@ for module in CORE:
 
 strings = json.loads(CATALOG.read_text())["strings"]
 used = set()
-for module in ["LayerbayUI", "LayerbayTV", "LayerbayWatch"]:
+for module in ["LayerbayUI", "LayerbayTV", "LayerbayWatch", "LayerbayWidget"]:
     for path in (ROOT / "Sources" / module).rglob("*.swift"):
         for key in KEY.findall(path.read_text()):
             used.add(key)

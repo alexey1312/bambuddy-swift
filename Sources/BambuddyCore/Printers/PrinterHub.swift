@@ -139,7 +139,7 @@ final class PrinterHub: ScreenModel<HubState, HubAction, HubMessage> {
         }
     }
 
-    private nonisolated static func read(
+    nonisolated static func read(
         _ client: BambuddyClient, known: [Int: PrinterStatus],
     ) async throws -> [PrinterSnapshot] {
         let printers = try await client.printers().filter(\.isActive)

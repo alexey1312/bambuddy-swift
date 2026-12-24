@@ -126,7 +126,7 @@ final class Driver {
     /// `signedIn` starts on the printer list; without it, the test starts on the connection screen.
     init(
         signedIn: Bool = true, saved: SavedSession? = nil, forbidsNetwork: Bool = false,
-        preferences: MemoryPreferenceStore = MemoryPreferenceStore(),
+        preferences: MemoryPreferenceStore = MemoryPreferenceStore(), notifier: (any PrintNotifier)? = nil,
     ) async {
         self.preferences = preferences
         let clock = TestClock()
@@ -138,7 +138,7 @@ final class Driver {
         let opened = opened
         app = AppModel(services: AppServices(
             transport: forbidsNetwork ? ForbiddenTransport() : server, store: store,
-            preferences: preferences, clock: clock,
+            preferences: preferences, clock: clock, notifier: notifier,
             open: { opened.urls.append($0) },
         ))
         session = IntrospectionSession(app)

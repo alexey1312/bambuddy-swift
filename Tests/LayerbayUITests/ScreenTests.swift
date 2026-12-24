@@ -4,9 +4,11 @@
     import BambuddyCore
     import BambuddyDemo
     @testable import LayerbayUI
+    @testable import LayerbayWidget
     import SwiftUI
     import Testing
     import WebKit
+    import WidgetKit
 
     /// Draws each screen with the demo data. `RENDER_SCREENS=folder` also saves the pictures.
     /// `RENDER_LANGUAGE=ru` draws the texts in a different language.
@@ -53,7 +55,8 @@
                 let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
                 host.cacheDisplay(in: host.bounds, to: bitmap)
                 let png = try #require(bitmap.representation(using: .png, properties: [:]))
-                #expect(png.count > 5000, "\(name) is empty")
+                // A widget is small, so its picture is small too.
+                #expect(png.count > (size.width < 200 ? 1500 : 5000), "\(name) is empty")
                 if let folder = ProcessInfo.processInfo.environment["RENDER_SCREENS"] {
                     let suffix = scheme == .dark ? "dark" : "light"
                     try png.write(to: URL(filePath: folder).appending(path: "\(name)-\(suffix).png"))
@@ -165,6 +168,48 @@
             }
             #expect(detail.state.panel == panel)
             try await draw("panel-" + name, CGSize(width: 440, height: 900), PrinterPanelView(store: Store.of(detail)))
+            app.close()
+        }
+
+        @Test func widgets() async throws {
+            let app = try await demo()
+            let main = try #require(app.main)
+            let printers = main.printers.state.printers
+            let address = try #require(ServerAddress("demo.local"))
+            let session = SavedSession(address: address, credential: Credential.none, isDemo: true)
+            let services = AppServices(store: MemorySessionStore(session))
+            var covers: [Int: Data] = [:]
+            for printer in printers {
+                covers[printer.id] = await PrinterReader.cover(of: printer.id, services).flatMap(PrintersProvider.small)
+            }
+            let language = Texts.language
+            func entry(_ content: WidgetContent) -> PrintersEntry {
+                PrintersEntry(date: Date(), language: language, content: content)
+            }
+            let printing = printers.filter { $0.status.phase == .printing }
+            let full = entry(.printers(printers, covers: covers))
+            let small = CGSize(width: 170, height: 170)
+            let medium = CGSize(width: 364, height: 170)
+            for (name, size, entry, family) in [
+                ("small", small, entry(.printers(printing, covers: covers)), WidgetFamily.systemSmall),
+                (
+                    "small-idle",
+                    small,
+                    entry(.printers(printers.filter { $0.status.phase == .idle }, covers: [:])),
+                    .systemSmall
+                ),
+                ("medium", medium, full, .systemMedium),
+                ("note", small, entry(.noSession), .systemSmall),
+            ] {
+                try await draw("widget-" + name, size, PrintersWidgetView(entry: entry, family: family).padding(16))
+            }
+            let print = try #require(printing.first.flatMap { LivePrint($0, now: Date()) })
+            try await draw(
+                "activity", CGSize(width: 370, height: 260), VStack(spacing: 12) {
+                    LivePrintView(print: print, date: Date(), isStale: false)
+                    LivePrintView(print: print, date: Date(), isStale: true)
+                },
+            )
             app.close()
         }
 

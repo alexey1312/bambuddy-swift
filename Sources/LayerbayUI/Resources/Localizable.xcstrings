@@ -231,6 +231,29 @@
         }
       }
     },
+    "A message can be late: the iPhone decides when the app asks the server.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A message can be late: the iPhone decides when the app asks the server."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хабар кешігуі мүмкін: қолданба серверді қашан тексеретінін iPhone өзі шешеді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сообщение может опоздать: iPhone сам решает, когда приложение проверит сервер."
+          }
+        }
+      }
+    },
     "AMS %1": {
       "extractionState": "manual",
       "localizations": {
@@ -618,6 +641,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bambu Lab отправил код на %1."
+          }
+        }
+      }
+    },
+    "Bambuddy sends messages without a delay, for example through ntfy or Telegram.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambuddy sends messages without a delay, for example through ntfy or Telegram."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambuddy хабарларды кідіріссіз жібереді, мысалы, ntfy немесе Telegram арқылы."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без задержки сообщения шлёт сам Bambuddy, например через ntfy или Telegram."
           }
         }
       }
@@ -2485,6 +2531,29 @@
         }
       }
     },
+    "Look at %1.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look at %1."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 принтерін тексеріңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте принтер %1."
+          }
+        }
+      }
+    },
     "Low": {
       "extractionState": "manual",
       "localizations": {
@@ -2688,6 +2757,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "На MakerWorld нет модели по этой ссылке."
+          }
+        }
+      }
+    },
+    "Messages about prints": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages about prints"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару туралы хабарлар"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сообщения о печати"
           }
         }
       }
@@ -3562,6 +3654,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Открыть в браузере"
+          }
+        }
+      }
+    },
+    "Open the app to see the result": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the app to see the result"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нәтижені көру үшін қолданбаны ашыңыз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте приложение, чтобы увидеть итог"
           }
         }
       }
@@ -5245,6 +5360,29 @@
         }
       }
     },
+    "Take the print from %1.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take the print from %1."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельді %1 принтерінен алыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снимите модель с принтера %1."
+          }
+        }
+      }
+    },
     "Temperature": {
       "extractionState": "manual",
       "localizations": {
@@ -5797,6 +5935,29 @@
         }
       }
     },
+    "The progress and the end time of your prints.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The progress and the end time of your prints."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару барысы мен аяқталу уақыты."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ход печати и время окончания."
+          }
+        }
+      }
+    },
     "The queue is empty": {
       "extractionState": "manual",
       "localizations": {
@@ -5931,6 +6092,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер не принимает makerworld.com.cn. Нужна ссылка с makerworld.com."
+          }
+        }
+      }
+    },
+    "The server does not answer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server does not answer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер жауап бермейді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не отвечает."
           }
         }
       }
@@ -6207,6 +6391,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нарезка остановилась: %1"
+          }
+        }
+      }
+    },
+    "The system does not permit messages. Change this in the settings of the iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The system does not permit messages. Change this in the settings of the iPhone."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жүйе хабарларға рұқсат бермейді. Оларды iPhone баптауларында қосыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Система не разрешает сообщения. Включите их в настройках iPhone."
           }
         }
       }
@@ -7016,6 +7223,29 @@
         }
       }
     },
+    "“%1” failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1” failed"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1»: басып шығару қатесі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1»: ошибка печати"
+          }
+        }
+      }
+    },
     "“%1” is in your library.": {
       "extractionState": "manual",
       "localizations": {
@@ -7035,6 +7265,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%1» теперь в библиотеке."
+          }
+        }
+      }
+    },
+    "“%1” is paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1” is paused"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» кідіртілді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» на паузе"
+          }
+        }
+      }
+    },
+    "“%1” is ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1” is ready"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» дайын"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1»: печать готова"
           }
         }
       }

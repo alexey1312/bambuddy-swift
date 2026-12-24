@@ -10,12 +10,16 @@ public enum PrinterListAction: Sendable {
 
 public enum PrinterListMessage: Sendable {
     case hub(HubState)
+    /// Opens the printer now or after the first read.
+    case open(Int)
 }
 
 public struct PrinterListState: Codable, Equatable, Sendable {
     public var printers: [PrinterSnapshot] = []
     public var hasLoaded = false
     public var opened: Int?
+    /// The printer of a link that came before the first read.
+    public var requested: Int?
     public var error: UserError?
     public var isStale = false
     public var isLive = false
@@ -45,6 +49,9 @@ public final class PrinterListModel: ScreenModel<PrinterListState, PrinterListAc
             state.opened = id
         case .action(.closePrinter):
             state.opened = nil
+        case let .message(.open(id)):
+            state.requested = id
+            openRequested(&state)
         case let .message(.hub(hub)):
             state.printers = hub.printers.sorted(by: PrinterSnapshot.comesBefore)
             state.hasLoaded = hub.hasLoaded
@@ -55,8 +62,17 @@ public final class PrinterListModel: ScreenModel<PrinterListState, PrinterListAc
             if let opened = state.opened, !state.printers.contains(where: { $0.id == opened }) {
                 state.opened = nil
             }
+            openRequested(&state)
         }
         return .none
+    }
+
+    private func openRequested(_ state: inout PrinterListState) {
+        guard state.hasLoaded, let id = state.requested else { return }
+        state.requested = nil
+        if state.printers.contains(where: { $0.id == id }) {
+            state.opened = id
+        }
     }
 
     override public func stateDidChange(from old: PrinterListState, to new: PrinterListState) {

@@ -32,18 +32,25 @@
             .tint(Color.app(.accent))
             .language(store.state.language)
             .animation(.smooth(duration: Motion.roll), value: store.state.route)
-            .onChange(of: scenePhase) { _, phase in
-                #if os(macOS)
-                    // A Mac window without the focus is still visible.
-                    store.send(.enterForeground)
-                #else
-                    if phase == .active {
-                        store.send(.enterForeground)
-                    } else if phase == .background {
-                        store.send(.enterBackground)
+            #if os(iOS) || os(macOS)
+                .onOpenURL { url in
+                    if let printer = PrinterLink.printer(in: url) {
+                        store.send(.openPrinter(printer))
                     }
-                #endif
-            }
+                }
+            #endif
+                .onChange(of: scenePhase) { _, phase in
+                    #if os(macOS)
+                        // A Mac window without the focus is still visible.
+                        store.send(.enterForeground)
+                    #else
+                        if phase == .active {
+                            store.send(.enterForeground)
+                        } else if phase == .background {
+                            store.send(.enterBackground)
+                        }
+                    #endif
+                }
         }
     }
 #endif

@@ -36,6 +36,7 @@ public enum MainMessage: Sendable {
     case waitingFiles(Int)
     /// A text from the share sheet of the system.
     case shared(String)
+    case openPrinter(Int)
 }
 
 public struct MainState: Codable, Equatable, Sendable {
@@ -67,6 +68,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let settings: SettingsModel
     public let images: ImageLibrary
     let hub: PrinterHub
+    var onPrinters: (@MainActor ([PrinterSnapshot]) -> Void)?
 
     private let client: BambuddyClient
     private let clock: any AppClock
@@ -89,12 +91,15 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         browse = BrowseModel(isDemo: session.isDemo, open: services.open)
         importer = ImportModel(client: client, clock: services.clock, open: services.open)
         settings = SettingsModel(
-            session: session, client: client, language: services.preferences.loadLanguage(),
+            session: session, client: client, preferences: services.preferences, notifier: services.notifier,
         ) { report(.signedOut) }
         super.init(initialState: MainState(isDemo: session.isDemo, serverName: session.address.displayName))
         hub.onChange = { [weak self] in
             guard let self else { return }
             receive(.hub(hub.state))
+            if hub.state.hasLoaded {
+                onPrinters?(hub.state.printers)
+            }
         }
         hub.onEvent = { [weak self] in self?.forward($0) }
         browse.onImport = { [weak self] in self?.importer.receive(.open($0)) }
@@ -138,6 +143,10 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             state.section = .models
             state.isSettingsOpen = false
             importer.receive(.openText(text))
+        case let .message(.openPrinter(id)):
+            state.section = .printers
+            state.isSettingsOpen = false
+            printers.receive(.open(id))
         case let .message(.waitingFiles(count)): state.waitingFiles = count
         case let .message(.hub(hub)):
             state.attention = hub.printers.count(where: \.status.needsUser)

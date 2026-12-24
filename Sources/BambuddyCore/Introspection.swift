@@ -18,6 +18,7 @@ extension AppModel: IntrospectionProviding {
                 IntrospectionAction("enterForeground") { self.send(.enterForeground) },
                 IntrospectionAction("enterBackground") { self.send(.enterBackground) },
                 IntrospectionAction("openShared", "text", String.self) { self.send(.openShared($0)) },
+                IntrospectionAction("openLink", "id", Int.self) { self.send(.openPrinter($0)) },
             ],
             child: connection?.introspectionNode ?? main?.introspectionNode,
         )
@@ -103,6 +104,7 @@ extension SettingsModel: IntrospectionProviding {
         IntrospectionNode(
             name: "settings", state: state, actions: [
                 IntrospectionAction("signOut") { self.send(.signOut) },
+                IntrospectionAction("setMessages", "isOn", Bool.self) { self.send(.setMessages($0)) },
                 IntrospectionAction("selectLanguage", "language", Language.self) { self.send(.selectLanguage($0)) },
             ],
         )

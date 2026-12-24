@@ -47,6 +47,7 @@ if !forAndroid {
         .library(name: "ReflexServer", targets: ["ReflexServer"]),
         .library(name: "LayerbayTV", targets: ["LayerbayTV"]),
         .library(name: "LayerbayWatch", targets: ["LayerbayWatch"]),
+        .library(name: "LayerbayWidget", targets: ["LayerbayWidget"]),
         .executable(name: "reflex", targets: ["reflex"]),
     ]
     targets += [
@@ -54,18 +55,22 @@ if !forAndroid {
         .executableTarget(name: "reflex", dependencies: ["ReflexKit", "ReflexServer", "BambuddyCore"]),
         .target(name: "LayerbayTV", dependencies: ["BambuddyCore", "LayerbayDesign", "LayerbayUI"]),
         .target(name: "LayerbayWatch", dependencies: ["BambuddyCore", "LayerbayDesign", "LayerbayUI"]),
+        .target(name: "LayerbayWidget", dependencies: ["BambuddyCore", "LayerbayDesign", "LayerbayUI"]),
         .testTarget(name: "ReflexKitTests", dependencies: ["ReflexKit", "ReflexServer"]),
         .testTarget(name: "BambuddyAPITests", dependencies: ["BambuddyAPI"]),
         .testTarget(name: "BambuddyCoreTests", dependencies: ["BambuddyCore", "BambuddyDemo"]),
         .testTarget(name: "LayerbayDesignTests", dependencies: ["LayerbayDesign"]),
-        .testTarget(name: "LayerbayUITests", dependencies: ["LayerbayUI", "BambuddyCore", "BambuddyDemo"]),
+        .testTarget(
+            name: "LayerbayUITests",
+            dependencies: ["LayerbayUI", "LayerbayWidget", "BambuddyCore", "BambuddyDemo"],
+        ),
     ]
 }
 
 #if os(Linux)
     // SwiftUI is not available on a Linux host: build the core and the tools only.
     if !forAndroid {
-        let interface: Set = ["LayerbayUI", "LayerbayTV", "LayerbayWatch", "LayerbayUITests"]
+        let interface: Set = ["LayerbayUI", "LayerbayTV", "LayerbayWatch", "LayerbayWidget", "LayerbayUITests"]
         products.removeAll { interface.contains($0.name) }
         targets.removeAll { interface.contains($0.name) }
     }
