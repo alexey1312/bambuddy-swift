@@ -196,6 +196,8 @@ export function contentState(phase: Phase, event: PrintEvent, now: number, last:
   return {
     phase,
     progress: phase === 'finished' ? 100 : event.kind === 'start' ? 0 : (event.progress ?? last),
+    layer: event.layer,
+    totalLayers: event.layers,
     end: phase === 'printing' && event.minutes !== undefined ? date + event.minutes * 60 : undefined,
     date,
   };

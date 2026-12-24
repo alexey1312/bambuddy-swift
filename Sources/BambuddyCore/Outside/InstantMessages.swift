@@ -69,6 +69,7 @@ public struct InstantMessages: Sendable {
         profile.startToken = startToken
         do {
             try await push.update(profile, registration.keys)
+            try? await services.client(for: session).permitHelper(webhook: registration.webhook)
         } catch APIError.unauthorized {
             // The service forgot this phone after a long time. Start again.
             guard session.credential != nil else { return }

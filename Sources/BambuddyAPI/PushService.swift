@@ -133,6 +133,8 @@ private struct Webhook: Encodable {
     static let events = [
         "print_start", "print_progress", "print_complete", "print_failed", "print_stopped", "print_paused",
         "printer_error",
+        // The helper sends the progress in small steps as a connected app.
+        "app_message",
     ]
     /// The server switches these on by itself, but the app does not use them.
     static let otherEvents = [
@@ -168,6 +170,11 @@ public extension BambuddyClient {
     func addWebhook(name: String, url: URL) async throws -> Int {
         let hook = Webhook(name: name, url: url.absoluteString)
         return try await decode(CreatedPayload.self, from: call("POST", "notifications/", body: hook)).id
+    }
+
+    /// A webhook of version 0.4.1 does not take the messages of the helper.
+    func permitHelper(webhook id: Int) async throws {
+        _ = try await call("PATCH", "notifications/\(id)", body: ["on_app_message": true])
     }
 
     func removeWebhook(_ id: Int) async throws {

@@ -253,6 +253,7 @@ public actor DemoServer: BambuddyTransport {
             webhooks += 1
             return Self.json(["id": webhooks])
         case ("POST", 3) where parts[2] == "test": return Self.json(["success": true])
+        case ("PATCH", 2): return Self.json(["id": Int(parts[1]) ?? 0])
         case ("DELETE", 2): return Self.json(["message": "ok"])
         default: return Self.error(404, "Not found")
         }

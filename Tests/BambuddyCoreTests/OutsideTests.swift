@@ -212,6 +212,7 @@ extension BehaviorTests {
             let fields = try JSONDecoder().decode(JSONValue.self, from: hook)
             #expect(fields["config"]?["webhook_url"] == .string("https://push.test/v1/hook/h1"))
             #expect(fields["on_print_paused"] == .bool(true))
+            #expect(fields["on_app_message"] == .bool(true))
             #expect(fields["on_queue_job_failed"] == .bool(false))
             #expect(await app.requests("notifications/1/test").count == 1)
 
@@ -268,6 +269,7 @@ extension BehaviorTests {
             let profile = try JSONDecoder().decode(PushProfile.self, from: body)
             #expect(profile.printers == [.init(id: 5, name: "New")])
             #expect(profile.startToken == "bb")
+            #expect(await app.requests("notifications/1").map(\.method) == ["PATCH"])
             await messages.setActivity(printer: "New", token: nil, progress: 4)
             #expect(await push.lines().last == "PUT /v1/device/activity")
 

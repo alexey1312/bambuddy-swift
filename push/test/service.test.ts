@@ -144,6 +144,16 @@ describe('Live Activity', () => {
     expect(sent).toHaveLength(0);
   });
 
+  it('gets a step of the helper without a message', async () => {
+    const { hook, manage } = await register();
+    await call('PUT', '/v1/device/activity', { printer: 'Workshop', token: ACTIVITY }, manage);
+    const message = JSON.stringify({ layerbay: 1, printer: 'Workshop', job: 'Vase', progress: 35, layer: 9, layers: 30 });
+    await call('POST', `/v1/hook/${hook}`, { event: 'app:Helper', title: 'Layerbay', message });
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.headers.get('apns-priority')).toBe('5');
+    expect(sent[0]!.body.aps['content-state']).toMatchObject({ phase: 'printing', progress: 35, layer: 9, totalLayers: 30 });
+  });
+
   it('disappears immediately after a stop', async () => {
     const { hook, manage } = await register();
     await call('PUT', '/v1/device/activity', { printer: 'Workshop', token: ACTIVITY }, manage);

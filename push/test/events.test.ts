@@ -30,6 +30,23 @@ describe('events of Bambuddy', () => {
   );
 });
 
+describe('messages of the helper', () => {
+  const read = (message: unknown, event = 'app:Layerbay helper') =>
+    readEvent({ event, title: 'Layerbay', message: typeof message === 'string' ? message : JSON.stringify(message) });
+
+  it('reads a step', () => {
+    const step = { layerbay: 1, printer: 'Workshop', job: 'Vase', progress: 35, minutes: 80, layer: 12, layers: 90 };
+    expect(read(step)).toEqual({
+      kind: 'progress', printer: 'Workshop', job: 'Vase', progress: 35, minutes: 80, layer: 12, layers: 90,
+    });
+  });
+
+  it.each([
+    'A text of a different app', 'null', '[]', { printer: 'A', progress: 5 }, { layerbay: 1, progress: 5 },
+    { layerbay: 1, printer: 'A', progress: 500 }, { layerbay: 1, printer: 'A', progress: '5' },
+  ])('ignores %j', (message) => { expect(read(message)).toBeNull(); });
+});
+
 describe('texts', () => {
   const event = { kind: 'finished', printer: 'Workshop', job: 'Vase $& $1' } as const;
 

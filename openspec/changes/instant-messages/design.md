@@ -15,6 +15,11 @@ Printer → Bambuddy → webhook → layerbay-push (Worker) → Apple → iPhone
 - **Two priorities.** The progress has a low priority, which has no limit. A pause and the end arrive immediately.
 - **A phone disappears** when Apple says that the app is gone, after a sign-out, or after 180 days without the app.
 
+- **The helper goes through Bambuddy.** Bambuddy does not show the address of a webhook, because it is a secret.
+  So the helper gives the progress to Bambuddy as a message of a connected app, and the channel "Layerbay" sends it.
+  The key of the helper can only read the status and send notifications.
+  When a different channel also takes such messages, the helper stops: that channel would get 16 messages for each print.
+
 ## Risks
 
 - When the service stops, no message comes. The app still reads the server in the background, but it sends no message

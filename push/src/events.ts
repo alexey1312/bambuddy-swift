@@ -10,6 +10,9 @@ export interface PrintEvent {
   job: string;
   progress?: number;
   minutes?: number;
+  /** Only the helper sends the layers. */
+  layer?: number;
+  layers?: number;
   reason?: string;
 }
 
@@ -31,6 +34,7 @@ const NOTHING = new Set(['', 'Unknown', 'No details available', 'N/A']);
 export function readEvent(body: unknown): PrintEvent | null {
   if (typeof body !== 'object' || body === null) return null;
   const fields = body as Record<string, unknown>;
+  if (typeof fields.event === 'string' && fields.event.startsWith('app:')) return readHelper(fields.message);
   const kind = KINDS[text(fields.event) ?? ''];
   if (!kind) return null;
   const printer = text(fields.printer) ?? '';
@@ -44,6 +48,27 @@ export function readEvent(body: unknown): PrintEvent | null {
     minutes: minutes(text(fields.remaining_time) ?? text(fields.estimated_time)),
     reason: text(fields.reason) ?? text(fields.error_detail),
   };
+}
+
+/** The message of `helper/layerbay_helper.py`. Bambuddy gives it to the webhook as a text of a connected app. */
+function readHelper(message: unknown): PrintEvent | null {
+  if (typeof message !== 'string') return null;
+  let fields: Record<string, unknown>;
+  try {
+    fields = JSON.parse(message);
+  } catch {
+    return null;
+  }
+  if (typeof fields !== 'object' || fields === null || fields.layerbay !== 1) return null;
+  const printer = text(fields.printer);
+  const progress = whole(fields.progress);
+  if (!printer || progress === undefined || progress > 100) return null;
+  const [minutes, layer, layers] = [whole(fields.minutes), whole(fields.layer), whole(fields.layers)];
+  return { kind: 'progress', printer, job: text(fields.job) ?? printer, progress, minutes, layer, layers };
+}
+
+function whole(value: unknown): number | undefined {
+  return Number.isInteger(value) && (value as number) >= 0 ? (value as number) : undefined;
 }
 
 function text(value: unknown): string | undefined {

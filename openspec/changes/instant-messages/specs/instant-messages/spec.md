@@ -26,6 +26,17 @@ The service SHALL send a message for a finished, failed or paused print and for 
 - **WHEN** a print starts while the app is closed
 - **THEN** the phone shows an activity
 
+### Requirement: Small steps
+The optional helper SHALL send the progress in steps of 5 percent through Bambuddy.
+
+#### Scenario: Step
+- **WHEN** a print goes from 34 to 35 percent
+- **THEN** the activity shows 35 percent, and no message arrives
+
+#### Scenario: Different channel
+- **WHEN** a different channel of Bambuddy takes messages of connected apps
+- **THEN** the helper sends nothing and names this channel in its log
+
 ### Requirement: Privacy
 The service SHALL NOT store or log the name of a print or a printer.
 

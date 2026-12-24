@@ -3,4 +3,5 @@
 - [x] 1.3 The switch and the setup; check: behavior tests
 - [x] 1.4 Tokens and activities in the iPhone app; check: the app builds
 - [ ] 1.5 The service with the real key; check: a message on an iPhone
-- [ ] 1.6 A helper that sends the progress in steps of 5 percent
+- [x] 1.6 A helper that sends the progress in steps of 5 percent; check: `python3 -m unittest` in `helper/`
+- [ ] 1.7 The helper next to a real server
