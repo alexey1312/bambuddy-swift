@@ -29,6 +29,24 @@ It shows if Skip accepts the code, but it does not compile the code for Android:
 BAMBUDDY_ANDROID=1 swift build --scratch-path .build/android --target LayerbayUI
 ```
 
+## Release on GitHub
+
+The key never goes to GitHub: the virtual machine builds the app, and the computer of the owner signs it.
+
+1. Set `ANDROID_HOME` and have `keytool` of Java in the path.
+2. Make the key one time: `scripts/release_android.sh key`.
+   It is in `~/.layerbay`. Save the key and its password in a password store too.
+   Without this key, nobody can update an installed app.
+3. Push the commit and start the build: `gh workflow run android.yml -f build=release`.
+4. Sign the result: `scripts/release_android.sh sign RUN`.
+   The script stops when the version, the signature or the commit is wrong.
+5. Install the APK on an emulator or a phone and start it. The release build removes code that nothing calls,
+   so a debug build is no proof.
+6. Publish: `scripts/release_android.sh publish NOTES.md`.
+
+The APK is for `aarch64`, which each usual phone has.
+The version code is the number of commits, as on Apple.
+
 ## Rules
 
 - `BAMBUDDY_ANDROID=1` adds the Skip packages. Without it, SwiftPM does not download them.
@@ -36,7 +54,7 @@ BAMBUDDY_ANDROID=1 swift build --scratch-path .build/android --target LayerbayUI
 - A view and its properties are not `private`, because Skip cannot see them.
 - Code for one platform is in `#if os(Android)` or `#if !os(Android)`.
 - The credential is in encrypted storage from `skip-keychain`.
-- The APK of CI has a debug signature. A store release needs a key of the owner.
+- The APK of CI has a debug signature. `scripts/release_android.sh` signs a release with the key of the owner.
 
 ## Rules for the interface
 

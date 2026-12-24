@@ -93,7 +93,8 @@ cd bambuddy-swift
 ./bin/mise run project     # the Xcode project in Apps/
 ```
 
-For Android, see [docs/android.md](docs/android.md).
+For Android, take the APK from the [releases](https://github.com/alexey1312/bambuddy-swift/releases).
+To build it yourself, see [docs/android.md](docs/android.md).
 For the layouts of foldable phones, see [docs/foldables.md](docs/foldables.md).
 For all checks, see [docs/testing.md](docs/testing.md).
 

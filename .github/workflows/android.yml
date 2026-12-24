@@ -6,6 +6,12 @@ name: Android
 
 on:
   workflow_dispatch:
+    inputs:
+      build:
+        description: The release build has a debug signature. scripts/release_android.sh signs it with the key of the owner
+        type: choice
+        options: [debug, release]
+        default: debug
 
 concurrency:
   group: android-${{ github.ref }}
@@ -18,13 +24,17 @@ jobs:
   apk:
     if: ${{ github.event.repository.private }}
     runs-on: ["self-hosted", "macOS", "ARM64", "bambuddy-mini"]
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # The number of commits is the version code of a release.
       - name: Build the APK
+        env:
+          BUILD: ${{ inputs.build }}
         run: |
           . ~/.android-env
-          ARCHS=aarch64 scripts/android_build.sh debug
+          ARCHS=aarch64 scripts/android_build.sh "$BUILD"
       - name: Show the log of Skip
         if: failure()
         run: tail -n 200 /tmp/skip-export-*.txt
