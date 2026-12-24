@@ -48,6 +48,8 @@ Skip accepts this code and shows no error, but the app then has an empty place, 
   Skip does not find the folder `kk.lproj` as a resource.
 - Use `question(_:onCancel:)` for the binding of a `confirmationDialog`.
   Skip closes the dialog before it calls the button, so a direct cancel removes the confirmation. The lint finds this.
+- Use `wholeArea()` and not `contentShape`.
+  Skip has no such modifier, and Android needs none.
 - Use `cellGrid` and not `LazyVGrid`.
   Skip draws no grid that has a neighbor in its scroll view.
 - Use `readable(480)` and not `frame(maxWidth: 480)` for a column.

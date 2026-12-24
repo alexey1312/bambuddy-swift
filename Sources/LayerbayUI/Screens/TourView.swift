@@ -76,7 +76,7 @@
             return TourStage(page: state.page, isPaused: state.isPaused) { store.send(.togglePause) }
                 .scaleEffect(scale)
                 .frame(height: TourStage.size.height * scale)
-                .contentShape(Rectangle())
+                .wholeArea()
                 .gesture(swipe)
         }
 

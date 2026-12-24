@@ -14,6 +14,15 @@ public extension View {
 }
 
 extension View {
+    /// The empty parts of a view take a touch too. Android does this without a modifier, and Skip has none for it.
+    func wholeArea() -> some View {
+        #if os(Android)
+            self
+        #else
+            contentShape(Rectangle())
+        #endif
+    }
+
     /// The largest number of lines. With an accessibility text size, the text has all the lines that it needs.
     func lines(_ count: Int) -> some View {
         modifier(LineCount(count: count))
