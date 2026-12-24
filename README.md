@@ -8,7 +8,7 @@ It shows your Bambu Lab printers on the phone, the tablet, the Mac, the TV and t
 Layerbay is an independent app.
 It has no connection to the Bambuddy project or to Bambu Lab.
 
-**Status: 0.8, before the first public release.**
+**Status: 0.9, before the first public release.**
 The iPhone app works with the server of its author.
 
 <p>
