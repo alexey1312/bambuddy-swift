@@ -1,3 +1,4 @@
+import BambuddyAPI
 import BambuddyCore
 import LayerbayDesign
 import LayerbayUI
@@ -8,6 +9,7 @@ struct LayerbayApp: App {
     @State private var app: AppModel
     #if os(iOS)
         @Environment(\.scenePhase) private var phase
+        @UIApplicationDelegateAdaptor private var delegate: PhoneDelegate
     #endif
 
     init() {
@@ -24,6 +26,7 @@ struct LayerbayApp: App {
         )
         #if os(iOS)
             services.notifier = SystemNotifier()
+            services.push = PushService.address.map { PushService(address: $0, transport: URLSessionTransport()) }
         #endif
         let app = AppModel(services: services)
         _app = State(initialValue: app)

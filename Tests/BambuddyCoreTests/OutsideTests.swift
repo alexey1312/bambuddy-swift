@@ -11,6 +11,45 @@ struct FakeNotifier: PrintNotifier {
     func authorize() async -> Bool {
         isPermitted
     }
+
+    func deviceToken() async -> String? {
+        String(repeating: "a", count: 64)
+    }
+
+    var isSandbox: Bool {
+        true
+    }
+}
+
+/// The push service in the memory of the test.
+actor FakePush: BambuddyTransport {
+    private(set) var requests: [HTTPRequest] = []
+    private var status = 200
+    private var phones = 0
+
+    func setStatus(_ status: Int) {
+        self.status = status
+    }
+
+    func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+        requests.append(request)
+        guard request.method == "POST" else { return HTTPResponse(status: status == 200 ? 204 : status) }
+        phones += 1
+        // A phone can always register again.
+        return HTTPResponse(status: 201, body: Data(#"{"hook":"h\#(phones)","manage":"m\#(phones)"}"#.utf8))
+    }
+
+    nonisolated func webSocket(_: URL) -> AsyncThrowingStream<String, any Error> {
+        AsyncThrowingStream { $0.finish() }
+    }
+
+    nonisolated func imageStream(_: HTTPRequest) -> AsyncThrowingStream<Data, any Error>? {
+        nil
+    }
+
+    func lines() -> [String] {
+        requests.map { "\($0.method) \($0.url.path())" }
+    }
 }
 
 extension BehaviorTests {
@@ -140,6 +179,116 @@ extension BehaviorTests {
             app.perform("setMessages", .object(["isOn": .bool(true)]))
             #expect(app.state["hasMessages"] == nil)
             #expect(!app.preferences.loadMessages())
+        }
+
+        // MARK: Without a delay
+
+        private func instantDriver(_ push: FakePush) async throws -> Driver {
+            let url = try #require(URL(string: "https://push.test"))
+            let app = await Driver(
+                notifier: FakeNotifier(isPermitted: true), push: PushService(address: url, transport: push),
+            )
+            app.perform("openSettings")
+            app.perform("setInstant", .object(["isOn": .bool(true)]))
+            #expect(app.state["isInstantBusy"] == .bool(false))
+            app.perform("setMessages", .object(["isOn": .bool(true)]))
+            app.perform("setInstant", .object(["isOn": .bool(true)]))
+            await app.until("the setup ended") { app.state["isInstantBusy"] == .bool(false) }
+            return app
+        }
+
+        @Test("The switch adds the phone to the service and the service to Bambuddy, and removes both")
+        func instant() async throws {
+            let push = FakePush()
+            let app = try await instantDriver(push)
+            #expect(app.state["isInstant"] == .bool(true))
+            let registration = try #require(app.preferences.loadPush())
+            #expect(registration.keys == PushKeys(hook: "h1", manage: "m1"))
+            let phone = try #require(await push.requests.first?.body)
+            let profile = try JSONDecoder().decode(PushProfile.self, from: phone)
+            #expect(profile.printers.map(\.name).sorted() == ["Office", "Studio", "Workshop"])
+            #expect(profile.isSandbox)
+            let hook = try #require(await app.requests("notifications/").first?.body)
+            let fields = try JSONDecoder().decode(JSONValue.self, from: hook)
+            #expect(fields["config"]?["webhook_url"] == .string("https://push.test/v1/hook/h1"))
+            #expect(fields["on_print_paused"] == .bool(true))
+            #expect(fields["on_queue_job_failed"] == .bool(false))
+            #expect(await app.requests("notifications/1/test").count == 1)
+
+            app.perform("setInstant", .object(["isOn": .bool(false)]))
+            await app.until("the messages are off") { app.state["isInstant"] == .bool(false) }
+            #expect(app.preferences.loadPush() == nil)
+            #expect(await app.requests("notifications/1").map(\.method) == ["DELETE"])
+            #expect(await push.lines() == ["POST /v1/devices", "DELETE /v1/device"])
+        }
+
+        @Test("A user without the permission on the server keeps no phone on the service")
+        func instantRefused() async throws {
+            let push = FakePush()
+            let url = try #require(URL(string: "https://push.test"))
+            let app = await Driver(
+                notifier: FakeNotifier(isPermitted: true), push: PushService(address: url, transport: push),
+            )
+            await app.server.fail("notifications/", status: 403)
+            app.perform("openSettings")
+            app.perform("setMessages", .object(["isOn": .bool(true)]))
+            app.perform("setInstant", .object(["isOn": .bool(true)]))
+            await app.until("the reason is visible") { app.state["instantError"]?["kind"] == .string("forbidden") }
+            #expect(app.state["isInstant"] == .bool(false))
+            #expect(app.preferences.loadPush() == nil)
+            #expect(await push.lines() == ["POST /v1/devices", "DELETE /v1/device"])
+        }
+
+        @Test("Messages off, and a sign-out, end the messages without a delay", arguments: ["setMessages", "signOut"])
+        func instantEnds(action: String) async throws {
+            let push = FakePush()
+            let app = try await instantDriver(push)
+            if action == "signOut" {
+                app.perform("signOut")
+            } else {
+                app.perform("setMessages", .object(["isOn": .bool(false)]))
+            }
+            await app.until("the phone is removed") { await push.lines().last == "DELETE /v1/device" }
+            #expect(await app.requests("notifications/1").map(\.method) == ["DELETE"])
+            #expect(app.preferences.loadPush() == nil)
+        }
+
+        @Test("The app gives new printers to the service, and it starts again when the service forgot the phone")
+        func instantUpdate() async throws {
+            let push = FakePush()
+            let app = try await instantDriver(push)
+            let services = try AppServices(
+                transport: app.server, store: app.store, preferences: app.preferences,
+                notifier: FakeNotifier(isPermitted: true),
+                push: PushService(address: #require(URL(string: "https://push.test")), transport: push),
+            )
+            let messages = try #require(InstantMessages(services))
+            await messages.update([Printer(id: 5, name: "New")], startToken: "bb")
+            let body = try #require(await push.requests.last?.body)
+            let profile = try JSONDecoder().decode(PushProfile.self, from: body)
+            #expect(profile.printers == [.init(id: 5, name: "New")])
+            #expect(profile.startToken == "bb")
+            await messages.setActivity(printer: "New", token: nil, progress: 4)
+            #expect(await push.lines().last == "PUT /v1/device/activity")
+
+            await push.setStatus(401)
+            await messages.update([Printer(id: 5, name: "New")], startToken: nil)
+            #expect(app.preferences.loadPush()?.keys.hook == "h2")
+            #expect(app.preferences.loadPush()?.webhook == 2)
+
+            // A different server has different printers.
+            try app.store.save(SavedSession(
+                address: #require(ServerAddress("other.local")), credential: Credential.none,
+            ))
+            await messages.update([], startToken: nil)
+            #expect(app.preferences.loadPush() == nil)
+        }
+
+        @Test("A print has the same key in the status and in an event", arguments: [
+            "Spiral_vase.gcode.3mf", "Spiral vase", "spiral vase.3mf",
+        ])
+        func key(name: String) {
+            #expect(LivePrint.key(printer: 1, job: name) == "1/spiral vase")
         }
     }
 }

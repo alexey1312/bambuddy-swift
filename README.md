@@ -49,9 +49,13 @@ One page is different: "MakerWorld" in the section "Models" shows the site maker
 - MakerWorld gives files only with a sign-in to Bambu Cloud.
   The app sends your password to your server one time and does not save it.
 
-The widgets and the messages also ask only your Bambuddy server.
-There is no push server, so iOS decides when the app looks for a finished print, and a message can be late.
-For a message without a delay, use the notifications of Bambuddy, for example through ntfy or Telegram.
+The widgets ask only your Bambuddy server.
+A message about a print has two ways, and both are off until you switch them on:
+
+- Without the push service, iOS decides when the app looks for a finished print. A message can be late.
+- With the switch "Without a delay", your server sends the names of prints and printers
+  through the [push service](push/) of Layerbay and through Apple.
+  The service stores no names and has no logs.
 
 MakerWorld belongs to Bambu Lab.
 The site has no official interface for other apps, so a change of the site can stop this function.
@@ -88,6 +92,7 @@ one model for each screen, one place that changes the state, and tests without a
 - [Specification of the library and the virtual printer](openspec/changes/models-and-virtual-printer)
 - [Specification of the printer control](openspec/changes/printer-control)
 - [Specification of the widgets and the messages](openspec/changes/outside-the-app)
+- [Specification of the messages without a delay](openspec/changes/instant-messages)
 - [Design](docs/design/DESIGN.md)
 
 ## Licence

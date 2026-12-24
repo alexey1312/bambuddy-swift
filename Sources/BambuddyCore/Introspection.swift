@@ -105,6 +105,7 @@ extension SettingsModel: IntrospectionProviding {
             name: "settings", state: state, actions: [
                 IntrospectionAction("signOut") { self.send(.signOut) },
                 IntrospectionAction("setMessages", "isOn", Bool.self) { self.send(.setMessages($0)) },
+                IntrospectionAction("setInstant", "isOn", Bool.self) { self.send(.setInstant($0)) },
                 IntrospectionAction("selectLanguage", "language", Language.self) { self.send(.selectLanguage($0)) },
             ],
         )

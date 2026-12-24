@@ -91,7 +91,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         browse = BrowseModel(isDemo: session.isDemo, open: services.open)
         importer = ImportModel(client: client, clock: services.clock, open: services.open)
         settings = SettingsModel(
-            session: session, client: client, preferences: services.preferences, notifier: services.notifier,
+            session: session, client: client, services: services,
         ) { report(.signedOut) }
         super.init(initialState: MainState(isDemo: session.isDemo, serverName: session.address.displayName))
         hub.onChange = { [weak self] in

@@ -35,6 +35,9 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
       - run: mise run lint
       - run: mise run spec:validate
+      - name: The push service
+        working-directory: push
+        run: mise exec -- npm ci --no-audit --no-fund && mise exec -- npm run check
 
   core:
     runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","Linux","ARM64","bambuddy-mini"]') || 'ubuntu-24.04' }}

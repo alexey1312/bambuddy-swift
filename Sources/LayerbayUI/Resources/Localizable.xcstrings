@@ -645,29 +645,6 @@
         }
       }
     },
-    "Bambuddy sends messages without a delay, for example through ntfy or Telegram.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bambuddy sends messages without a delay, for example through ntfy or Telegram."
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bambuddy хабарларды кідіріссіз жібереді, мысалы, ntfy немесе Telegram арқылы."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Без задержки сообщения шлёт сам Bambuddy, например через ntfy или Telegram."
-          }
-        }
-      }
-    },
     "Bambuddy version": {
       "extractionState": "manual",
       "localizations": {
@@ -6280,6 +6257,29 @@
         }
       }
     },
+    "The service of Layerbay does not store the names.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The service of Layerbay does not store the names."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layerbay қызметі бұл атауларды сақтамайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервис Layerbay эти имена не хранит."
+          }
+        }
+      }
+    },
     "The session ended. Sign in again.": {
       "extractionState": "manual",
       "localizations": {
@@ -6993,6 +6993,29 @@
         }
       }
     },
+    "Without a delay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without a delay"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кідіріссіз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мгновенно"
+          }
+        }
+      }
+    },
     "Without a sign-in": {
       "extractionState": "manual",
       "localizations": {
@@ -7219,6 +7242,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер читает модель…"
+          }
+        }
+      }
+    },
+    "Your server sends the names of prints and printers through Layerbay and Apple.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your server sends the names of prints and printers through Layerbay and Apple."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверіңіз модельдер мен принтерлердің атауларын Layerbay және Apple арқылы жібереді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш сервер передаёт названия моделей и имена принтеров через Layerbay и Apple."
           }
         }
       }

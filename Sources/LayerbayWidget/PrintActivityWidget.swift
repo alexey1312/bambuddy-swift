@@ -12,12 +12,16 @@
 
         public var body: some WidgetConfiguration {
             ActivityConfiguration(for: PrintAttributes.self) { context in
-                LivePrintView(print: context.state.print, date: context.state.date, isStale: context.isStale)
-                    .language(context.attributes.language)
-                    .activityBackgroundTint(Color.app(.base))
-                    .widgetURL(PrinterLink.url(context.attributes.printerID))
+                LivePrintView(
+                    print: context.attributes.print(context.state),
+                    date: context.state.date,
+                    isStale: context.isStale,
+                )
+                .language(context.attributes.language)
+                .activityBackgroundTint(Color.app(.base))
+                .widgetURL(PrinterLink.url(context.attributes.printerID))
             } dynamicIsland: { context in
-                let print = context.state.print
+                let print = context.attributes.print(context.state)
                 return DynamicIsland {
                     DynamicIslandExpandedRegion(.leading) {
                         LayerStack(progress: print.progress, color: print.color, size: 52)

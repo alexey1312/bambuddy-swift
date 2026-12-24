@@ -90,11 +90,37 @@
                     Text(L("The system does not permit messages. Change this in the settings of the iPhone."))
                         .role(.small, .warning)
                 }
-                Text(L("A message can be late: the iPhone decides when the app asks the server."))
-                    .role(.small, .muted)
-                Text(L("Bambuddy sends messages without a delay, for example through ntfy or Telegram."))
-                    .role(.small, .muted)
+                if isOn, let isInstant = state.isInstant {
+                    instant(isInstant)
+                }
+                if state.isInstant != true {
+                    Text(L("A message can be late: the iPhone decides when the app asks the server."))
+                        .role(.small, .muted)
+                }
             }
+        }
+
+        @ViewBuilder func instant(_ isOn: Bool) -> some View {
+            HStack(spacing: Space.small) {
+                Text(L("Without a delay")).role(.label)
+                Spacer()
+                if state.isInstantBusy {
+                    ProgressView()
+                }
+                Toggle(
+                    L("Without a delay"),
+                    isOn: Binding(get: { isOn }, set: { store.send(.setInstant($0)) }),
+                )
+                .labelsHidden()
+                .disabled(state.isInstantBusy)
+            }
+            .frame(minHeight: Target.height)
+            if let error = state.instantError {
+                Text(error.message).role(.small, .warning)
+            }
+            Text(L("Your server sends the names of prints and printers through Layerbay and Apple."))
+                .role(.small, .muted)
+            Text(L("The service of Layerbay does not store the names.")).role(.small, .muted)
         }
 
         var languages: some View {

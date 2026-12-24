@@ -127,6 +127,7 @@ final class Driver {
     init(
         signedIn: Bool = true, saved: SavedSession? = nil, forbidsNetwork: Bool = false,
         preferences: MemoryPreferenceStore = MemoryPreferenceStore(), notifier: (any PrintNotifier)? = nil,
+        push: PushService? = nil,
     ) async {
         self.preferences = preferences
         let clock = TestClock()
@@ -138,7 +139,7 @@ final class Driver {
         let opened = opened
         app = AppModel(services: AppServices(
             transport: forbidsNetwork ? ForbiddenTransport() : server, store: store,
-            preferences: preferences, clock: clock, notifier: notifier,
+            preferences: preferences, clock: clock, notifier: notifier, push: push,
             open: { opened.urls.append($0) },
         ))
         session = IntrospectionSession(app)

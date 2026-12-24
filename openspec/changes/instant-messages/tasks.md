@@ -1,0 +1,6 @@
+- [x] 1.1 A Worker reaches Apple; check: Apple answers a request with an unknown key
+- [x] 1.2 The service; check: `npm test` in `push/`
+- [x] 1.3 The switch and the setup; check: behavior tests
+- [x] 1.4 Tokens and activities in the iPhone app; check: the app builds
+- [ ] 1.5 The service with the real key; check: a message on an iPhone
+- [ ] 1.6 A helper that sends the progress in steps of 5 percent

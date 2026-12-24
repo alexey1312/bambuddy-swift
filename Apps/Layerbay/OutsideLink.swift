@@ -1,6 +1,7 @@
 #if os(iOS)
     import ActivityKit
     import BackgroundTasks
+    import BambuddyAPI
     import BambuddyCore
     import LayerbayUI
     import LayerbayWidget
@@ -12,6 +13,67 @@
     struct SystemNotifier: PrintNotifier {
         func authorize() async -> Bool {
             await (try? UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+        }
+
+        func deviceToken() async -> String? {
+            await PhoneToken.shared.value()
+        }
+
+        var isSandbox: Bool {
+            #if DEBUG
+                true
+            #else
+                false
+            #endif
+        }
+    }
+
+    /// The address of this phone at Apple. The system gives it to the delegate of the app.
+    @MainActor
+    final class PhoneToken {
+        static let shared = PhoneToken()
+        private var token: String?
+        private var waiting: [CheckedContinuation<String?, Never>] = []
+
+        func value() async -> String? {
+            // The token can change, so ask the system at each start. It answers from its memory.
+            if let token {
+                return token
+            }
+            UIApplication.shared.registerForRemoteNotifications()
+            return await withCheckedContinuation { continuation in
+                waiting.append(continuation)
+                guard waiting.count == 1 else { return }
+                Task {
+                    // Without a network, the system does not answer.
+                    try? await Task.sleep(for: .seconds(15))
+                    self.resolve(nil)
+                }
+            }
+        }
+
+        func resolve(_ data: Data?) {
+            token = data?.hex ?? token
+            for continuation in waiting {
+                continuation.resume(returning: token)
+            }
+            waiting = []
+        }
+    }
+
+    final class PhoneDelegate: NSObject, UIApplicationDelegate {
+        func application(_: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken token: Data) {
+            PhoneToken.shared.resolve(token)
+        }
+
+        func application(_: UIApplication, didFailToRegisterForRemoteNotificationsWithError _: any Error) {
+            PhoneToken.shared.resolve(nil)
+        }
+    }
+
+    private extension Data {
+        var hex: String {
+            map { String(format: "%02x", $0) }.joined()
         }
     }
 
@@ -27,12 +89,69 @@
         private var services: AppServices?
         private var shown: [String: LivePrint] = [:]
         private var phases: [Int: String] = [:]
+        private var startToken: String?
+        private var sent: SentProfile?
+
+        /// The data that the push service has. The same data needs no second request.
+        private struct SentProfile: Equatable {
+            var printers: [Printer]
+            var startToken: String?
+            var language: Language
+            var keys: PushKeys
+        }
 
         func start(_ app: AppModel, services: AppServices) {
             self.app = app
             self.services = services
             app.onPrinters = { [weak self] in self?.show($0) }
             UNUserNotificationCenter.current().delegate = self
+            followTokens()
+        }
+
+        /// The push service changes an activity with the tokens of this phone.
+        private func followTokens() {
+            Task {
+                for await token in Activity<PrintAttributes>.pushToStartTokenUpdates {
+                    startToken = token.hex
+                    if let printers = sent?.printers {
+                        syncPush(printers)
+                    }
+                }
+            }
+            Task {
+                // An activity of the app and an activity of the push service both come here.
+                for await activity in Activity<PrintAttributes>.activityUpdates {
+                    follow(activity)
+                }
+            }
+        }
+
+        private func follow(_ activity: Activity<PrintAttributes>) {
+            Task {
+                for await token in activity.pushTokenUpdates {
+                    await instant?.setActivity(
+                        printer: activity.attributes.printerName, token: token.hex,
+                        progress: activity.content.state.progress,
+                    )
+                }
+            }
+        }
+
+        private var instant: InstantMessages? {
+            services.flatMap(InstantMessages.init)
+        }
+
+        private func syncPush(_ printers: [Printer]) {
+            guard let services, let keys = services.preferences.loadPush()?.keys else {
+                sent = nil
+                return
+            }
+            let profile = SentProfile(
+                printers: printers, startToken: startToken, language: services.preferences.loadLanguage(), keys: keys,
+            )
+            guard profile != sent else { return }
+            sent = profile
+            Task { await instant?.update(printers, startToken: startToken) }
         }
 
         // MARK: The app is open
@@ -42,6 +161,9 @@
                 endAll()
                 WidgetCenter.shared.reloadAllTimelines()
                 return
+            }
+            if services?.store.load()?.isDemo == false {
+                syncPush(snapshots.map(\.printer).sorted { $0.id < $1.id })
             }
             // The user sees the change in the app, so there is no message.
             _ = remember(snapshots)
@@ -72,7 +194,8 @@
             let events = remember(snapshots)
             await updateActivities(snapshots, canStart: false)
             WidgetCenter.shared.reloadAllTimelines()
-            guard services.preferences.loadMessages() else { return }
+            // The push service already sent these messages.
+            guard services.preferences.loadMessages(), services.preferences.loadPush() == nil else { return }
             for event in events {
                 await post(event)
             }
@@ -134,12 +257,20 @@
                 active.contains { $0.key == key } || offline.contains { key.hasPrefix("\($0)/") }
             }
             if canStart, ActivityAuthorizationInfo().areActivitiesEnabled {
+                let running = Set(Activity<PrintAttributes>.activities.map(\.attributes.key))
+                // The push service can start an activity while the app is closed.
+                started.formUnion(active.map(\.key).filter(running.contains))
+                let hasPush = services?.preferences.loadPush() != nil
                 for print in active where !started.contains(print.key) {
                     let attributes = PrintAttributes(
                         language: services?.preferences.loadLanguage() ?? .system, print: print,
                     )
                     // The system can refuse one more activity. Then the next read tries again.
-                    guard (try? Activity.request(attributes: attributes, content: content(print, now))) != nil
+                    guard (try? Activity.request(
+                        attributes: attributes,
+                        content: content(print, now),
+                        pushType: hasPush ? .token : nil,
+                    )) != nil
                     else { break }
                     started.insert(print.key)
                     shown[print.key] = print

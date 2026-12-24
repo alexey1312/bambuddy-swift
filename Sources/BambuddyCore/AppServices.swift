@@ -74,6 +74,9 @@ public protocol PreferenceStore: Sendable {
     /// The user wants a message at the end of a print.
     func loadMessages() -> Bool
     func saveMessages(_ isOn: Bool)
+    /// The connection to the push service. It has secrets, so it stays in protected storage.
+    func loadPush() -> PushRegistration?
+    func savePush(_ registration: PushRegistration?)
 }
 
 /// A platform without messages keeps no choice.
@@ -83,12 +86,19 @@ public extension PreferenceStore {
     }
 
     func saveMessages(_: Bool) {}
+
+    func loadPush() -> PushRegistration? {
+        nil
+    }
+
+    func savePush(_: PushRegistration?) {}
 }
 
 public final class MemoryPreferenceStore: PreferenceStore, @unchecked Sendable {
     private let lock = NSLock()
     private var language: Language
     private var hasMessages = false
+    private var push: PushRegistration?
 
     public init(_ language: Language = .system) {
         self.language = language
@@ -109,6 +119,14 @@ public final class MemoryPreferenceStore: PreferenceStore, @unchecked Sendable {
     public func saveMessages(_ isOn: Bool) {
         lock.withLock { hasMessages = isOn }
     }
+
+    public func loadPush() -> PushRegistration? {
+        lock.withLock { push }
+    }
+
+    public func savePush(_ registration: PushRegistration?) {
+        lock.withLock { push = registration }
+    }
 }
 
 /// Opens an address outside the app: in the browser or in a different app.
@@ -122,6 +140,8 @@ public struct AppServices: Sendable {
     public var clock: any AppClock
     /// nil when the platform shows no messages.
     public var notifier: (any PrintNotifier)?
+    /// nil when the platform has no messages without a delay.
+    public var push: PushService?
     /// Makes the simulated server for the demo.
     public var makeDemo: @Sendable () -> any BambuddyTransport
     public var open: OpenURL
@@ -132,6 +152,7 @@ public struct AppServices: Sendable {
         preferences: any PreferenceStore = MemoryPreferenceStore(),
         clock: any AppClock = SystemClock(),
         notifier: (any PrintNotifier)? = nil,
+        push: PushService? = nil,
         makeDemo: (@Sendable () -> any BambuddyTransport)? = nil,
         open: @escaping OpenURL = { _ in },
     ) {
@@ -141,6 +162,7 @@ public struct AppServices: Sendable {
         self.preferences = preferences
         self.clock = clock
         self.notifier = notifier
+        self.push = push
         self.makeDemo = makeDemo ?? {
             DemoServer(now: { clock.now() }, sleep: { try await clock.sleep($0) })
         }

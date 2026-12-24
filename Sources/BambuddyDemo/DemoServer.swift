@@ -39,6 +39,7 @@ public actor DemoServer: BambuddyTransport {
     public private(set) var log: [Entry] = []
 
     var printers: [DemoPrinter]
+    private var webhooks = 0
     var queue: [DemoJob]
     var archive: [DemoPrint]
     var spools: [JSON]
@@ -239,8 +240,20 @@ public actor DemoServer: BambuddyTransport {
         case (_, "library"): return libraryRoute(entry, parts)
         case ("GET", "virtual-printers"): return inboxRoute()
         case (_, "pending-uploads"): return uploadRoute(entry, parts)
+        case (_, "notifications"): return notificationRoute(entry, parts)
         case ("GET", "slice-jobs"): return sliceJobRoute(parts)
         case ("GET", "slicer"): return Self.json(DemoMaker.presets)
+        default: return Self.error(404, "Not found")
+        }
+    }
+
+    private func notificationRoute(_ entry: Entry, _ parts: [String]) -> HTTPResponse {
+        switch (entry.method, parts.count) {
+        case ("POST", 2) where parts[1].isEmpty:
+            webhooks += 1
+            return Self.json(["id": webhooks])
+        case ("POST", 3) where parts[2] == "test": return Self.json(["success": true])
+        case ("DELETE", 2): return Self.json(["message": "ok"])
         default: return Self.error(404, "Not found")
         }
     }

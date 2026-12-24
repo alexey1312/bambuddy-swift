@@ -5,6 +5,8 @@ public enum SettingsAction: Sendable {
     case signOut
     case selectLanguage(Language)
     case setMessages(Bool)
+    /// Messages without a delay, through the push service.
+    case setInstant(Bool)
 }
 
 public enum SettingsMessage: Sendable {
@@ -13,6 +15,7 @@ public enum SettingsMessage: Sendable {
     case account(String?)
     /// The decision of the user about the permission of the system.
     case permission(Bool)
+    case instant(Result<Bool, APIError>)
 }
 
 public struct SettingsState: Codable, Equatable, Sendable {
@@ -30,22 +33,28 @@ public struct SettingsState: Codable, Equatable, Sendable {
     public var hasMessages: Bool?
     /// The system does not permit messages from this app.
     public var isRefused = false
+    /// nil when this platform or the demo has no messages without a delay.
+    public var isInstant: Bool?
+    public var isInstantBusy = false
+    public var instantError: UserError?
 }
 
 public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, SettingsMessage> {
     private let client: BambuddyClient
     private let preferences: any PreferenceStore
     private let notifier: (any PrintNotifier)?
+    private let instant: InstantMessages?
     private let onSignOut: @MainActor @Sendable () -> Void
     var onLanguage: (@MainActor (Language) -> Void)?
 
     init(
-        session: SavedSession, client: BambuddyClient, preferences: any PreferenceStore, notifier: (any PrintNotifier)?,
+        session: SavedSession, client: BambuddyClient, services: AppServices,
         onSignOut: @escaping @MainActor @Sendable () -> Void,
     ) {
         self.client = client
-        self.preferences = preferences
-        self.notifier = notifier
+        preferences = services.preferences
+        notifier = services.notifier
+        instant = session.isDemo ? nil : InstantMessages(services)
         self.onSignOut = onSignOut
         let access: SettingsState.Access = if session.isDemo {
             .demo
@@ -56,18 +65,28 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
             case .some(.none), nil: .open
             }
         }
-        super.init(initialState: SettingsState(
+        var state = SettingsState(
             serverName: session.address.displayName, address: session.address.text, access: access,
             language: preferences.loadLanguage(), hasMessages: notifier == nil ? nil : preferences.loadMessages(),
-        ))
+        )
+        state.isInstant = instant.map { _ in services.preferences.loadPush()?.server == session.address.text }
+        super.init(initialState: state)
     }
 
     override public func update(_ state: inout SettingsState, _ event: Event) -> Effect<SettingsMessage> {
         switch event {
         case .action(.signOut):
             let endsSession = state.access == .account
-            return .run { [client, onSignOut] _ in
-                if endsSession {
+            return .run { [client, onSignOut, instant, preferences] _ in
+                // The next server has different printers. The clean-up needs the session, so it comes first.
+                if let instant, preferences.loadPush() != nil {
+                    Task.detached {
+                        await instant.disable(client)
+                        if endsSession {
+                            try? await client.logout()
+                        }
+                    }
+                } else if endsSession {
                     // The sign-out on this device does not wait for the server. An error here changes nothing.
                     Task.detached { try? await client.logout() }
                 }
@@ -82,12 +101,21 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
             state.isRefused = false
             state.hasMessages = isOn
             preferences.saveMessages(isOn)
-            return isOn ? checkPermission() : .cancel("permission")
+            return isOn ? checkPermission() : .merge(.cancel("permission"), setInstant(&state, false))
+        case let .action(.setInstant(isOn)):
+            return setInstant(&state, isOn)
+        case let .message(.instant(result)):
+            state.isInstantBusy = false
+            state.isInstant = preferences.loadPush() != nil
+            if case let .failure(error) = result {
+                state.instantError = UserError(error)
+            }
         case let .message(.permission(isGiven)):
             guard !isGiven else { return .none }
             state.hasMessages = false
             state.isRefused = true
             preferences.saveMessages(false)
+            return setInstant(&state, false)
         case .message(.appeared):
             let hasAccount = state.access == .account
             let check = state.hasMessages == true ? checkPermission() : .none
@@ -101,6 +129,24 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
         case let .message(.account(name)): state.account = name
         }
         return .none
+    }
+
+    private func setInstant(_ state: inout SettingsState, _ isOn: Bool) -> Effect<SettingsMessage> {
+        guard let instant, !state.isInstantBusy, state.isInstant != isOn, !isOn || state.hasMessages == true else {
+            return .none
+        }
+        state.isInstantBusy = true
+        state.instantError = nil
+        return .run { [client] send in
+            await send(.instant(attempt {
+                if isOn {
+                    try await instant.enable(client)
+                } else {
+                    await instant.disable(client)
+                }
+                return isOn
+            }))
+        }
     }
 
     /// The user can take the permission back in the settings of the system.

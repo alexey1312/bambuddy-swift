@@ -51,7 +51,16 @@ public struct LivePrint: Codable, Hashable, Sendable {
 
     /// The same print has the same key, so the app shows it one time.
     public var key: String {
-        "\(printerID)/\(job)"
+        Self.key(printer: printerID, job: job)
+    }
+
+    /// The printer and the events of Bambuddy write the same name in different forms.
+    public static func key(printer: Int, job: String) -> String {
+        var name = job.lowercased().replacingOccurrences(of: "_", with: " ")
+        for ending in [".3mf", ".gcode"] where name.hasSuffix(ending) {
+            name.removeLast(ending.count)
+        }
+        return "\(printer)/\(name)"
     }
 
     /// The system permits only some updates. A small change is not worth one.
@@ -124,6 +133,10 @@ public struct PrinterMemory: Codable, Equatable, Sendable {
 public protocol PrintNotifier: Sendable {
     /// Asks for the permission one time. After that, it gives the decision of the user.
     func authorize() async -> Bool
+    /// The address of this phone at Apple. nil without a network or on a simulator.
+    func deviceToken() async -> String?
+    /// A debug build uses the test server of Apple.
+    var isSandbox: Bool { get }
 }
 
 /// Reads the printers without the app, for a widget or for a check in the background.

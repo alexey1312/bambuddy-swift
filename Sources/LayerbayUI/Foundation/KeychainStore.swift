@@ -87,5 +87,15 @@
         public func saveMessages(_ isOn: Bool) {
             messages.save(isOn ? [true] : nil)
         }
+
+        private let push = KeychainItem(service: "push")
+
+        public func loadPush() -> PushRegistration? {
+            push.load(PushRegistration.self)
+        }
+
+        public func savePush(_ registration: PushRegistration?) {
+            push.save(registration)
+        }
     }
 #endif
