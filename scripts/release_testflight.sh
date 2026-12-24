@@ -1,0 +1,111 @@
+#!/bin/bash
+# Make the iPhone and iPad app, with the watch app in it, for TestFlight. See docs/release.md.
+# Usage: release_testflight.sh archive|export|verify|upload|all
+# The team and the key come from the environment. They are not in the repository.
+set +x
+set -Eeuo pipefail
+trap 'echo "Failed at line $LINENO" >&2' ERR
+cd "$(dirname "$0")/.."
+: "${APPLE_TEAM_ID:?Set the identifier of the Apple team.}"
+: "${ASC_KEY_ID:?Set the identifier of the App Store Connect key.}"
+: "${ASC_ISSUER_ID:?Set the issuer of the App Store Connect key.}"
+: "${ASC_PRIVATE_KEY_PATH:?Set the path of the App Store Connect key file.}"
+[[ -r $ASC_PRIVATE_KEY_PATH ]] || { echo "The key file is not readable" >&2; exit 1; }
+
+out=$PWD/.artifacts/ios
+archive=$out/Layerbay.xcarchive
+ipa=$out/export/Layerbay.ipa
+identifier=dev.proteinunit.layerbay
+
+clean_tree() {
+  [[ -z $(git status --porcelain) ]] || { echo "Commit the changes first" >&2; exit 1; }
+}
+
+xcode() {
+  xcodebuild "$@" -allowProvisioningUpdates -authenticationKeyPath "$ASC_PRIVATE_KEY_PATH" \
+    -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+}
+
+make_archive() {
+  clean_tree
+  local number=${BUILD_NUMBER:-$(git rev-list --count HEAD)}
+  mise run project
+  /bin/rm -rf "$archive" "$out/export"
+  mkdir -p "$out"
+  xcode archive -workspace Apps/Layerbay.xcworkspace -scheme Layerbay -configuration Release \
+    -destination 'generic/platform=iOS' -derivedDataPath Apps/DerivedData/Release -archivePath "$archive" \
+    -skipPackagePluginValidation -skipMacroValidation \
+    CODE_SIGN_STYLE=Automatic "DEVELOPMENT_TEAM=$APPLE_TEAM_ID" "CURRENT_PROJECT_VERSION=$number"
+  git rev-parse HEAD >"$out/commit.txt"
+}
+
+# Apple signs the build with a certificate in its cloud.
+# A local distribution certificate in a different keychain stops the export, so hide it until the end.
+export_archive() ( # DESTINATION FOLDER
+  [[ $(cat "$out/commit.txt") == "$(git rev-parse HEAD)" ]] || { echo "Archive this commit first" >&2; exit 1; }
+  options=$out/ExportOptions-$1.plist
+  /bin/rm -f "$options"
+  plutil -create xml1 "$options"
+  plutil -insert method -string app-store-connect "$options"
+  plutil -insert destination -string "$1" "$options"
+  plutil -insert signingStyle -string automatic "$options"
+  plutil -insert teamID -string "$APPLE_TEAM_ID" "$options"
+  plutil -insert manageAppVersionAndBuildNumber -bool false "$options"
+  saved=()
+  while IFS= read -r line; do
+    line=${line#*\"}
+    saved+=("${line%\"*}")
+  done < <(security list-keychains -d user)
+  trap 'security list-keychains -d user -s "${saved[@]}"' EXIT
+  security list-keychains -d user -s "$HOME/Library/Keychains/login.keychain-db"
+  xcode -exportArchive -archivePath "$archive" -exportOptionsPlist "$options" -exportPath "$2"
+)
+
+verify() (
+  work=$(mktemp -d)
+  trap '/bin/rm -rf "$work"' EXIT
+  ditto -x -k "$ipa" "$work"
+  app=$work/Payload/Layerbay.app
+  for item in ".:" "PlugIns/LayerbayShare.appex:.share" "Watch/LayerbayWatchApp.app:.watch"; do
+    bundle=$app/${item%%:*}
+    codesign --verify --deep --strict "$bundle"
+    [[ $(plutil -extract CFBundleIdentifier raw "$bundle/Info.plist") == "$identifier${item#*:}" ]]
+    [[ $(plutil -extract CFBundleVersion raw "$bundle/Info.plist") == \
+      "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" ]]
+  done
+  # The app and the share extension must have the same keychain group, or the extension finds no session.
+  for bundle in "$app" "$app/PlugIns/LayerbayShare.appex"; do
+    codesign -d --entitlements - --xml "$bundle" >"$work/entitlements.plist" 2>/dev/null
+    grep -q "<string>$APPLE_TEAM_ID.$identifier.shared</string>" "$work/entitlements.plist"
+    [[ $(plutil -extract SessionKeychainGroup raw "$bundle/Info.plist") == "$APPLE_TEAM_ID.$identifier.shared" ]]
+  done
+  nm -j "$app/Layerbay" >"$work/symbols.txt"
+  if grep -q IntrospectionServer "$work/symbols.txt"; then
+    echo "The build contains the introspection server" >&2
+    exit 1
+  fi
+  echo "Correct: version $(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")," \
+    "build $(plutil -extract CFBundleVersion raw "$app/Info.plist"), $(stat -f %z "$ipa") bytes"
+)
+
+# Do not join the steps with `&&`: Bash then ignores an error inside a step.
+case "${1:-}" in
+  archive) make_archive ;;
+  export) export_archive export "$out/export" ;;
+  verify) verify ;;
+  upload)
+    clean_tree
+    verify
+    export_archive upload "$out/upload"
+    ;;
+  all)
+    make_archive
+    export_archive export "$out/export"
+    verify
+    export_archive upload "$out/upload"
+    ;;
+  *)
+    echo "Usage: $0 archive|export|verify|upload|all" >&2
+    exit 2
+    ;;
+esac

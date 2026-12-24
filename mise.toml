@@ -84,3 +84,7 @@ run = "scripts/build_app.sh LayerbayWatch 'generic/platform=watchOS Simulator'"
 [tasks."android:build"]
 description = "Build the Android app. It needs the Android SDK and Skip: see docs/android.md"
 run = "scripts/android_build.sh"
+
+[tasks."release:testflight"]
+description = "Build the iPhone app and send it to TestFlight. See docs/release.md"
+run = "scripts/release_testflight.sh all"
