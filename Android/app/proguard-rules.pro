@@ -8,4 +8,7 @@
 -keep class * implements com.sun.jna.** { *; }
 -keep class * implements skip.bridge.** { *; }
 -keep class **._ModuleBundleAccessor_* { *; }
--keep class layerbay.app.** { *; }
+# Swift calls these classes by name.
+-keep class layerbay.ui.** { *; }
+# Tink, the library of the encrypted storage, has annotations that only its own build needs.
+-dontwarn com.google.errorprone.annotations.**
