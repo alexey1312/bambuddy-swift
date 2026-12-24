@@ -148,7 +148,7 @@ public struct PushService: Sendable {
 private struct Webhook: Encodable {
     static let events = [
         "print_start", "print_progress", "print_complete", "print_failed", "print_stopped", "print_paused",
-        "printer_error",
+        "printer_error", "ai_failure_detection",
         // The helper sends the progress in small steps as a connected app.
         "app_message",
     ]
@@ -193,9 +193,11 @@ public extension BambuddyClient {
         return try await decode(CreatedPayload.self, from: call("POST", "notifications/", body: hook)).id
     }
 
-    /// A webhook of version 0.4.1 does not take the messages of the helper.
+    /// A webhook of version 0.4.1 does not take the messages of the helper, and one before 0.8 has no alarms of AI.
     func permitHelper(webhook id: Int) async throws {
-        _ = try await call("PATCH", "notifications/\(id)", body: ["on_app_message": true])
+        _ = try await call("PATCH", "notifications/\(id)", body: [
+            "on_app_message": true, "on_ai_failure_detection": true,
+        ])
     }
 
     func removeWebhook(_ id: Int) async throws {

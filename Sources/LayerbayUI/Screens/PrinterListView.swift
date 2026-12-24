@@ -10,6 +10,7 @@
         let store: PrinterListStore
         let mainStore: MainStore
         let trayStore: VirtualPrinterStore
+        let watchStore: WatchStore
         #if os(Android)
             let zoom = ZoomSpace()
         #else
@@ -22,6 +23,7 @@
             store = Store.of(main.printers)
             mainStore = Store.of(main)
             trayStore = Store.of(main.virtualPrinters)
+            watchStore = Store.of(main.watch)
         }
 
         #if !os(Android)
@@ -65,6 +67,10 @@
             }
         }
 
+        func alarm(_ printer: Int) -> WatchVerdict? {
+            watchStore.state.hasAlarm(printer) ? watchStore.state.verdict(printer) : nil
+        }
+
         @ViewBuilder var detail: some View {
             if let detail = main.printers.detail {
                 PrinterDetailView(main: main, detail: detail).id(detail.state.snapshot.id)
@@ -97,10 +103,14 @@
                     ) { printer in
                         Button { store.send(.openPrinter(printer.id)) } label: {
                             if printer.status.phase.hasPrint, !isWide {
-                                PrinterCard(main: main, printer: printer).zoomSource(printer.id, in: zoom)
-                            } else {
-                                PrinterRow(printer: printer, isSelected: isWide && store.state.opened == printer.id)
+                                PrinterCard(main: main, printer: printer, alarm: alarm(printer.id))
                                     .zoomSource(printer.id, in: zoom)
+                            } else {
+                                PrinterRow(
+                                    printer: printer, alarm: alarm(printer.id),
+                                    isSelected: isWide && store.state.opened == printer.id,
+                                )
+                                .zoomSource(printer.id, in: zoom)
                             }
                         }
                         .pressable()
@@ -125,6 +135,7 @@
     struct PrinterCard: View {
         let main: MainModel
         let printer: PrinterSnapshot
+        let alarm: WatchVerdict?
         @Environment(\.colorScheme) var scheme
 
         var status: PrinterStatus {
@@ -146,8 +157,12 @@
                             IconView(.chevron).role(.small, .muted)
                         }
                     }
+                    if let alarm {
+                        WatchLine(alarm)
+                    }
                     if let problem = status.mainProblem {
-                        Text(problem.message).role(.detail, status.tone.color).multilineTextAlignment(.leading)
+                        Text(status.line(for: problem)).role(.detail, status.tone.color)
+                            .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     AdaptiveRow(spacing: Space.medium) {
@@ -182,6 +197,7 @@
     /// A printer without a print, or a printer in the narrow list of a wide screen.
     struct PrinterRow: View {
         let printer: PrinterSnapshot
+        let alarm: WatchVerdict?
         let isSelected: Bool
 
         var status: PrinterStatus {
@@ -197,7 +213,11 @@
                 VStack(alignment: .leading, spacing: Space.tiny) {
                     Text(printer.printer.name).role(.heading).lines(1)
                     StatusLabel(status)
-                    Text(detail).role(.detail, .muted).lines(2).multilineTextAlignment(.leading)
+                    if let alarm {
+                        WatchLine(alarm)
+                    } else {
+                        Text(detail).role(.detail, .muted).lines(2).multilineTextAlignment(.leading)
+                    }
                 }
                 Spacer(minLength: 0)
                 IconView(.chevron).role(.small, .muted)
@@ -213,7 +233,7 @@
 
         var detail: String {
             if let problem = status.mainProblem {
-                return problem.message
+                return status.line(for: problem)
             }
             if status.phase.hasPrint {
                 return Words.list(status.jobName, status.progressText)

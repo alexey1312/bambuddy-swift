@@ -73,6 +73,7 @@ public struct MainState: Codable, Equatable, Sendable {
 /// The sections of a server and the live data that they share.
 public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let printers: PrinterListModel
+    public let watch: WatchModel
     public let virtualPrinters: VirtualPrinterModel
     public let queue: QueueModel
     public let library: LibraryModel
@@ -105,10 +106,11 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         hub = PrinterHub(client: client, clock: services.clock)
         images = ImageLibrary(client: client)
         printers = PrinterListModel(client: client, clock: services.clock)
+        watch = WatchModel(client: client, clock: services.clock)
         queue = QueueModel(client: client, clock: services.clock)
         virtualPrinters = VirtualPrinterModel(client: client, clock: services.clock)
         library = LibraryModel(client: client)
-        archive = ArchiveModel(client: client, clock: services.clock)
+        archive = ArchiveModel(client: client, clock: services.clock, reader: services.searchReader)
         statistics = StatisticsModel(client: client, clock: services.clock)
         filament = FilamentModel(client: client)
         stock = StockModel(client: client, clock: services.clock)
@@ -182,6 +184,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
                 state.asksForRating = true
             }
             printers.receive(.hub(hub))
+            tellWatch(state.isActive, hub.printers)
             archive.receive(.printers(hub.printers.map(\.printer)))
             library.receive(.printers(hub.printers.map(\.printer)))
             importer.receive(.printers(hub.printers.map(\.printer)))
@@ -192,6 +195,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     override public func stateDidChange(from old: MainState, to new: MainState) {
         if old.isActive != new.isActive {
             hub.send(new.isActive ? .start : .stop)
+            tellWatch(new.isActive, hub.state.printers)
             for camera in cameras.values {
                 camera.receive(.setActive(new.isActive))
             }
@@ -220,6 +224,14 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         if new.isSettingsOpen, !old.isSettingsOpen {
             settings.receive(.appeared)
         }
+    }
+
+    /// The detection of the server looks only at a print that runs.
+    private func tellWatch(_ isActive: Bool, _ printers: [PrinterSnapshot]) {
+        let running = isActive ? printers.filter(\.status.phase.hasPrint) : []
+        watch.receive(.prints(Dictionary(uniqueKeysWithValues: running.map {
+            ($0.id, $0.status.jobName ?? $0.printer.name)
+        })))
     }
 
     private func asksForRating(_ printers: [PrinterSnapshot]) -> Bool {
@@ -273,6 +285,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         super.close()
         hub.close()
         printers.close()
+        watch.close()
         virtualPrinters.close()
         queue.close()
         library.close()

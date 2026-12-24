@@ -83,8 +83,10 @@ public struct PrintEvent: Codable, Equatable, Sendable {
     public var printerID: Int
     public var printerName: String
     public var job: String
-    /// The words of the printer, for example an empty spool.
+    /// The words of the printer.
     public var reason: String?
+    /// The app has its own words for an empty spool.
+    public var isOutOfFilament = false
 }
 
 /// Remembers the last state of each printer and finds what changed.
@@ -106,10 +108,11 @@ public struct PrinterMemory: Codable, Equatable, Sendable {
             let new = Entry(phase: status.phase, job: status.jobName)
             let old = entries.updateValue(new, forKey: snapshot.id)
             guard let old, let kind = Self.change(from: old, to: new) else { return nil }
+            let problem = kind == .finished ? nil : status.problems.first(where: \.needsUser)
             return PrintEvent(
                 kind: kind, printerID: snapshot.id, printerName: snapshot.printer.name,
                 job: status.jobName ?? old.job ?? snapshot.printer.name,
-                reason: kind == .finished ? nil : status.problems.first(where: \.needsUser)?.text,
+                reason: problem?.text, isOutOfFilament: problem?.emptyPlace != nil,
             )
         }
         let known = Set(snapshots.map(\.id))

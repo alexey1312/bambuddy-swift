@@ -1,0 +1,24 @@
+## ADDED Requirements
+
+### Requirement: Search with a sentence
+The app SHALL find old prints by material, color, time, result, date and favorite mark in one text.
+
+#### Scenario: Sentence
+- **WHEN** a person writes "blue PETG parts under 2 hours"
+- **THEN** the list has only blue PETG prints with a time of 2 hours or less
+- **AND** the screen shows the three parts, and a tap removes one of them
+
+#### Scenario: Name of a model
+- **WHEN** the text has no such condition
+- **THEN** the server searches for the text, as before
+
+#### Scenario: Large history
+- **WHEN** the history has more than 1000 prints
+- **THEN** the app looks at the newest 1000 and says so
+
+### Requirement: Help of the language model
+The app SHALL use only a language model on the device, and the search SHALL work without one.
+
+#### Scenario: Unusual wording
+- **WHEN** the rules do not know a word of a sentence and the device has a model
+- **THEN** the model adds conditions, and the rules win when both give the same kind

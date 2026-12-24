@@ -6,6 +6,8 @@ public enum ArchiveAction: Sendable {
     case refresh
     case loadMore
     case search(String)
+    /// Removes one part of the search that the app understood.
+    case removeCondition(SearchCondition)
     case setFavorite(id: Int, Bool)
     case openPrint(Int)
     /// A wide screen shows a print next to the list before the person selects one.
@@ -24,6 +26,10 @@ public enum ArchiveMessage: Sendable {
     case changed
     case printers([Printer])
     case page(Result<[ArchivedPrint], APIError>, offset: Int)
+    /// The prints that fit the filter, and the number of prints that the app looked at.
+    case found(Result<[ArchivedPrint], APIError>, scanned: Int)
+    /// The language model understood this text.
+    case understood(String, SearchFilter)
     case favorite(id: Int, previous: Bool, Result<ArchivedPrint, APIError>)
     case sent(printer: String, APIError?)
     case timelapse(print: Int, Result<URL, APIError>)
@@ -41,10 +47,17 @@ public struct ArchiveState: Codable, Equatable, Sendable {
     public static let pageSize = 30
     public static let searchSize = 50
     public static let shortestQuery = 2
+    /// The server cannot filter by color or time, so the app looks at the newest prints itself.
+    public static let scanPage = 100
+    public static let scanLimit = 1000
 
     public var prints: [ArchivedPrint] = []
     public var printers: [Printer] = []
     public var query = ""
+    /// What the app understood in the text; nil when the server searches for the text.
+    public var filter: SearchFilter?
+    /// There are more prints than the app looked at.
+    public var isPartial = false
     public var hasLoaded = false
     public var isLoading = false
     public var hasMore = false
@@ -84,11 +97,14 @@ public struct ArchiveState: Codable, Equatable, Sendable {
 
 public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, ArchiveMessage> {
     static let searchDelay = 0.3
+    static let readDelay = 0.9
 
     private let client: BambuddyClient
     private let clock: any AppClock
+    private let reader: (any SearchReader)?
 
-    init(client: BambuddyClient, clock: any AppClock) {
+    init(client: BambuddyClient, clock: any AppClock, reader: (any SearchReader)? = nil) {
+        self.reader = reader
         self.client = client
         self.clock = clock
         super.init(initialState: ArchiveState())
@@ -112,7 +128,17 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
             let previous = state.activeQuery
             state.query = text
             guard state.activeQuery != previous else { return .none }
-            return load(&state, offset: 0, delay: Self.searchDelay)
+            let filter = SearchText.filter(state.activeQuery ?? "")
+            state.filter = filter.isUseful ? filter : nil
+            return .merge(load(&state, offset: 0, delay: Self.searchDelay), understand(filter, state.activeQuery))
+        case let .removeCondition(condition):
+            state.filter?.conditions.removeAll { $0 == condition }
+            if state.filter?.isUseful != true {
+                // Without a condition, only the words are a search.
+                state.query = state.filter?.words.joined(separator: " ") ?? ""
+                state.filter = nil
+            }
+            return .merge(load(&state, offset: 0), .cancel("understand"))
         case let .setFavorite(id, isFavorite):
             guard let index = state.prints.firstIndex(where: { $0.id == id }),
                   state.prints[index].isFavorite != isFavorite
@@ -201,20 +227,18 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
             return load(&state, offset: 0)
         case let .printers(printers):
             state.printers = printers
-        case let .page(.success(page), offset):
-            state.isLoading = false
-            state.hasLoaded = true
-            state.error = nil
-            state.hasMore = state.activeQuery == nil && page.count == ArchiveState.pageSize
-            if offset == 0 {
-                // The opened print stays available when it is not in the new page.
-                let opened = state.openedPrint.map { [$0] } ?? []
-                state.prints = page + opened.filter { print in !page.contains { $0.id == print.id } }
-            } else {
-                let known = Set(state.prints.map(\.id))
-                state.prints += page.filter { !known.contains($0.id) }
-            }
-        case let .page(.failure(error), _):
+        case let .page(.success(page), offset): show(&state, page, offset: offset)
+        case let .found(.success(prints), scanned):
+            show(&state, prints, offset: 0)
+            state.isPartial = scanned >= ArchiveState.scanLimit
+        case let .understood(text, filter):
+            guard state.activeQuery == text else { return .none }
+            let old = state.filter ?? SearchFilter(SearchText.filter(text).conditions)
+            let new = old.adding(filter)
+            guard new != old, new.isUseful else { return .none }
+            state.filter = new
+            return load(&state, offset: 0)
+        case let .page(.failure(error), _), let .found(.failure(error), _):
             state.isLoading = false
             state.error = UserError(error)
         case let .favorite(id, previous, result):
@@ -242,6 +266,21 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
         return .none
     }
 
+    private func show(_ state: inout ArchiveState, _ page: [ArchivedPrint], offset: Int) {
+        state.isLoading = false
+        state.hasLoaded = true
+        state.error = nil
+        state.hasMore = state.activeQuery == nil && page.count == ArchiveState.pageSize
+        if offset == 0 {
+            // The opened print stays available when it is not in the new page.
+            let opened = state.openedPrint.map { [$0] } ?? []
+            state.prints = page + opened.filter { print in !page.contains { $0.id == print.id } }
+        } else {
+            let known = Set(state.prints.map(\.id))
+            state.prints += page.filter { !known.contains($0.id) }
+        }
+    }
+
     /// Reads the currency one time, for the first print with a cost.
     private func loadCurrency(_ state: ArchiveState) -> Effect<ArchiveMessage> {
         guard state.currency == nil, state.openedPrint?.cost != nil else { return .none }
@@ -254,10 +293,17 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
 
     private func load(_ state: inout ArchiveState, offset: Int, delay: Double = 0) -> Effect<ArchiveMessage> {
         state.isLoading = true
+        state.isPartial = false
         let query = state.activeQuery
+        let filter = state.filter
         return .run(id: "load") { [client, clock] send in
             if delay > 0 {
                 guard await (try? clock.sleep(delay)) != nil else { return }
+            }
+            if let filter {
+                let (result, scanned) = await Self.scan(client, filter, now: clock.now())
+                send(.found(result, scanned: scanned))
+                return
             }
             let result = await attempt {
                 if let query {
@@ -267,6 +313,39 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
                 }
             }
             send(.page(result, offset: offset))
+        }
+    }
+
+    /// Looks at the newest prints, page by page.
+    private static func scan(
+        _ client: BambuddyClient, _ filter: SearchFilter, now: Date,
+    ) async -> (Result<[ArchivedPrint], APIError>, scanned: Int) {
+        var found: [ArchivedPrint] = []
+        var offset = 0
+        while offset < ArchiveState.scanLimit, !Task.isCancelled {
+            let start = offset
+            switch await attempt({ try await client.archive(limit: ArchiveState.scanPage, offset: start) }) {
+            case let .success(page):
+                let known = Set(found.map(\.id))
+                found += page.filter { filter.matches($0, now: now) && !known.contains($0.id) }
+                offset += page.count
+                guard page.count == ArchiveState.scanPage else { return (.success(found), offset) }
+            case let .failure(error): return (.failure(error), offset)
+            }
+        }
+        return (.success(found), offset)
+    }
+
+    /// Asks the language model when the rules do not know a word of a sentence.
+    private func understand(_ filter: SearchFilter, _ text: String?) -> Effect<ArchiveMessage> {
+        guard let reader, let text, !filter.words.isEmpty, text.split(separator: " ").count > 2 else {
+            return .cancel("understand")
+        }
+        return .run(id: "understand") { [clock] send in
+            // A person still writes the sentence.
+            guard await (try? clock.sleep(Self.readDelay)) != nil, let filter = await reader.read(text),
+                  !Task.isCancelled else { return }
+            send(.understood(text, filter))
         }
     }
 }

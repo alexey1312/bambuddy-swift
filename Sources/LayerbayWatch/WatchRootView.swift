@@ -132,6 +132,11 @@
         let main: MainModel
         let store: PrinterDetailStore
 
+        var alarm: WatchVerdict? {
+            let watch = Store.of(main.watch).state
+            return watch.hasAlarm(state.snapshot.id) ? watch.verdict(state.snapshot.id) : nil
+        }
+
         var state: PrinterDetailState {
             store.state
         }
@@ -144,8 +149,11 @@
             ScrollView {
                 VStack(spacing: Space.small) {
                     StatusLabel(status, role: .small)
+                    if let alarm {
+                        Text(alarm.word).role(.small, alarm.tone.color).multilineTextAlignment(.center)
+                    }
                     if let problem = status.mainProblem {
-                        Text(problem.message).role(.small, status.tone.color).multilineTextAlignment(.center)
+                        Text(status.line(for: problem)).role(.small, status.tone.color).multilineTextAlignment(.center)
                     }
                     if status.phase.hasPrint {
                         HStack(spacing: Space.medium) {

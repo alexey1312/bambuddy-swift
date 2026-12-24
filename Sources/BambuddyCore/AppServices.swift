@@ -198,6 +198,8 @@ public struct AppServices: Sendable {
     public var push: PushService?
     /// The platform has a window for a rating.
     public var hasRating = false
+    /// nil when the platform has no language model.
+    public var searchReader: (any SearchReader)?
     /// Makes the simulated server for the demo.
     public var makeDemo: @Sendable () -> any BambuddyTransport
     public var open: OpenURL

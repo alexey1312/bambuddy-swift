@@ -42,6 +42,7 @@ public actor DemoServer: BambuddyTransport {
     private var webhooks = 0
     var care = DemoCare()
     var plan = DemoPlan()
+    var watch = DemoWatch()
     var queue: [DemoJob]
     var archive: [DemoPrint]
     var spools: [JSON]
@@ -249,6 +250,7 @@ public actor DemoServer: BambuddyTransport {
         case (_, "pending-uploads"): return uploadRoute(entry, parts)
         case (_, "notifications"): return notificationRoute(entry, parts)
         case ("GET", "slice-jobs"): return sliceJobRoute(parts)
+        case ("GET", "obico"): return watchRoute(parts)
         case ("GET", "slicer"): return Self.json(DemoMaker.presets)
         default: return Self.error(404, "Not found")
         }

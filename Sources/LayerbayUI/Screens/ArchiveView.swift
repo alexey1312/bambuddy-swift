@@ -103,6 +103,11 @@
                     if let error = state.error, state.printAgain == nil {
                         Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
                     }
+                    if let filter = state.filter {
+                        SearchConditions(filter: filter, isPartial: state.isPartial) {
+                            store.send(.removeCondition($0))
+                        }
+                    }
                     if state.hasLoaded, state.prints.isEmpty, !state.isLoading {
                         EmptyNote(
                             icon: .archive, title: L("No prints"),
@@ -124,7 +129,7 @@
             .refreshable { store.send(.refresh) }
             .searchable(
                 text: Binding(get: { state.query }, set: { store.send(.search($0)) }),
-                prompt: Text(L("Search the history")),
+                prompt: Text(L("Search: blue PETG under 2 hours")),
             )
         }
 

@@ -44,6 +44,7 @@ public typealias TourStore = Store<TourState, TourAction, TourMessage>
 public typealias MainStore = Store<MainState, MainAction, MainMessage>
 public typealias PrinterListStore = Store<PrinterListState, PrinterListAction, PrinterListMessage>
 public typealias PrinterDetailStore = Store<PrinterDetailState, PrinterDetailAction, PrinterDetailMessage>
+public typealias WatchStore = Store<WatchState, WatchAction, WatchMessage>
 public typealias CameraStore = Store<CameraState, CameraAction, CameraMessage>
 public typealias StatisticsStore = Store<StatisticsState, StatisticsAction, StatisticsMessage>
 public typealias PrinterCareStore = Store<PrinterCareState, PrinterCareAction, PrinterCareMessage>

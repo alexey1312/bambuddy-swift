@@ -8,6 +8,7 @@
         let main: MainModel
         let store: PrinterDetailStore
         let careStore: PrinterCareStore
+        let watchStore: WatchStore
         let mainStore: MainStore
         @Environment(\.colorScheme) var scheme
         #if !os(Android)
@@ -18,6 +19,7 @@
             self.main = main
             store = Store.of(detail)
             careStore = Store.of(detail.care)
+            watchStore = Store.of(main.watch)
             mainStore = Store.of(main)
         }
 
@@ -51,6 +53,7 @@
                         clearPlate
                     }
                     ProblemList(store: store)
+                    WatchSection(printer: store, store: watchStore)
                     if status.phase.hasPrint || status.phase == .finished {
                         progress
                     }
@@ -103,7 +106,7 @@
                 .sheet(isPresented: Binding(
                     get: { state.panel != nil && state.panel != .camera }, set: { if !$0 { store.send(.closePanel) } },
                 )) {
-                    PrinterPanelView(store: store)
+                    PrinterPanelView(store: store, watch: watchStore)
                 }
             #if os(macOS)
                 .sheet(isPresented: showsCamera) { fullCamera.frame(width: 960, height: 600) }

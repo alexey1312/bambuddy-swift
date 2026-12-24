@@ -5,7 +5,7 @@ export type Phase = 'printing' | 'paused' | 'finished' | 'failed';
 
 /** What an event of Bambuddy means for the phone. */
 export interface PrintEvent {
-  kind: 'start' | 'progress' | 'finished' | 'failed' | 'stopped' | 'paused' | 'problem' | 'test';
+  kind: 'start' | 'progress' | 'finished' | 'failed' | 'stopped' | 'paused' | 'problem' | 'alarm' | 'test';
   printer: string;
   job: string;
   progress?: number;
@@ -24,6 +24,7 @@ const KINDS: Record<string, PrintEvent['kind']> = {
   print_stopped: 'stopped',
   print_paused: 'paused',
   printer_error: 'problem',
+  ai_failure_detection: 'alarm',
   test: 'test',
 };
 
@@ -43,7 +44,7 @@ export function readEvent(body: unknown): PrintEvent | null {
   return {
     kind,
     printer,
-    job: text(fields.filename) ?? printer,
+    job: text(fields.filename) ?? text(fields.task_name) ?? printer,
     progress: fields.progress !== undefined && progress >= 0 && progress <= 100 ? Math.floor(progress) : undefined,
     minutes: minutes(text(fields.remaining_time) ?? text(fields.estimated_time)),
     reason: text(fields.reason) ?? text(fields.error_detail),
@@ -96,7 +97,10 @@ export function say(language: string, key: string, value: string): string {
 
 /** The words of a message. nil when the user needs no message for this event. */
 export function message(event: PrintEvent, language: string): { title: string; body: string } | null {
-  const look = event.reason ?? say(language, 'Look at %1.', event.printer);
+  // The printer writes these words in English only.
+  const look = /run out of filament/i.test(event.reason ?? '')
+    ? say(language, 'The filament ended. Put new filament in %1.', event.printer)
+    : event.reason ?? say(language, 'Look at %1.', event.printer);
   switch (event.kind) {
     case 'finished':
       return { title: say(language, '“%1” is ready', event.job), body: say(language, 'Take the print from %1.', event.printer) };
@@ -104,6 +108,8 @@ export function message(event: PrintEvent, language: string): { title: string; b
       return { title: say(language, '“%1” failed', event.job), body: look };
     case 'paused':
       return { title: say(language, '“%1” is paused', event.job), body: look };
+    case 'alarm':
+      return { title: say(language, 'AI sees a failed print', ''), body: say(language, 'Look at %1.', event.printer) };
     case 'problem':
       return { title: event.printer, body: look };
     case 'test':

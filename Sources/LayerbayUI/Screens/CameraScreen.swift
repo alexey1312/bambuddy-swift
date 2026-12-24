@@ -159,20 +159,4 @@
             .spokenAsOne()
         }
     }
-
-    extension PrinterStatus {
-        /// What a person does now. nil for a problem that the app does not know.
-        func step(for problem: PrinterProblem) -> String? {
-            switch problem.emptyPlace {
-            case .external: L("Put new filament in the external holder. Then tap “%1”.", L("Resume"))
-            case let .slot(id):
-                if let slot = slot(id), let filament = slot.name ?? slot.material, !filament.isEmpty {
-                    L("Put %1 in slot %2. Then tap “%3”.", filament, name(of: id), L("Resume"))
-                } else {
-                    L("Put new filament in slot %1. Then tap “%2”.", name(of: id), L("Resume"))
-                }
-            case nil: nil
-            }
-        }
-    }
 #endif

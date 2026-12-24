@@ -13,6 +13,20 @@ describe('events of Bambuddy', () => {
     });
   });
 
+  it('shows an alarm of the failure detection', () => {
+    const event = readEvent({ event: 'ai_failure_detection', printer: 'Workshop', task_name: 'Vase', confidence: '0.71' });
+    expect(event).toMatchObject({ kind: 'alarm', printer: 'Workshop', job: 'Vase' });
+    expect(message(event!, 'en')).toEqual({ title: 'AI sees a failed print', body: 'Look at Workshop.' });
+  });
+
+  it('translates an empty spool', () => {
+    const event = readEvent({
+      event: 'print_paused', printer: 'Workshop', filename: 'Vase', reason: 'AMS A slot 4 has run out of filament.',
+    });
+    expect(message(event!, 'en')?.body).toBe('The filament ended. Put new filament in Workshop.');
+    expect(message(event!, 'ru')?.body).toBe('Пластик закончился. Вставьте новый в принтер Workshop.');
+  });
+
   it('takes the estimated time at the start', () => {
     expect(readEvent({ event: 'print_start', printer: 'A', filename: 'Vase', estimated_time: '45m' })?.minutes).toBe(45);
   });

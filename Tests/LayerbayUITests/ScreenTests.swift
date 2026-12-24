@@ -150,7 +150,11 @@
                 try await Task.sleep(for: .milliseconds(20))
             }
             detail.send(.setDryingDelay(3))
-            try await draw("dryer-later", CGSize(width: 440, height: 760), PrinterPanelView(store: Store.of(detail)))
+            try await draw(
+                "dryer-later",
+                CGSize(width: 440, height: 760),
+                PrinterPanelView(store: Store.of(detail), watch: Store.of(main.watch)),
+            )
             let store = Store.of(detail.care)
             try await draw("care", CGSize(width: 393, height: 220), CareSection(store: store).padding(Space.regular))
             detail.care.send(.openTasks)
@@ -212,7 +216,11 @@
                 }
             }
             #expect(detail.state.panel == panel)
-            try await draw("panel-" + name, CGSize(width: 440, height: 900), PrinterPanelView(store: Store.of(detail)))
+            try await draw(
+                "panel-" + name,
+                CGSize(width: 440, height: 900),
+                PrinterPanelView(store: Store.of(detail), watch: Store.of(main.watch)),
+            )
             app.close()
         }
 

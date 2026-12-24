@@ -231,6 +231,11 @@
         let main: MainModel
         let store: PrinterDetailStore
 
+        var alarm: WatchVerdict? {
+            let watch = Store.of(main.watch).state
+            return watch.hasAlarm(state.snapshot.id) ? watch.verdict(state.snapshot.id) : nil
+        }
+
         var state: PrinterDetailState {
             store.state
         }
@@ -242,8 +247,10 @@
                     .clipShape(RoundedRectangle(cornerRadius: Radius.card))
                 if let error = state.error {
                     Banner(text: error.message, tone: .danger)
+                } else if let alarm {
+                    Banner(text: alarm.word, tone: alarm.tone)
                 } else if let problem = state.status.mainProblem {
-                    Banner(text: problem.message, tone: state.status.tone)
+                    Banner(text: state.status.line(for: problem), tone: state.status.tone)
                 }
                 HStack(spacing: Space.section) {
                     if state.canSend(.resume) {

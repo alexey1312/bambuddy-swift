@@ -9,7 +9,7 @@ public enum Icon: String, CaseIterable, Sendable {
     case globe, link, save, back, home, outside, slice
     case models, history
     case skip, move
-    case power, care, video, expand
+    case power, care, video, expand, eye
 
     #if os(Android)
         public var image: Image {
@@ -67,6 +67,7 @@ public enum Icon: String, CaseIterable, Sendable {
             case .power: "powerplug"
             case .care: "wrench.adjustable"
             case .video: "play.rectangle"
+            case .eye: "eye"
             case .expand: "arrow.up.left.and.arrow.down.right"
             }
         }

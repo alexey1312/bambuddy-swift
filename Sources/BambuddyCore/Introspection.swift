@@ -257,6 +257,9 @@ extension ArchiveModel: IntrospectionProviding {
                 IntrospectionAction("refresh") { self.send(.refresh) },
                 IntrospectionAction("loadMore") { self.send(.loadMore) },
                 IntrospectionAction("search", "text", String.self) { self.send(.search($0)) },
+                IntrospectionAction("removeCondition", "condition", SearchCondition.self) {
+                    self.send(.removeCondition($0))
+                },
                 IntrospectionAction("setFavorite", "print", Mark.self) {
                     self.send(.setFavorite(id: $0.id, $0.isFavorite))
                 },

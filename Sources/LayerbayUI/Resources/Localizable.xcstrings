@@ -530,6 +530,144 @@
         }
       }
     },
+    "AI does not see the print now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI does not see the print now"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI қазір басып шығаруды көрмейді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI сейчас не видит печать"
+          }
+        }
+      }
+    },
+    "AI sees a failed print": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI sees a failed print"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI сәтсіз басып шығаруды көріп тұр"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI видит брак"
+          }
+        }
+      }
+    },
+    "AI sees a possible problem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI sees a possible problem"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI ықтимал ақауды байқады"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI заметил возможную проблему"
+          }
+        }
+      }
+    },
+    "AI starts to watch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI starts to watch"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI бақылауды бастап жатыр"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI начинает следить"
+          }
+        }
+      }
+    },
+    "AI watches the print": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI watches the print"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI басып шығаруды бақылайды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI следит за печатью"
+          }
+        }
+      }
+    },
+    "AI watches: the print looks good": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI watches: the print looks good"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI бақылап тұр: басып шығару жақсы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI следит: с печатью всё хорошо"
+          }
+        }
+      }
+    },
     "AMS %1": {
       "extractionState": "manual",
       "localizations": {
@@ -2324,6 +2462,29 @@
         }
       }
     },
+    "Earlier alarms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earlier alarms"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұрынғы дабылдар"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прошлые тревоги"
+          }
+        }
+      }
+    },
     "Email of your Bambu Lab account": {
       "extractionState": "manual",
       "localizations": {
@@ -2646,6 +2807,29 @@
         }
       }
     },
+    "Favorites": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorites"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таңдаулылар"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Избранное"
+          }
+        }
+      }
+    },
     "Filament": {
       "extractionState": "manual",
       "localizations": {
@@ -2941,6 +3125,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "С"
+          }
+        }
+      }
+    },
+    "From %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 бастап"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "От %1"
           }
         }
       }
@@ -3543,6 +3750,29 @@
         }
       }
     },
+    "Last days: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last days: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соңғы күндер: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последние дни: %1"
+          }
+        }
+      }
+    },
     "Last saved": {
       "extractionState": "manual",
       "localizations": {
@@ -3953,6 +4183,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проверьте принтер %1."
+          }
+        }
+      }
+    },
+    "Look at the camera. AI can make a mistake.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look at the camera. AI can make a mistake."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камераға қараңыз: AI қателесуі мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Посмотрите на камеру: AI может ошибаться."
           }
         }
       }
@@ -4712,6 +4965,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дальше"
+          }
+        }
+      }
+    },
+    "No alarms since the last start of the server.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No alarms since the last start of the server."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер соңғы рет іске қосылғаннан бері дабыл болған жоқ."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С последнего запуска сервера тревог не было."
           }
         }
       }
@@ -6556,6 +6832,29 @@
         }
       }
     },
+    "Remove from the search: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from the search: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Іздеуден алып тастау: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать из поиска: %1"
+          }
+        }
+      }
+    },
     "Remove the data of MakerWorld": {
       "extractionState": "manual",
       "localizations": {
@@ -6855,29 +7154,6 @@
         }
       }
     },
-    "Search the history": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search the history"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тарихтан іздеу"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Поиск по истории"
-          }
-        }
-      }
-    },
     "Search the library": {
       "extractionState": "manual",
       "localizations": {
@@ -6897,6 +7173,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Поиск по библиотеке"
+          }
+        }
+      }
+    },
+    "Search: blue PETG under 2 hours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search: blue PETG under 2 hours"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мысалы: көк PETG 2 сағатқа дейін"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Например: синие из PETG до 2 часов"
           }
         }
       }
@@ -8120,6 +8419,29 @@
         }
       }
     },
+    "The app looked at the newest %1 prints.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app looked at the newest %1 prints."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соңғы %1 басып шығару қаралды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показаны результаты среди последних %1 печатей."
+          }
+        }
+      }
+    },
     "The app needs your own Bambuddy server. It is a free program for a computer or a NAS.": {
       "extractionState": "manual",
       "localizations": {
@@ -8323,6 +8645,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Филамент закончился"
+          }
+        }
+      }
+    },
+    "The filament ended. Put new filament in %1.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The filament ended. Put new filament in %1."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Филамент таусылды. %1 принтеріне жаңасын салыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пластик закончился. Вставьте новый в принтер %1."
+          }
+        }
+      }
+    },
+    "The filament ended: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The filament ended: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Филамент таусылды: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закончился пластик: %1"
           }
         }
       }
@@ -8691,6 +9059,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Печать встанет в конец очереди. Освободите стол до её начала."
+          }
+        }
+      }
+    },
+    "The print is good": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The print is good"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бәрі дұрыс"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё в порядке"
           }
         }
       }
@@ -9845,6 +10236,29 @@
         }
       }
     },
+    "Today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бүгін"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня"
+          }
+        }
+      }
+    },
     "Today %1 kWh": {
       "extractionState": "manual",
       "localizations": {
@@ -9979,6 +10393,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "До"
+          }
+        }
+      }
+    },
+    "Up to %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 дейін"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "До %1"
           }
         }
       }
@@ -10416,6 +10853,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "После остановки продолжить печать нельзя."
+          }
+        }
+      }
+    },
+    "Your Bambuddy server looks at the camera and searches for a failed print.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Bambuddy server looks at the camera and searches for a failed print."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambuddy серверіңіз камераға қарап, ақауды іздейді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш сервер Bambuddy смотрит в камеру и ищет брак."
+          }
+        }
+      }
+    },
+    "Your account cannot read the earlier alarms.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account cannot read the earlier alarms."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аккаунтыңыз бұрынғы дабылдарды көре алмайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У вашего аккаунта нет доступа к прошлым тревогам."
           }
         }
       }

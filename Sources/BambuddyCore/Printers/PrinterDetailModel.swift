@@ -43,6 +43,8 @@ public enum PrinterPanel: Codable, Equatable, Sendable {
     case movement
     /// The camera on the full screen.
     case camera
+    /// The alarms of the failure detection.
+    case watch
 }
 
 /// The values of the dryer before the start.

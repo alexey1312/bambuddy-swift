@@ -7,6 +7,7 @@
     /// The sheet of one tool of the printer.
     struct PrinterPanelView: View {
         let store: PrinterDetailStore
+        let watch: WatchStore
 
         var state: PrinterDetailState {
             store.state
@@ -25,6 +26,7 @@
                     case let .fan(fan): FanPanel(fan: fan, store: store)
                     case .objects: ObjectsPanel(store: store)
                     case .movement: MovementPanel(store: store)
+                    case .watch: WatchPanel(id: state.snapshot.id, store: watch)
                     // The camera has its own screen.
                     case .camera, nil: EmptyView()
                     }
@@ -448,34 +450,6 @@
             case .bed: .bed
             case .chamber: .chamber
             }
-        }
-    }
-
-    extension FilamentUnit {
-        /// The letter on the display of the printer.
-        var letter: String {
-            let index = id >= 128 ? id - 128 : id
-            let letter = index < 26 ? String(UnicodeScalar(UInt8(65 + index))) : String(id)
-            return isHighTemperature ? "HT-" + letter : letter
-        }
-
-        var title: String {
-            rack?.rawValue ?? L("AMS %1", letter)
-        }
-
-        func slotName(_ index: Int) -> String {
-            rack == nil ? letter + String(index + 1) : "H" + String(index + 1)
-        }
-    }
-
-    extension PrinterStatus {
-        func name(of slot: Int) -> String {
-            for unit in units {
-                if let index = unit.slots.firstIndex(where: { $0.id == slot }) {
-                    return unit.slotName(index)
-                }
-            }
-            return L("External")
         }
     }
 #endif

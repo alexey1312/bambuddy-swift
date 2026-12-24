@@ -6,7 +6,7 @@ It shows your Bambu Lab printers on the phone, the tablet, the Mac, the TV and t
 Layerbay is an independent app.
 It has no connection to the Bambuddy project or to Bambu Lab.
 
-**Status: 0.7, before the first public release.**
+**Status: 0.8, before the first public release.**
 The iPhone app works with the server of its author.
 
 <p>
@@ -27,7 +27,10 @@ The iPhone app works with the server of its author.
   The same section has the site of MakerWorld, with a button that saves a model to your server. See below.
 - **Care of a printer:** the maintenance tasks with their counters, and the switch of a smart plug.
   The app does not switch the power off during a print.
-- **History:** old prints with search, favorites, "print again" and the timelapse.
+- **AI watches:** the result of the failure detection of your server, with an alarm and a pause button.
+  The app never stops a print by itself.
+- **Search:** "blue PETG under 2 hours" finds the prints, in English, Russian and Kazakh.
+- **History:** old prints with favorites, "print again" and the timelapse.
 - **Statistics:** the print time, the filament, the cost and the results of a week, a month or a year.
 - **Filament:** all spools, with a mark for a low spool. You add, correct and archive a spool.
   The app shows which filament ends within 30 days, and it has the shopping list of the server.

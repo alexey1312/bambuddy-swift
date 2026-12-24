@@ -127,7 +127,8 @@ final class Driver {
     init(
         signedIn: Bool = true, saved: SavedSession? = nil, forbidsNetwork: Bool = false,
         preferences: MemoryPreferenceStore = MemoryPreferenceStore(), notifier: (any PrintNotifier)? = nil,
-        push: PushService? = nil,
+        push: PushService? = nil, reader: (any SearchReader)? = nil,
+        prepare: (DemoServer) async -> Void = { _ in },
     ) async {
         self.preferences = preferences
         let clock = TestClock()
@@ -137,11 +138,14 @@ final class Driver {
         let open = SavedSession(address: address, credential: Credential.none)
         store = MemorySessionStore(saved ?? (signedIn ? open : nil))
         let opened = opened
-        app = AppModel(services: AppServices(
+        await prepare(server)
+        var services = AppServices(
             transport: forbidsNetwork ? ForbiddenTransport() : server, store: store,
             preferences: preferences, clock: clock, notifier: notifier, push: push,
             open: { opened.urls.append($0) },
-        ))
+        )
+        services.searchReader = reader
+        app = AppModel(services: services)
         session = IntrospectionSession(app)
         app.send(.start)
         if signedIn {

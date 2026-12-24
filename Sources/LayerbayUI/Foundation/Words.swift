@@ -203,7 +203,10 @@ public extension PrintEvent {
     }
 
     var message: String {
-        reason ?? (kind == .finished ? L("Take the print from %1.", printerName) : L("Look at %1.", printerName))
+        if isOutOfFilament {
+            return L("The filament ended. Put new filament in %1.", printerName)
+        }
+        return reason ?? (kind == .finished ? L("Take the print from %1.", printerName) : L("Look at %1.", printerName))
     }
 }
 
