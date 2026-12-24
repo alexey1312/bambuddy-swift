@@ -273,11 +273,18 @@ public actor DemoServer: BambuddyTransport {
             switch parts.dropFirst(2).joined(separator: "/") {
             case "status": return Self.json(printers[index].status(at: now()))
             case "camera/snapshot": return HTTPResponse(status: 200, body: printers[index].cameraImage(at: now()))
+            case "print/objects": return Self.json(printers[index].objectList)
+            case "ams/0/drying-plan", "ams/32/drying-plan":
+                return Self.json(["temp": 55, "hours": 12, "inlet_safe_temp": 50, "pull_out_slots": [0]])
             case "cover":
                 guard let job = printers[index].job else { return Self.error(404, "No cover image") }
                 return HTTPResponse(status: 200, body: DemoPictures.model(job.shape))
             default: return Self.error(404, "Not found")
             }
+        }
+        if parts.last == "skip-objects", let body = entry.body {
+            let numbers = (try? JSONDecoder().decode([Int].self, from: body)) ?? []
+            printers[index].skipped.formUnion(numbers)
         }
         if !ignoresCommands {
             printers[index].perform(parts.dropFirst(2).joined(separator: "/"), entry.query, at: now())
@@ -391,7 +398,7 @@ public actor DemoServer: BambuddyTransport {
         }
         while await (try? sleep(3)) != nil, sockets[id] != nil {
             advance()
-            for printer in printers where printer.activity == .printing {
+            for printer in printers where printer.isBusy(at: now()) {
                 continuation.yield(message(printer))
             }
         }

@@ -8,6 +8,7 @@ public enum Icon: String, CaseIterable, Sendable {
          minus, plus
     case globe, link, save, back, home, outside, slice
     case models, history
+    case skip, move
 
     #if os(Android)
         public var image: Image {
@@ -60,6 +61,8 @@ public enum Icon: String, CaseIterable, Sendable {
             case .slice: "square.3.layers.3d.down.right"
             case .models: "cube"
             case .history: "clock.arrow.circlepath"
+            case .skip: "rectangle.slash"
+            case .move: "arrow.up.and.down.and.arrow.left.and.right"
             }
         }
     #endif

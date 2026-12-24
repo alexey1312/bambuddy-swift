@@ -133,6 +133,8 @@ public struct FilamentSlot: Codable, Equatable, Sendable, Identifiable {
     /// From 0 to 100; nil when the spool has no tag.
     public var remaining: Int?
     public var isEmpty: Bool
+    /// The filament is in a nozzle.
+    public var isLoaded = false
 
     public init(
         id: Int, material: String?, name: String? = nil, color: String? = nil,
@@ -154,6 +156,14 @@ public struct FilamentUnit: Codable, Equatable, Sendable, Identifiable {
     public var humidity: Int?
     public var temperature: Double?
     public var slots: [FilamentSlot]
+    /// The slots of a rack AMS feed one nozzle each.
+    public var rack: Rack?
+    /// nil for a unit without a dryer.
+    public var dryer: Dryer?
+
+    public enum Rack: String, Codable, Sendable {
+        case ams3H = "AMS 3H", ams3P = "AMS 3P"
+    }
 
     public init(
         id: Int, isHighTemperature: Bool = false, humidity: Int? = nil,
@@ -194,8 +204,29 @@ public struct PrinterStatus: Codable, Equatable, Sendable {
     /// The WiFi signal in dBm.
     public var signal: Int?
     public var firmware: String?
+    /// The speed in percent of each fan that the printer has.
+    public var fans: [Fan: Int] = [:]
+    /// The printer moves filament to a nozzle or away from it.
+    public var isChangingFilament = false
+    /// The nozzle that a load must name: only a printer with a switch for the filament needs it.
+    public var loadNozzle: Int?
+    public var hasChamberHeater = false
+    public var canDry = false
+    public var canDryDuringPrint = false
+    /// The dryer works only from the display of the printer.
+    public var driesFromDisplayOnly = false
+    /// The number of objects in the current print.
+    public var objectCount = 0
 
     public init() {}
+
+    public var slots: [FilamentSlot] {
+        units.flatMap(\.slots) + external
+    }
+
+    public var hasRack: Bool {
+        units.contains { $0.rack != nil }
+    }
 
     public var needsUser: Bool {
         needsClearPlate || phase == .paused || phase == .failed
@@ -210,6 +241,7 @@ struct StatusPayload: Decodable {
     private struct Tray: Decodable {
         let id: Int
         let slot: FilamentSlot
+        let isInNozzle: Bool?
 
         init(from decoder: any Decoder) throws {
             let source = try LenientContainer(decoder)
@@ -218,6 +250,7 @@ struct StatusPayload: Decodable {
             let color = source.string("tray_color").map { String($0.prefix(6)).uppercased() }
             let remaining = source.int("remain").flatMap { (0 ... 100).contains($0) ? $0 : nil }
             self.id = id
+            isInNozzle = source.bool("in_hotend")
             slot = FilamentSlot(
                 id: id,
                 material: material,
@@ -235,19 +268,67 @@ struct StatusPayload: Decodable {
         init(from decoder: any Decoder) throws {
             let source = try LenientContainer(decoder)
             let id = try source.id()
+            let type = source.int("ams_type") ?? (id == 32 ? 6 : id == 33 ? 7 : 0)
             let slots = source.list("tray", Tray.self).map { tray in
                 var slot = tray.slot
-                // An AMS HT has one slot, and its unit number is also the tray number.
-                slot.id = id >= 128 ? id : id * 4 + tray.id
+                slot.id = Self.number(unit: id, type: type, tray: tray.id)
+                slot.isLoaded = tray.isInNozzle ?? false
                 return slot
             }
-            unit = FilamentUnit(
+            var unit = FilamentUnit(
                 id: id,
                 isHighTemperature: source.bool("is_ams_ht") ?? (id >= 128),
                 humidity: source.int("humidity"),
                 temperature: source.double("temp"),
                 slots: slots,
             )
+            unit.rack = type == 6 ? .ams3H : type == 7 ? .ams3P : nil
+            unit.dryer = Self.dryer(source, type: type)
+            self.unit = unit
+        }
+
+        /// The printer counts the trays of each type of AMS in its own range.
+        private static func number(unit: Int, type: Int, tray: Int) -> Int {
+            // An AMS HT has one slot, and its unit number is also the tray number.
+            if unit >= 128 {
+                return unit
+            }
+            return switch type {
+            case 5: 24 + tray
+            case 6: 28 + tray
+            case 7: 37 + tray
+            default: unit * 4 + tray
+            }
+        }
+
+        private static func dryer(_ source: LenientContainer, type: Int) -> Dryer? {
+            let module = source.string("module_type")
+            guard module == "n3f" || module == "n3s" || type == 6 else { return nil }
+            var dryer = Dryer(limit: module == "n3f" ? 65 : 85)
+            let isStalled = source.bool("dry_countdown_stalled") ?? false
+            dryer.minutes = isStalled ? 0 : max(source.int("dry_time") ?? 0, 0)
+            dryer.target = source.int("dry_target_temp")
+            dryer.obstacle = dryer.isOn ? nil : Dryer.Obstacle(codes: source.value("dry_sf_reason", [Int].self) ?? [])
+            return dryer
+        }
+    }
+
+    private struct Switch: Decodable {
+        let isInstalled: Bool
+
+        init(from decoder: any Decoder) throws {
+            isInstalled = try LenientContainer(decoder).bool("installed") ?? false
+        }
+    }
+
+    private struct NozzleSlot: Decodable {
+        let unit, slot: Int?
+
+        init(from decoder: any Decoder) throws {
+            let source = try LenientContainer(decoder)
+            let hasFilament = source.bool("has_filament") ?? false
+            unit = hasFilament ? source.int("ams_id") : nil
+            slot = source.int("slot_id")
         }
     }
 
@@ -285,7 +366,44 @@ struct StatusPayload: Decodable {
         status.archiveID = source.int("current_archive_id")
         status.signal = source.int("wifi_signal").flatMap { $0 == 0 ? nil : $0 }
         status.firmware = source.string("firmware_version")
+        Self.readTools(source, &status)
+        Self.markLoadedSlots(source, &status)
         self.status = status
+    }
+
+    private static func readTools(_ source: LenientContainer, _ status: inout PrinterStatus) {
+        let fans: [(Fan, String)] = [
+            (.part, "cooling_fan_speed"), (.aux, "big_fan1_speed"), (.secondAux, "left_aux_fan_speed"),
+            (.chamber, "big_fan2_speed"),
+        ]
+        for (fan, name) in fans {
+            status.fans[fan] = source.int(name)
+        }
+        status.isChangingFilament = source.int("ams_status_main") == 1
+        if source.value("fila_switch", Switch.self)?.isInstalled == true {
+            status.loadNozzle = source.int("active_extruder") ?? 0
+        }
+        status.hasChamberHeater = source.bool("supports_chamber_heater") ?? false
+        status.canDry = source.bool("supports_drying") ?? false
+        status.canDryDuringPrint = source.bool("supports_drying_while_printing") ?? false
+        status.driesFromDisplayOnly = source.bool("drying_screen_only") ?? false
+        status.objectCount = source.int("printable_objects_count") ?? 0
+    }
+
+    /// `tray_now` names one slot. A printer with two nozzles also reports the slot of each nozzle.
+    private static func markLoadedSlots(_ source: LenientContainer, _ status: inout PrinterStatus) {
+        let feeds = (source.value("extruder_slots", [String: NozzleSlot].self) ?? [:]).values
+        for unit in status.units.indices {
+            for index in status.units[unit].slots.indices {
+                let feedsNozzle = feeds.contains { $0.unit == status.units[unit].id && $0.slot == index }
+                if feedsNozzle || status.units[unit].slots[index].id == status.activeSlot {
+                    status.units[unit].slots[index].isLoaded = true
+                }
+            }
+        }
+        for index in status.external.indices where status.external[index].id == status.activeSlot {
+            status.external[index].isLoaded = true
+        }
     }
 }
 

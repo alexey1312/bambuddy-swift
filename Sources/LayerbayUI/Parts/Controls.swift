@@ -248,6 +248,22 @@ public struct EmptyNote: View {
     }
 }
 
+/// The binding of a dialog that asks for a confirmation.
+///
+/// Skip closes the dialog first and then calls the button. The cancel must wait on Android,
+/// or it removes the question before the confirmation comes.
+@MainActor
+func question(_ isAsked: Bool, onCancel: @escaping @MainActor () -> Void) -> Binding<Bool> {
+    Binding(get: { isAsked }, set: { isPresented in
+        guard !isPresented else { return }
+        #if os(Android)
+            Task { @MainActor in onCancel() }
+        #else
+            onCancel()
+        #endif
+    })
+}
+
 /// One of several choices. The selected one has a mark and a different color.
 struct ChoiceRow: View {
     let title: String

@@ -140,6 +140,34 @@
             app.close()
         }
 
+        /// The panels of the printer. The size of a phone shows if a text is too long.
+        @Test(arguments: [
+            ("slot", 2, PrinterPanel.slot(0)), ("slot-loaded", 1, .slot(0)), ("dryer", 1, .dryer(0)),
+            ("fan", 1, .fan(.aux)), ("heater", 2, .heater(.bed)), ("objects", 3, .objects), ("movement", 2, .movement),
+        ])
+        func panel(name: String, printer: Int, panel: PrinterPanel) async throws {
+            let app = try await demo()
+            let main = try #require(app.main)
+            main.printers.send(.openPrinter(printer))
+            let detail = try #require(main.printers.detail)
+            detail.send(.openPanel(panel))
+            for _ in 0 ..< 50 where !detail.state.drying.isReady && detail.state.skip.objects == nil {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            if panel == .objects {
+                detail.send(.toggleObject(502))
+            }
+            if panel == .movement {
+                detail.send(.move(.start))
+                for _ in 0 ..< 100 where !detail.state.movement.isAtStart {
+                    try await Task.sleep(for: .milliseconds(10))
+                }
+            }
+            #expect(detail.state.panel == panel)
+            try await draw("panel-" + name, CGSize(width: 440, height: 900), PrinterPanelView(store: Store.of(detail)))
+            app.close()
+        }
+
         @Test func virtualPrinter() async throws {
             let app = try await demo()
             let main = try #require(app.main)

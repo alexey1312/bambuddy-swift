@@ -13,6 +13,10 @@ extension BehaviorTests {
             app.state(of: "printers")["printers"]?.arrayValue?.compactMap { $0["printer"]?["name"]?.stringValue } ?? []
         }
 
+        private func heat(_ heater: String, _ target: Double) -> JSONValue {
+            .object(["heat": .object(["heater": .string(heater), "target": .number(target)])])
+        }
+
         private func status(_ app: Driver) -> JSONValue {
             app.state(of: "printer")["snapshot"]?["status"] ?? .null
         }
@@ -175,13 +179,13 @@ extension BehaviorTests {
         func temperature() async {
             let app = await Driver()
             app.perform("openPrinter", id: 1)
-            app.perform("setNozzle", .object(["target": .number(200)]))
+            app.perform("setTemperature", heat("nozzle", 200))
             app.perform("closePrinter")
             app.perform("openPrinter", id: 2)
-            app.perform("setNozzle", .object(["target": .number(400)]))
+            app.perform("setTemperature", heat("nozzle", 400))
             #expect(app.state["error"]?["kind"] == .string("limit"))
             #expect(app.state["error"]?["reason"] == .string("300"))
-            app.perform("setBed", .object(["target": .number(60)]))
+            app.perform("setTemperature", heat("bed", 60))
             await app.until("the bed has its target") { status(app)["bed"]?["target"] == .number(60) }
             #expect(await app.requests("printers/1/temperature/nozzle").isEmpty)
             #expect(await app.requests("printers/2/temperature/nozzle").isEmpty)
@@ -199,7 +203,7 @@ extension BehaviorTests {
             }
             await app.until("the plate is an action") { status(app)["needsClearPlate"] == .bool(true) }
             #expect(status(app)["phase"] == .string("offline"))
-            app.perform("setBed", .object(["target": .number(60)]))
+            app.perform("setTemperature", heat("bed", 60))
             #expect(app.state["command"] == nil)
             app.perform("clearPlate")
             await app.until("the plate is clear") { status(app)["needsClearPlate"] == .bool(false) }

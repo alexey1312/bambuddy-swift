@@ -34,6 +34,33 @@ public struct DemoPrinter: Sendable {
     public var slots: [(material: String, name: String, color: String, rest: Int)] = []
     public var activeSlot = 255
     public var hasChamber = true
+    public var hasChamberHeater = false
+    public var chamberTarget = 0
+    /// Speed in percent. The names are the names of the server.
+    public var fans = ["part": 0, "aux": 0, "chamber": 0]
+    /// The type of the AMS: 1 without a dryer, 3 with one, 6 for a rack of nozzles.
+    public var unitType = 1
+    public var dryUntil: Date?
+    public var dryTarget = 0
+    public var dryReasons: [Int] = []
+    public var driesFromDisplayOnly = false
+    /// The filament change goes on until this time.
+    public var changeEnd: Date?
+    /// Name, position on the plate in mm.
+    public var objects: [(name: String, x: Double, y: Double)] = []
+    public var skipped: Set<Int> = []
+    public var hasTwoNozzles = false
+
+    static let firstObject = 501
+
+    func isChanging(at now: Date) -> Bool {
+        changeEnd.map { $0 > now } ?? false
+    }
+
+    /// The status of this printer changes without a command.
+    func isBusy(at now: Date) -> Bool {
+        activity == .printing || changeEnd.map { $0.addingTimeInterval(6) > now } ?? false
+    }
 
     public func part(at now: Date) -> Double {
         guard let job, activity == .printing else { return activity == .finished ? 1 : doneBefore }
@@ -90,8 +117,43 @@ public struct DemoPrinter: Sendable {
         case "temperature/nozzle": nozzleTarget = Int(query["target"] ?? "") ?? 0
         case "temperature/bed": bedTarget = Int(query["target"] ?? "") ?? 0
         case "hms/clear": problem = nil
+        default: performTool(command, query, at: now)
+        }
+    }
+
+    private mutating func performTool(_ command: String, _ query: [String: String], at now: Date) {
+        func number(_ name: String) -> Int {
+            Int(query[name] ?? "") ?? 0
+        }
+        switch command {
+        case "temperature/chamber": chamberTarget = number("target")
+        // A real printer has 16 speeds.
+        case "fan-speed":
+            fans[query["fan"] ?? ""] = Int((Double(number("speed")) / 100 * 15).rounded() / 15 * 100)
+        case "ams/load":
+            activeSlot = number("tray_id")
+            changeEnd = now.addingTimeInterval(8)
+        case "ams/unload":
+            activeSlot = 255
+            changeEnd = now.addingTimeInterval(8)
+        case "drying/start":
+            dryUntil = now.addingTimeInterval(Double(number("duration")) * 3600)
+            dryTarget = number("temp")
+        case "drying/stop": dryUntil = nil
         default: break
         }
+    }
+
+    var objectList: DemoServer.JSON {
+        [
+            "objects": objects.enumerated().map { index, object in
+                [
+                    "id": Self.firstObject + index, "name": object.name, "x": object.x, "y": object.y,
+                    "skipped": skipped.contains(Self.firstObject + index),
+                ] as DemoServer.JSON
+            },
+            "total": objects.count, "skipped_count": skipped.count, "is_printing": true, "bbox_all": NSNull(),
+        ]
     }
 
     var settings: DemoServer.JSON {
@@ -114,14 +176,23 @@ public struct DemoPrinter: Sendable {
             "bed": bedTarget > 0 ? Double(bedTarget) + wave / 3 : 23.0, "bed_target": bedTarget,
         ]
         if hasChamber {
-            temperatures["chamber"] = bedTarget > 0 ? 36.0 : 25.0
+            temperatures["chamber"] = chamberTarget > 0 ? Double(chamberTarget) - 2 : bedTarget > 0 ? 36.0 : 25.0
+            if hasChamberHeater {
+                temperatures["chamber_target"] = chamberTarget
+            }
+        }
+        if hasTwoNozzles {
+            temperatures["nozzle_2"] = 24.0
+            temperatures["nozzle_2_target"] = 0
         }
         var status: DemoServer.JSON = [
             "id": id, "name": name, "connected": activity != .offline, "state": state, "progress": part * 100,
             "temperatures": temperatures, "speed_level": speed, "chamber_light": isLightOn, "door_open": false,
-            "awaiting_plate_clear": needsClearPlate, "tray_now": activeSlot, "wifi_signal": -52,
+            "awaiting_plate_clear": needsClearPlate, "tray_now": isChanging(at: now) ? 255 : activeSlot,
+            "wifi_signal": -52,
             "firmware_version": "01.08.02.00", "vt_tray": [DemoServer.JSON](), "ams": [DemoServer.JSON](),
         ]
+        status.merge(tools(at: now)) { $1 }
         if let job {
             status["subtask_name"] = job.name
             status["layer_num"] = Int(part * Double(job.layers))
@@ -136,7 +207,10 @@ public struct DemoPrinter: Sendable {
         }
         if !slots.isEmpty {
             status["ams"] = [[
-                "id": 0, "humidity": 24, "temp": 26.5, "is_ams_ht": false,
+                "id": unitType == 6 ? 32 : 0, "humidity": 24, "temp": 26.5, "is_ams_ht": false, "ams_type": unitType,
+                "module_type": unitType == 3 ? "n3f" : unitType == 6 ? "n10a" : "ams",
+                "dry_time": dryUntil.map { max(Int($0.timeIntervalSince(now) / 60), 0) } ?? 0,
+                "dry_target_temp": dryTarget, "dry_sf_reason": dryReasons,
                 "tray": slots.enumerated().map { index, slot in
                     slot.material.isEmpty ? ["id": index] : [
                         "id": index, "tray_type": slot.material, "tray_sub_brands": slot.name,
@@ -146,6 +220,16 @@ public struct DemoPrinter: Sendable {
             ] as DemoServer.JSON]
         }
         return status
+    }
+
+    private func tools(at now: Date) -> DemoServer.JSON {
+        [
+            "cooling_fan_speed": fans["part"] ?? NSNull(), "big_fan1_speed": fans["aux"] ?? NSNull(),
+            "big_fan2_speed": fans["chamber"] ?? NSNull(), "ams_status_main": isChanging(at: now) ? 1 : 0,
+            "supports_chamber_heater": hasChamberHeater, "supports_drying": unitType != 1 && !driesFromDisplayOnly,
+            "supports_drying_while_printing": unitType == 3, "drying_screen_only": driesFromDisplayOnly,
+            "printable_objects_count": job == nil ? 0 : objects.count,
+        ]
     }
 
     func cameraImage(at now: Date) -> Data {
@@ -255,7 +339,7 @@ struct DemoContent {
                     ("PLA", "PLA Basic", "22B69E", 72), ("PLA", "PLA Matte", "FCFBF7", 54),
                     ("PLA", "PLA Basic", "24282D", 36), ("PETG", "PETG HF", "FF853D", 8),
                 ],
-                activeSlot: 0,
+                activeSlot: 0, fans: ["part": 100, "aux": 40, "chamber": 60], unitType: 3,
             ),
             DemoPrinter(
                 id: 2, name: "Studio", model: "A1", activity: .idle, since: start,
@@ -263,7 +347,7 @@ struct DemoContent {
                     ("PLA", "PLA Basic", "4281DC", 62), ("PLA", "PLA Basic", "DD5057", 41),
                     ("", "", "", 0), ("", "", "", 0),
                 ],
-                hasChamber: false,
+                hasChamber: false, fans: ["part": 0],
             ),
             DemoPrinter(
                 id: 3, name: "Office", model: "P1S", activity: .paused, job: Self.box, doneBefore: 0.62, since: start,
@@ -275,7 +359,11 @@ struct DemoContent {
                     ("PETG", "PETG HF", "F3CA45", 88), ("PETG", "PETG HF", "24282D", 47),
                     ("PLA", "PLA Basic", "FFFFFF", 23), ("PETG", "PETG HF", "FF853D", 0),
                 ],
-                activeSlot: 3,
+                activeSlot: 3, fans: ["part": 0, "aux": 0, "chamber": 40], unitType: 3, driesFromDisplayOnly: true,
+                objects: [
+                    ("Parts box 1", 62, 178), ("Parts box 2", 178, 182), ("Parts box 3", 70, 66),
+                    ("Parts box lid", 184, 72),
+                ],
             ),
         ]
         let recent: [(DemoObject, Int, String, String?)] = [

@@ -137,13 +137,47 @@ extension PrinterDetailModel: IntrospectionProviding {
                 IntrospectionAction("cancelStop") { self.send(.cancelStop) },
                 IntrospectionAction("setLight", "isOn", Bool.self) { self.send(.setLight($0)) },
                 IntrospectionAction("setSpeed", "speed", PrintSpeed.self) { self.send(.setSpeed($0)) },
-                IntrospectionAction("setNozzle", "target", Int.self) { self.send(.setNozzle($0)) },
-                IntrospectionAction("setBed", "target", Int.self) { self.send(.setBed($0)) },
                 IntrospectionAction("clearPlate") { self.send(.clearPlate) },
                 IntrospectionAction("clearProblems") { self.send(.clearProblems) },
                 IntrospectionAction("dismissError") { self.send(.dismissError) },
-            ],
+            ] + panels,
         )
+    }
+
+    private var panels: [IntrospectionAction] {
+        [
+            IntrospectionAction("setTemperature", "heat", Heat.self) { self.send(.setTemperature($0.heater, $0.target))
+            },
+            IntrospectionAction("setFan", "wind", Wind.self) { self.send(.setFan($0.fan, $0.speed)) },
+            IntrospectionAction("openPanel", "panel", PrinterPanel.self) { self.send(.openPanel($0)) },
+            IntrospectionAction("closePanel") { self.send(.closePanel) },
+            IntrospectionAction("load", "id", Int.self) { self.send(.load($0)) },
+            IntrospectionAction("unload", "id", Int.self) { self.send(.unload($0)) },
+            IntrospectionAction("setDrying", "drying", Dry.self) {
+                self.send(.setDrying(temperature: $0.temperature, hours: $0.hours))
+            },
+            IntrospectionAction("startDrying") { self.send(.startDrying) },
+            IntrospectionAction("stopDrying") { self.send(.stopDrying) },
+            IntrospectionAction("toggleObject", "id", Int.self) { self.send(.toggleObject($0)) },
+            IntrospectionAction("requestSkip") { self.send(.requestSkip) },
+            IntrospectionAction("confirmSkip") { self.send(.confirmSkip) },
+            IntrospectionAction("cancelSkip") { self.send(.cancelSkip) },
+            IntrospectionAction("move", "move", PrinterMove.self) { self.send(.move($0)) },
+        ]
+    }
+
+    private struct Heat: Decodable {
+        let heater: Heater
+        let target: Int
+    }
+
+    private struct Wind: Decodable {
+        let fan: Fan
+        let speed: Int
+    }
+
+    private struct Dry: Decodable {
+        let temperature, hours: Int
     }
 }
 

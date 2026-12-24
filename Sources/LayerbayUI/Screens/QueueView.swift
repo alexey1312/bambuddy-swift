@@ -54,9 +54,9 @@
                 .refreshable { store.send(.refresh) }
                 .section(.queue, mainStore)
                 .confirmationDialog(
-                    L("Remove “%1” from the queue?", state.removalItem?.name ?? ""), isPresented: Binding(
-                        get: { state.removal != nil }, set: { if !$0 { store.send(.cancelRemoval) } },
-                    ), titleVisibility: .visible,
+                    L("Remove “%1” from the queue?", state.removalItem?.name ?? ""),
+                    isPresented: question(state.removal != nil) { store.send(.cancelRemoval) },
+                    titleVisibility: .visible,
                 ) {
                     Button(L("Remove"), role: .destructive) { store.send(.confirmRemoval) }
                     Button(L("Cancel"), role: .cancel) { store.send(.cancelRemoval) }

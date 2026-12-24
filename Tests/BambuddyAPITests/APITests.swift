@@ -90,6 +90,67 @@ struct LibraryDecodingTests {
     }
 }
 
+@Suite("Tools of a printer")
+struct ToolDecodingTests {
+    private func status(_ json: String) throws -> PrinterStatus {
+        try JSONDecoder().decode(StatusPayload.self, from: Data(json.utf8)).status
+    }
+
+    @Test("Each type of AMS has its own numbers", arguments: [
+        (#""id":1,"ams_type":3"#, 5), (#""id":128,"is_ams_ht":true"#, 128), (#""id":6,"ams_type":5"#, 25),
+        (#""id":32,"ams_type":6"#, 29), (#""id":32"#, 29), (#""id":33,"ams_type":7"#, 38),
+    ])
+    func numbers(unit: String, number: Int) throws {
+        let status = try status(#"{"connected":true,"ams":[{\#(unit),"tray":[{"id":1,"tray_type":"PLA"}]}]}"#)
+        #expect(status.slots.map(\.id) == [number])
+    }
+
+    @Test("The loaded slots come from the slot of the printer, of each nozzle and of the rack")
+    func loaded() throws {
+        let trays = #""tray":[{"id":0,"tray_type":"PLA"},{"id":1,"tray_type":"PLA"},{"id":2,"tray_type":"PLA"}]"#
+        let two = try status("""
+        {"connected":true,"tray_now":0,"extruder_slots":{"0":{"ams_id":0,"slot_id":0,"has_filament":true},
+        "1":{"ams_id":0,"slot_id":2,"has_filament":true}},"ams":[{"id":0,\(trays)}]}
+        """)
+        #expect(two.slots.filter(\.isLoaded).map(\.id) == [0, 2])
+        let rack = try status("""
+        {"connected":true,"tray_now":255,"ams":[{"id":32,"ams_type":6,"tray":[
+        {"id":0,"tray_type":"PLA","in_hotend":true},{"id":1,"tray_type":"PLA","in_hotend":false}]}]}
+        """)
+        #expect(rack.slots.map(\.isLoaded) == [true, false])
+        #expect(rack.hasRack)
+    }
+
+    @Test("Fans, dryer and heater")
+    func tools() throws {
+        let status = try status("""
+        {"connected":true,"cooling_fan_speed":40,"big_fan1_speed":null,"left_aux_fan_speed":7,"ams_status_main":1,
+        "supports_chamber_heater":true,"supports_drying":true,"printable_objects_count":3,"active_extruder":1,
+        "fila_switch":{"installed":true},"ams":[
+        {"id":0,"module_type":"n3f","dry_time":90,"dry_target_temp":55,"dry_sf_reason":[6]},
+        {"id":128,"module_type":"n3s","dry_time":0,"dry_sf_reason":[0,3]},
+        {"id":1,"module_type":"ams"},{"id":2,"module_type":"n3f","dry_time":60,"dry_countdown_stalled":true}]}
+        """)
+        #expect(status.fans == [.part: 40, .secondAux: 7])
+        #expect(status.isChangingFilament)
+        #expect(status.hasChamberHeater)
+        #expect(status.loadNozzle == 1)
+        #expect(status.objectCount == 3)
+        #expect(status.units.map(\.dryer?.limit) == [65, 85, nil, 65])
+        #expect(status.units.map(\.dryer?.minutes) == [90, 0, nil, 0])
+        #expect(status.units.map(\.dryer?.obstacle) == [nil, .filamentAtOutlet, nil, nil])
+    }
+
+    @Test("The plan takes the safe temperature")
+    func plan() throws {
+        func plan(_ json: String) throws -> DryingPlan {
+            try JSONDecoder().decode(DryingPlan.self, from: Data(json.utf8))
+        }
+        #expect(try plan(#"{"temp":65,"hours":12,"inlet_safe_temp":50}"#) == DryingPlan(temperature: 50, hours: 12))
+        #expect(try plan(#"{"temp":65,"hours":null}"#) == DryingPlan(temperature: 65))
+    }
+}
+
 @Suite("Decoding")
 struct DecodingTests {
     private func status(_ json: String) throws -> PrinterStatus {

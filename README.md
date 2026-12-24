@@ -6,13 +6,14 @@ It shows your Bambu Lab printers on the phone, the tablet, the Mac, the TV and t
 Layerbay is an independent app.
 It has no connection to the Bambuddy project or to Bambu Lab.
 
-**Status: 0.2, before the first public release.**
+**Status: 0.3, before the first public release.**
 The iPhone app works with the server of its author.
 
 ## What it does
 
 - **Printers:** the camera, the progress, the temperatures, the filament and the problems of each printer.
-- **Control:** pause, resume, stop, light, speed and temperatures.
+- **Control:** pause, resume, stop, light, speed, temperatures and fans.
+  You load, unload and dry filament, skip one object of a print and move the axes.
 - **Queue:** the order, the start and the removal of jobs.
 - **Virtual printer:** a tray with the files from your slicer. You accept or discard a file that waits.
 - **Models:** the folders and files of your server, with search, slice and "add to the queue".
@@ -78,6 +79,7 @@ one model for each screen, one place that changes the state, and tests without a
 - [Specification](openspec/changes/layerbay-v0-1)
 - [Specification of the MakerWorld import](openspec/changes/makerworld-import)
 - [Specification of the library and the virtual printer](openspec/changes/models-and-virtual-printer)
+- [Specification of the printer control](openspec/changes/printer-control)
 - [Design](docs/design/DESIGN.md)
 
 ## Licence

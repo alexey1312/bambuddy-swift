@@ -8,7 +8,6 @@
         let main: MainModel
         let store: PrinterDetailStore
         @Environment(\.colorScheme) var scheme
-        @State var heated: Heater?
         #if !os(Android)
             @Environment(\.dynamicTypeSize) var textSize
         #endif
@@ -46,8 +45,10 @@
                         controls
                     }
                     temperatures
+                    fans
                     units
                     lightAndSpeed
+                    tools
                 }
                 .column()
                 .background(alignment: .top) {
@@ -77,24 +78,18 @@
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .confirmationDialog(
-                    L("Stop this print?"), isPresented: Binding(
-                        get: { state.confirmsStop }, set: { if !$0 { store.send(.cancelStop) } },
-                    ), titleVisibility: .visible,
+                    L("Stop this print?"), isPresented: question(state.confirmsStop) { store.send(.cancelStop) },
+                    titleVisibility: .visible,
                 ) {
                     Button(L("Stop the print"), role: .destructive) { store.send(.confirmStop) }
                     Button(L("Continue printing"), role: .cancel) { store.send(.cancelStop) }
                 } message: {
                     Text(L("You cannot continue a print after a stop."))
                 }
-                .sheet(item: $heated) { heater in
-                    HeaterSheet(
-                        heater: heater, target: Int(heater.value(in: status)?.target ?? 0),
-                    ) { target in
-                        store.send(heater == .nozzle ? .setNozzle(target) : .setBed(target))
-                        heated = nil
-                    } onCancel: {
-                        heated = nil
-                    }
+                .sheet(isPresented: Binding(
+                    get: { state.panel != nil }, set: { if !$0 { store.send(.closePanel) } },
+                )) {
+                    PrinterPanelView(store: store)
                 }
         }
 
@@ -209,9 +204,10 @@
         }
 
         @ViewBuilder func temperature(_ heater: Heater, _ value: Temperature) -> some View {
-            let isEditable = heater == .nozzle ? state.canSend(.nozzle(0)) : heater == .bed && state.canSend(.bed(0))
+            // The value does not matter: this only asks if the heater accepts a new one.
+            let isEditable = state.canSend(.heat(heater, -1))
             if isEditable {
-                Button { heated = heater } label: { reading(heater, value, isEditable: true) }
+                Button { store.send(.openPanel(.heater(heater))) } label: { reading(heater, value, isEditable: true) }
                     .buttonStyle(.plain)
             } else {
                 reading(heater, value, isEditable: false)
@@ -222,7 +218,7 @@
             VStack(spacing: Space.tiny) {
                 HStack(spacing: Space.tiny) {
                     IconView(heater.icon)
-                    Text(heater.word)
+                    Text(heater.word(in: status))
                 }
                 .role(.small, .muted)
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
@@ -238,17 +234,50 @@
             .spokenAsOne()
         }
 
+        @ViewBuilder var fans: some View {
+            let fans = Fan.allCases.filter { status.fans[$0] != nil }
+            if status.phase != .offline, !fans.isEmpty {
+                AdaptiveRow(alignment: .top, spacing: Space.small) {
+                    ForEach(fans) { fan in
+                        Button { store.send(.openPanel(.fan(fan))) } label: {
+                            VStack(spacing: Space.tiny) {
+                                FanWheel(speed: status.fans[fan] ?? 0, size: 44)
+                                Text("\(status.fans[fan] ?? 0)%").role(.label).rollingDigits(status.fans[fan])
+                                Text(fan.word).role(.small, .muted).multilineTextAlignment(.center)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: Target.height)
+                            .spokenAsOne()
+                        }
+                        .pressable()
+                    }
+                }
+                Divider()
+            }
+        }
+
+        @ViewBuilder var tools: some View {
+            if status.objectCount > 1, status.phase == .printing || status.phase == .paused {
+                PillButton(title: L("Skip an object"), icon: .skip, kind: .normal) { store.send(.openPanel(.objects)) }
+            }
+            if status.canHeat {
+                PillButton(title: L("Move the printer"), icon: .move, kind: .normal) {
+                    store.send(.openPanel(.movement))
+                }
+            }
+        }
+
         @ViewBuilder var units: some View {
             ForEach(status.units) { unit in
                 VStack(alignment: .leading, spacing: Space.medium) {
                     HStack {
-                        Text(L("AMS %1", unit.letter)).role(.label)
+                        Text(unit.title).role(.label)
                         Spacer()
                         if let humidity = unit.humidity {
                             Text(L("Humidity %1%", String(humidity))).role(.detail, .muted)
                         }
                     }
-                    slots(unit.slots) { unit.letter + String($0 + 1) }
+                    dryer(unit)
+                    slots(unit.slots) { unit.slotName($0) }
                 }
             }
             if !status.external.isEmpty {
@@ -259,12 +288,43 @@
             }
         }
 
+        @ViewBuilder func dryer(_ unit: FilamentUnit) -> some View {
+            if let dryer = unit.dryer, status.phase != .offline {
+                Button { store.send(.openPanel(.dryer(unit.id))) } label: {
+                    HStack(spacing: Space.medium) {
+                        WarmAir(isOn: dryer.isOn)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(L("Drying")).role(.label)
+                            Text(
+                                dryer.isOn
+                                    ? Words.list(
+                                        L("%1 left", Words.duration(minutes: dryer.minutes)),
+                                        dryer.target.flatMap { $0 > 0 ? "\($0)°C" : nil },
+                                    ) : L("Off"),
+                            ).role(.small, .muted)
+                        }
+                        Spacer(minLength: 0)
+                        IconView(.chevron).role(.small, .muted)
+                    }
+                    .padding(Space.medium)
+                    .background(Color.app(dryer.isOn ? .warningTint : .group))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.medium))
+                    .spokenAsOne()
+                }
+                .pressable()
+            }
+        }
+
         func slots(_ slots: [FilamentSlot], name: @escaping (Int) -> String) -> some View {
             cellGrid(slots, minimum: 148, spacing: Space.small, androidColumns: 2) { slot in
-                SlotView(
-                    slot: slot, name: name(slots.firstIndex(of: slot) ?? 0), isActive: slot.id == status.activeSlot,
-                    isPrinting: status.phase == .printing,
-                )
+                Button { store.send(.openPanel(.slot(slot.id))) } label: {
+                    SlotView(
+                        slot: slot, name: name(slots.firstIndex(of: slot) ?? 0), isActive: slot.isLoaded,
+                        isPrinting: status.phase == .printing && slot.id == status.activeSlot,
+                    )
+                }
+                .pressable()
+                .disabled(status.phase == .offline)
             }
         }
 
@@ -336,87 +396,6 @@
             }
             .spokenAsOne()
             .accessibilityAddTraits(isActive ? .isSelected : [])
-        }
-    }
-
-    enum Heater: String, CaseIterable, Identifiable {
-        case nozzle, secondNozzle, bed, chamber
-
-        var id: String {
-            rawValue
-        }
-
-        var word: String {
-            switch self {
-            case .nozzle: L("Nozzle")
-            case .secondNozzle: L("Nozzle 2")
-            case .bed: L("Bed")
-            case .chamber: L("Chamber")
-            }
-        }
-
-        var icon: Icon {
-            switch self {
-            case .nozzle, .secondNozzle: .nozzle
-            case .bed: .bed
-            case .chamber: .chamber
-            }
-        }
-
-        func value(in status: PrinterStatus) -> Temperature? {
-            switch self {
-            case .nozzle: status.nozzle
-            case .secondNozzle: status.secondNozzle
-            case .bed: status.bed
-            case .chamber: status.chamber
-            }
-        }
-    }
-
-    struct HeaterSheet: View {
-        let heater: Heater
-        @State var target: Int
-        let onSet: (Int) -> Void
-        let onCancel: () -> Void
-
-        init(heater: Heater, target: Int, onSet: @escaping (Int) -> Void, onCancel: @escaping () -> Void) {
-            self.heater = heater
-            _target = State(initialValue: target)
-            self.onSet = onSet
-            self.onCancel = onCancel
-        }
-
-        var limit: Int {
-            heater == .nozzle ? PrinterDetailState.nozzleLimit : PrinterDetailState.bedLimit
-        }
-
-        var body: some View {
-            VStack(spacing: Space.large) {
-                Text(heater.word).role(.heading)
-                Text(target == 0 ? L("Off") : "\(target)°C").role(.screen).steadyDigits()
-                Slider(
-                    value: Binding(get: { Double(target) }, set: { target = Int($0) }), in: 0 ... Double(limit),
-                    step: 5,
-                )
-                .accessibilityLabel(Text(heater.word))
-                .accessibilityValue(Text("\(target)°C"))
-                Text(L("The heater starts immediately. Do not leave a hot printer alone.")).role(.small, .muted)
-                    .multilineTextAlignment(.center)
-                PillButton(title: target == 0 ? L("Switch off") : L("Heat to %1°C", String(target))) { onSet(target) }
-                PillButton(title: L("Cancel"), kind: .normal, action: onCancel)
-            }
-            .padding(Space.huge)
-            .readable(480)
-            .presentationDetents([.medium, .large])
-        }
-    }
-
-    extension FilamentUnit {
-        /// The letter on the display of the printer.
-        var letter: String {
-            let index = id >= 128 ? id - 128 : id
-            let letter = index < 26 ? String(UnicodeScalar(UInt8(65 + index))) : String(id)
-            return isHighTemperature ? "HT-" + letter : letter
         }
     }
 #endif

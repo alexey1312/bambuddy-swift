@@ -15,6 +15,15 @@ struct PressStyle: ButtonStyle {
 }
 
 #if os(Android)
+    /// The plain button of Skip looks the same when it is not available.
+    struct DimmedWhenDisabled: ViewModifier {
+        @Environment(\.isEnabled) var isEnabled
+
+        func body(content: Content) -> some View {
+            content.opacity(isEnabled ? 1 : 0.45)
+        }
+    }
+
     /// Skip has no namespaces and no zoom transition.
     public struct ZoomSpace {}
 #else
@@ -32,7 +41,9 @@ public extension View {
     }
 
     func pressable() -> some View {
-        #if os(Android) || os(tvOS)
+        #if os(Android)
+            quietButton().modifier(DimmedWhenDisabled())
+        #elseif os(tvOS)
             quietButton()
         #else
             buttonStyle(PressStyle())

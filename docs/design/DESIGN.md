@@ -56,6 +56,11 @@ A ready job stays in the queue until the owner starts the job.
 | Plate clearance | Finished object, duration, weight, next job, confirmation | Ask the owner to clear the plate. Show the next job for review after confirmation. |
 | Queue item | Model, target printer, estimate, filament, position | Move the job in Edit mode. Block the start if the printer is busy or a filament is missing. |
 | Virtual printer | Name, state, tray with files, number of files | Show a tray and no camera. Put each new file into the tray. Draw layers for a file without a picture. |
+| Fan | Wheel, percentage, name | Turn the wheel as fast as the fan. Stop it at zero. |
+| Filament route | Spool, tube, nozzle | Fill the tube with the color of the filament. A drop shows a loaded nozzle. |
+| Dryer | Warm air, time left, temperature | Start with the recommended values. Warn above them. |
+| Plate map | Numbers at the places of the objects | Select an object on the map or in the list. Keep one object. |
+| Movement | Arrows around the plate, gap between nozzle and bed, step | Keep the arrows off until the printer is at its start position. |
 | Folder | Bin with up to three models, name, number of files | Open the folder in the same list. Show the way back above the files. |
 | Library file | Picture, name, print time or file type | Offer the queue for a sliced file and the slicer for a different file. |
 | History item | Model, date, result, duration, weight | Search by name, printer, color, or material. Filter by result. Show the full record on selection. |
@@ -127,6 +132,10 @@ The durations are in [tokens.json](tokens.json).
 | Pause | The point stops with the other motion. The light stays. |
 | New value | The digits roll. Their width stays the same. |
 | Spool appears | The ring grows to the filament that is left. |
+| Filament change | The spool turns, and the color goes along the tube to the nozzle. |
+| Fan speed changes | The wheel turns at the new speed. |
+| Dryer works | Warm air goes up and down in four columns. |
+| Movement | The head on the drawing goes to the side of the arrow and comes back. |
 | File arrives | It falls into the tray or the folder and comes to rest at a small angle. |
 | Press | The control becomes smaller and springs back. The iPhone gives a haptic tap for a command. |
 | A printer needs the user | Its card moves to the first position. |

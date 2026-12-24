@@ -60,52 +60,6 @@ public struct BambuddyClient: Sendable {
         try await get("updates/version", as: VersionPayload.self).version
     }
 
-    // MARK: Printers
-
-    public func printers() async throws -> [Printer] {
-        try await list("printers/")
-    }
-
-    public func status(of printer: Int) async throws -> PrinterStatus {
-        try await get("printers/\(printer)/status", as: StatusPayload.self).status
-    }
-
-    public func pause(_ printer: Int) async throws {
-        try await command("printers/\(printer)/print/pause")
-    }
-
-    public func resume(_ printer: Int) async throws {
-        try await command("printers/\(printer)/print/resume")
-    }
-
-    public func stop(_ printer: Int) async throws {
-        try await command("printers/\(printer)/print/stop")
-    }
-
-    public func setLight(_ isOn: Bool, printer: Int) async throws {
-        try await command("printers/\(printer)/chamber-light", ["on": String(isOn)])
-    }
-
-    public func setSpeed(_ speed: PrintSpeed, printer: Int) async throws {
-        try await command("printers/\(printer)/print-speed", ["mode": String(speed.rawValue)])
-    }
-
-    public func setNozzle(_ target: Int, printer: Int) async throws {
-        try await command("printers/\(printer)/temperature/nozzle", ["target": String(target)])
-    }
-
-    public func setBed(_ target: Int, printer: Int) async throws {
-        try await command("printers/\(printer)/temperature/bed", ["target": String(target)])
-    }
-
-    public func clearPlate(_ printer: Int) async throws {
-        try await command("printers/\(printer)/clear-plate")
-    }
-
-    public func clearProblems(_ printer: Int) async throws {
-        try await command("printers/\(printer)/hms/clear")
-    }
-
     // MARK: Queue
 
     /// The items that wait or print, in the order of the server.
@@ -415,7 +369,7 @@ public struct BambuddyClient: Sendable {
         return request
     }
 
-    private func call(
+    func call(
         _ method: String, _ path: String, _ query: [String: String] = [:], body: (any Encodable & Sendable)? = nil,
     ) async throws -> Data {
         try await exchange(request(method, path, query, body: body)).body
@@ -462,21 +416,21 @@ public struct BambuddyClient: Sendable {
         return (try? JSONDecoder().decode(Failure.self, from: body))?.detail.text
     }
 
-    private func command(_ path: String, _ query: [String: String] = [:]) async throws {
+    func command(_ path: String, _ query: [String: String] = [:]) async throws {
         _ = try await call("POST", path, query)
     }
 
-    private func get<Value: Decodable>(_ path: String, as _: Value.Type = Value.self) async throws -> Value {
+    func get<Value: Decodable>(_ path: String, as _: Value.Type = Value.self) async throws -> Value {
         try await decode(Value.self, from: call("GET", path))
     }
 
-    private func list<Value: Decodable>(
+    func list<Value: Decodable>(
         _ path: String, _ query: [String: String] = [:], as _: Value.Type = Value.self,
     ) async throws -> [Value] {
         try await decode(LenientList<Value>.self, from: call("GET", path, query)).items
     }
 
-    private func decode<Value: Decodable>(_: Value.Type, from data: Data) throws -> Value {
+    func decode<Value: Decodable>(_: Value.Type, from data: Data) throws -> Value {
         do {
             return try JSONDecoder().decode(Value.self, from: data)
         } catch {

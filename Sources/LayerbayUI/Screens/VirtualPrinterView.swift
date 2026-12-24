@@ -90,9 +90,9 @@
                 .frame(width: 480, height: 620)
             #endif
                 .confirmationDialog(
-                    L("Discard “%1”?", state.discardUpload?.title ?? ""), isPresented: Binding(
-                        get: { state.discard != nil }, set: { if !$0 { store.send(.cancelDiscard) } },
-                    ), titleVisibility: .visible,
+                    L("Discard “%1”?", state.discardUpload?.title ?? ""),
+                    isPresented: question(state.discard != nil) { store.send(.cancelDiscard) },
+                    titleVisibility: .visible,
                 ) {
                     Button(L("Discard"), role: .destructive) { store.send(.confirmDiscard) }
                     Button(L("Cancel"), role: .cancel) { store.send(.cancelDiscard) }

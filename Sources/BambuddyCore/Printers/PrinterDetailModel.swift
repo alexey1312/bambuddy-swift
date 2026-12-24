@@ -1,82 +1,20 @@
 import BambuddyAPI
 import ReflexKit
 
-/// A command that the printer does some time after the server accepts it.
-public enum PrinterCommand: Codable, Equatable, Sendable {
-    case pause, resume, stop
-    case light(Bool)
-    case speed(PrintSpeed)
-    case nozzle(Int)
-    case bed(Int)
-    case clearPlate
-    case clearProblems
-
-    /// The status shows the result of the command.
-    func isDone(_ status: PrinterStatus) -> Bool {
-        switch self {
-        case .pause: status.phase != .printing && status.phase != .preparing
-        case .resume: status.phase != .paused
-        case .stop: !status.phase.hasPrint
-        case let .light(isOn): status.isLightOn == isOn
-        case let .speed(speed): status.speed == speed
-        case let .nozzle(target): Int(status.nozzle?.target ?? 0) == target
-        case let .bed(target): Int(status.bed?.target ?? 0) == target
-        case .clearPlate: !status.needsClearPlate
-        case .clearProblems: status.problems.isEmpty
-        }
-    }
-
-    func isPossible(_ status: PrinterStatus) -> Bool {
-        if self == .clearPlate {
-            return status.needsClearPlate
-        }
-        guard status.phase != .offline else { return false }
-        return switch self {
-        case .pause: status.phase == .printing || status.phase == .preparing
-        case .resume: status.phase == .paused
-        case .stop: status.phase.hasPrint
-        case .light: status.isLightOn != nil
-        case .speed: status.phase == .printing || status.phase == .paused
-        case .nozzle: status.canHeat && status.nozzle != nil && status.secondNozzle == nil
-        case .bed: status.canHeat && status.bed != nil
-        case .clearPlate: true
-        case .clearProblems: !status.problems.isEmpty
-        }
-    }
-
-    func perform(_ client: BambuddyClient, printer: Int) async throws {
-        switch self {
-        case .pause: try await client.pause(printer)
-        case .resume: try await client.resume(printer)
-        case .stop: try await client.stop(printer)
-        case let .light(isOn): try await client.setLight(isOn, printer: printer)
-        case let .speed(speed): try await client.setSpeed(speed, printer: printer)
-        case let .nozzle(target): try await client.setNozzle(target, printer: printer)
-        case let .bed(target): try await client.setBed(target, printer: printer)
-        case .clearPlate: try await client.clearPlate(printer)
-        case .clearProblems: try await client.clearProblems(printer)
-        }
-    }
-}
-
-public extension PrinterStatus {
-    /// No print runs, so a change of the temperature cannot damage one.
-    var canHeat: Bool {
-        phase == .idle || phase == .finished || phase == .failed
-    }
-
-    func allows(_ command: PrinterCommand) -> Bool {
-        command.isPossible(self)
-    }
-}
-
 public enum PrinterDetailAction: Sendable {
     case pause, resume
     case requestStop, confirmStop, cancelStop
     case setLight(Bool)
     case setSpeed(PrintSpeed)
-    case setNozzle(Int)
-    case setBed(Int)
+    case setTemperature(Heater, Int)
+    case setFan(Fan, Int)
+    case openPanel(PrinterPanel), closePanel
+    case load(Int), unload(Int)
+    case setDrying(temperature: Int, hours: Int)
+    case startDrying, stopDrying
+    case toggleObject(Int)
+    case requestSkip, confirmSkip, cancelSkip
+    case move(PrinterMove)
     case clearPlate, clearProblems
     case dismissError
 }
@@ -86,17 +24,84 @@ public enum PrinterDetailMessage: Sendable {
     case accepted(Result<Bool, APIError>)
     case status(PrinterStatus)
     case timeout
+    case plan(Result<DryingPlan, APIError>)
+    case objects(Result<[PrintObject], APIError>)
+}
+
+/// A panel over the screen of a printer.
+public enum PrinterPanel: Codable, Equatable, Sendable {
+    case slot(Int)
+    case dryer(Int)
+    case heater(Heater)
+    case fan(Fan)
+    case objects
+    case movement
+}
+
+/// The values of the dryer before the start.
+public struct DryingDraft: Codable, Equatable, Sendable {
+    public static let lowest = 45
+    public static let hourRange = 1 ... 24
+
+    public var temperature = DryingDraft.lowest
+    public var hours = 8
+    /// The highest value that the server recommends for the spools in the unit.
+    public var recommended: Int?
+    public var isReady = false
+}
+
+/// The objects of the current print.
+public struct SkipDraft: Codable, Equatable, Sendable {
+    public var objects: [PrintObject]?
+    public var selected: [Int] = []
+    public var asksConfirmation = false
+
+    public var rest: [PrintObject] {
+        (objects ?? []).filter { !$0.isSkipped }
+    }
+
+    /// The last object stays: a stop ends the complete print.
+    public var canSkip: Bool {
+        !selected.isEmpty && selected.count < rest.count
+    }
+}
+
+/// The app does not know the position of an axis, so it counts from the start position.
+public struct Movement: Codable, Equatable, Sendable {
+    public var isAtStart = false
+    /// The distance in mm that the app opened between the nozzle and the bed.
+    public var gap = 0
+
+    public func allows(_ move: PrinterMove) -> Bool {
+        switch move {
+        case .start: true
+        case let .close(step): isAtStart && (step <= 1 || step <= gap)
+        default: isAtStart && PrinterMove.steps.contains(move.distance)
+        }
+    }
+
+    mutating func record(_ move: PrinterMove) {
+        switch move {
+        case .start:
+            isAtStart = true
+            gap = 0
+        case let .open(step): gap += step
+        case let .close(step): gap = max(gap - step, 0)
+        default: break
+        }
+    }
 }
 
 public struct PrinterDetailState: Codable, Equatable, Sendable {
-    public static let nozzleLimit = 300
-    public static let bedLimit = 110
-
     public var snapshot: PrinterSnapshot
     /// The command that is in progress. The app sends no other command during this time.
     public var command: PrinterCommand?
     public var confirmsStop = false
     public var error: UserError?
+    public var panel: PrinterPanel?
+    public var drying = DryingDraft()
+    public var skip = SkipDraft()
+    public var movement = Movement()
 
     public var status: PrinterStatus {
         snapshot.status
@@ -106,11 +111,13 @@ public struct PrinterDetailState: Codable, Equatable, Sendable {
     public func canSend(_ command: PrinterCommand) -> Bool {
         self.command == nil && status.allows(command)
     }
+
+    public func canMove(_ move: PrinterMove) -> Bool {
+        canSend(.move(move)) && movement.allows(move)
+    }
 }
 
 public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDetailAction, PrinterDetailMessage> {
-    static let confirmationSeconds = 10
-
     private let client: BambuddyClient
     private let clock: any AppClock
     private let onStatus: @MainActor (PrinterStatus) -> Void
@@ -134,20 +141,39 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
             if state.confirmsStop, !snapshot.status.allows(.stop) {
                 state.confirmsStop = false
             }
+            closeOldPanel(&state)
             return finishIfDone(&state)
         case .message(.accepted(.success)):
-            return confirm(state.snapshot.id)
+            guard let command = state.command else { return .none }
+            guard command.hasNoResult else { return confirm(command, state.snapshot.id) }
+            return complete(&state, command)
         case let .message(.accepted(.failure(error))):
             state.command = nil
             state.error = UserError(error)
         case let .message(.status(status)):
             state.snapshot.status = status
+            closeOldPanel(&state)
             // The list must show the same status.
             return .merge(finishIfDone(&state), .run { [onStatus] _ in onStatus(status) })
         case .message(.timeout):
             guard state.command != nil else { return .none }
             state.command = nil
             state.error = UserError(.notConfirmed)
+        case let .message(.plan(result)):
+            state.drying.isReady = true
+            // Without a plan, the lowest temperature is safe for each material.
+            guard case let .success(plan) = result, case let .dryer(unit) = state.panel else { return .none }
+            let limit = state.status.dryer(unit)?.limit ?? DryingDraft.lowest
+            state.drying.recommended = plan.temperature.map { min(max($0, DryingDraft.lowest), limit) }
+            state.drying.temperature = state.drying.recommended ?? DryingDraft.lowest
+            state.drying.hours = min(max(plan.hours ?? 8, 1), DryingDraft.hourRange.upperBound)
+        case let .message(.objects(.success(objects))):
+            state.skip.objects = objects
+            let rest = Set(state.skip.rest.map(\.id))
+            state.skip.selected.removeAll { !rest.contains($0) }
+        case let .message(.objects(.failure(error))):
+            state.skip.objects = state.skip.objects ?? []
+            state.error = UserError(error)
         }
         return .none
     }
@@ -166,16 +192,124 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
             return start(&state, .stop)
         case let .setLight(isOn): return start(&state, .light(isOn))
         case let .setSpeed(speed): return start(&state, .speed(speed))
-        case let .setNozzle(target):
-            return start(&state, .nozzle(target), within: 0 ... PrinterDetailState.nozzleLimit, target)
-        case let .setBed(target):
-            return start(&state, .bed(target), within: 0 ... PrinterDetailState.bedLimit, target)
+        case let .setTemperature(heater, target):
+            return start(&state, .heat(heater, target), within: 0 ... heater.limit, target)
+        case let .setFan(fan, speed): return start(&state, .fan(fan, speed), within: 0 ... 100, speed)
+        case let .openPanel(panel): return open(&state, panel)
+        case .closePanel: close(&state)
+        case let .load(slot): return start(&state, .load(slot))
+        case let .unload(slot): return start(&state, .unload(slot))
+        case .setDrying, .startDrying, .stopDrying: return dry(&state, action)
+        case .toggleObject, .requestSkip, .confirmSkip, .cancelSkip: return skip(&state, action)
+        case let .move(move):
+            guard state.panel == .movement, state.movement.allows(move) else { return .none }
+            return start(&state, .move(move))
         case .clearPlate: return start(&state, .clearPlate)
         case .clearProblems: return start(&state, .clearProblems)
         case .dismissError: state.error = nil
         }
         return .none
     }
+
+    // MARK: Panels
+
+    private func open(_ state: inout PrinterDetailState, _ panel: PrinterPanel) -> Effect<PrinterDetailMessage> {
+        guard state.status.phase != .offline else { return .none }
+        close(&state)
+        state.error = nil
+        state.panel = panel
+        let printer = state.snapshot.id
+        switch panel {
+        case let .dryer(unit):
+            return .run(id: "panel") { [client] send in
+                await send(.plan(attempt { try await client.dryingPlan(unit: unit, printer: printer) }))
+            }
+        case .objects: return readObjects(printer)
+        default: return .none
+        }
+    }
+
+    private func close(_ state: inout PrinterDetailState) {
+        state.panel = nil
+        state.drying = DryingDraft()
+        state.skip = SkipDraft()
+        // A person can move the printer by hand while the panel is closed.
+        state.movement = Movement()
+    }
+
+    /// The printer can start or end a print while a panel is open.
+    private func closeOldPanel(_ state: inout PrinterDetailState) {
+        let isPossible = switch state.panel {
+        case .movement: state.status.canHeat
+        case .objects: state.status.phase == .printing || state.status.phase == .paused
+        case nil: true
+        default: state.status.phase != .offline
+        }
+        if !isPossible {
+            close(&state)
+        }
+    }
+
+    private func readObjects(_ printer: Int) -> Effect<PrinterDetailMessage> {
+        .run(id: "panel") { [client] send in
+            await send(.objects(attempt { try await client.objects(printer: printer) }))
+        }
+    }
+
+    private func dry(_ state: inout PrinterDetailState, _ action: PrinterDetailAction) -> Effect<PrinterDetailMessage> {
+        guard case let .dryer(unit) = state.panel else { return .none }
+        let limit = state.status.dryer(unit)?.limit ?? DryingDraft.lowest
+        switch action {
+        case let .setDrying(temperature, hours):
+            state.drying.temperature = min(max(temperature, DryingDraft.lowest), limit)
+            state.drying.hours = min(max(hours, 1), DryingDraft.hourRange.upperBound)
+        case .startDrying where state.drying.isReady:
+            return start(
+                &state, .dry(unit: unit, temperature: state.drying.temperature, hours: state.drying.hours),
+            )
+        case .stopDrying: return start(&state, .stopDrying(unit))
+        default: break
+        }
+        return .none
+    }
+
+    private func skip(
+        _ state: inout PrinterDetailState,
+        _ action: PrinterDetailAction,
+    ) -> Effect<PrinterDetailMessage> {
+        switch action {
+        case let .toggleObject(id) where state.command == nil && state.skip.rest.contains { $0.id == id }:
+            if state.skip.selected.contains(id) {
+                state.skip.selected.removeAll { $0 == id }
+            } else {
+                state.skip.selected.append(id)
+            }
+        case .requestSkip: state.skip.asksConfirmation = state.skip.canSkip && state.canSend(.skip([]))
+        case .cancelSkip: state.skip.asksConfirmation = false
+        case .confirmSkip where state.skip.asksConfirmation && state.skip.canSkip:
+            state.skip.asksConfirmation = false
+            return start(&state, .skip(state.skip.selected))
+        default: break
+        }
+        return .none
+    }
+
+    /// The server accepted a command that has no result in the status.
+    private func complete(
+        _ state: inout PrinterDetailState, _ command: PrinterCommand,
+    ) -> Effect<PrinterDetailMessage> {
+        state.command = nil
+        switch command {
+        case let .move(move): state.movement.record(move)
+        case .skip:
+            state.skip.selected = []
+            return readObjects(state.snapshot.id)
+        default: break
+        }
+        return .none
+    }
+
+    // MARK: Commands
 
     private func start(
         _ state: inout PrinterDetailState, _ command: PrinterCommand, within limits: ClosedRange<Int>, _ target: Int,
@@ -194,18 +328,19 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         state.command = command
         state.error = nil
         let printer = state.snapshot.id
+        let status = state.status
         return .run(id: "command") { [client] send in
             await send(.accepted(attempt {
-                try await command.perform(client, printer: printer)
+                try await command.perform(client, printer: printer, status: status)
                 return true
             }))
         }
     }
 
     /// Reads the status each second until it shows the result.
-    private func confirm(_ printer: Int) -> Effect<PrinterDetailMessage> {
+    private func confirm(_ command: PrinterCommand, _ printer: Int) -> Effect<PrinterDetailMessage> {
         .run(id: "command") { [client, clock] send in
-            for _ in 0 ..< Self.confirmationSeconds {
+            for _ in 0 ..< command.confirmationSeconds {
                 if let status = try? await client.status(of: printer) {
                     send(.status(status))
                 }

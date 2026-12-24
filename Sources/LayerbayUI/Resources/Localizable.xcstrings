@@ -70,6 +70,29 @@
         }
       }
     },
+    "%1 h": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 h"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 сағ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 ч"
+          }
+        }
+      }
+    },
     "%1 h %2 min": {
       "extractionState": "manual",
       "localizations": {
@@ -760,6 +783,29 @@
         }
       }
     },
+    "Chamber fan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chamber fan"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камера желдеткіші"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вентилятор камеры"
+          }
+        }
+      }
+    },
     "Change": {
       "extractionState": "manual",
       "localizations": {
@@ -894,6 +940,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Закрыть"
+          }
+        }
+      }
+    },
+    "Close the gap between the nozzle and the bed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the gap between the nozzle and the bed"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шүмек пен үстелді жақындату"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сблизить сопло и стол"
           }
         }
       }
@@ -1266,6 +1335,29 @@
         }
       }
     },
+    "Drying": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drying"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кептіру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сушка"
+          }
+        }
+      }
+    },
     "Each file from the slicer goes to a real printer.": {
       "extractionState": "manual",
       "localizations": {
@@ -1611,6 +1703,29 @@
         }
       }
     },
+    "Filament is in the outlet of the AMS. Unload it first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filament is in the outlet of the AMS. Unload it first."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Филамент AMS шығысында тұр. Алдымен оны шығарыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Филамент стоит в выходе AMS. Сначала выгрузите его."
+          }
+        }
+      }
+    },
     "File of your library": {
       "extractionState": "manual",
       "localizations": {
@@ -1772,6 +1887,29 @@
         }
       }
     },
+    "Go to the start position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to the start position"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бастапқы орынға"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Домой"
+          }
+        }
+      }
+    },
     "Heat to %1°C": {
       "extractionState": "manual",
       "localizations": {
@@ -1883,6 +2021,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Свободен"
+          }
+        }
+      }
+    },
+    "In the nozzle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the nozzle"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шүмекте"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В сопле"
           }
         }
       }
@@ -2094,6 +2255,29 @@
         }
       }
     },
+    "Left nozzle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left nozzle"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сол жақ шүмек"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Левое сопло"
+          }
+        }
+      }
+    },
     "Library": {
       "extractionState": "manual",
       "localizations": {
@@ -2251,6 +2435,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Эфир"
+          }
+        }
+      }
+    },
+    "Load into the nozzle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load into the nozzle"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шүмекке жүктеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузить в сопло"
           }
         }
       }
@@ -2573,6 +2780,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ниже"
+          }
+        }
+      }
+    },
+    "Move the printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осьтерді жылжыту"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Движение осей"
           }
         }
       }
@@ -2968,6 +3198,52 @@
         }
       }
     },
+    "Nothing stops the printer at the end of an axis. Look at it while you move it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing stops the printer at the end of an axis. Look at it while you move it."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ось соңында принтер өзі тоқтамайды. Жылжытқанда оған қарап тұрыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В конце оси принтер сам не остановится. Смотрите на него, пока двигаете."
+          }
+        }
+      }
+    },
+    "Now %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қазір %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас %1"
+          }
+        }
+      }
+    },
     "Now printing": {
       "extractionState": "manual",
       "localizations": {
@@ -3010,29 +3286,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сопло"
-          }
-        }
-      }
-    },
-    "Nozzle 2": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nozzle 2"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2-шүмек"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сопло 2"
           }
         }
       }
@@ -3102,6 +3355,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Данные устарели"
+          }
+        }
+      }
+    },
+    "On the spool": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the spool"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушкада"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На катушке"
+          }
+        }
+      }
+    },
+    "One object must stay. To end the complete print, use “Stop”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One object must stay. To end the complete print, use “Stop”."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бір бөлшек қалуы керек. Басып шығаруды толық аяқтау үшін «Тоқтату» түймесін басыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одна деталь должна остаться. Чтобы закончить всю печать, нажмите «Стоп»."
           }
         }
       }
@@ -3267,6 +3566,29 @@
         }
       }
     },
+    "Open the gap between the nozzle and the bed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the gap between the nozzle and the bed"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шүмек пен үстелді алшақтату"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Развести сопло и стол"
+          }
+        }
+      }
+    },
     "Page": {
       "extractionState": "manual",
       "localizations": {
@@ -3286,6 +3608,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Страница"
+          }
+        }
+      }
+    },
+    "Part fan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Part fan"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бөлшекті үрлеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обдув детали"
           }
         }
       }
@@ -3704,6 +4049,29 @@
         }
       }
     },
+    "Put a spool into this slot first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put a spool into this slot first."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Алдымен осы ұяшыққа катушка салыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала поставьте катушку в этот слот."
+          }
+        }
+      }
+    },
     "Queue": {
       "extractionState": "manual",
       "localizations": {
@@ -3911,6 +4279,29 @@
         }
       }
     },
+    "Right nozzle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right nozzle"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оң жақ шүмек"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Правое сопло"
+          }
+        }
+      }
+    },
     "Save a model": {
       "extractionState": "manual",
       "localizations": {
@@ -4095,6 +4486,52 @@
         }
       }
     },
+    "Second side fan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Second side fan"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Екінші бүйірлік үрлеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Второй боковой обдув"
+          }
+        }
+      }
+    },
+    "Select an object that failed. The printer continues with the others.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select an object that failed. The printer continues with the others."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сәтсіз шыққан бөлшекті таңдаңыз. Қалғандарын принтер аяқтайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите неудавшуюся деталь. Остальные принтер допечатает."
+          }
+        }
+      }
+    },
     "Server": {
       "extractionState": "manual",
       "localizations": {
@@ -4137,6 +4574,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Адрес сервера"
+          }
+        }
+      }
+    },
+    "Set the speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set the speed"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жылдамдықты орнату"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задать скорость"
           }
         }
       }
@@ -4206,6 +4666,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показать модель"
+          }
+        }
+      }
+    },
+    "Side fan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Side fan"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бүйірлік үрлеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Боковой обдув"
           }
         }
       }
@@ -4298,6 +4781,121 @@
           "stringUnit": {
             "state": "translated",
             "value": "Размер"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өткізіп жіберу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить"
+          }
+        }
+      }
+    },
+    "Skip an object": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip an object"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бөлшекті өткізіп жіберу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить деталь"
+          }
+        }
+      }
+    },
+    "Skip the selected objects?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip the selected objects?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таңдалған бөлшектерді өткізіп жібересіз бе?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить выбранные детали?"
+          }
+        }
+      }
+    },
+    "Skip: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өткізіп жіберу: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить: %1"
+          }
+        }
+      }
+    },
+    "Skipped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өткізілді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропущена"
           }
         }
       }
@@ -4440,6 +5038,29 @@
         }
       }
     },
+    "Start drying": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start drying"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кептіруді бастау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начать сушку"
+          }
+        }
+      }
+    },
     "Start page of MakerWorld": {
       "extractionState": "manual",
       "localizations": {
@@ -4463,6 +5084,29 @@
         }
       }
     },
+    "Step": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қадам"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаг"
+          }
+        }
+      }
+    },
     "Stop": {
       "extractionState": "manual",
       "localizations": {
@@ -4482,6 +5126,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Стоп"
+          }
+        }
+      }
+    },
+    "Stop drying": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop drying"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кептіруді тоқтату"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановить сушку"
           }
         }
       }
@@ -4574,6 +5241,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выключить"
+          }
+        }
+      }
+    },
+    "Temperature": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperature"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Температура"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Температура"
+          }
+        }
+      }
+    },
+    "The AMS is busy now. Try again later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AMS is busy now. Try again later."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AMS қазір бос емес. Кейінірек қайталап көріңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AMS сейчас занята. Попробуйте позже."
+          }
+        }
+      }
+    },
+    "The AMS needs its own power adapter to dry.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AMS needs its own power adapter to dry."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кептіру үшін AMS-ке өз қуат блогын қосыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для сушки подключите к AMS её блок питания."
           }
         }
       }
@@ -4808,6 +5544,52 @@
         }
       }
     },
+    "The nozzle becomes hot, and the print head moves. Keep your hands away.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The nozzle becomes hot, and the print head moves. Keep your hands away."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шүмек қызады, ал баспа басы қозғалады. Қолыңызды алып тұрыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сопло нагреется, а головка начнёт двигаться. Уберите руки."
+          }
+        }
+      }
+    },
+    "The nozzle comes closer to the bed by 1 mm, or by the distance that you opened before.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The nozzle comes closer to the bed by 1 mm, or by the distance that you opened before."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шүмек үстелге 1 мм-ден немесе бұрын алшақтатқан қашықтыққа жақындайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сопло подходит к столу по 1 мм или на то расстояние, на которое вы его отвели."
+          }
+        }
+      }
+    },
     "The plate is clear": {
       "extractionState": "manual",
       "localizations": {
@@ -4827,6 +5609,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Стол свободен"
+          }
+        }
+      }
+    },
+    "The print can change this speed again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The print can change this speed again."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару бұл жылдамдықты қайта өзгерте алады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печать может снова изменить эту скорость."
           }
         }
       }
@@ -4877,6 +5682,52 @@
         }
       }
     },
+    "The printer changes the filament": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer changes the filament"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер филаментті ауыстырып жатыр"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер меняет филамент"
+          }
+        }
+      }
+    },
+    "The printer controls the filament during a print.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer controls the filament during a print."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару кезінде филаментті принтердің өзі басқарады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Во время печати филаментом управляет сам принтер."
+          }
+        }
+      }
+    },
     "The printer did not confirm the command. Look at the printer.": {
       "extractionState": "manual",
       "localizations": {
@@ -4896,6 +5747,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Принтер не подтвердил команду. Проверьте принтер."
+          }
+        }
+      }
+    },
+    "The printer does not finish them. You cannot change this later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer does not finish them. You cannot change this later."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер оларды аяқтамайды. Мұны кейін өзгерту мүмкін емес."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер их не допечатает. Отменить это будет нельзя."
+          }
+        }
+      }
+    },
+    "The printer must go to its start position first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer must go to its start position first."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Алдымен принтерді бастапқы орнына жіберіңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала отправьте принтер в начальное положение кнопкой «Домой»."
           }
         }
       }
@@ -5080,6 +5977,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер не отвечает. Данные устарели."
+          }
+        }
+      }
+    },
+    "The server does not know the objects of this print.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server does not know the objects of this print."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер бұл басылымның бөлшектерін білмейді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не знает деталей этой печати."
+          }
+        }
+      }
+    },
+    "The server recommends %1°C at most. More heat can make these spools soft.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server recommends %1°C at most. More heat can make these spools soft."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер %1°C-тан асырмауға кеңес береді. Артық қызудан филамент жұмсаруы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер советует не больше %1°C. От лишнего тепла филамент может размякнуть."
+          }
+        }
+      }
+    },
+    "The server recommends %1°C for these spools.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server recommends %1°C for these spools."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл катушкаларға сервер %1°C ұсынады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для этих катушек сервер советует %1°C."
           }
         }
       }
@@ -5429,6 +6395,29 @@
         }
       }
     },
+    "This printer dries only from its own display.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This printer dries only from its own display."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл принтер кептіруді тек өз экранынан қосады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот принтер включает сушку только со своего экрана."
+          }
+        }
+      }
+    },
     "This profile is for a different printer. Slice the model again for yours.": {
       "extractionState": "manual",
       "localizations": {
@@ -5475,6 +6464,144 @@
         }
       }
     },
+    "Time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уақыт"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Время"
+          }
+        }
+      }
+    },
+    "Time left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time left"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қалған уақыт"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось"
+          }
+        }
+      }
+    },
+    "To the back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To the back"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Артқа"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад"
+          }
+        }
+      }
+    },
+    "To the front": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To the front"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Алға"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вперёд"
+          }
+        }
+      }
+    },
+    "To the left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To the left"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Солға"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Влево"
+          }
+        }
+      }
+    },
+    "To the right": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To the right"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оңға"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вправо"
+          }
+        }
+      }
+    },
     "Try again": {
       "extractionState": "manual",
       "localizations": {
@@ -5517,6 +6644,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Открыть демо"
+          }
+        }
+      }
+    },
+    "Unload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unload"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шығару"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выгрузить"
           }
         }
       }
@@ -5590,6 +6740,29 @@
         }
       }
     },
+    "Wait until the printer stops before you move it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait until the printer stops before you move it."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер тоқтағанша күтіп, содан кейін ғана жылжытыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дождитесь, пока принтер остановится, и только потом двигайте."
+          }
+        }
+      }
+    },
     "Weight": {
       "extractionState": "manual",
       "localizations": {
@@ -5655,6 +6828,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Файл можно восстановить в Bambuddy."
+          }
+        }
+      }
+    },
+    "You can skip an object after the first layer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can skip an object after the first layer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бөлшекті бірінші қабаттан кейін өткізіп жіберуге болады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить деталь можно после первого слоя."
           }
         }
       }

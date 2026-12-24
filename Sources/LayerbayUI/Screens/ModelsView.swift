@@ -316,9 +316,9 @@
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .confirmationDialog(
-                    L("Move “%1” to the trash?", file.title), isPresented: Binding(
-                        get: { state.asksRemoval }, set: { if !$0 { store.send(.cancelRemoval) } },
-                    ), titleVisibility: .visible,
+                    L("Move “%1” to the trash?", file.title),
+                    isPresented: question(state.asksRemoval) { store.send(.cancelRemoval) },
+                    titleVisibility: .visible,
                 ) {
                     Button(L("Move to the trash"), role: .destructive) { store.send(.confirmRemoval) }
                     Button(L("Cancel"), role: .cancel) { store.send(.cancelRemoval) }
