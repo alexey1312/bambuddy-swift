@@ -8,6 +8,7 @@
         static let wordsHeight = 190.0
 
         let store: TourStore
+        @State var shape: WindowShape?
         @Environment(\.accessibilityReduceMotion) var reduceMotion
 
         var state: TourState {
@@ -15,12 +16,29 @@
         }
 
         var body: some View {
+            Group {
+                if let shape, shape.page != .column {
+                    WindowReader { parts($0) }
+                } else {
+                    column
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .readsWindow { shape = $0 }
+            .background(Color.app(.group))
+            #if os(iOS)
+                .sensoryFeedback(.selection, trigger: state.page)
+                .sensoryFeedback(.impact, trigger: state.isPaused)
+            #endif
+        }
+
+        var column: some View {
             VStack(spacing: Space.regular) {
                 top
                 GeometryReader { area in
                     ScrollView {
                         VStack(spacing: Space.section) {
-                            stage(in: area.size)
+                            stage(in: area.size, wordsHeight: Self.wordsHeight)
                             words.padding(.horizontal, Space.huge)
                         }
                         .readable(480)
@@ -30,17 +48,58 @@
                     .scrollClipDisabled()
                     #endif
                 }
-                TourTabs(section: state.page.section)
-                    .opacity(state.page == .start ? 0 : 1)
+                tabs
                 buttons.padding(.horizontal, Space.huge).readable(480)
             }
             .padding(.vertical, Space.regular)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.app(.group))
-            #if os(iOS)
-                .sensoryFeedback(.selection, trigger: state.page)
-                .sensoryFeedback(.impact, trigger: state.isPaused)
-            #endif
+        }
+
+        /// The scene is on one side of the fold, and the words with the buttons are on the other side.
+        @ViewBuilder func parts(_ shape: WindowShape) -> some View {
+            switch shape.page {
+            case let .sides(first, gap):
+                HStack(spacing: 0) {
+                    scene(CGSize(width: first, height: shape.size.height)).frame(width: first)
+                    Color.clear.frame(width: gap)
+                    side(showsTabs: true)
+                }
+            case let .stacked(first, gap):
+                VStack(spacing: 0) {
+                    scene(CGSize(width: shape.size.width, height: first)).frame(height: first)
+                    Color.clear.frame(height: gap)
+                    side(showsTabs: true)
+                }
+            case .low, .column:
+                // The row of sections needs its full width.
+                let width = min(shape.size.width / 2, shape.size.width - 384)
+                HStack(spacing: 0) {
+                    scene(CGSize(width: width, height: shape.size.height)).frame(width: width)
+                    side(showsTabs: shape.size.height >= 400)
+                }
+            }
+        }
+
+        func scene(_ area: CGSize) -> some View {
+            stage(in: area, wordsHeight: 0).frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+
+        func side(showsTabs: Bool) -> some View {
+            VStack(spacing: Space.medium) {
+                top
+                ScrollView {
+                    words.padding(.horizontal, Space.regular)
+                }
+                if showsTabs {
+                    tabs
+                }
+                buttons.padding(.horizontal, Space.regular).readable(480)
+            }
+            .padding(.vertical, Space.medium)
+            .frame(maxWidth: .infinity)
+        }
+
+        var tabs: some View {
+            TourTabs(section: state.page.section).opacity(state.page == .start ? 0 : 1)
         }
 
         /// The steps are layers of the print: each page adds one.
@@ -70,8 +129,8 @@
         }
 
         /// The scene uses the room that the text leaves.
-        func stage(in area: CGSize) -> some View {
-            let room = min((area.height - Self.wordsHeight) / TourStage.size.height, area.width / TourStage.size.width)
+        func stage(in area: CGSize, wordsHeight: Double) -> some View {
+            let room = min((area.height - wordsHeight) / TourStage.size.height, area.width / TourStage.size.width)
             let scale = min(max(room, 0.7), 1.2)
             return TourStage(page: state.page, isPaused: state.isPaused) { store.send(.togglePause) }
                 .scaleEffect(scale)

@@ -187,7 +187,7 @@
             library.send(.requestQueue)
             try await draw(
                 "file-queue", CGSize(width: 393, height: 600),
-                FileDetailView(file: file, store: Store.of(library), images: main.images).order,
+                FileDialogs(file: file, store: Store.of(library)).order,
             )
             app.close()
         }

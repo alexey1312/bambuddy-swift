@@ -10,13 +10,18 @@
         let careStore: PrinterCareStore
         let watchStore: WatchStore
         let mainStore: MainStore
+        /// The scroll positions of the section. nil for a page that no fold makes again.
+        let places: ScrollPlaces?
+        @State var shape: WindowShape?
         @Environment(\.colorScheme) var scheme
         #if !os(Android)
             @Environment(\.dynamicTypeSize) var textSize
+            @Environment(\.accessibilityReduceMotion) var reduceMotion
         #endif
 
-        init(main: MainModel, detail: PrinterDetailModel) {
+        init(main: MainModel, detail: PrinterDetailModel, places: ScrollPlaces? = nil) {
             self.main = main
+            self.places = places
             store = Store.of(detail)
             careStore = Store.of(detail.care)
             watchStore = Store.of(main.watch)
@@ -40,88 +45,110 @@
             state.status
         }
 
+        var width: Double {
+            shape.map { Double($0.size.width) } ?? 400
+        }
+
         var body: some View {
+            page
+                .readsWindow { follow($0) }
+            #if os(iOS)
+                .sensoryFeedback(.impact, trigger: state.command) { $1 != nil }
+                .sensoryFeedback(.success, trigger: status.phase) { $1 == .finished }
+            #endif
+                .background(Color.app(.base))
+                .navigationTitle(state.snapshot.printer.name)
+            #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+            #elseif os(Android)
+                .modifier(PrinterDialogs(main: main, store: store))
+            #endif
+        }
+
+        /// A new layout comes in softly. The first one, and a change of the size alone, have no motion.
+        func follow(_ new: WindowShape) {
+            #if os(Android)
+                shape = new
+            #else
+                let isNew = shape != nil && shape?.page != new.page
+                withAnimation(isNew && !reduceMotion ? .smooth(duration: Motion.roll) : nil) { shape = new }
+            #endif
+        }
+
+        @ViewBuilder var page: some View {
+            if let shape, shape.page != .column, !isLargeText {
+                WindowReader { parts($0.page) }
+            } else {
+                column
+            }
+        }
+
+        var column: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.large) {
-                    if let error = state.error {
-                        Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
-                    }
-                    PrinterAgeNote(status: status, main: mainStore)
-                    CameraButton(camera: main.camera(for: state.snapshot.id), store: store)
+                    notes
+                    camera
                     title
-                    if status.needsClearPlate {
-                        clearPlate
-                    }
-                    ProblemList(store: store)
-                    WatchSection(printer: store, store: watchStore)
+                    states
                     if status.phase.hasPrint || status.phase == .finished {
                         progress
                     }
                     if status.phase.hasPrint, !floatsControls {
                         controls
                     }
-                    temperatures
-                    fans
-                    units
-                    lightAndSpeed
-                    CareSection(store: careStore)
-                    tools
+                    values
                 }
                 .column()
-                .background(alignment: .top) {
-                    if status.phase.hasPrint {
-                        FilamentGlow(color: Color(filament: status.activeColor), isActive: status.phase == .printing)
-                            .offset(y: -190)
-                    }
-                }
+                .background(alignment: .top) { glow }
                 .animation(.smooth(duration: Motion.roll), value: status.phase)
             }
+            .keepsScroll("printer", in: places)
             #if !os(Android)
-            .safeAreaInset(edge: .bottom) {
-                if status.phase.hasPrint, floatsControls {
-                    controls.padding(Space.small).floatingSurface()
-                        .frame(maxWidth: 520).padding(.horizontal, Space.regular).padding(.bottom, Space.small)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                .safeAreaInset(edge: .bottom) {
+                    if status.phase.hasPrint, floatsControls {
+                        controls.padding(Space.small).floatingSurface()
+                            .frame(maxWidth: 520).padding(.horizontal, Space.regular).padding(.bottom, Space.small)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
                 }
+            #endif
+        }
+
+        // MARK: The parts
+
+        @ViewBuilder var notes: some View {
+            if let error = state.error {
+                Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
             }
-            #endif
-            #if os(iOS)
-            .sensoryFeedback(.impact, trigger: state.command) { $1 != nil }
-            .sensoryFeedback(.success, trigger: status.phase) { $1 == .finished }
-            #endif
-            .background(Color.app(.base))
-            .navigationTitle(state.snapshot.printer.name)
-            #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-            #endif
-                .confirmationDialog(
-                    L("Stop this print?"), isPresented: question(state.confirmsStop) { store.send(.cancelStop) },
-                    titleVisibility: .visible,
-                ) {
-                    Button(L("Stop the print"), role: .destructive) { store.send(.confirmStop) }
-                    Button(L("Continue printing"), role: .cancel) { store.send(.cancelStop) }
-                } message: {
-                    Text(L("You cannot continue a print after a stop."))
-                }
-                .sheet(isPresented: Binding(
-                    get: { state.panel != nil && state.panel != .camera }, set: { if !$0 { store.send(.closePanel) } },
-                )) {
-                    PrinterPanelView(store: store, watch: watchStore)
-                }
-            #if os(macOS)
-                .sheet(isPresented: showsCamera) { fullCamera.frame(width: 960, height: 600) }
-            #else
-                .fullScreenCover(isPresented: showsCamera) { fullCamera }
-            #endif
+            PrinterAgeNote(status: status, main: mainStore)
         }
 
-        var showsCamera: Binding<Bool> {
-            Binding(get: { state.panel == .camera }, set: { if !$0 { store.send(.closePanel) } })
+        var camera: some View {
+            CameraButton(camera: main.camera(for: state.snapshot.id), store: store)
         }
 
-        var fullCamera: some View {
-            CameraScreen(camera: main.camera(for: state.snapshot.id), printer: state.snapshot) {
-                store.send(.closePanel)
+        /// What a person has to do now.
+        @ViewBuilder var states: some View {
+            if status.needsClearPlate {
+                clearPlate
+            }
+            ProblemList(store: store)
+            WatchSection(printer: store, store: watchStore)
+        }
+
+        @ViewBuilder var values: some View {
+            temperatures
+            fans
+            units
+            lightAndSpeed
+            CareSection(store: careStore)
+            tools
+        }
+
+        @ViewBuilder var glow: some View {
+            if status.phase.hasPrint {
+                FilamentGlow(color: Color(filament: status.activeColor), isActive: status.phase == .printing)
+                    .offset(y: -190)
             }
         }
 
@@ -161,15 +188,26 @@
             .clipShape(RoundedRectangle(cornerRadius: Radius.large))
         }
 
-        var progress: some View {
+        /// The second side of a fold can be too narrow for the picture.
+        @ViewBuilder var progress: some View {
+            if width < 310, !isLargeText {
+                shortProgress
+            } else {
+                fullProgress
+            }
+        }
+
+        var fullProgress: some View {
             AdaptiveRow(spacing: Space.regular) {
                 PrintPicture(
                     .cover(printer: state.snapshot.id, job: status.jobName ?? ""), images: main.images,
-                    part: status.progressPart, size: 104, isLive: status.phase == .printing,
+                    part: status.progressPart, size: width < 400 ? 72 : 104, isLive: status.phase == .printing,
                 )
+                // The light keeps its old path in a picture that changes its size.
+                .id(width < 400)
                 VStack(alignment: .leading, spacing: Space.hair) {
                     Text(status.progressText ?? "").role(.screen, ink: .ink(filament: status.activeColor, in: scheme))
-                        .rollingDigits(status.progressText)
+                        .fixedSize().rollingDigits(status.progressText)
                     Text(status.layerText ?? "").role(.detail, .muted).rollingDigits(status.layerText)
                 }
                 Spacer(minLength: Space.small)
@@ -184,7 +222,16 @@
             .spokenAsOne()
         }
 
-        var controls: some View {
+        @ViewBuilder var controls: some View {
+            if isLargeText {
+                buttons
+            } else {
+                // “Continue” in Russian and Kazakh is long for one side of a fold.
+                buttons.lines(1).minimumScaleFactor(0.7)
+            }
+        }
+
+        var buttons: some View {
             AdaptiveRow(spacing: Space.medium) {
                 if status.phase == .paused {
                     PillButton(title: L("Resume"), icon: .play, isBusy: state.command == .resume) { store.send(.resume)
@@ -239,7 +286,7 @@
                     Text(Words.temperature(value)).role(.label).rollingDigits(value)
                     Text(Words.target(value)).role(.detail, .muted)
                 }
-                .steadyDigits()
+                .steadyDigits().lines(1).minimumScaleFactor(0.7)
                 if isEditable {
                     Text(L("Change")).role(.small, .accent)
                 }

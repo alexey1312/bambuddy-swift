@@ -54,5 +54,8 @@ Skip accepts this code and shows no error, but the app then has an empty place, 
   Skip draws no grid that has a neighbor in its scroll view.
 - Use `readable(480)` and not `frame(maxWidth: 480)` for a column.
   Skip makes the column that wide on a smaller screen too.
+- Do not give a value that changes to a section from `MainView`.
+  A tab in Skip keeps the values of its first drawing. A section measures its own size with `readsWindow`.
+- Give a closure for Compose at most five values. The bridge has no larger closures.
 - Use `Icon.bar` in a bar and `Icon.tab` in a tab.
   Skip draws an image in the size of its file.

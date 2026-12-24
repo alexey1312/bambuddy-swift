@@ -41,9 +41,10 @@
             #if os(macOS)
                 sidebar
             #elseif os(Android)
-                tabs
+                tabs.background { FoldListener() }
             #else
-                if sizeClass == .regular {
+                // A fold changes the size class of an iPhone. The tabs stay, so each section keeps its place.
+                if sizeClass == .regular, UIDevice.current.userInterfaceIdiom == .pad {
                     sidebar
                 } else {
                     tabs
@@ -109,8 +110,12 @@
                 } detail: {
                     // A list next to its detail needs this width. A narrow window shows one of them.
                     GeometryReader { area in
-                        SectionScreen(main: main, section: store.state.section, isWide: area.size.width >= 760)
-                            .id(store.state.section)
+                        SectionScreen(
+                            main: main,
+                            section: store.state.section,
+                            isWide: area.size.width >= WindowShape.wide,
+                        )
+                        .id(store.state.section)
                     }
                 }
             }

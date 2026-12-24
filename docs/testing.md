@@ -10,6 +10,7 @@
 | Apple apps in simulators | `scripts/apple_smoke.sh phone pad tv watch` | The built apps |
 | Accessibility audit of Apple | `scripts/apple_audit.sh` | Xcode project; it makes its own simulator |
 | Pictures of the App Store | `scripts/store_pictures.sh` | The built iPhone app |
+| Pictures of the App Store, iPhone Duo | `scripts/duo_pictures.sh UDID` | The built iPhone app, a booted simulator, `hinge` |
 | Android app on an emulator | `scripts/android_smoke.sh` | An emulator and the APK |
 
 ## Where CI runs
