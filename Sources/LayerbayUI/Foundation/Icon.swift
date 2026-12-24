@@ -17,12 +17,13 @@ public enum Icon: String, CaseIterable, Sendable {
         }
     #else
         public var image: Image {
-            Image(systemName: symbol)
+            // Apple has no symbol of a 3D printer.
+            self == .printers ? Image("printer3d", bundle: .module) : Image(systemName: symbol)
         }
 
         private var symbol: String {
             switch self {
-            case .printers: "printer.fill"
+            case .printers: "cube"
             case .queue: "list.bullet"
             case .archive: "archivebox"
             case .filament: "circle.circle"

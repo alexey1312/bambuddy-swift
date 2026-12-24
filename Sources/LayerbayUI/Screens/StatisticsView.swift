@@ -163,6 +163,10 @@
                     if let part = statistics.successPart {
                         Text(L("%1% successful", String(Int((part * 100).rounded())))).role(.value).steadyDigits()
                     }
+                    if statistics.stopped > 0, statistics.successPart != nil {
+                        // The bar below has the stopped prints, so its parts are different.
+                        Text(L("Without the prints that you stopped")).role(.small, .muted)
+                    }
                 }
                 GeometryReader { area in
                     HStack(spacing: Space.hair) {

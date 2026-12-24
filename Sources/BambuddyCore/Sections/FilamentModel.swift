@@ -11,7 +11,9 @@ public enum FilamentAction: Sendable {
     case edit(SpoolDraft)
     case save
     case requestArchive, confirmArchive, cancelArchive
+    /// A form with changes asks first.
     case closeSpool
+    case discardChanges, keepChanges
 }
 
 public enum FilamentMessage: Sendable {
@@ -19,6 +21,7 @@ public enum FilamentMessage: Sendable {
     case changed
     case loaded(Result<[Spool], APIError>)
     case limit(Double)
+    case forecast([Shortage])
     case saved(Result<Spool, APIError>)
     case archived(Int, Result<Bool, APIError>)
 }
@@ -111,22 +114,42 @@ public struct FilamentState: Codable, Equatable, Sendable {
     public var error: UserError?
     /// The form is open while this has a value.
     public var draft: SpoolDraft?
+    /// The form before the changes of the person.
+    public var original: SpoolDraft?
     public var isSaving = false
     public var asksArchive = false
+    public var asksDiscard = false
+    /// The days that a filament lasts, for each one that ends soon.
+    public var daysLeft: [String: Int] = [:]
 
-    public func isLow(_ spool: Spool) -> Bool {
-        spool.isLow(serverLimit: lowLimit)
+    /// Why a spool is in the list "Ends soon".
+    public enum Warning: Equatable, Sendable {
+        /// All spools of this filament together end in this number of days.
+        case days(Int)
+        /// This spool is almost empty.
+        case low
+    }
+
+    public func warning(_ spool: Spool) -> Warning? {
+        if let days = daysLeft[FilamentKind(spool).key] {
+            return .days(days)
+        }
+        return spool.isLow(serverLimit: lowLimit) ? .low : nil
     }
 
     public var lowCount: Int {
-        spools.count(where: isLow)
+        spools.count { warning($0) != nil }
+    }
+
+    public var hasChanges: Bool {
+        draft != original
     }
 
     /// The spools for the screen: with the least filament first when the user wants only the low ones.
     public var visible: [Spool] {
         let text = query.trimmingCharacters(in: .whitespaces).lowercased()
         let found = spools.filter { spool in
-            guard !isLowOnly || isLow(spool) else { return false }
+            guard !isLowOnly || warning(spool) != nil else { return false }
             guard !text.isEmpty else { return true }
             return [spool.material, spool.subtype, spool.brand, spool.colorName, spool.place]
                 .contains { $0?.lowercased().contains(text) ?? false }
@@ -157,7 +180,15 @@ public final class FilamentModel: ScreenModel<FilamentState, FilamentAction, Fil
         case .action(.requestArchive): state.asksArchive = state.draft?.id != nil && !state.isSaving
         case .action(.cancelArchive): state.asksArchive = false
         case .action(.confirmArchive): return archive(&state)
-        case .action(.closeSpool): open(&state, nil)
+        case .action(.closeSpool):
+            guard !state.isSaving else { return .none }
+            if state.hasChanges {
+                state.asksDiscard = true
+            } else {
+                open(&state, nil)
+            }
+        case .action(.discardChanges): open(&state, nil)
+        case .action(.keepChanges): state.asksDiscard = false
         case let .message(.saved(result)):
             state.isSaving = false
             switch result {
@@ -189,6 +220,8 @@ public final class FilamentModel: ScreenModel<FilamentState, FilamentAction, Fil
             state.error = UserError(error)
         case let .message(.limit(limit)):
             state.lowLimit = limit
+        case let .message(.forecast(shortages)):
+            state.daysLeft = Dictionary(shortages.map { ($0.id, $0.days) }) { first, _ in first }
         }
         return .none
     }
@@ -196,7 +229,9 @@ public final class FilamentModel: ScreenModel<FilamentState, FilamentAction, Fil
     private func open(_ state: inout FilamentState, _ draft: SpoolDraft?) {
         guard !state.isSaving else { return }
         state.draft = draft
+        state.original = draft
         state.asksArchive = false
+        state.asksDiscard = false
         state.error = nil
     }
 

@@ -1841,6 +1841,29 @@
         }
       }
     },
+    "Close the form without your changes?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the form without your changes?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Форманы өзгерістеріңізсіз жабу керек пе?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть форму без ваших изменений?"
+          }
+        }
+      }
+    },
     "Close the gap between the nozzle and the bed": {
       "extractionState": "manual",
       "localizations": {
@@ -2071,6 +2094,29 @@
         }
       }
     },
+    "Continue editing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue editing"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өңдеуді жалғастыру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить правку"
+          }
+        }
+      }
+    },
     "Continue printing": {
       "extractionState": "manual",
       "localizations": {
@@ -2228,6 +2274,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отклонить"
+          }
+        }
+      }
+    },
+    "Discard the changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard the changes"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сақтамау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не сохранять"
           }
         }
       }
@@ -2619,6 +2688,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скоро закончится"
+          }
+        }
+      }
+    },
+    "Ends soon: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ends soon: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жақында таусылады: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скоро закончится: %1"
           }
         }
       }
@@ -4298,29 +4390,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Мало"
-          }
-        }
-      }
-    },
-    "Low: %1": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Low: %1"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Аз қалды: %1"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Мало: %1"
           }
         }
       }
@@ -10880,6 +10949,29 @@
         }
       }
     },
+    "Without the prints that you stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without the prints that you stopped"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сіз тоқтатқан басып шығаруларсыз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без печатей, которые вы остановили"
+          }
+        }
+      }
+    },
     "Year": {
       "extractionState": "manual",
       "localizations": {
@@ -11244,6 +11336,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваш сервер передаёт названия моделей и имена принтеров через Layerbay и Apple."
+          }
+        }
+      }
+    },
+    "en": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kk"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ru"
           }
         }
       }

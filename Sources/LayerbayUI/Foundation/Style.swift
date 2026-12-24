@@ -92,6 +92,8 @@ public extension View {
 final class TextSource: @unchecked Sendable {
     var bundle: Bundle
     var locale: Locale
+    /// The person did not select a language in the app.
+    var isSystem = true
 
     init(bundle: Bundle, locale: Locale) {
         self.bundle = bundle
@@ -109,7 +111,17 @@ enum Texts {
     }
 
     static var locale: Locale {
-        source.locale
+        #if os(Android)
+            // Android selects the texts in the language of the app, but `Locale.current` is the one of the device.
+            // The texts know their own language.
+            if source.isSystem { return locale(L("en")) }
+        #endif
+        return source.locale
+    }
+
+    /// The region of the device stays: it decides about the form of dates and numbers.
+    private static func locale(_ language: String) -> Locale {
+        Locale(identifier: language + (Locale.current.region.map { "_" + $0.identifier } ?? ""))
     }
 
     @MainActor static func select(_ language: Language) {
@@ -122,12 +134,12 @@ enum Texts {
         else {
             source.bundle = module
             source.locale = .current
+            source.isSystem = true
             return
         }
         source.bundle = bundle
-        // The region of the device stays: it decides about the form of dates and numbers.
-        let region = Locale.current.region.map { "_" + $0.identifier } ?? ""
-        source.locale = Locale(identifier: language.rawValue + region)
+        source.locale = locale(language.rawValue)
+        source.isSystem = false
     }
 }
 

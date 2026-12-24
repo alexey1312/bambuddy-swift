@@ -289,6 +289,11 @@ public enum Words {
         duration(minutes: (seconds + 59) / 60)
     }
 
+    /// How long a filament lasts.
+    public static func enough(_ days: Int) -> String {
+        days == 0 ? L("Ends today") : L("Enough for %1 d", String(days))
+    }
+
     public static func grams(_ value: Double) -> String {
         L("%1 g", String(Int(value.rounded())))
     }

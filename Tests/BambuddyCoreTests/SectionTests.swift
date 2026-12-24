@@ -208,12 +208,58 @@ extension BehaviorTests {
         @Test("Only the low spools, with the least filament first")
         func low() async {
             let app = await Driver()
+            // Without the forecast, only the limit decides.
+            await app.server.fail("inventory/usage", status: 403)
             app.open("filament")
             await app.until("the spools are loaded") { app.state["spools"]?.arrayValue?.count == 8 }
             app.perform("showLowOnly", .object(["isOn": .bool(true)]))
             #expect(app.app.main?.filament.state.visible.map(\.colorName) == ["Tangerine", "Black"])
             app.perform("search", text: "tpu")
             #expect(app.app.main?.filament.state.visible.map(\.colorName) == ["Black"])
+        }
+
+        @Test("The list has each spool that ends soon, with the reason")
+        func endsSoon() async throws {
+            let app = await Driver()
+            app.open("filament")
+            await app.until("the spools are loaded") { app.state["hasLoaded"] == .bool(true) }
+            let main = try #require(app.app.main)
+            await app.until("the forecast is there") { !main.stock.state.shortages.isEmpty }
+            app.perform("showLowOnly", .object(["isOn": .bool(true)]))
+            let state = main.filament.state
+            let ends = Set(main.stock.state.shortages.map(\.id))
+            // Each filament of the forecast is in the list, and the count of the button is the same.
+            #expect(ends.isSubset(of: Set(state.visible.map { FilamentKind($0).key })))
+            #expect(state.visible.count == state.lowCount)
+            let lagoon = try #require(state.spools.first { $0.colorName == "Lagoon" })
+            let days = try #require(main.stock.state.shortages.first { $0.kind.colorName == "Lagoon" }?.days)
+            #expect(state.warning(lagoon) == .days(days))
+            let black = try #require(state.spools.first { $0.colorName == "Black" })
+            #expect(state.warning(black) == .low)
+        }
+
+        @Test("A form with changes asks before it closes")
+        func keepsChanges() async throws {
+            let app = await Driver()
+            app.open("filament")
+            await app.until("the spools are loaded") { app.state["hasLoaded"] == .bool(true) }
+            let model = try #require(app.app.main?.filament)
+            app.perform("openSpool", id: 1)
+            app.perform("closeSpool")
+            #expect(model.state.draft == nil)
+
+            app.perform("openSpool", id: 1)
+            var draft = try #require(model.state.draft)
+            draft.place = "Shelf 9"
+            model.send(.edit(draft))
+            app.perform("closeSpool")
+            #expect(model.state.asksDiscard && model.state.draft?.place == "Shelf 9")
+            app.perform("keepChanges")
+            #expect(!model.state.asksDiscard && model.state.draft?.place == "Shelf 9")
+            app.perform("closeSpool")
+            app.perform("discardChanges")
+            #expect(model.state.draft == nil && !model.state.asksDiscard)
+            #expect(await app.requests("inventory/spools/1").allSatisfy { $0.method == "GET" })
         }
 
         @Test("The limit: the spool, then the server; the rest is not below zero")

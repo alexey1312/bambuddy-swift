@@ -32,7 +32,7 @@
                                 get: { state.isLowOnly }, set: { store.send(.showLowOnly($0)) },
                             )) {
                                 Text(L("All")).tag(false)
-                                Text(L("Low: %1", String(state.lowCount))).tag(true)
+                                Text(L("Ends soon: %1", String(state.lowCount))).tag(true)
                             }
                             .pickerStyle(.segmented)
                             .labelsHidden()
@@ -53,7 +53,7 @@
                         }
                         cellGrid(state.visible, minimum: 300, spacing: Space.medium) { spool in
                             Button { store.send(.openSpool(spool.id)) } label: {
-                                SpoolCard(spool: spool, isLow: state.isLow(spool))
+                                SpoolCard(spool: spool, warning: state.warning(spool))
                             }
                             .pressable()
                         }
@@ -83,7 +83,7 @@
 
     struct SpoolCard: View {
         let spool: Spool
-        let isLow: Bool
+        let warning: FilamentState.Warning?
 
         var body: some View {
             AdaptiveRow(spacing: Space.regular) {
@@ -102,10 +102,12 @@
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: Space.tiny) {
                     Text(Words.grams(spool.remainingGrams)).role(.heading).steadyDigits()
-                    if isLow {
-                        StatusLabel(word: L("Low"), tone: .warning)
-                    } else {
-                        Text("\(Int(spool.remainingPart * 100))%").role(.detail, .muted).steadyDigits()
+                    switch warning {
+                    case .low: StatusLabel(word: L("Low"), tone: .warning)
+                    case let .days(days) where days < Shortage.urgentDays:
+                        StatusLabel(word: Words.enough(days), tone: .warning)
+                    case let .days(days): Text(Words.enough(days)).role(.detail, .muted).steadyDigits()
+                    case nil: Text("\(Int(spool.remainingPart * 100))%").role(.detail, .muted).steadyDigits()
                     }
                 }
             }

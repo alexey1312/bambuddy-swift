@@ -59,6 +59,8 @@
                 .frame(width: 440, height: 680)
             #endif
                 .presentationDetents([.large])
+                // A swipe must not remove what the person wrote.
+                .interactiveDismissDisabled(state.hasChanges)
         }
 
         func preview(_ draft: SpoolDraft) -> some View {
@@ -190,6 +192,14 @@
                 }
                 PillButton(title: L("Cancel"), kind: .normal) { store.send(.closeSpool) }
                     .disabled(state.isSaving)
+                    .confirmationDialog(
+                        L("Close the form without your changes?"),
+                        isPresented: question(state.asksDiscard) { store.send(.keepChanges) },
+                        titleVisibility: .visible,
+                    ) {
+                        Button(L("Discard the changes"), role: .destructive) { store.send(.discardChanges) }
+                        Button(L("Continue editing"), role: .cancel) { store.send(.keepChanges) }
+                    }
             }
         }
 

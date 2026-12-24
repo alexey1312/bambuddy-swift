@@ -14,6 +14,8 @@ public struct Shortage: Codable, Equatable, Sendable, Identifiable {
         kind.key
     }
 
+    /// Below this number of days, the interface shows a warning.
+    public static let urgentDays = 7
     static let window = 30.0
     /// One large print on the first day does not mean the same use on each day.
     static let shortest = 7.0
@@ -80,6 +82,8 @@ public struct StockState: Codable, Equatable, Sendable {
 
 /// The forecast of the filament and the shopping list of the server.
 public final class StockModel: ScreenModel<StockState, StockAction, StockMessage> {
+    var onForecast: (@MainActor ([Shortage]) -> Void)?
+
     private let client: BambuddyClient
     private let clock: any AppClock
 
@@ -120,6 +124,12 @@ public final class StockModel: ScreenModel<StockState, StockAction, StockMessage
             return change(&state, action)
         }
         return .none
+    }
+
+    override public func stateDidChange(from old: StockState, to new: StockState) {
+        if old.shortages != new.shortages {
+            onForecast?(new.shortages)
+        }
     }
 
     private func change(_ state: inout StockState, _ action: StockAction) -> Effect<StockMessage> {

@@ -28,6 +28,44 @@ NAMES = {
     "gear": "gear", "close": "close", "camera": "camera", "plate": "focus", "minus": "minus", "plus": "plus",
 }
 SOLID = {"pause", "stop", "play", "heartfilled"}
+# A 3D printer: the frame with a hole, the beam with the nozzle, and three layers on the bed.
+# The hole has the opposite direction of the other shapes.
+PRINTER = (
+    "M5.500 3H18.500A2.500 2.500 0 0 1 21 5.500V18.500A2.500 2.500 0 0 1 18.500 21H5.500A2.500 2.500 0 0 1 3 18.500V5.500"
+    "A2.500 2.500 0 0 1 5.500 3ZM5.500 4.500A1 1 0 0 0 4.500 5.500V18.500A1 1 0 0 0 5.500 19.500H18.500A1 1 0 0 0 19.500 18.500"
+    "V5.500A1 1 0 0 0 18.500 4.500ZM4 7H20V8.300H4ZM9.900 6H14.100V9.600L12.700 11.400H11.300L9.900 9.600Z"
+    "M10.300 13H13.700V14.300H10.300ZM9 15.100H15V16.400H9ZM7.700 17.200H16.300V18.500H7.700Z"
+)
+
+
+def symbol(name, path):
+    """Writes a symbol of Apple with one weight. It is as high as a square symbol of the system."""
+    size, middle, left = 104, 1090.8, 1400
+    scale = size / 18  # The drawing goes from 3 to 21.
+    shift = f"translate({left - 3 * scale:.3f} {middle - 12 * scale:.3f}) scale({scale:.4f})"
+    right = left + size
+    # Xcode wants the guides of each size, but one drawing is enough.
+    guides = "\n".join(
+        f'  <line id="{kind}-{row}" x1="263" x2="3036" y1="{y}" y2="{y}" stroke="#27AAE1"/>'
+        for row, base in {"S": 696, "M": 1126, "L": 1556}.items()
+        for kind, y in {"Baseline": base, "Capline": round(base - 70.459, 3)}.items()
+    )
+    svg = f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
+ <g id="Notes"><text id="template-version" x="3036" y="1933">Template v.3.0</text></g>
+ <g id="Guides">
+{guides}
+  <line id="left-margin-Regular-M" x1="{left - 8}" x2="{left - 8}" y1="1030" y2="1150" stroke="#00AEEF"/>
+  <line id="right-margin-Regular-M" x1="{right + 8}" x2="{right + 8}" y1="1030" y2="1150" stroke="#00AEEF"/>
+ </g>
+ <g id="Symbols"><g id="Regular-M"><path transform="{shift}" d="{path}"/></g></g>
+</svg>
+"""
+    folder = ASSETS / f"{name}.symbolset"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{name}.svg").write_text(svg)
+    contents = {"info": {"author": "xcode", "version": 1}, "symbols": [{"filename": f"{name}.svg", "idiom": "universal"}]}
+    (folder / "Contents.json").write_text(json.dumps(contents, indent=2) + "\n")
 
 
 def write(name, data, template):
@@ -51,6 +89,8 @@ with sync_playwright() as p:
 
     drawings = {name: PATHS[source] for name, source in NAMES.items()}
     drawings["gear"] = GEAR
+    drawings["printers"] = PRINTER
+    symbol("printer3d", PRINTER)
     drawings["heart"] = drawings["heartfilled"] = HEART
     drawings["remove"] = "M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"
     drawings |= {
@@ -72,9 +112,10 @@ with sync_playwright() as p:
         "slice": "M4 7h16M4 12h10M4 17h16M17 10l3 2-3 2",
     }
     for name, path in drawings.items():
-        fill = "#000" if name in SOLID else "none"
+        fill = "#000" if name in SOLID or name == "printers" else "none"
+        line = 0 if name == "printers" else 1.8
         svg = (
-            f'<svg viewBox="0 0 24 24" fill="{fill}" stroke="#000" stroke-width="1.8" stroke-linecap="round" '
+            f'<svg viewBox="0 0 24 24" fill="{fill}" stroke="#000" stroke-width="{line}" stroke-linecap="round" '
             f'stroke-linejoin="round"><path d="{path}"/></svg>'
         )
         write(f"icon_{name}", render(svg, 96), True)

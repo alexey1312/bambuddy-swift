@@ -132,6 +132,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         settings.onLanguage = { report(.language($0)) }
         library.onSlice = { [weak self] in self?.importer.receive(.openFile($0)) }
         virtualPrinters.onWaiting = { [weak self] in self?.receive(.waitingFiles($0)) }
+        stock.onForecast = { [weak self] in self?.filament.receive(.forecast($0)) }
         virtualPrinters.onQueue = { [weak self] in self?.send(.selectSection(.queue)) }
         virtualPrinters.onLibrary = { [weak self] folder in
             self?.library.receive(.showFolder(folder))

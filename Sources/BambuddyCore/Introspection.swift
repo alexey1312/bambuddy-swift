@@ -340,6 +340,8 @@ extension FilamentModel: IntrospectionProviding {
                 IntrospectionAction("confirmArchive") { self.send(.confirmArchive) },
                 IntrospectionAction("cancelArchive") { self.send(.cancelArchive) },
                 IntrospectionAction("closeSpool") { self.send(.closeSpool) },
+                IntrospectionAction("discardChanges") { self.send(.discardChanges) },
+                IntrospectionAction("keepChanges") { self.send(.keepChanges) },
             ],
         )
     }

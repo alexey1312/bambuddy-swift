@@ -93,8 +93,8 @@
                 SpoolRing(color: item.color, part: Double(item.days) / 30, size: 44)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(item.kind.title).role(.detail).lines(1)
-                    Text(item.days == 0 ? L("Ends today") : L("Enough for %1 d", String(item.days)))
-                        .role(.small, item.days < 7 ? .warning : .muted)
+                    Text(Words.enough(item.days))
+                        .role(.small, item.days < Shortage.urgentDays ? .warning : .muted)
                 }
                 Spacer(minLength: 0)
                 if state.hasList {

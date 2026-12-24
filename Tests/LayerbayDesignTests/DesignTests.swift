@@ -41,6 +41,19 @@ struct DesignTests {
         #expect(try String(contentsOf: file, encoding: .utf8) == expected)
     }
 
+    @Test("The Android bars and sheets have the same colors as the tokens", arguments: ColorToken.allCases)
+    func androidTheme(token: ColorToken) throws {
+        let root = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../..").standardized
+        let file = root.appending(path: "Android/app/src/main/kotlin/Theme.kt")
+        let text = try String(contentsOf: file, encoding: .utf8)
+        guard let line = text.split(separator: "\n").first(where: { $0.contains("val \(token.rawValue) = ") }) else {
+            // The theme does not use each token.
+            #expect([.warning, .warningTint, .primary, .onPrimary].contains(token))
+            return
+        }
+        #expect(line.contains("if (isDark) 0xFF\(token.dark) else 0xFF\(token.light)"))
+    }
+
     private static func contents(_ token: ColorToken) -> String {
         func color(_ hex: String, _ appearance: String) -> String {
             let parts = [0, 2, 4].map { start in
