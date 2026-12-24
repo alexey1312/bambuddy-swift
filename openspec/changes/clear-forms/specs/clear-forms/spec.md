@@ -11,6 +11,10 @@ The form of a spool SHALL NOT lose a change without a question.
 - **WHEN** a person changes a value and selects "Cancel"
 - **THEN** the app asks, and it closes the form only after "Discard the changes"
 
+#### Scenario: Back on Android
+- **WHEN** a person changes a value, goes back and selects "Continue editing"
+- **THEN** the form opens again with the change
+
 #### Scenario: No change
 - **WHEN** the form has no change
 - **THEN** it closes without a question

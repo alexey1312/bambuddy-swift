@@ -192,14 +192,9 @@
                 }
                 PillButton(title: L("Cancel"), kind: .normal) { store.send(.closeSpool) }
                     .disabled(state.isSaving)
-                    .confirmationDialog(
-                        L("Close the form without your changes?"),
-                        isPresented: question(state.asksDiscard) { store.send(.keepChanges) },
-                        titleVisibility: .visible,
-                    ) {
-                        Button(L("Discard the changes"), role: .destructive) { store.send(.discardChanges) }
-                        Button(L("Continue editing"), role: .cancel) { store.send(.keepChanges) }
-                    }
+                #if !os(Android)
+                    .discardQuestion(store)
+                #endif
             }
         }
 
@@ -207,6 +202,20 @@
             guard var draft = state.draft else { return }
             draft[keyPath: path] = value
             store.send(.edit(draft))
+        }
+    }
+
+    extension View {
+        /// Asks before the form of a spool loses the changes.
+        func discardQuestion(_ store: FilamentStore) -> some View {
+            confirmationDialog(
+                L("Close the form without your changes?"),
+                isPresented: question(store.state.asksDiscard) { store.send(.keepChanges) },
+                titleVisibility: .visible,
+            ) {
+                Button(L("Discard the changes"), role: .destructive) { store.send(.discardChanges) }
+                Button(L("Continue editing"), role: .cancel) { store.send(.keepChanges) }
+            }
         }
     }
 #endif

@@ -86,6 +86,16 @@ public extension Icon {
         drawing(16)
     }
 
+    /// The icon of a row in the sidebar. A sidebar of the iPad does not show a symbol from a package, so it gets a
+    /// drawing.
+    @ViewBuilder var row: some View {
+        if self == .printers {
+            image.renderingMode(.template).resizable().scaledToFit().frame(width: 20, height: 20)
+        } else {
+            image
+        }
+    }
+
     /// Android draws an image of the catalog in the size of its file, so it needs a frame.
     internal func drawing(_ size: Double) -> some View {
         #if os(Android)

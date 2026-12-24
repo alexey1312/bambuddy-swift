@@ -19,6 +19,16 @@
             store.state
         }
 
+        /// "Back" on Android hides a sheet before the app can refuse. The page then asks, and the form opens again with
+        /// the changes.
+        var isFormOpen: Bool {
+            #if os(Android)
+                state.draft != nil && !state.asksDiscard
+            #else
+                state.draft != nil
+            #endif
+        }
+
         var body: some View {
             NavigationStack(path: .constant([Int]())) {
                 ScrollView {
@@ -73,10 +83,13 @@
                     }
                 }
                 .sheet(isPresented: Binding(
-                    get: { state.draft != nil }, set: { if !$0 { store.send(.closeSpool) } },
+                    get: { isFormOpen }, set: { if !$0 { store.send(.closeSpool) } },
                 )) {
                     SpoolForm(store: store)
                 }
+                #if os(Android)
+                .discardQuestion(store)
+                #endif
             }
         }
     }
