@@ -1,0 +1,166 @@
+import BambuddyAPI
+import Foundation
+
+public enum ImportAction: Sendable {
+    case setLink(String)
+    case resolve
+    case selectPlate(Int)
+    case save
+    case openInBrowser
+    case dismissError
+    case loadRecent
+    case close
+
+    case setEmail(String)
+    case setPassword(String)
+    case setCode(String)
+    case signIn
+    case cancelSignIn
+
+    case slice
+    case selectPreset(ImportState.PresetKind, String)
+    case setFileSettings(Bool)
+    case confirmSlice
+    case cancelSlice
+    case addToQueue
+    case openInStudio
+}
+
+public enum ImportMessage: Sendable {
+    /// Opens the card of a model. nil opens the link field.
+    case open(ModelLink?)
+    /// A text from the share sheet of the system.
+    case openText(String)
+    case loadRecent
+    case printers([Printer])
+    case recent(Result<[RecentImport], APIError>)
+    case card(Result<ModelCard, APIError>)
+    case access(CloudAccess?)
+    case saved(Result<LibraryFile, APIError>)
+    case slicer(Bool)
+    case signedIn(Result<CloudSignIn, APIError>)
+    case presets(Result<SlicePresets, APIError>)
+    case job(Result<SliceJob, APIError>)
+    case queued(APIError?)
+    case studio(Result<URL, APIError>)
+}
+
+/// The sign-in to Bambu Cloud on the server. The coding keys keep the secrets out of each output.
+public struct CloudForm: Codable, Equatable, Sendable {
+    public enum Reason: String, Codable, Sendable {
+        case missing, expired
+    }
+
+    public var reason: Reason
+    public var email = ""
+    public var password = ""
+    public var code = ""
+    /// The server waits for this code.
+    public var method: CloudSignIn.Method?
+    public var isBusy = false
+    public var error: UserError?
+    var ticket: String?
+
+    public init(reason: Reason) {
+        self.reason = reason
+    }
+
+    public var canContinue: Bool {
+        !isBusy && (method == nil ? !email.isEmpty && !password.isEmpty : !code.isEmpty)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case reason, email, method, isBusy, error
+    }
+}
+
+public struct SliceForm: Codable, Equatable, Sendable {
+    /// nil while the server sends the list.
+    public var presets: SlicePresets?
+    public var printer: SlicePreset?
+    public var process: SlicePreset?
+    public var filament: SlicePreset?
+    /// The settings of the author. They are correct only for the printer of the profile.
+    public var usesFileSettings = true
+
+    /// The presets for the selected printer. A preset that names no printer stays in the list.
+    public func options(_ kind: ImportState.PresetKind) -> [SlicePreset] {
+        guard let presets else { return [] }
+        if kind == .printer {
+            return presets.printer
+        }
+        let all = kind == .process ? presets.process : presets.filament
+        guard let printer else { return all }
+        return all.filter { $0.printers?.contains(printer.name) ?? true }
+    }
+
+    public var canSlice: Bool {
+        printer != nil && process != nil && filament != nil
+    }
+}
+
+public struct ImportState: Codable, Equatable, Sendable {
+    public enum Step: String, Codable, Sendable {
+        case link, card, saved
+    }
+
+    public enum PresetKind: String, Codable, Sendable, CaseIterable {
+        case printer, process, filament
+    }
+
+    public var isOpen = false
+    public var step = Step.link
+    public var text = ""
+    public var link: ModelLink?
+    public var card: ModelCard?
+    public var plate: Int?
+    public var access: CloudAccess?
+    public var isBusy = false
+    public var error: UserError?
+    public var signIn: CloudForm?
+
+    public var file: LibraryFile?
+    /// nil until the server answers.
+    public var hasSlicer: Bool?
+    public var slice: SliceForm?
+    public var job: SliceJob?
+    /// The sliced file that can go to the queue.
+    public var sliced: LibraryFile?
+    public var isInQueue = false
+
+    public var recent: [RecentImport] = []
+    public var hasLoadedRecent = false
+    /// The server address has no encryption. The password of Bambu Cloud goes through it.
+    public var isExposed: Bool
+    /// The share extension stops after the import: the system can end it at any time.
+    public var stopsWhenSaved: Bool
+    var printerModels: [String] = []
+
+    public init(isExposed: Bool = false, stopsWhenSaved: Bool = false) {
+        self.isExposed = isExposed
+        self.stopsWhenSaved = stopsWhenSaved
+        isOpen = stopsWhenSaved
+    }
+
+    public var selectedPlate: ModelPlate? {
+        card?.plates.first { $0.id == plate }
+    }
+
+    public var isSlicing: Bool {
+        job.map { $0.phase == .waiting || $0.phase == .running } ?? false
+    }
+
+    /// One of the printers of the person can print this profile. nil when the answer names no printer.
+    public func fits(_ plate: ModelPlate) -> Bool? {
+        guard !plate.printers.isEmpty, !printerModels.isEmpty else { return nil }
+        let models = Set(printerModels.map(Self.modelKey))
+        return plate.printers.contains { models.contains(Self.modelKey($0)) }
+    }
+
+    /// Bambuddy writes "X1C" and MakerWorld writes "X1 Carbon".
+    static func modelKey(_ name: String) -> String {
+        let key = name.lowercased().filter { !$0.isWhitespace && $0 != "-" }
+            .replacingOccurrences(of: "bambulab", with: "")
+        return key == "x1carbon" ? "x1c" : key
+    }
+}

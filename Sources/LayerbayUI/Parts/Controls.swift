@@ -263,3 +263,68 @@ struct FactRow: View {
         .spokenAsOne()
     }
 }
+
+#if !os(watchOS)
+    /// A text field with its name above it.
+    struct InputField: View {
+        enum Kind {
+            case url, name, email, secret, code
+        }
+
+        let name: String
+        let text: String
+        let prompt: String
+        let kind: Kind
+        let onSubmit: () -> Void
+        let onChange: (String) -> Void
+
+        init(
+            _ name: String, text: String, prompt: String = "", kind: Kind, onSubmit: @escaping () -> Void,
+            onChange: @escaping (String) -> Void,
+        ) {
+            self.name = name
+            self.text = text
+            self.prompt = prompt
+            self.kind = kind
+            self.onSubmit = onSubmit
+            self.onChange = onChange
+        }
+
+        var body: some View {
+            let binding = Binding(get: { text }, set: { onChange($0) })
+            VStack(alignment: .leading, spacing: Space.tiny) {
+                Text(name).role(.small, .muted).accessibilityHidden(true)
+                Group {
+                    if kind == .secret {
+                        SecureField(prompt, text: binding)
+                    } else {
+                        TextField(prompt, text: binding)
+                    }
+                }
+                .textFieldStyle(.plain)
+                .autocorrectionDisabled()
+                #if !os(macOS)
+                    .textInputAutocapitalization(.never)
+                    .keyboardType(kind == .url ? .URL : kind == .email ? .emailAddress : .default)
+                    .textContentType(
+                        kind == .name || kind == .email ? .username : kind == .secret ? .password : kind == .code ?
+                            .oneTimeCode : .URL,
+                    )
+                #endif
+                    .role(.body)
+                    .onSubmit(onSubmit)
+                    .accessibilityLabel(Text(name))
+                #if !os(tvOS)
+                    // The TV draws its own field.
+                    .padding(.horizontal, Space.regular)
+                    .frame(minHeight: Target.height)
+                    .background(Color.app(.group))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.medium))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: Radius.medium).stroke(Color.app(.muted), lineWidth: 1)
+                    }
+                #endif
+            }
+        }
+    }
+#endif

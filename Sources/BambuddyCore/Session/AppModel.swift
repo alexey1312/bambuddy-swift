@@ -7,6 +7,8 @@ public enum AppAction: Sendable {
     case enterBackground
     /// A session from a different device of the user, for example from the iPhone to the watch.
     case adopt(SavedSession)
+    /// A person shares a text or a link with the app.
+    case openShared(String)
 }
 
 public enum AppMessage: Sendable {
@@ -24,6 +26,8 @@ public struct AppState: Equatable, Sendable {
 
     public var route: Route = .starting
     public var isActive = true
+    /// The shared text waits for a connection to a server.
+    public var shared: String?
 }
 
 /// The root: it decides between the connection screen and the main screen.
@@ -50,17 +54,23 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             } else {
                 state.route = .connection(address: saved?.address.text ?? "", sessionEnded: false)
             }
+            return deliver(&state)
         case .action(.enterForeground):
             state.isActive = true
         case .action(.enterBackground):
             state.isActive = false
+        case let .action(.openShared(text)):
+            state.shared = text
+            return deliver(&state)
         case let .action(.adopt(session)):
             guard state.route != .main(session) else { return .none }
             services.store.save(session)
             state.route = .main(session)
+            return deliver(&state)
         case let .message(.signedIn(session)):
             services.store.save(session)
             state.route = .main(session)
+            return deliver(&state)
         case .message(.signedOut):
             leave(&state, sessionEnded: false)
         case .message(.sessionEnded):
@@ -78,6 +88,13 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             services.store.save(SavedSession(address: session.address, credential: nil))
             state.route = .connection(address: session.address.text, sessionEnded: sessionEnded)
         }
+    }
+
+    /// Gives the shared text to the main screen when there is one.
+    private func deliver(_ state: inout AppState) -> Effect<AppMessage> {
+        guard case .main = state.route, let text = state.shared else { return .none }
+        state.shared = nil
+        return .run { [weak self] _ in self?.main?.receive(.shared(text)) }
     }
 
     override public func stateDidChange(from old: AppState, to new: AppState) {

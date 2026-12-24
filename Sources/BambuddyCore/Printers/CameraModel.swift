@@ -146,6 +146,9 @@ public final class ImageLibrary {
         case archive(Int)
         /// The print that runs on a printer. The name makes a new entry for each new print.
         case cover(printer: Int, job: String)
+        /// A public image of MakerWorld, through the server.
+        case model(String)
+        case file(Int)
     }
 
     private static let limit = 200
@@ -153,7 +156,7 @@ public final class ImageLibrary {
     private let client: BambuddyClient
     private var cache: [Picture: Data] = [:]
 
-    init(client: BambuddyClient) {
+    public init(client: BambuddyClient) {
         self.client = client
     }
 
@@ -167,6 +170,8 @@ public final class ImageLibrary {
         }
         let data: Data? = switch picture {
         case let .archive(id): try? await client.archiveImage(id)
+        case let .model(url): try? await client.modelImage(url)
+        case let .file(id): try? await client.fileImage(id)
         case let .cover(printer, _): try? await client.coverImage(printer: printer)
         }
         if cache.count >= Self.limit {

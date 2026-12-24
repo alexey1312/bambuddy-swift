@@ -9,7 +9,9 @@
     /// The start of the Android app. `Android/app/src/main/kotlin/Main.kt` calls this file.
     @MainActor
     enum AndroidHost {
-        static let app = AppModel(services: AppServices(store: AndroidSessionStore()))
+        static let app = AppModel(services: AppServices(
+            store: AndroidSessionStore(), open: { UIApplication.shared.open($0) },
+        ))
     }
 
     // SKIP @bridge
@@ -44,6 +46,11 @@
         public func onDestroy() {}
         // SKIP @bridge
         public func onLowMemory() {}
+        // A person shares a text with the app.
+        // SKIP @bridge
+        public func onShared(_ text: String) {
+            Task { @MainActor in AndroidHost.app.send(.openShared(text)) }
+        }
     }
 
     /// The encrypted storage of the app. Its key stays in the Android Keystore, and the backup rules exclude it.

@@ -10,6 +10,17 @@
 | Apple apps in simulators | `scripts/apple_smoke.sh phone pad tv watch` | The built apps |
 | Android app on an emulator | `scripts/android_smoke.sh` | An emulator and the APK |
 
+## Where CI runs
+
+While the repository is private, all jobs run in new virtual machines on the Mac mini of the owner.
+When the repository is public, they run on the machines of GitHub. `runs-on` in each workflow selects the place.
+
+| Workflow | Start | Place while the repository is private |
+| --- | --- | --- |
+| `ci.yml`: style, core | Each push and pull request | Linux virtual machine |
+| `apple.yml`: all Apple apps and pictures | `gh workflow run apple.yml` | macOS virtual machine |
+| `android.yml`: APK and emulator | On demand | Skipped: that machine has no Android SDK |
+
 ## Pictures of the screens
 
 The test `ScreenTests` draws each screen on the Mac with the demo data.
@@ -21,6 +32,15 @@ RENDER_SCREENS=/tmp/screens RENDER_LANGUAGE=ru swift test --filter ScreenTests
 ```
 
 The folder must exist.
+
+## The real site of MakerWorld
+
+This test opens makerworld.com in the web view on the Mac and checks the addresses that the app receives.
+It needs a network, so CI does not run it.
+
+```sh
+LOAD_SITE=1 swift test --filter realSite
+```
 
 ## Operate the app without a screen
 

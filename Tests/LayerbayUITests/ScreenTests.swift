@@ -1,10 +1,12 @@
 #if os(macOS)
     import AppKit
+    import BambuddyAPI
     import BambuddyCore
     import BambuddyDemo
     @testable import LayerbayUI
     import SwiftUI
     import Testing
+    import WebKit
 
     /// Draws each screen with the demo data. `RENDER_SCREENS=folder` also saves the pictures.
     /// `RENDER_LANGUAGE=ru` draws the texts in a different language.
@@ -108,6 +110,99 @@
             app.close()
         }
 
+        /// The demo does not load the site, so these pictures need no network.
+        @Test func makerWorld() async throws {
+            let app = try await demo()
+            let main = try #require(app.main)
+            func settle(_ isDone: () -> Bool) async throws {
+                for _ in 0 ..< 200 where !isDone() {
+                    try await Task.sleep(for: .milliseconds(20))
+                }
+                try #require(isDone())
+            }
+            main.send(.selectSection(.makerWorld))
+            try await draw("makerworld", Self.phone, MakerWorldView(main: main))
+            let importer = main.importer
+            main.browse.send(.save)
+            try await settle { importer.state.step == .card }
+            let sheet = CGSize(width: 480, height: 1100)
+            let view = ImportView(store: Store.of(importer), images: main.images)
+            try await draw("import-card", sheet, view)
+            importer.send(.save)
+            try await settle { importer.state.hasSlicer != nil }
+            try await draw("import-saved", CGSize(width: 480, height: 680), view)
+            importer.send(.slice)
+            try await settle { importer.state.slice?.presets != nil }
+            try await draw("import-slice", sheet, view)
+            importer.send(.close)
+            main.browse.send(.enterLink)
+            try await settle { importer.state.isOpen && !importer.state.recent.isEmpty }
+            try await draw("import-link", CGSize(width: 480, height: 680), view)
+            let form = CloudForm(reason: .missing)
+            try await draw(
+                "import-cloud", Self.phone,
+                VStack(alignment: .leading, spacing: 20) {
+                    CloudSignInView(form: form, isExposed: true, store: Store.of(importer))
+                }.padding(24),
+            )
+            app.close()
+        }
+
+        /// This test needs a network, so it runs only on demand: `LOAD_SITE=1 swift test --filter realSite`.
+        @Test(.enabled(if: ProcessInfo.processInfo.environment["LOAD_SITE"] != nil), .timeLimit(.minutes(1)))
+        func realSite() async throws {
+            let server = DemoServer()
+            let session = try SavedSession(
+                address: #require(ServerAddress("bambuddy.local")),
+                credential: Credential.none,
+            )
+            var opened: [URL] = []
+            let app = AppModel(services: AppServices(
+                transport: server, store: MemorySessionStore(session), open: { opened.append($0) },
+            ))
+            app.send(.start)
+            let main = try #require(app.main)
+            main.send(.selectSection(.makerWorld))
+            let browse = main.browse
+            let host = NSHostingView(rootView: MakerWorldView(main: main).frame(width: 430, height: 860))
+            let window = NSWindow(
+                contentRect: CGRect(x: 0, y: 0, width: 430, height: 860), styleMask: [.titled], backing: .buffered,
+                defer: false,
+            )
+            window.isReleasedWhenClosed = false
+            window.contentView = host
+            func until(_ isDone: () -> Bool) async throws {
+                for _ in 0 ..< 300 where !isDone() {
+                    try await Task.sleep(for: .milliseconds(50))
+                }
+                try #require(isDone(), "\(browse.state)")
+            }
+            func web(_ view: NSView) -> WKWebView? {
+                view as? WKWebView ?? view.subviews.lazy.compactMap { web($0) }.first
+            }
+            try await until { browse.state.address != nil }
+            try await Task.sleep(for: .seconds(4))
+            #expect(browse.state.link == nil)
+            let page = try #require(web(host))
+            try page.load(URLRequest(url: #require(URL(string: "https://makerworld.com/en/models/40146"))))
+            try await until { browse.state.link?.model == 40146 }
+            try await until { !page.isLoading && !browse.state.isLoading }
+            // The site changes the address in this way without a page load.
+            _ = try await page.evaluateJavaScript("history.pushState({}, '', '/en/models/40147#profileId-5'); 1")
+            try await until { browse.state.link == ModelLink(model: 40147, profile: 5) }
+            _ = try await page.evaluateJavaScript("location.href = 'https://example.com/'; 1")
+            try await until { opened.map(\.absoluteString) == ["https://example.com/"] }
+            #expect(browse.state.link?.model == 40147)
+            #expect(!browse.state.hasFailed)
+            if let folder = ProcessInfo.processInfo.environment["RENDER_SCREENS"] {
+                try await Task.sleep(for: .seconds(3))
+                let image = try await page.takeSnapshot(configuration: nil)
+                try #require(image.tiffRepresentation).write(to: URL(filePath: folder).appending(path: "site.tiff"))
+            }
+            window.contentView = nil
+            app.close()
+        }
+
         @Test func wideWindow() async throws {
             let app = try await demo()
             try await draw("mac", Self.wide, RootView(app))
@@ -132,7 +227,7 @@
             try await settle()
             main.printers.send(.openPrinter(1))
             try await settle()
-            for section in [AppSection.queue, .archive, .filament, .printers] {
+            for section in [AppSection.queue, .makerWorld, .archive, .filament, .printers] {
                 main.send(.selectSection(section))
                 try await settle()
                 #expect(main.state.section == section)

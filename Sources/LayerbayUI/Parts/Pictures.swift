@@ -123,13 +123,14 @@ public struct PrintPicture: View {
     public var body: some View {
         ZStack {
             if let image = data.flatMap({ Image(data: $0) }) {
-                if part != nil {
+                if let part {
                     image.resizable().scaledToFit().grayscale(1).opacity(0.4)
                     image.resizable().scaledToFit()
                         .mask(alignment: .bottom) {
                             Rectangle().frame(height: size * shown)
                         }
                     Rectangle().fill(Color.app(.text)).frame(width: size, height: 2)
+                        .opacity(part < 1 ? 1 : 0)
                         .overlay {
                             if isLive, !reduceMotion {
                                 light

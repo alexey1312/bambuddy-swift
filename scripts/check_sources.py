@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Checks two rules that no linter knows.
+"""Checks three rules that no linter knows.
 
 1. The core has no interface: its modules import no UI framework.
 2. Each text of the interface is in the catalog and has all languages.
+3. The web view reads only the address of the page: no scripts, no content, no cookies, no downloads.
 """
 
 import json
@@ -42,6 +43,17 @@ for key, entry in strings.items():
             errors.append(f"catalog: \"{key}\" has no text for {language}")
         elif sorted(VALUE.findall(value)) != sorted(VALUE.findall(key)):
             errors.append(f"catalog: \"{key}\" has different values in {language}")
+
+# The app shows the site of a different owner. See Sources/LayerbayUI/Maker/SiteView.swift.
+BEYOND = re.compile(
+    r"evaluateJavaScript|callAsyncJavaScript|WKUserScript|addUserScript|ScriptMessage|addJavascriptInterface"
+    r"|httpCookieStore|getCookie|HTTPCookieStorage|WKDownload\b|createPDF|createWebArchive|takeSnapshot|javascript:"
+)
+for path in (ROOT / "Sources").rglob("*.swift"):
+    text = path.read_text()
+    if re.search(r"^\s*import (WebKit|android\.webkit)", text, re.M):
+        for word in sorted(set(BEYOND.findall(text))):
+            errors.append(f"{path.relative_to(ROOT)}: the web view must not use {word}")
 
 print("\n".join(errors) or f"The core is clean. The catalog has {len(strings)} texts.")
 sys.exit(bool(errors))

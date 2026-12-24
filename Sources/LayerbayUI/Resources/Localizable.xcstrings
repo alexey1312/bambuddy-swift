@@ -324,6 +324,74 @@
         }
       }
     },
+    "Back to the model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the model"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад к модели"
+          }
+        }
+      }
+    },
+    "Bambu Cloud did not accept this sign-in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambu Cloud did not accept this sign-in."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambu Cloud не принял вход."
+          }
+        }
+      }
+    },
+    "Bambu Lab does not accept a sign-in from your server now. Try again later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambu Lab does not accept a sign-in from your server now. Try again later."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambu Lab сейчас не принимает вход с вашего сервера. Попробуйте позже."
+          }
+        }
+      }
+    },
+    "Bambu Lab sent a code to %1.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambu Lab sent a code to %1."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambu Lab отправил код на %1."
+          }
+        }
+      }
+    },
     "Bambuddy version": {
       "extractionState": "manual",
       "localizations": {
@@ -371,6 +439,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Занят"
+          }
+        }
+      }
+    },
+    "By %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автор: %1"
           }
         }
       }
@@ -443,6 +528,23 @@
         }
       }
     },
+    "Check the internet connection of this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the internet connection of this device."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте интернет на этом устройстве."
+          }
+        }
+      }
+    },
     "Clear the build plate": {
       "extractionState": "manual",
       "localizations": {
@@ -473,6 +575,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Освободите стол"
+          }
+        }
+      }
+    },
+    "Clear the plate before the print starts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear the plate before the print starts."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Освободите стол до начала печати."
           }
         }
       }
@@ -698,6 +817,40 @@
         }
       }
     },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        }
+      }
+    },
+    "Email of your Bambu Lab account": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email of your Bambu Lab account"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почта учётной записи Bambu Lab"
+          }
+        }
+      }
+    },
     "Empty": {
       "extractionState": "manual",
       "localizations": {
@@ -779,6 +932,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Введите код из приложения-аутентификатора или резервный код."
+          }
+        }
+      }
+    },
+    "Enter the code of your authenticator app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the code of your authenticator app."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите код из приложения-аутентификатора."
           }
         }
       }
@@ -868,6 +1038,23 @@
         }
       }
     },
+    "Find a model and save it to your server. The demo has one example and does not load the site.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a model and save it to your server. The demo has one example and does not load the site."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найдите модель и сохраните её на свой сервер. В демо есть одна модель для примера, сайт не загружается."
+          }
+        }
+      }
+    },
     "Finished": {
       "extractionState": "manual",
       "localizations": {
@@ -881,6 +1068,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Готово"
+          }
+        }
+      }
+    },
+    "Fits your printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fits your printer"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подходит вашему принтеру"
           }
         }
       }
@@ -949,6 +1153,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Свободен"
+          }
+        }
+      }
+    },
+    "In the queue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the queue"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В очереди"
+          }
+        }
+      }
+    },
+    "Last saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last saved"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недавно сохранённые"
           }
         }
       }
@@ -1038,6 +1276,23 @@
         }
       }
     },
+    "Licence: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licence: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лицензия: %1"
+          }
+        }
+      }
+    },
     "Light": {
       "extractionState": "manual",
       "localizations": {
@@ -1089,6 +1344,23 @@
         }
       }
     },
+    "Link of MakerWorld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link of MakerWorld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ссылка MakerWorld"
+          }
+        }
+      }
+    },
     "Live": {
       "extractionState": "manual",
       "localizations": {
@@ -1102,6 +1374,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Эфир"
+          }
+        }
+      }
+    },
+    "Load the page again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load the page again"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить страницу"
           }
         }
       }
@@ -1174,6 +1463,91 @@
         }
       }
     },
+    "MakerWorld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld"
+          }
+        }
+      }
+    },
+    "MakerWorld does not answer your server now. Try again later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld does not answer your server now. Try again later."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld сейчас не отвечает вашему серверу. Попробуйте позже."
+          }
+        }
+      }
+    },
+    "MakerWorld does not open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld does not open"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld не открывается"
+          }
+        }
+      }
+    },
+    "MakerWorld gives files only with a sign-in to Bambu Cloud. Your server keeps it, not this app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld gives files only with a sign-in to Bambu Cloud. Your server keeps it, not this app."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld отдаёт файлы только после входа в Bambu Cloud. Вход хранит ваш сервер, а не приложение."
+          }
+        }
+      }
+    },
+    "MakerWorld has no model with this link.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakerWorld has no model with this link."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На MakerWorld нет модели по этой ссылке."
+          }
+        }
+      }
+    },
     "Method": {
       "extractionState": "manual",
       "localizations": {
@@ -1187,6 +1561,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Способ"
+          }
+        }
+      }
+    },
+    "Model %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель %1"
           }
         }
       }
@@ -1531,6 +1922,23 @@
         }
       }
     },
+    "Open Layerbay and connect to your server first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Layerbay and connect to your server first."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала откройте Layerbay и подключитесь к серверу."
+          }
+        }
+      }
+    },
     "Open Layerbay on your iPhone and connect to the server. The watch gets the connection.": {
       "extractionState": "manual",
       "localizations": {
@@ -1544,6 +1952,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Откройте Layerbay на iPhone и подключитесь к серверу. Часы получат подключение сами."
+          }
+        }
+      }
+    },
+    "Open Layerbay to slice the model or to print it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Layerbay to slice the model or to print it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте Layerbay, чтобы нарезать или напечатать модель."
           }
         }
       }
@@ -1565,6 +1990,57 @@
         }
       }
     },
+    "Open in Bambu Studio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in Bambu Studio"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть в Bambu Studio"
+          }
+        }
+      }
+    },
+    "Open in the browser": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in the browser"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть в браузере"
+          }
+        }
+      }
+    },
+    "Page": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страница"
+          }
+        }
+      }
+    },
     "Password": {
       "extractionState": "manual",
       "localizations": {
@@ -1578,6 +2054,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пароль"
+          }
+        }
+      }
+    },
+    "Paste a link": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste a link"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставить ссылку"
           }
         }
       }
@@ -1616,6 +2109,23 @@
         }
       }
     },
+    "Plates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plates"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Столов"
+          }
+        }
+      }
+    },
     "Preparing": {
       "extractionState": "manual",
       "localizations": {
@@ -1646,6 +2156,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Напечатать ещё раз"
+          }
+        }
+      }
+    },
+    "Print profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Print profile"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профиль печати"
           }
         }
       }
@@ -1752,6 +2279,40 @@
         }
       }
     },
+    "Process": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Process"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Процесс"
+          }
+        }
+      }
+    },
+    "Profile %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профиль %1"
+          }
+        }
+      }
+    },
     "Queue": {
       "extractionState": "manual",
       "localizations": {
@@ -1820,6 +2381,23 @@
         }
       }
     },
+    "Remove the data of MakerWorld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the data of MakerWorld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить данные MakerWorld"
+          }
+        }
+      }
+    },
     "Remove the print. The next print in the queue can start after your confirmation.": {
       "extractionState": "manual",
       "localizations": {
@@ -1867,6 +2445,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Продолжить"
+          }
+        }
+      }
+    },
+    "Save a model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save a model"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить модель"
+          }
+        }
+      }
+    },
+    "Save to Bambuddy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to Bambuddy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить в Bambuddy"
+          }
+        }
+      }
+    },
+    "Saved from MakerWorld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved from MakerWorld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранено с MakerWorld"
+          }
+        }
+      }
+    },
+    "Saved in your library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved in your library"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранено в библиотеке"
           }
         }
       }
@@ -1973,6 +2619,23 @@
         }
       }
     },
+    "Show the model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the model"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать модель"
+          }
+        }
+      }
+    },
     "Sign in": {
       "extractionState": "manual",
       "localizations": {
@@ -1990,6 +2653,23 @@
         }
       }
     },
+    "Sign in to Bambu Cloud": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to Bambu Cloud"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход в Bambu Cloud"
+          }
+        }
+      }
+    },
     "Silent": {
       "extractionState": "manual",
       "localizations": {
@@ -2003,6 +2683,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Тихая"
+          }
+        }
+      }
+    },
+    "Slice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slice"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нарезать"
           }
         }
       }
@@ -2071,6 +2768,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Начать"
+          }
+        }
+      }
+    },
+    "Start page of MakerWorld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start page of MakerWorld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Главная MakerWorld"
           }
         }
       }
@@ -2177,6 +2891,40 @@
         }
       }
     },
+    "The author made them for the printer of the profile.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The author made them for the printer of the profile."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автор задал их для принтера из профиля."
+          }
+        }
+      }
+    },
+    "The data of the site is removed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The data of the site is removed"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данные сайта удалены"
+          }
+        }
+      }
+    },
     "The demo shows three printers. It needs no server and no network.": {
       "extractionState": "manual",
       "localizations": {
@@ -2207,6 +2955,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нагрев начнётся сразу. Не оставляйте горячий принтер без присмотра."
+          }
+        }
+      }
+    },
+    "The library already had this file, so the server did not download it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The library already had this file, so the server did not download it again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл уже был в библиотеке, сервер не скачивал его повторно."
           }
         }
       }
@@ -2313,6 +3078,40 @@
         }
       }
     },
+    "The server cannot get this model.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server cannot get this model."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не может получить эту модель."
+          }
+        }
+      }
+    },
+    "The server cannot get this model: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server cannot get this model: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не может получить эту модель: %1"
+          }
+        }
+      }
+    },
     "The server did not accept this sign-in.": {
       "extractionState": "manual",
       "localizations": {
@@ -2326,6 +3125,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер не принял эти данные для входа."
+          }
+        }
+      }
+    },
+    "The server does not accept makerworld.com.cn. Use a link of makerworld.com.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server does not accept makerworld.com.cn. Use a link of makerworld.com."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не принимает makerworld.com.cn. Нужна ссылка с makerworld.com."
           }
         }
       }
@@ -2381,6 +3197,23 @@
         }
       }
     },
+    "The server slices the model…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server slices the model…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер нарезает модель…"
+          }
+        }
+      }
+    },
     "The session ended. Sign in again.": {
       "extractionState": "manual",
       "localizations": {
@@ -2394,6 +3227,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сеанс завершён. Войдите снова."
+          }
+        }
+      }
+    },
+    "The sign-in of your server to Bambu Cloud ended. MakerWorld gives files only with a sign-in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sign-in of your server to Bambu Cloud ended. MakerWorld gives files only with a sign-in."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход вашего сервера в Bambu Cloud истёк. Без входа MakerWorld не отдаёт файлы."
+          }
+        }
+      }
+    },
+    "The site opens here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The site opens here"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь открывается сайт"
+          }
+        }
+      }
+    },
+    "The slicer stopped.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The slicer stopped."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нарезка остановилась."
+          }
+        }
+      }
+    },
+    "The slicer stopped: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The slicer stopped: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нарезка остановилась: %1"
           }
         }
       }
@@ -2415,6 +3316,57 @@
         }
       }
     },
+    "This address has no encryption. Other people on the network can read your password.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This address has no encryption. Other people on the network can read your password."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот адрес без шифрования. Пароль могут прочитать другие люди в сети."
+          }
+        }
+      }
+    },
+    "This ends your sign-in to the site. The files on the server stay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ends your sign-in to the site. The files on the server stay."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы выйдете из учётной записи на сайте. Файлы на сервере останутся."
+          }
+        }
+      }
+    },
+    "This file has no print data. Slice it in Bambu Studio, or set up a slicer in Bambuddy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file has no print data. Slice it in Bambu Studio, or set up a slicer in Bambuddy."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В файле нет данных для печати. Нарежьте его в Bambu Studio или настройте слайсер в Bambuddy."
+          }
+        }
+      }
+    },
     "This is not a server address.": {
       "extractionState": "manual",
       "localizations": {
@@ -2428,6 +3380,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Это не адрес сервера."
+          }
+        }
+      }
+    },
+    "This is not the link of a model on MakerWorld.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is not the link of a model on MakerWorld."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это не ссылка на модель MakerWorld."
+          }
+        }
+      }
+    },
+    "This profile is for a different printer. Slice the model again for yours.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This profile is for a different printer. Slice the model again for yours."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профиль сделан для другого принтера. Нарежьте модель заново для своего."
           }
         }
       }
@@ -2483,6 +3469,23 @@
         }
       }
     },
+    "Use the settings of the file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the settings of the file"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки из файла"
+          }
+        }
+      }
+    },
     "User name": {
       "extractionState": "manual",
       "localizations": {
@@ -2496,6 +3499,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Имя пользователя"
+          }
+        }
+      }
+    },
+    "Weight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вес"
           }
         }
       }
@@ -2564,6 +3584,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Здесь появятся готовые модели."
+          }
+        }
+      }
+    },
+    "Your library has a file from this model.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your library has a file from this model."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В библиотеке уже есть файл этой модели."
+          }
+        }
+      }
+    },
+    "Your server downloads the files, not this device. Use “Save to Bambuddy”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your server downloads the files, not this device. Use “Save to Bambuddy”."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлы скачивает ваш сервер, а не это устройство. Нажмите «Сохранить в Bambuddy»."
+          }
+        }
+      }
+    },
+    "Your server needs a sign-in to Bambu Cloud.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your server needs a sign-in to Bambu Cloud."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашему серверу нужен вход в Bambu Cloud."
+          }
+        }
+      }
+    },
+    "Your server reads the model…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your server reads the model…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер читает модель…"
           }
         }
       }

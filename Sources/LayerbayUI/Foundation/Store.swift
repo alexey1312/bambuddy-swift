@@ -48,3 +48,5 @@ public typealias QueueStore = Store<QueueState, QueueAction, QueueMessage>
 public typealias ArchiveStore = Store<ArchiveState, ArchiveAction, ArchiveMessage>
 public typealias FilamentStore = Store<FilamentState, FilamentAction, FilamentMessage>
 public typealias SettingsStore = Store<SettingsState, SettingsAction, SettingsMessage>
+public typealias BrowseStore = Store<BrowseState, BrowseAction, BrowseMessage>
+public typealias ImportStore = Store<ImportState, ImportAction, ImportMessage>

@@ -1,0 +1,376 @@
+import BambuddyAPI
+import Foundation
+import ReflexKit
+
+/// The complete way of a model: link, card, library, slicer, queue. The app and the share extension use it.
+public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMessage> {
+    static let jobInterval = 2.0
+
+    private let client: BambuddyClient
+    private let clock: any AppClock
+    private let open: OpenURL
+
+    public init(client: BambuddyClient, clock: any AppClock, stopsWhenSaved: Bool = false, open: @escaping OpenURL) {
+        self.client = client
+        self.clock = clock
+        self.open = open
+        super.init(initialState: ImportState(isExposed: client.address.isExposed, stopsWhenSaved: stopsWhenSaved))
+    }
+
+    override public func update(_ state: inout ImportState, _ event: Event) -> Effect<ImportMessage> {
+        switch event {
+        case let .action(action): act(&state, action)
+        case let .message(message): handle(&state, message)
+        }
+    }
+
+    // MARK: Actions
+
+    private func act(_ state: inout ImportState, _ action: ImportAction) -> Effect<ImportMessage> {
+        switch action {
+        case let .setLink(text):
+            state.text = text
+            state.error = nil
+        case .resolve: return resolve(&state)
+        case let .selectPlate(id):
+            guard !state.isBusy, state.card?.plates.contains(where: { $0.id == id }) == true else { return .none }
+            state.plate = id
+        case .save: return save(&state)
+        case .openInBrowser:
+            guard var link = state.link else { return .none }
+            link.profile = state.plate ?? link.profile
+            guard let url = link.url else { return .none }
+            return .run { [open] _ in open(url) }
+        case .dismissError: state.error = nil
+        case .loadRecent: return handle(&state, .loadRecent)
+        case .close: return close(&state)
+        case .setEmail, .setPassword, .setCode, .signIn, .cancelSignIn: return actOnSignIn(&state, action)
+        case .slice, .selectPreset, .setFileSettings, .confirmSlice, .cancelSlice, .addToQueue, .openInStudio:
+            return actOnFile(&state, action)
+        }
+        return .none
+    }
+
+    private func resolve(_ state: inout ImportState) -> Effect<ImportMessage> {
+        guard !state.isBusy else { return .none }
+        switch ModelLink.find(in: state.text) {
+        case .failure(.notAModel): state.error = UserError(.notAModel)
+        case .failure(.chineseSite): state.error = UserError(.chineseSite)
+        case let .success(link):
+            state.error = nil
+            state.link = link
+            state.isBusy = true
+            return .run(id: "main") { [client] send in
+                async let access = try? client.cloudAccess()
+                let card = await attempt { try await client.resolve(link) }
+                await send(.access(access))
+                send(.card(card))
+            }
+        }
+        return .none
+    }
+
+    private func save(_ state: inout ImportState) -> Effect<ImportMessage> {
+        guard state.step == .card, !state.isBusy, let card = state.card else { return .none }
+        state.error = nil
+        if let access = state.access, !access.canDownload {
+            state.signIn = CloudForm(reason: access.isExpired ? .expired : .missing)
+            return .none
+        }
+        state.isBusy = true
+        let link = ModelLink(model: card.link.model, profile: state.plate)
+        return .run(id: "main") { [client] send in
+            await send(.saved(attempt { try await client.importModel(link) }))
+        }
+    }
+
+    private func close(_ state: inout ImportState) -> Effect<ImportMessage> {
+        var next = ImportState(isExposed: state.isExposed)
+        next.recent = state.recent
+        next.hasLoadedRecent = state.hasLoadedRecent
+        next.printerModels = state.printerModels
+        state = next
+        return .merge(.cancel("main"), .cancel("cloud"), .cancel("job"), .cancel("presets"), .cancel("slicer"))
+    }
+
+    private func actOnSignIn(_ state: inout ImportState, _ action: ImportAction) -> Effect<ImportMessage> {
+        guard var form = state.signIn else { return .none }
+        switch action {
+        case let .setEmail(text): form.email = text
+        case let .setPassword(text): form.password = text
+        case let .setCode(text): form.code = text
+        case .cancelSignIn:
+            state.signIn = nil
+            return .cancel("cloud")
+        case .signIn:
+            guard form.canContinue else { return .none }
+            form.isBusy = true
+            form.error = nil
+            let email = form.email.trimmingCharacters(in: .whitespaces)
+            let (password, code, ticket, isCode) = (form.password, form.code, form.ticket, form.method != nil)
+            state.signIn = form
+            return .run(id: "cloud") { [client] send in
+                await send(.signedIn(attempt {
+                    if isCode {
+                        try await client.verifyCloudCode(code, email: email, ticket: ticket)
+                    } else {
+                        try await client.signInToCloud(email: email, password: password)
+                    }
+                }))
+            }
+        default: break
+        }
+        state.signIn = form
+        return .none
+    }
+
+    private func actOnFile(_ state: inout ImportState, _ action: ImportAction) -> Effect<ImportMessage> {
+        guard let file = state.file else { return .none }
+        switch action {
+        case .slice:
+            guard state.hasSlicer == true, !state.isSlicing, state.sliced == nil else { return .none }
+            state.error = nil
+            state.slice = SliceForm()
+            return .run(id: "presets") { [client] send in
+                await send(.presets(attempt { try await client.slicePresets() }))
+            }
+        case let .selectPreset(kind, id): select(&state, kind, id)
+        case let .setFileSettings(isOn): state.slice?.usesFileSettings = isOn
+        case .cancelSlice:
+            state.slice = nil
+            return .cancel("presets")
+        case .confirmSlice: return startSlice(&state, file)
+        case .addToQueue:
+            guard let sliced = state.sliced, !state.isBusy, !state.isInQueue else { return .none }
+            state.isBusy = true
+            state.error = nil
+            return .run(id: "main") { [client] send in
+                switch await attempt({ try await client.addToQueue(file: sliced.id) }) {
+                case .success: send(.queued(nil))
+                case let .failure(error): send(.queued(error))
+                }
+            }
+        case .openInStudio:
+            state.error = nil
+            return .run(id: "studio") { [client] send in
+                await send(.studio(attempt { try await client.slicerLink(file) }))
+            }
+        default: break
+        }
+        return .none
+    }
+
+    private func select(_ state: inout ImportState, _ kind: ImportState.PresetKind, _ id: String) {
+        guard var form = state.slice, let preset = form.options(kind).first(where: { $0.id == id }) else { return }
+        switch kind {
+        case .process: form.process = preset
+        case .filament: form.filament = preset
+        case .printer:
+            form.printer = preset
+            // A preset for a different printer is not correct any more.
+            form.process = choose(form.options(.process), state.selectedPlate?.layerHeight.map { "\($0)" })
+            form.filament = choose(form.options(.filament), state.selectedPlate?.filaments.first?.material)
+        }
+        state.slice = form
+    }
+
+    private func startSlice(_ state: inout ImportState, _ file: LibraryFile) -> Effect<ImportMessage> {
+        guard let form = state.slice, let printer = form.printer, let process = form.process,
+              let filament = form.filament
+        else { return .none }
+        state.slice = nil
+        state.isBusy = true
+        let order = SliceOrder(
+            printer: printer, process: process, filament: filament,
+            filamentCount: state.selectedPlate?.filaments.count ?? 1, usesFileSettings: form.usesFileSettings,
+        )
+        return .run(id: "job") { [client] send in
+            await send(.job(attempt { try await client.slice(file.id, order) }))
+        }
+    }
+
+    // MARK: Answers
+
+    private func handle(_ state: inout ImportState, _ message: ImportMessage) -> Effect<ImportMessage> {
+        switch message {
+        case let .open(link):
+            _ = close(&state)
+            state.isOpen = true
+            state.text = link?.url?.absoluteString ?? ""
+            return link == nil ? .cancel("main") : resolve(&state)
+        case let .openText(text):
+            _ = close(&state)
+            state.isOpen = true
+            state.text = text
+            return resolve(&state)
+        case .loadRecent:
+            return .run(id: "recent") { [client] send in
+                await send(.recent(attempt { try await client.recentImports() }))
+            }
+        case let .printers(printers): state.printerModels = printers.compactMap(\.model)
+        case let .recent(result):
+            // The list is an addition to the section: its error shows nothing.
+            state.hasLoadedRecent = true
+            state.recent = (try? result.get()) ?? state.recent
+        case let .access(access): state.access = access ?? state.access
+        case let .card(result):
+            state.isBusy = false
+            switch result {
+            case let .success(card):
+                state.card = card
+                state.plate = card.firstChoice
+                state.step = .card
+            case let .failure(error): state.error = Self.problem(error)
+            }
+        case let .saved(result): return saved(&state, result)
+        case let .slicer(hasSlicer): state.hasSlicer = hasSlicer
+        case let .signedIn(result): return signedIn(&state, result)
+        case let .presets(result): fill(&state, result)
+        case let .job(result): return follow(&state, result)
+        case let .queued(error):
+            state.isBusy = false
+            state.isInQueue = error == nil
+            state.error = error.map(UserError.init)
+        case let .studio(.success(url)):
+            guard let link = Self.studioLink(url) else { return .none }
+            return .run { [open] _ in open(link) }
+        case let .studio(.failure(error)): state.error = UserError(error)
+        }
+        return .none
+    }
+
+    private func saved(
+        _ state: inout ImportState, _ result: Result<LibraryFile, APIError>,
+    ) -> Effect<ImportMessage> {
+        state.isBusy = false
+        switch result {
+        case let .success(file):
+            state.file = file
+            state.step = .saved
+            state.sliced = file.isSliced ? file : nil
+            guard !state.stopsWhenSaved else { return .none }
+            return .merge(
+                .run(id: "slicer") { [client] send in
+                    await send(.slicer((try? client.hasSlicer()) ?? false))
+                },
+                handle(&state, .loadRecent),
+            )
+        case .failure(.cloudSignIn):
+            // The status can be older than the end of the sign-in.
+            let isMissing = state.access?.canDownload != true && state.access?.isExpired != true
+            state.access = CloudAccess(canDownload: false, isExpired: !isMissing)
+            state.signIn = CloudForm(reason: isMissing ? .missing : .expired)
+        case let .failure(error): state.error = Self.problem(error)
+        }
+        return .none
+    }
+
+    private func signedIn(
+        _ state: inout ImportState, _ result: Result<CloudSignIn, APIError>,
+    ) -> Effect<ImportMessage> {
+        guard var form = state.signIn else { return .none }
+        form.isBusy = false
+        switch result {
+        case .success(.done):
+            // The person selects "Save" again: one action makes one import.
+            state.signIn = nil
+            state.access = CloudAccess(canDownload: true)
+            return .none
+        case let .success(.needsCode(method, ticket)):
+            form.method = method
+            form.ticket = ticket
+            form.password = ""
+        case let .success(.refused(reason)):
+            form.error = UserError(.cloudRefused, reason: reason)
+            form.code = ""
+        case .success(.captcha): form.error = UserError(.captcha)
+        case let .failure(error): form.error = Self.problem(error)
+        }
+        state.signIn = form
+        return .none
+    }
+
+    private func fill(_ state: inout ImportState, _ result: Result<SlicePresets, APIError>) {
+        guard var form = state.slice else { return }
+        switch result {
+        case let .failure(error):
+            state.slice = nil
+            state.error = UserError(error)
+        case let .success(presets):
+            form.presets = presets
+            let own = Set(state.printerModels.map(ImportState.modelKey))
+            let plate = state.selectedPlate?.printers.map(ImportState.modelKey) ?? []
+            func printer(_ models: some Sequence<String>) -> SlicePreset? {
+                for model in models {
+                    let found = presets.printer.first {
+                        let name = ImportState.modelKey($0.name).replacingOccurrences(of: "x1carbon", with: "x1c")
+                        return name.hasPrefix(model + "0.4")
+                    }
+                    if let found { return found }
+                }
+                return nil
+            }
+            // First a printer of the person that the profile names, then each printer of the person.
+            let fitting = printer(plate.filter(own.contains))
+            state.slice = form
+            if let selected = fitting ?? printer(own.sorted()) ?? presets.printer.first {
+                select(&state, .printer, selected.id)
+            }
+            state.slice?.usesFileSettings = fitting != nil || plate.isEmpty
+        }
+    }
+
+    /// The first preset with this text in its name, else the first one.
+    private func choose(_ presets: [SlicePreset], _ text: String?) -> SlicePreset? {
+        text.flatMap { text in presets.first { $0.name.localizedCaseInsensitiveContains(text) } } ?? presets.first
+    }
+
+    private func follow(
+        _ state: inout ImportState, _ result: Result<SliceJob, APIError>,
+    ) -> Effect<ImportMessage> {
+        state.isBusy = false
+        switch result {
+        case let .failure(error):
+            state.job = nil
+            state.error = UserError(error)
+        case let .success(job):
+            state.job = job
+            switch job.phase {
+            case .completed:
+                state.sliced = job.file
+                if job.file == nil {
+                    state.error = UserError(.badAnswer)
+                }
+            case .failed: state.error = UserError(.slicing, reason: job.reason)
+            case .waiting, .running:
+                return .run(id: "job") { [client, clock] send in
+                    while await (try? clock.sleep(Self.jobInterval)) != nil {
+                        let next = await attempt { try await client.sliceJob(job.id) }
+                        // A short gap in the network does not end the job on the server.
+                        if case .failure(.unreachable) = next { continue }
+                        send(.job(next))
+                        return
+                    }
+                }
+            }
+        }
+        return .none
+    }
+
+    private static func problem(_ error: APIError) -> UserError {
+        switch error {
+        case .rejected(404, _): UserError(.noModel)
+        case let .rejected(403, message): UserError(.modelRefused, reason: message)
+        case .rejected(502, _): UserError(.makerWorld)
+        default: UserError(error)
+        }
+    }
+
+    /// The link format of Bambu Studio on the Mac.
+    static func studioLink(_ url: URL) -> URL? {
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-_.")
+        return url.absoluteString.addingPercentEncoding(withAllowedCharacters: allowed)
+            .flatMap { URL(string: "bambustudioopen://\($0)") }
+    }
+}

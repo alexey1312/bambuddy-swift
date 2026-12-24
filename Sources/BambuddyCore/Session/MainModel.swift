@@ -3,7 +3,7 @@ import Foundation
 import ReflexKit
 
 public enum Section: String, Codable, Sendable, CaseIterable, Identifiable {
-    case printers, queue, archive, filament
+    case printers, queue, makerWorld, archive, filament
 
     public var id: String {
         rawValue
@@ -22,6 +22,8 @@ public enum MainMessage: Sendable {
     case activate
     case deactivate
     case hub(HubState)
+    /// A text from the share sheet of the system.
+    case shared(String)
 }
 
 public struct MainState: Codable, Equatable, Sendable {
@@ -43,6 +45,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let queue: QueueModel
     public let archive: ArchiveModel
     public let filament: FilamentModel
+    public let browse: BrowseModel
+    public let importer: ImportModel
     public let settings: SettingsModel
     public let images: ImageLibrary
     let hub: PrinterHub
@@ -63,6 +67,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         queue = QueueModel(client: client, clock: services.clock)
         archive = ArchiveModel(client: client, clock: services.clock)
         filament = FilamentModel(client: client)
+        browse = BrowseModel(isDemo: session.isDemo, open: services.open)
+        importer = ImportModel(client: client, clock: services.clock, open: services.open)
         settings = SettingsModel(session: session, client: client) { report(.signedOut) }
         super.init(initialState: MainState(isDemo: session.isDemo, serverName: session.address.displayName))
         hub.onChange = { [weak self] in
@@ -70,6 +76,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             receive(.hub(hub.state))
         }
         hub.onEvent = { [weak self] in self?.forward($0) }
+        browse.onImport = { [weak self] in self?.importer.receive(.open($0)) }
         printers.onRefresh = { [weak self] in self?.hub.send(.refresh) }
         printers.onStatus = { [weak self] in self?.hub.receive(.status(printerID: $0, $1)) }
     }
@@ -92,12 +99,17 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         case .action(.refresh): refresh(state.section)
         case .message(.activate): state.isActive = true
         case .message(.deactivate): state.isActive = false
+        case let .message(.shared(text)):
+            state.section = .makerWorld
+            state.isSettingsOpen = false
+            importer.receive(.openText(text))
         case let .message(.hub(hub)):
             state.attention = hub.printers.count(where: \.status.needsUser)
             state.isStale = hub.isStale
             state.lastUpdate = hub.lastUpdate
             printers.receive(.hub(hub))
             archive.receive(.printers(hub.printers.map(\.printer)))
+            importer.receive(.printers(hub.printers.map(\.printer)))
         }
         return .none
     }
@@ -113,6 +125,10 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             queue.receive(.setVisible(new.isActive && new.section == .queue))
             archive.receive(.setVisible(new.isActive && new.section == .archive))
             filament.receive(.setVisible(new.isActive && new.section == .filament))
+            browse.receive(.setVisible(new.isActive && new.section == .makerWorld))
+            if new.isActive, new.section == .makerWorld {
+                importer.receive(.loadRecent)
+            }
         }
         if new.isSettingsOpen, !old.isSettingsOpen {
             settings.receive(.appeared)
@@ -125,6 +141,9 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         case .queue: queue.send(.refresh)
         case .archive: archive.send(.refresh)
         case .filament: filament.send(.refresh)
+        case .makerWorld:
+            browse.send(.reload)
+            importer.receive(.loadRecent)
         }
     }
 
@@ -146,6 +165,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         queue.close()
         archive.close()
         filament.close()
+        browse.close()
+        importer.close()
         settings.close()
         for camera in cameras.values {
             camera.close()

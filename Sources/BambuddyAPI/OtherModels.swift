@@ -65,9 +65,12 @@ struct NamePayload: Decodable {
 
 struct SettingsPayload: Decodable {
     let lowPercent: Double?
+    let hasSlicer: Bool
 
     init(from decoder: any Decoder) throws {
-        lowPercent = try LenientContainer(decoder).double("low_stock_threshold")
+        let source = try LenientContainer(decoder)
+        lowPercent = source.double("low_stock_threshold")
+        hasSlicer = source.bool("use_slicer_api") ?? false
     }
 }
 

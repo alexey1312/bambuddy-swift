@@ -15,6 +15,7 @@ The app was not yet used with a real printer.
 - **Control:** pause, resume, stop, light, speed and temperatures.
 - **Queue:** the order, the start and the removal of jobs.
 - **Archive:** search, favorites and "print again".
+- **MakerWorld:** the site in the app, with a button that saves a model to your server. See below.
 - **Filament:** all spools, with a mark for a low spool.
 - **Demo:** three simulated printers. It needs no server.
 
@@ -27,8 +28,23 @@ The interface is in English and Russian.
 | iPhone, iPad | iOS 18 | Full |
 | Mac | macOS 15 | Full |
 | Android | Android 9 | Full, through Skip. The code compiles; the APK is not verified yet |
-| Apple TV | tvOS 18 | Wall of cameras and printer details |
+| Apple TV | tvOS 18 | Wall of cameras, printer details and the last saved models |
 | Apple Watch | watchOS 11 | Printers, pause, resume, stop and light |
+
+## MakerWorld and your data
+
+The app has no analytics, and it sends its requests only to your Bambuddy server.
+One section is different: "MakerWorld" shows the site makerworld.com in a web view.
+
+- The site loads only after you open this section.
+- The site has its own cookies and its own analytics. The settings of the app can remove its data.
+- The app reads only the address of the page. It runs no script in the page and reads no content and no cookies.
+- Your server downloads the model, not the app.
+- MakerWorld gives files only with a sign-in to Bambu Cloud.
+  The app sends your password to your server one time and does not save it.
+
+MakerWorld belongs to Bambu Lab.
+The site has no official interface for other apps, so a change of the site can stop this function.
 
 ## Build
 
@@ -57,7 +73,7 @@ one model for each screen, one place that changes the state, and tests without a
 ```
 
 - [Specification](openspec/changes/layerbay-v0-1)
-- [Plan for the MakerWorld import](openspec/changes/makerworld-import)
+- [Specification of the MakerWorld import](openspec/changes/makerworld-import)
 - [Design](docs/design/DESIGN.md)
 
 ## Licence

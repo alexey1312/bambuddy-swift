@@ -5,6 +5,8 @@ public struct HTTPRequest: Equatable, Sendable {
     public var url: URL
     public var headers: [String: String]
     public var body: Data?
+    /// The server needs minutes for the answer, for example when it downloads a file.
+    public var isSlow = false
 
     public init(method: String = "GET", url: URL, headers: [String: String] = [:], body: Data? = nil) {
         self.method = method
@@ -43,6 +45,8 @@ public enum APIError: Error, Equatable, Sendable {
     case unreachable
     /// The server does not accept the credential.
     case unauthorized
+    /// The server has no valid sign-in to Bambu Cloud. The session with the server is valid.
+    case cloudSignIn
     /// The account has no permission for this command.
     case forbidden
     /// The server refused the request and gave a reason.

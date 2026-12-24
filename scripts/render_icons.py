@@ -46,6 +46,15 @@ with sync_playwright() as p:
     drawings = {name: PATHS[source] for name, source in NAMES.items()}
     drawings["heart"] = drawings["heartfilled"] = HEART
     drawings["remove"] = "M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"
+    drawings |= {
+        "globe": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+        "link": "M10 14 14 10M8 11l-3 3a3.500 3.500 0 0 0 5 5l3-3M16 13l3-3a3.500 3.500 0 0 0-5-5l-3 3",
+        "save": "M12 3v12M7 10l5 5 5-5M4 20h16",
+        "back": "m15 4-8 8 8 8",
+        "home": "M4 11 12 4l8 7v9h-5v-6H9v6H4Z",
+        "outside": "M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9",
+        "slice": "M4 7h16M4 12h10M4 17h16M17 10l3 2-3 2",
+    }
     for name, path in drawings.items():
         fill = "#000" if name in SOLID else "none"
         svg = (

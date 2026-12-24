@@ -42,6 +42,7 @@ public actor DemoServer: BambuddyTransport {
     var queue: [DemoJob]
     var archive: [DemoPrint]
     var spools: [JSON]
+    var maker = DemoMaker()
 
     public init(
         now: @escaping @Sendable () -> Date = { Date() },
@@ -225,11 +226,16 @@ public actor DemoServer: BambuddyTransport {
         case ("POST", "auth"): return auth(entry, parts)
         case ("GET", "auth"): return Self.json(["id": 1, "username": "maker"])
         case ("GET", "updates"): return Self.json(["version": "1.4.1"])
-        case ("GET", "settings"): return Self.json(["low_stock_threshold": 20.0])
+        case ("GET", "settings"): return Self.json(["low_stock_threshold": 20.0, "use_slicer_api": maker.hasSlicer])
         case (_, "printers"): return printerRoute(entry, parts)
         case (_, "queue"): return queueRoute(entry, parts)
         case (_, "archives"): return archiveRoute(entry, parts)
         case ("GET", "inventory") where parts.last == "spools": return Self.json(spools)
+        case (_, "makerworld"): return makerRoute(entry, parts)
+        case ("POST", "cloud"): return cloudRoute(entry, parts)
+        case (_, "library"): return libraryRoute(entry, parts)
+        case ("GET", "slice-jobs"): return sliceJobRoute(parts)
+        case ("GET", "slicer"): return Self.json(DemoMaker.presets)
         default: return Self.error(404, "Not found")
         }
     }
@@ -284,13 +290,7 @@ public actor DemoServer: BambuddyTransport {
             else {
                 return Self.error(404, "Archive not found")
             }
-            serial += 1
-            let job = DemoJob(
-                id: 1000 + serial, printer: body["printer_id"] as? Int, archive: source.id, job: source.job,
-                position: (queue.map(\.position).max() ?? 0) + 1,
-            )
-            queue.append(job)
-            broadcast(#"{"type":"queue_item_added"}"#)
+            let job = appendJob(source.job, printer: body["printer_id"] as? Int, archive: source.id)
             return Self.json(["id": job.id, "position": job.position, "status": "pending"])
         case ("POST", 2) where parts[1] == "reorder":
             for item in entry.json?["items"] as? [JSON] ?? [] {
@@ -318,6 +318,17 @@ public actor DemoServer: BambuddyTransport {
         default:
             return Self.error(404, "Not found")
         }
+    }
+
+    func appendJob(_ object: DemoObject, printer: Int? = nil, archive: Int? = nil) -> DemoJob {
+        serial += 1
+        let job = DemoJob(
+            id: 1000 + serial, printer: printer, archive: archive, job: object,
+            position: (queue.map(\.position).max() ?? 0) + 1,
+        )
+        queue.append(job)
+        broadcast(#"{"type":"queue_item_added"}"#)
+        return job
     }
 
     private func queueJSON() -> [JSON] {
@@ -416,7 +427,7 @@ public actor DemoServer: BambuddyTransport {
     }
 }
 
-private extension DemoServer.Entry {
+extension DemoServer.Entry {
     var json: DemoServer.JSON? {
         body.flatMap { try? JSONSerialization.jsonObject(with: $0) as? DemoServer.JSON }
     }

@@ -42,12 +42,41 @@
         }
     }
 
+    /// The models that came from MakerWorld. The TV only shows them: a phone or a Mac makes the imports.
+    struct SavedShelf: View {
+        let items: [RecentImport]
+        let images: ImageLibrary
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: Space.large) {
+                Text(L("Saved from MakerWorld")).role(.heading).accessibilityAddTraits(.isHeader)
+                ScrollView(.horizontal) {
+                    HStack(alignment: .top, spacing: Space.section) {
+                        ForEach(items) { item in
+                            VStack(alignment: .leading, spacing: Space.small) {
+                                PrintPicture(.file(item.id), images: images, size: 220)
+                                    .background(Color.app(.group))
+                                    .clipShape(RoundedRectangle(cornerRadius: Radius.large))
+                                Text(item.name).role(.detail).lineLimit(2).frame(width: 220, alignment: .leading)
+                            }
+                            .focusable()
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                }
+                .scrollClipDisabled()
+            }
+        }
+    }
+
     struct WallView: View {
         let main: MainModel
         let mainStore: MainStore
         let store: PrinterListStore
+        let importStore: ImportStore
 
         init(main: MainModel) {
+            importStore = Store.of(main.importer)
             self.main = main
             mainStore = Store.of(main)
             store = Store.of(main.printers)
@@ -88,12 +117,16 @@
                                 .buttonStyle(FocusButtonStyle(radius: Radius.card))
                             }
                         }
+                        if !importStore.state.recent.isEmpty {
+                            SavedShelf(items: importStore.state.recent, images: main.images)
+                        }
                     }
                     .frame(maxWidth: wallWidth)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Space.large)
                 }
                 .scrollClipDisabled()
+                .task { importStore.send(.loadRecent) }
                 .navigationDestination(isPresented: Binding(
                     get: { store.state.opened != nil }, set: { if !$0 { store.send(.closePrinter) } },
                 )) {

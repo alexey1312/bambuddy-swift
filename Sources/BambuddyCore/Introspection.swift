@@ -17,6 +17,7 @@ extension AppModel: IntrospectionProviding {
             lentActions: [
                 IntrospectionAction("enterForeground") { self.send(.enterForeground) },
                 IntrospectionAction("enterBackground") { self.send(.enterBackground) },
+                IntrospectionAction("openShared", "text", String.self) { self.send(.openShared($0)) },
             ],
             child: connection?.introspectionNode ?? main?.introspectionNode,
         )
@@ -70,6 +71,7 @@ extension MainModel: IntrospectionProviding {
             case .queue: queue.introspectionNode
             case .archive: archive.introspectionNode
             case .filament: filament.introspectionNode
+            case .makerWorld: importer.state.isOpen ? importer.introspectionNode : browse.introspectionNode
             }
         }
         return IntrospectionNode(
@@ -191,6 +193,71 @@ extension FilamentModel: IntrospectionProviding {
                 IntrospectionAction("refresh") { self.send(.refresh) },
                 IntrospectionAction("showLowOnly", "isOn", Bool.self) { self.send(.showLowOnly($0)) },
                 IntrospectionAction("search", "text", String.self) { self.send(.search($0)) },
+            ],
+        )
+    }
+}
+
+extension BrowseModel: IntrospectionProviding {
+    public var introspectionNode: IntrospectionNode {
+        IntrospectionNode(
+            name: "makerWorld",
+            state: state,
+            actions: [
+                IntrospectionAction("pageChanged", "address", String.self) { self.send(.pageChanged($0)) },
+                IntrospectionAction("loadStarted") { self.send(.loadStarted) },
+                IntrospectionAction("loadEnded") { self.send(.loadEnded) },
+                IntrospectionAction("loadFailed") { self.send(.loadFailed) },
+                IntrospectionAction("downloadCancelled") { self.send(.downloadCancelled) },
+                IntrospectionAction("openOutside", "address", String.self) { self.send(.openOutside($0)) },
+                IntrospectionAction("historyChanged", "canGoBack", Bool.self) {
+                    self.send(.historyChanged(canGoBack: $0))
+                },
+                IntrospectionAction("goBack") { self.send(.goBack) },
+                IntrospectionAction("reload") { self.send(.reload) },
+                IntrospectionAction("goHome") { self.send(.goHome) },
+                IntrospectionAction("save") { self.send(.save) },
+                IntrospectionAction("enterLink") { self.send(.enterLink) },
+                IntrospectionAction("openInBrowser") { self.send(.openInBrowser) },
+                IntrospectionAction("dismissNote") { self.send(.dismissNote) },
+            ],
+        )
+    }
+}
+
+extension ImportModel: IntrospectionProviding {
+    private struct Choice: Decodable {
+        let kind: ImportState.PresetKind
+        let id: String
+    }
+
+    public var introspectionNode: IntrospectionNode {
+        IntrospectionNode(
+            name: "import",
+            state: state,
+            actions: [
+                IntrospectionAction("setLink", "text", String.self) { self.send(.setLink($0)) },
+                IntrospectionAction("resolve") { self.send(.resolve) },
+                IntrospectionAction("selectPlate", "id", Int.self) { self.send(.selectPlate($0)) },
+                IntrospectionAction("save") { self.send(.save) },
+                IntrospectionAction("openInBrowser") { self.send(.openInBrowser) },
+                IntrospectionAction("dismissError") { self.send(.dismissError) },
+                IntrospectionAction("loadRecent") { self.send(.loadRecent) },
+                IntrospectionAction("close") { self.send(.close) },
+                IntrospectionAction("setEmail", "text", String.self) { self.send(.setEmail($0)) },
+                IntrospectionAction("setPassword", "text", String.self) { self.send(.setPassword($0)) },
+                IntrospectionAction("setCode", "text", String.self) { self.send(.setCode($0)) },
+                IntrospectionAction("signIn") { self.send(.signIn) },
+                IntrospectionAction("cancelSignIn") { self.send(.cancelSignIn) },
+                IntrospectionAction("slice") { self.send(.slice) },
+                IntrospectionAction("selectPreset", "preset", Choice.self) {
+                    self.send(.selectPreset($0.kind, $0.id))
+                },
+                IntrospectionAction("setFileSettings", "isOn", Bool.self) { self.send(.setFileSettings($0)) },
+                IntrospectionAction("confirmSlice") { self.send(.confirmSlice) },
+                IntrospectionAction("cancelSlice") { self.send(.cancelSlice) },
+                IntrospectionAction("addToQueue") { self.send(.addToQueue) },
+                IntrospectionAction("openInStudio") { self.send(.openInStudio) },
             ],
         )
     }

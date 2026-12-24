@@ -146,6 +146,8 @@ extension BehaviorTests {
                 app.open(section)
                 await app.until("\(section) is loaded") { app.state["hasLoaded"] == .bool(true) }
             }
+            app.open("makerWorld")
+            await app.until("the imports are loaded") { app.app.main?.importer.state.hasLoadedRecent == true }
             app.perform("openSettings")
             app.perform("signOut")
             await app.until("the demo ended") { app.screen == "connection" }
@@ -159,6 +161,8 @@ extension BehaviorTests {
                 app.open(section)
                 await app.until("\(section) is loaded") { app.state["hasLoaded"] == .bool(true) }
             }
+            app.open("makerWorld")
+            await app.until("the imports are loaded") { app.app.main?.importer.state.hasLoadedRecent == true }
             let hosts = await Set(app.server.log.map(\.host))
             #expect(hosts == ["bambuddy.local"])
         }

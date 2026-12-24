@@ -68,7 +68,21 @@ open class MainActivity: AppCompatActivity {
         }
 
         AppDelegate.shared.onLaunch()
+        // A new start of the activity after a rotation has the same intent.
+        if (savedInstanceState == null) {
+            openShared(intent)
+        }
+    }
 
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        openShared(intent)
+    }
+
+    private fun openShared(intent: android.content.Intent?) {
+        if (intent?.action == android.content.Intent.ACTION_SEND) {
+            intent.getStringExtra(android.content.Intent.EXTRA_TEXT)?.let { AppDelegate.shared.onShared(it) }
+        }
     }
 
     override fun onStart() {

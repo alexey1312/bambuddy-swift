@@ -6,6 +6,7 @@ public enum Icon: String, CaseIterable, Sendable {
     case chevron, down, up, more, warning, check, light, speed, pause, stop, play, clock
     case nozzle, bed, chamber, layers, server, repeatPrint, gear, heart, heartFilled, close, remove, camera, plate,
          minus, plus
+    case globe, link, save, back, home, outside, slice
 
     #if os(Android)
         public var image: Image {
@@ -49,6 +50,13 @@ public enum Icon: String, CaseIterable, Sendable {
             case .plate: "square.dashed"
             case .minus: "minus"
             case .plus: "plus"
+            case .globe: "globe"
+            case .link: "link"
+            case .save: "square.and.arrow.down"
+            case .back: "chevron.left"
+            case .home: "house"
+            case .outside: "arrow.up.right.square"
+            case .slice: "square.3.layers.3d.down.right"
             }
         }
     #endif

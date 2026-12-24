@@ -109,6 +109,7 @@
             case .queue: QueueView(main: main)
             case .archive: ArchiveView(main: main, isWide: isWide)
             case .filament: FilamentView(main: main)
+            case .makerWorld: MakerWorldView(main: main)
             }
         }
     }

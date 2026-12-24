@@ -142,7 +142,7 @@ Google can refuse its sign-in in a web view. The section then offers "Open in th
 | iOS: the same | Not tested. It is the same WebKit API; task 0.1 |
 | Android: `doUpdateVisitedHistory` for the History API | Not tested; task 0.2 |
 | SkipWeb in Fuse | Source read, not started. See M10 for the decision |
-| Navigation between models on the real site | Not tested; task 0.3 |
+| Navigation between models on the real site | macOS: yes. The test `realSite` opens a model, changes the address with `pushState` and gets each address (2026-12-24). Other systems: not tested; task 0.3 |
 | Sign-in with Google in the web view | Not tested; task 0.4 |
 
 ## Risks / Trade-offs
@@ -157,5 +157,9 @@ Google can refuse its sign-in in a web view. The section then offers "Open in th
 
 ## Open Questions
 
-- The exact field names for license, filaments and compatibility need recorded answers from a real server.
-  Task 1.1 records them before the card is made.
+- None of the answers of `import` comes from a real server yet: the test server has no sign-in to Bambu Cloud.
+
+The field names of the card come from an answer of `resolve` of a real Bambuddy 1.4.1 (2026-12-24).
+The answer has data of other people, so the repository holds only an example with the same names:
+`Tests/BambuddyAPITests/MakerWorldTests.swift`.
+The type of `design.license` was not visible in that answer. The card shows it only when it is a text.

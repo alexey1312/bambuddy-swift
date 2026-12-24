@@ -6,6 +6,7 @@
     public struct SettingsView: View {
         let store: SettingsStore
         let onClose: () -> Void
+        @State var hasRemovedSite = false
 
         public init(store: SettingsStore, onClose: @escaping () -> Void) {
             self.store = store
@@ -35,6 +36,24 @@
                     PillButton(title: state.access == .demo ? L("End the demo") : L("Disconnect"), kind: .danger) {
                         store.send(.signOut)
                     }
+                    #if !os(tvOS)
+                        if state.access != .demo {
+                            VStack(alignment: .leading, spacing: Space.small) {
+                                PillButton(
+                                    title: siteButton,
+                                    kind: .normal,
+                                ) {
+                                    Task {
+                                        await SiteData.remove()
+                                        hasRemovedSite = true
+                                    }
+                                }
+                                .disabled(hasRemovedSite)
+                                Text(L("This ends your sign-in to the site. The files on the server stay."))
+                                    .role(.small, .muted)
+                            }
+                        }
+                    #endif
                     Text(L(
                         "%1 is an independent app. It has no connection to the Bambuddy project or to Bambu Lab.",
                         Product.name,
@@ -50,6 +69,10 @@
             #if os(macOS)
                 .frame(width: 440, height: 440)
             #endif
+        }
+
+        var siteButton: String {
+            hasRemovedSite ? L("The data of the site is removed") : L("Remove the data of MakerWorld")
         }
 
         var access: String {

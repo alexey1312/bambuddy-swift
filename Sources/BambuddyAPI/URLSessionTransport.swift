@@ -5,6 +5,7 @@ import Foundation
 
 public struct URLSessionTransport: BambuddyTransport {
     private let session: URLSession
+    private let slow: URLSession
     private let streams: URLSession
 
     public init() {
@@ -17,10 +18,12 @@ public struct URLSessionTransport: BambuddyTransport {
         session = URLSession(configuration: configuration)
         configuration.timeoutIntervalForRequest = 90
         streams = URLSession(configuration: configuration)
+        configuration.timeoutIntervalForRequest = 180
+        slow = URLSession(configuration: configuration)
     }
 
     public func send(_ request: HTTPRequest) async throws -> HTTPResponse {
-        let (data, response) = try await session.data(for: URLRequest(request))
+        let (data, response) = try await (request.isSlow ? slow : session).data(for: URLRequest(request))
         guard let http = response as? HTTPURLResponse else { throw APIError.badAnswer }
         return HTTPResponse(
             status: http.statusCode, cookie: http.value(forHTTPHeaderField: "Set-Cookie"), body: data,

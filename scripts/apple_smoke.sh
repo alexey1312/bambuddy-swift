@@ -46,10 +46,17 @@ run() { # NAME TYPE RUNTIME APP BUNDLE PORT
     wait "$video" || true
   fi
   if [[ $1 == phone || $1 == pad ]]; then
-    for section in queue archive filament; do
+    for section in queue makerWorld archive filament; do
       "$reflex" do selectSection "{\"section\":\"$section\"}" >/dev/null
       shot "$1-4-$section"
     done
+    "$reflex" do selectSection '{"section":"makerWorld"}' >/dev/null
+    save_model
+    shot "$1-4-model"
+    "$reflex" do save >/dev/null
+    shot "$1-4-saved"
+    "$reflex" do close >/dev/null
+    sleep 1
     xcrun simctl ui "$device" appearance dark
     xcrun simctl ui "$device" content_size accessibility-extra-large
     "$reflex" do selectSection '{"section":"printers"}' >/dev/null
@@ -62,7 +69,24 @@ run() { # NAME TYPE RUNTIME APP BUNDLE PORT
     sleep 6
     shot "$1-6-russian"
   fi
+  if [[ $1 == tv ]]; then
+    # A phone makes the import. The TV shows the last ones.
+    "$reflex" do closePrinter >/dev/null
+    "$reflex" do selectSection '{"section":"makerWorld"}' >/dev/null
+    save_model
+    "$reflex" do save >/dev/null
+    sleep 2
+    "$reflex" do close >/dev/null
+    "$reflex" do selectSection '{"section":"printers"}' >/dev/null
+    shot "$1-4-saved"
+  fi
   echo "$1 is complete"
+}
+
+save_model() { # Opens the card of the example of the demo
+  sleep 1
+  "$reflex" do save >/dev/null
+  sleep 2
 }
 
 ios=$products/iOS/Build/Products/Debug-iphonesimulator/Layerbay.app

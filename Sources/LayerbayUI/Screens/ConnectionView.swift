@@ -108,48 +108,11 @@
             }
         }
 
-        enum FieldKind {
-            case url, name, secret, code
-        }
-
         func field(
-            _ name: String, text: String, prompt: String, kind: FieldKind,
+            _ name: String, text: String, prompt: String, kind: InputField.Kind,
             _ action: @escaping (String) -> ConnectionAction,
         ) -> some View {
-            let binding = Binding(get: { text }, set: { store.send(action($0)) })
-            return VStack(alignment: .leading, spacing: Space.tiny) {
-                Text(name).role(.small, .muted).accessibilityHidden(true)
-                Group {
-                    if kind == .secret {
-                        SecureField(prompt, text: binding)
-                    } else {
-                        TextField(prompt, text: binding)
-                    }
-                }
-                .textFieldStyle(.plain)
-                .autocorrectionDisabled()
-                #if !os(macOS)
-                    .textInputAutocapitalization(.never)
-                    .keyboardType(kind == .url ? .URL : .default)
-                    .textContentType(
-                        kind == .name ? .username : kind == .secret ? .password : kind == .code ?
-                            .oneTimeCode : .URL,
-                    )
-                #endif
-                    .role(.body)
-                    .onSubmit(submit)
-                    .accessibilityLabel(Text(name))
-                #if !os(tvOS)
-                    // The TV draws its own field.
-                    .padding(.horizontal, Space.regular)
-                    .frame(minHeight: Target.height)
-                    .background(Color.app(.group))
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.medium))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: Radius.medium).stroke(Color.app(.muted), lineWidth: 1)
-                    }
-                #endif
-            }
+            InputField(name, text: text, prompt: prompt, kind: kind, onSubmit: submit) { store.send(action($0)) }
         }
 
         func submit() {

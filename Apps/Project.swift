@@ -9,6 +9,9 @@ let network: [String: Plist.Value] = [
     "NSLocalNetworkUsageDescription": "Layerbay connects to your Bambuddy server, for example 192.168.1.20.",
 ]
 
+/// The app and its share extension read the same session. A build without a signature has no such group.
+let sessionGroup: Plist.Value = .string("$(AppIdentifierPrefix)\(identifier).shared")
+
 func info(_ keys: [String: Plist.Value]) -> InfoPlist {
     .extendingDefault(with: [
         "CFBundleDisplayName": "Layerbay",
@@ -47,6 +50,7 @@ let project = Project(
                     "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight",
                 ],
                 "LSApplicationCategoryType": "public.app-category.utilities",
+                "SessionKeychainGroup": sessionGroup,
             ]),
             sources: ["Layerbay/**/*.swift", "Shared/**/*.swift"],
             resources: ["Layerbay/Assets.xcassets"],
@@ -54,7 +58,31 @@ let project = Project(
             dependencies: [
                 .package(product: "LayerbayUI"), .package(product: "BambuddyCore"), .package(product: "ReflexServer"),
                 .target(name: "LayerbayWatchApp", condition: .when([.ios])),
+                .target(name: "LayerbayShare"),
             ],
+        ),
+        .target(
+            name: "LayerbayShare",
+            destinations: [.iPhone, .iPad, .mac],
+            product: .appExtension,
+            bundleId: identifier + ".share",
+            deploymentTargets: .multiplatform(iOS: "18.0", macOS: "15.0"),
+            infoPlist: info([
+                "SessionKeychainGroup": sessionGroup,
+                "NSExtension": [
+                    "NSExtensionPointIdentifier": "com.apple.share-services",
+                    "NSExtensionPrincipalClass": "$(PRODUCT_MODULE_NAME).ShareController",
+                    "NSExtensionAttributes": [
+                        "NSExtensionActivationRule": [
+                            "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
+                            "NSExtensionActivationSupportsText": true,
+                        ],
+                    ],
+                ],
+            ]),
+            sources: ["LayerbayShare/**/*.swift"],
+            entitlements: .file(path: "LayerbayShare/LayerbayShare.entitlements"),
+            dependencies: [.package(product: "LayerbayUI"), .package(product: "BambuddyCore")],
         ),
         .target(
             name: "LayerbayTVApp",

@@ -115,6 +115,16 @@ public extension UserError {
         case .address: L("This is not a server address.")
         case .notConfirmed: L("The printer did not confirm the command. Look at the printer.")
         case .limit: L("The limit is %1°C.", reason ?? "")
+        case .notAModel: L("This is not the link of a model on MakerWorld.")
+        case .chineseSite: L("The server does not accept makerworld.com.cn. Use a link of makerworld.com.")
+        case .noModel: L("MakerWorld has no model with this link.")
+        case .modelRefused: reason.map { L("The server cannot get this model: %1", $0) }
+            ?? L("The server cannot get this model.")
+        case .makerWorld: L("MakerWorld does not answer your server now. Try again later.")
+        case .cloudSignIn: L("Your server needs a sign-in to Bambu Cloud.")
+        case .cloudRefused: reason ?? L("Bambu Cloud did not accept this sign-in.")
+        case .captcha: L("Bambu Lab does not accept a sign-in from your server now. Try again later.")
+        case .slicing: reason.map { L("The slicer stopped: %1", $0) } ?? L("The slicer stopped.")
         }
     }
 }
@@ -126,6 +136,7 @@ public extension Section {
         case .queue: L("Queue")
         case .archive: L("Archive")
         case .filament: L("Filament")
+        case .makerWorld: L("MakerWorld")
         }
     }
 
@@ -135,6 +146,7 @@ public extension Section {
         case .queue: .queue
         case .archive: .archive
         case .filament: .filament
+        case .makerWorld: .globe
         }
     }
 }

@@ -163,6 +163,114 @@ public struct BambuddyClient: Sendable {
         try await get("settings/", as: SettingsPayload.self).lowPercent
     }
 
+    // MARK: MakerWorld
+
+    public func cloudAccess() async throws -> CloudAccess {
+        try await get("makerworld/status")
+    }
+
+    public func resolve(_ link: ModelLink) async throws -> ModelCard {
+        let data = try await cloudCall("makerworld/resolve", body: ["url": link.url?.absoluteString])
+        var card = try decode(ResolvedPayload.self, from: data).card
+        card.link.profile = card.link.profile ?? link.profile
+        return card
+    }
+
+    /// The server downloads the file. A download can take minutes.
+    public func importModel(_ link: ModelLink) async throws -> LibraryFile {
+        var body = ["model_id": link.model]
+        body["profile_id"] = link.profile
+        return try await decode(LibraryFile.self, from: cloudCall("makerworld/import", body: body))
+    }
+
+    public func recentImports(limit: Int = 20) async throws -> [RecentImport] {
+        try await list("makerworld/recent-imports", ["limit": String(limit)])
+    }
+
+    /// The server reads the public image: the app does not connect to MakerWorld.
+    public func modelImage(_ url: String) async throws -> Data {
+        try await call("GET", "makerworld/thumbnail", ["url": url])
+    }
+
+    /// The server keeps the token. This app keeps nothing.
+    public func signInToCloud(email: String, password: String) async throws -> CloudSignIn {
+        try await cloudSignIn("cloud/login", ["email": email, "password": password])
+    }
+
+    public func verifyCloudCode(_ code: String, email: String, ticket: String?) async throws -> CloudSignIn {
+        var body = ["email": email, "code": code]
+        body["tfa_key"] = ticket
+        return try await cloudSignIn("cloud/verify", body)
+    }
+
+    private func cloudSignIn(_ path: String, _ body: [String: String]) async throws -> CloudSignIn {
+        do {
+            return try await decode(CloudSignInPayload.self, from: cloudCall(path, body: body)).result
+        } catch APIError.cloudSignIn {
+            return .refused(nil)
+        }
+    }
+
+    /// A 401 of these requests can come from Bambu Cloud or from Bambuddy.
+    /// The status request finds which one: it ends the session when Bambuddy refuses the credential.
+    /// A 403 keeps the reason of the server, for example a paid model.
+    private func cloudCall(_ path: String, body: some Encodable & Sendable) async throws -> Data {
+        do {
+            var request = try request("POST", path, body: body)
+            request.isSlow = true
+            return try await exchange(request, endsSession: false).body
+        } catch APIError.unauthorized {
+            _ = try await cloudAccess()
+            throw APIError.cloudSignIn
+        }
+    }
+
+    // MARK: Library
+
+    public func fileImage(_ id: Int) async throws -> Data {
+        try await call("GET", "library/files/\(id)/thumbnail")
+    }
+
+    /// The server can slice only when its owner connected a slicer.
+    public func hasSlicer() async throws -> Bool {
+        try await get("settings/", as: SettingsPayload.self).hasSlicer
+    }
+
+    public func slicePresets() async throws -> SlicePresets {
+        try await get("slicer/presets", as: PresetsPayload.self).presets
+    }
+
+    public func slice(_ file: Int, _ order: SliceOrder) async throws -> SliceJob {
+        try await decode(SliceJob.self, from: call("POST", "library/files/\(file)/slice", body: order.body))
+    }
+
+    public func sliceJob(_ id: Int) async throws -> SliceJob {
+        try await get("slice-jobs/\(id)")
+    }
+
+    /// Without a printer in the request, the server selects the printer model from the file.
+    public func addToQueue(file: Int) async throws {
+        let answer = try await decode(
+            AddedPayload.self, from: call("POST", "library/files/add-to-queue", body: ["file_ids": [file]]),
+        )
+        if let reason = answer.reason {
+            throw APIError.rejected(status: 200, message: reason)
+        }
+    }
+
+    /// A link with a short life that a slicer on this computer can open.
+    public func slicerLink(_ file: LibraryFile) async throws -> URL {
+        let path = "library/files/\(file.id)"
+        let token = try await decode(TokenPayload.self, from: call("POST", path + "/slicer-token")).token
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-_.")
+        let name = file.name.addingPercentEncoding(withAllowedCharacters: allowed) ?? "model.3mf"
+        guard let url = URL(string: address.text + "/api/v1/\(path)/dl/\(token)/\(name)") else {
+            throw APIError.badAnswer
+        }
+        return url
+    }
+
     // MARK: Images
 
     public func archiveImage(_ id: Int) async throws -> Data {
@@ -271,7 +379,7 @@ public struct BambuddyClient: Sendable {
         try await exchange(request(method, path, query, body: body)).body
     }
 
-    private func exchange(_ request: HTTPRequest) async throws -> HTTPResponse {
+    private func exchange(_ request: HTTPRequest, endsSession: Bool = true) async throws -> HTTPResponse {
         let response: HTTPResponse
         do {
             response = try await transport.send(request)
@@ -281,11 +389,11 @@ public struct BambuddyClient: Sendable {
         switch response.status {
         case 200 ..< 300: return response
         case 401:
-            if !request.url.path().contains("/camera/") {
+            if endsSession, !request.url.path().contains("/camera/") {
                 onSessionEnd?()
             }
             throw APIError.unauthorized
-        case 403: throw APIError.forbidden
+        case 403 where endsSession: throw APIError.forbidden
         default: throw APIError.rejected(status: response.status, message: Self.reason(response.body))
         }
     }

@@ -58,6 +58,9 @@ public final class MemorySessionStore: SessionStore, @unchecked Sendable {
     }
 }
 
+/// Opens an address outside the app: in the browser or in a different app.
+public typealias OpenURL = @MainActor @Sendable (URL) -> Void
+
 /// All that the core needs from its host.
 public struct AppServices: Sendable {
     public var transport: any BambuddyTransport
@@ -65,13 +68,16 @@ public struct AppServices: Sendable {
     public var clock: any AppClock
     /// Makes the simulated server for the demo.
     public var makeDemo: @Sendable () -> any BambuddyTransport
+    public var open: OpenURL
 
     public init(
         transport: any BambuddyTransport = URLSessionTransport(),
         store: any SessionStore,
         clock: any AppClock = SystemClock(),
         makeDemo: (@Sendable () -> any BambuddyTransport)? = nil,
+        open: @escaping OpenURL = { _ in },
     ) {
+        self.open = open
         self.transport = transport
         self.store = store
         self.clock = clock
@@ -80,7 +86,7 @@ public struct AppServices: Sendable {
         }
     }
 
-    func client(for session: SavedSession, onSessionEnd: (@Sendable () -> Void)? = nil) -> BambuddyClient {
+    public func client(for session: SavedSession, onSessionEnd: (@Sendable () -> Void)? = nil) -> BambuddyClient {
         BambuddyClient(
             address: session.address,
             credential: session.credential ?? .none,
@@ -100,6 +106,16 @@ public struct UserError: Codable, Equatable, Sendable {
         case notConfirmed
         /// The temperature is above the limit.
         case limit
+        /// The text has no link of a model.
+        case notAModel
+        case chineseSite
+        case noModel
+        /// A paid, private or region-locked model, or an account without the permission.
+        case modelRefused
+        /// MakerWorld does not answer the server: a CAPTCHA, a limit or no connection.
+        case makerWorld
+        case cloudSignIn, cloudRefused, captcha
+        case slicing
     }
 
     public var kind: Kind
@@ -116,6 +132,7 @@ public struct UserError: Codable, Equatable, Sendable {
         switch error {
         case .unreachable, .cancelled: self.init(Kind.unreachable)
         case .unauthorized: self.init(Kind.unauthorized)
+        case .cloudSignIn: self.init(Kind.cloudSignIn)
         case .forbidden: self.init(Kind.forbidden)
         case let .rejected(_, message): self.init(Kind.rejected, reason: message)
         case .badAnswer: self.init(Kind.badAnswer)

@@ -106,6 +106,12 @@ struct ForbiddenTransport: BambuddyTransport {
     }
 }
 
+/// The addresses that the app opened outside.
+@MainActor
+final class OpenedLinks {
+    var urls: [URL] = []
+}
+
 /// Operates the app through the introspection only, as a person uses the screen.
 @MainActor
 final class Driver {
@@ -114,6 +120,7 @@ final class Driver {
     let store: MemorySessionStore
     let app: AppModel
     let session: IntrospectionSession
+    let opened = OpenedLinks()
 
     /// `signedIn` starts on the printer list; without it, the test starts on the connection screen.
     init(signedIn: Bool = true, saved: SavedSession? = nil, forbidsNetwork: Bool = false) async {
@@ -123,8 +130,10 @@ final class Driver {
         let address = ServerAddress("bambuddy.local:8000")!
         let open = SavedSession(address: address, credential: Credential.none)
         store = MemorySessionStore(saved ?? (signedIn ? open : nil))
+        let opened = opened
         app = AppModel(services: AppServices(
             transport: forbidsNetwork ? ForbiddenTransport() : server, store: store, clock: clock,
+            open: { opened.urls.append($0) },
         ))
         session = IntrospectionSession(app)
         app.send(.start)
