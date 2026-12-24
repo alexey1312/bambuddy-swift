@@ -322,6 +322,9 @@ public actor DemoServer: BambuddyTransport {
         case ("GET", _):
             return Self.json(queueJSON())
         case ("POST", 2) where parts[1].isEmpty:
+            if let file = entry.json?["library_file_id"] as? Int {
+                return stageFile(file, entry)
+            }
             guard let body = entry.json, let source = archive.first(where: { $0.id == body["archive_id"] as? Int })
             else {
                 return Self.error(404, "Archive not found")

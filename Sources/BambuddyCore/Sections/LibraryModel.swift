@@ -106,8 +106,7 @@ public struct LibraryState: Codable, Equatable, Sendable {
 
     /// nil when the file names no printer model.
     public func fits(_ file: StoredFile, _ printer: Printer) -> Bool? {
-        guard let wanted = file.printerModel, let model = printer.model else { return nil }
-        return ImportState.modelKey(wanted) == ImportState.modelKey(model)
+        file.fits(printer)
     }
 }
 

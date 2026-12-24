@@ -235,6 +235,16 @@ public struct BambuddyClient: Sendable {
         }
     }
 
+    /// Adds a file that waits in the queue until a person starts it. `addToQueue` can start a print at once.
+    public func stage(file: Int, printer: Int) async throws {
+        struct Order: Encodable {
+            let library_file_id: Int // swiftlint:disable:this identifier_name
+            let printer_id: Int // swiftlint:disable:this identifier_name
+            let manual_start = true // swiftlint:disable:this identifier_name
+        }
+        _ = try await call("POST", "queue/", body: Order(library_file_id: file, printer_id: printer))
+    }
+
     /// A link with a short life that a slicer on this computer can open.
     public func slicerLink(_ file: LibraryFile) async throws -> URL {
         let path = "library/files/\(file.id)"

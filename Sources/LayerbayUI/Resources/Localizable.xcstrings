@@ -2945,6 +2945,29 @@
         }
       }
     },
+    "Filament left: %1. Spools: %2.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filament left: %1. Spools: %2."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қалған филамент: %1. Орауыштар: %2."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось филамента: %1. Катушек: %2."
+          }
+        }
+      }
+    },
     "File of your library": {
       "extractionState": "manual",
       "localizations": {
@@ -4946,6 +4969,29 @@
         }
       }
     },
+    "Name the printer for this file.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name the printer for this file."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл файл үшін принтерді атаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назовите принтер для этого файла."
+          }
+        }
+      }
+    },
     "New spool": {
       "extractionState": "manual",
       "localizations": {
@@ -5264,6 +5310,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нет катушек"
+          }
+        }
+      }
+    },
+    "No such print.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No such print."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мұндай басып шығару жоқ."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Такой печати нет."
           }
         }
       }
@@ -6391,6 +6460,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Печатей"
+          }
+        }
+      }
+    },
+    "Prints found: %1. The last one: %2.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prints found: %1. The last one: %2."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Табылған басып шығарулар: %1. Соңғысы: %2."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найдено печатей: %1. Последняя: %2."
           }
         }
       }
@@ -8879,6 +8971,29 @@
         }
       }
     },
+    "The newest prints have no such print.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The newest prints have no such print."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соңғы басып шығарулардың ішінде мұндай жоқ."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Среди последних печатей такой нет."
+          }
+        }
+      }
+    },
     "The nozzle becomes hot, and the print head moves. Keep your hands away.": {
       "extractionState": "manual",
       "localizations": {
@@ -9454,6 +9569,29 @@
         }
       }
     },
+    "The server did not accept this.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server did not accept this."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер мұны қабылдамады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер это не принял."
+          }
+        }
+      }
+    },
     "The server does not accept makerworld.com.cn. Use a link of makerworld.com.": {
       "extractionState": "manual",
       "localizations": {
@@ -9979,6 +10117,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "В файле нет данных для печати. Нарежьте его в Bambu Studio или настройте слайсер в Bambuddy."
+          }
+        }
+      }
+    },
+    "This file is not ready for a printer. Slice it first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is not ready for a printer. Slice it first."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл файл басып шығаруға дайын емес. Алдымен оны слайсерде дайындаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот файл не готов к печати. Сначала нарежьте его."
           }
         }
       }
@@ -10857,6 +11018,29 @@
         }
       }
     },
+    "You have no such filament.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have no such filament."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мұндай филамент жоқ."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Такого филамента нет."
+          }
+        }
+      }
+    },
     "Your Bambuddy server looks at the camera and searches for a failed print.": {
       "extractionState": "manual",
       "localizations": {
@@ -11156,6 +11340,29 @@
         }
       }
     },
+    "“%1” is not for the printer %2.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1” is not for the printer %2."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» %2 принтеріне сәйкес келмейді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» не подходит для принтера %2."
+          }
+        }
+      }
+    },
     "“%1” is paused": {
       "extractionState": "manual",
       "localizations": {
@@ -11198,6 +11405,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%1»: печать готова"
+          }
+        }
+      }
+    },
+    "“%1” waits in the queue of %2. Start it in the app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1” waits in the queue of %2. Start it in the app."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» кезекте күтіп тұр, принтер: %2. Басып шығаруды қолданбада бастаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» ждёт в очереди, принтер %2. Запустите печать в приложении."
           }
         }
       }

@@ -1,6 +1,70 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "A name, a material, a color, a result or a time, for example: failed blue PETG this week": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Атауы, материалы, түсі, нәтижесі немесе уақыты, мысалы: осы аптадағы сәтсіз көк PETG"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Имя, материал, цвет, результат или время, например: неудачные синие PETG за неделю"
+          }
+        }
+      }
+    },
+    "Add ${model} to the queue of ${printer}": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${model} модельін кезекке қосу: ${printer}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить ${model} в очередь: ${printer}"
+          }
+        }
+      }
+    },
+    "Add a model to the queue": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельді кезекке қосу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить модель в очередь"
+          }
+        }
+      }
+    },
+    "Adds a sliced model from the server to the print queue. The print waits until a person starts it in the app.": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервердегі дайын модельді басып шығару кезегіне қосады. Адам қолданбада бастағанша, ол күтіп тұрады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавляет нарезанную модель с сервера в очередь печати. Печать ждёт, пока человек не запустит её в приложении."
+          }
+        }
+      }
+    },
     "Continue the print": {
       "localizations": {
         "kk": {
@@ -49,6 +113,86 @@
         }
       }
     },
+    "Filament": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Филамент"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Филамент"
+          }
+        }
+      }
+    },
+    "Filament left": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қалған филамент"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остаток филамента"
+          }
+        }
+      }
+    },
+    "Find old prints": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұрынғы басып шығаруларды табу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найти прошлые печати"
+          }
+        }
+      }
+    },
+    "Find the prints ${search}": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығаруларды табу: ${search}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найти печати: ${search}"
+          }
+        }
+      }
+    },
+    "How much ${filament} is left": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қаншасы қалды: ${filament}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сколько осталось: ${filament}"
+          }
+        }
+      }
+    },
     "Light": {
       "localizations": {
         "kk": {
@@ -61,6 +205,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Свет"
+          }
+        }
+      }
+    },
+    "Model": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель"
           }
         }
       }
@@ -225,6 +385,38 @@
         }
       }
     },
+    "Search": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Іздеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск"
+          }
+        }
+      }
+    },
+    "Searches the finished 3D prints and tells the number and the last one.": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аяқталған басып шығарулардан іздеп, олардың саны мен соңғысын айтады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ищет среди законченных печатей, говорит их число и последнюю из них."
+          }
+        }
+      }
+    },
     "Switch the light": {
       "localizations": {
         "kk": {
@@ -289,6 +481,22 @@
         }
       }
     },
+    "Tells how much 3D printer filament of one kind is left on the spools.": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Орауыштарда бір түрлі филаменттің қаншасы қалғанын айтады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Говорит, сколько филамента одного вида осталось на катушках."
+          }
+        }
+      }
+    },
     "Tells the progress and the end time of your prints.": {
       "localizations": {
         "kk": {
@@ -301,6 +509,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сообщает ход печати и время окончания."
+          }
+        }
+      }
+    },
+    "The 3D printer. Without it, the app selects the printer that fits": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D принтер. Көрсетілмесе, қолданба сәйкес принтерді таңдайды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D-принтер. Без него приложение выберет подходящий"
+          }
+        }
+      }
+    },
+    "The material, the color or the brand, for example: blue PETG. Empty for all filament": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Материал, түс немесе бренд, мысалы: көк PETG. Бос болса — барлық филамент"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Материал, цвет или марка, например: синий PETG. Пусто — весь филамент"
+          }
+        }
+      }
+    },
+    "The sliced model to print, by its name": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығаруға дайын модель, атауы бойынша"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нарезанная модель для печати, по её имени"
           }
         }
       }

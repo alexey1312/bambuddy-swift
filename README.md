@@ -39,7 +39,7 @@ The iPhone app works with the server of its author.
 - **Outside the app:** widgets for the Home Screen, the Lock Screen and the Mac.
   On the iPhone, a Live Activity shows each active print, and a message tells you about its end.
   In the quiet hours, a message has no sound.
-- **Siri and Shortcuts:** the progress, a pause, a continue and the light.
+- **Siri and Shortcuts:** the progress, a pause, a continue, the light, a model for the queue, the filament that is left, and old prints.
   The Control Center of the iPhone has a switch for the light and a button for a pause.
 - **Demo:** three simulated printers. It needs no server.
 - **Tour:** the first start shows the way of one print through the app.

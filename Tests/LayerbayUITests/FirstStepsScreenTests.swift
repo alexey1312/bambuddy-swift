@@ -1,4 +1,5 @@
 #if os(macOS)
+    import BambuddyAPI
     import BambuddyCore
     import Foundation
     @testable import LayerbayUI
@@ -67,7 +68,13 @@
             #expect(report.contains("Spiral vase, принтер Workshop: 46 %, закончит в"))
             #expect(report.contains("Parts box, принтер Office: на паузе"))
             #expect(Speech.report([]) == "Сейчас ничего не печатается.")
-            #expect(Speech.refusal(.notPossible(printer: "Studio")).hasPrefix("Studio"))
+            #expect(Speech.refusal(PrinterRemote.Failure.notPossible(printer: "Studio")).hasPrefix("Studio"))
+            let spools = [
+                Spool(id: 1, material: "PETG", usedGrams: 200),
+                Spool(id: 2, material: "PETG", usedGrams: 600),
+            ]
+            #expect(Speech.stock(.init(spools: spools)) == "Осталось филамента: 1,2 кг. Катушек: 2.")
+            #expect(Speech.found(.init(prints: [], isPartial: true)) == "Среди последних печатей такой нет.")
             app.close()
         }
     }

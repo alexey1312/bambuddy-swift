@@ -314,6 +314,15 @@ extension DemoServer {
         ])
     }
 
+    func stageFile(_ id: Int, _ entry: Entry) -> HTTPResponse {
+        guard let file = maker.files.first(where: { $0.id == id }) else { return Self.error(404, "File not found") }
+        let job = appendJob(file.object, printer: entry.json?["printer_id"] as? Int, file: id)
+        if entry.json?["manual_start"] as? Bool == true, let index = queue.firstIndex(where: { $0.id == job.id }) {
+            queue[index].needsManualStart = true
+        }
+        return Self.json(["id": job.id, "position": job.position, "status": "pending"])
+    }
+
     private func addFilesToQueue(_ entry: Entry) -> HTTPResponse {
         var added: [JSON] = [], errors: [JSON] = []
         for id in entry.json?["file_ids"] as? [Int] ?? [] {
