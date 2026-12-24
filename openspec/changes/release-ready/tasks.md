@@ -1,6 +1,6 @@
 - [x] 1.1 Sliders without marks on Android
 - [x] 1.2 Privacy file, policy and link
-- [ ] 1.3 Audit of the accessibility on an iPhone simulator
-- [ ] 1.4 Texts and pictures of the App Store
-- [ ] 1.5 The screens in Russian and Kazakh on an Android emulator
-- [ ] 1.6 The repository without private data, with a page for visitors
+- [x] 1.3 Audit of the accessibility on an iPhone simulator
+- [x] 1.4 Texts and pictures of the App Store
+- [x] 1.5 The screens in Russian and Kazakh on an Android emulator
+- [x] 1.6 The repository without private data, with a page for visitors

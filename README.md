@@ -9,6 +9,13 @@ It has no connection to the Bambuddy project or to Bambu Lab.
 **Status: 0.7, before the first public release.**
 The iPhone app works with the server of its author.
 
+<p>
+  <img src="docs/images/printers.png" width="200" alt="The list of the printers with their cameras">
+  <img src="docs/images/printer.png" width="200" alt="One printer with its progress and its temperatures">
+  <img src="docs/images/statistics.png" width="200" alt="The print time and the filament of a month">
+  <img src="docs/images/filament.png" width="200" alt="The spools and the filament that ends soon">
+</p>
+
 ## What it does
 
 - **Printers:** the camera, the progress, the temperatures, the filament and the problems of each printer.

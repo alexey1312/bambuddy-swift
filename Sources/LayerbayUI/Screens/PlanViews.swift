@@ -130,6 +130,7 @@
                 .accessibilityAddTraits(item.isBought ? .isSelected : [])
                 Button { store.send(.removeItem(item.id)) } label: {
                     IconView(.close).role(.detail, .muted).frame(width: Target.height, height: Target.height)
+                        .contentShape(Rectangle())
                 }
                 .pressable()
                 .accessibilityLabel(Text(L("Remove %1 from the shopping list", item.kind.title)))
@@ -194,6 +195,7 @@
                     Spacer(minLength: 0)
                     Button { store.send(.cancelPlanned(drying.id)) } label: {
                         IconView(.close).role(.label, .muted).frame(width: Target.height, height: Target.height)
+                            .contentShape(Rectangle())
                     }
                     .pressable()
                     .disabled(state.isPlanning)
