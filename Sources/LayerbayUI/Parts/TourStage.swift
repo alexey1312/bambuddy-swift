@@ -43,8 +43,8 @@
             case .models: Place(y: 84, scale: 0.6)
             case .queue: Place(x: -112, y: 222, scale: 0.24)
             case .printers: Place(y: 76, scale: 0.78)
-            case .filament: Place(x: 98, y: 92, scale: 0.5)
-            case .history: Place(x: 92, y: 62, scale: 0.56)
+            case .filament: Place(x: 98, y: 58, scale: 0.5)
+            case .history: Place(x: 92, y: 56, scale: 0.56)
             case .outside: Place(x: -62, y: 92, scale: 0.17)
             case .start: Place(x: -112, y: 158, scale: 0.36)
             }
@@ -168,17 +168,20 @@
             .offset(y: -28)
         }
 
+        /// The spool hangs on its stand, and its filament goes in an arc to the head from above.
         var spools: some View {
             ZStack(alignment: .bottom) {
-                // The filament goes from the top of the spool to the vase.
-                Capsule().fill(Color(filament: Self.teal)).frame(width: 150, height: 4).offset(x: 20, y: -212)
-                HStack(alignment: .bottom, spacing: -Space.large) {
-                    SpoolRing(color: "FF853D", part: 0.2, size: 84)
-                    SpoolRing(color: Self.teal, part: 0.72, size: 148, isTurning: true)
-                }
-                .offset(x: -52, y: -66)
+                SpoolStand().fill(Color.app(.divider)).frame(width: 124, height: 96).offset(x: -64, y: -62)
                 Capsule().fill(Color.app(.divider)).frame(width: 300, height: 6).offset(y: -58)
-                NozzleHead(color: nil).scaleEffect(0.6, anchor: .bottom).offset(x: 98, y: -196)
+                SpoolRing(color: Self.teal, part: 0.72, size: 148, isTurning: true)
+                    .overlay {
+                        Text(verbatim: "72%").role(.small, .text).lineLimit(1).minimumScaleFactor(0.5)
+                            .frame(width: 34)
+                    }
+                    .offset(x: -64, y: -76)
+                FilamentArc().stroke(Color(filament: Self.teal), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .frame(width: Self.size.width, height: Self.size.height)
+                NozzleHead(color: nil).scaleEffect(0.6, anchor: .bottom).offset(x: 98, y: -158)
             }
         }
 
@@ -189,7 +192,7 @@
                         TourBar(height: [38.0, 74, 52, 110, 66, 92, 128][index], place: index)
                     }
                 }
-                .offset(x: -58, y: -64)
+                .offset(x: -58, y: -61)
                 Capsule().fill(Color.app(.divider)).frame(width: 300, height: 6).offset(y: -56)
             }
         }
@@ -257,7 +260,7 @@
                         Circle().fill(Color.app(.base)).frame(width: 38, height: 38)
                         IconView(.check).role(.value, .accent)
                     }
-                    .offset(x: 134, y: -166)
+                    .offset(x: 134, y: -160)
                     .accessibilityHidden(true)
                 default: EmptyView()
                 }
@@ -296,6 +299,33 @@
                 }
                 .pressable()
             }
+        }
+    }
+
+    /// The two legs that hold the axle of the spool.
+    struct SpoolStand: Shape {
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.move(to: CGPoint(x: rect.midX - 8, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.midX + 8, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.closeSubpath()
+            return path
+        }
+    }
+
+    /// The filament from the top of the wound part to the top of the head, on a stage of 320 by 300.
+    struct FilamentArc: Shape {
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.move(to: CGPoint(x: rect.midX - 64, y: rect.maxY - 210))
+            path.addCurve(
+                to: CGPoint(x: rect.midX + 98, y: rect.maxY - 194),
+                control1: CGPoint(x: rect.midX + 10, y: rect.maxY - 210),
+                control2: CGPoint(x: rect.midX + 98, y: rect.maxY - 294),
+            )
+            return path
         }
     }
 
