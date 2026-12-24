@@ -5,5 +5,5 @@
 
 ## 2. Interface
 
-- [ ] 2.1 Caption of the statistics and icon of a 3D printer. Check: screen pictures
-- [ ] 2.2 Colors and dates on Android. Check: pictures of an emulator in Russian for this app only
+- [x] 2.1 Caption of the statistics and icon of a 3D printer. Check: screen pictures
+- [x] 2.2 Colors and dates on Android. Check: pictures of an emulator in Russian for this app only

@@ -85,7 +85,7 @@
                         set: { if let section = $0 { store.send(.selectSection(section)) } },
                     )) {
                         ForEach(AppSection.allCases) { section in
-                            Label { Text(section.word) } icon: { section.icon.row }
+                            Label { Text(section.word) } icon: { section.icon.image }
                                 .badge(section == .printers ? store.state.attention + store.state.waitingFiles : 0)
                                 .tag(section)
                         }

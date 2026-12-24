@@ -40,25 +40,30 @@ PRINTER = (
 
 def symbol(name, path):
     """Writes a symbol of Apple with one weight. It is as high as a square symbol of the system."""
-    size, middle, left = 104, 1090.8, 1400
-    scale = size / 18  # The drawing goes from 3 to 21.
-    shift = f"translate({left - 3 * scale:.3f} {middle - 12 * scale:.3f}) scale({scale:.4f})"
-    right = left + size
-    # Xcode wants the guides of each size, but one drawing is enough.
-    guides = "\n".join(
-        f'  <line id="{kind}-{row}" x1="263" x2="3036" y1="{y}" y2="{y}" stroke="#27AAE1"/>'
-        for row, base in {"S": 696, "M": 1126, "L": 1556}.items()
-        for kind, y in {"Baseline": base, "Capline": round(base - 70.459, 3)}.items()
-    )
+    left = 1400
+    guides, shapes = [], []
+    # A size without a drawing is empty on the screen: the sidebar of an iPad uses the large one.
+    for row, base, size in (("S", 696, 82), ("M", 1126, 104), ("L", 1556, 133)):
+        top = round(base - 70.459, 3)
+        scale = size / 18  # The drawing goes from 3 to 21.
+        shift = f"translate({left - 3 * scale:.3f} {(base + top) / 2 - 12 * scale:.3f}) scale({scale:.4f})"
+        guides += [
+            f'<line id="Baseline-{row}" x1="263" x2="3036" y1="{base}" y2="{base}" stroke="#27AAE1"/>',
+            f'<line id="Capline-{row}" x1="263" x2="3036" y1="{top}" y2="{top}" stroke="#27AAE1"/>',
+            f'<line id="left-margin-Regular-{row}" x1="{left - 8}" x2="{left - 8}" y1="{base - 96}" y2="{base + 24}" stroke="#00AEEF"/>',
+            f'<line id="right-margin-Regular-{row}" x1="{left + size + 8}" x2="{left + size + 8}" y1="{base - 96}" y2="{base + 24}" stroke="#00AEEF"/>',
+        ]
+        shapes.append(f'<g id="Regular-{row}"><path transform="{shift}" d="{path}"/></g>')
+    lines, drawings = "\n  ".join(guides), "\n  ".join(shapes)
     svg = f"""<?xml version="1.0" encoding="UTF-8"?>
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
  <g id="Notes"><text id="template-version" x="3036" y="1933">Template v.3.0</text></g>
  <g id="Guides">
-{guides}
-  <line id="left-margin-Regular-M" x1="{left - 8}" x2="{left - 8}" y1="1030" y2="1150" stroke="#00AEEF"/>
-  <line id="right-margin-Regular-M" x1="{right + 8}" x2="{right + 8}" y1="1030" y2="1150" stroke="#00AEEF"/>
+  {lines}
  </g>
- <g id="Symbols"><g id="Regular-M"><path transform="{shift}" d="{path}"/></g></g>
+ <g id="Symbols">
+  {drawings}
+ </g>
 </svg>
 """
     folder = ASSETS / f"{name}.symbolset"

@@ -35,7 +35,8 @@ pictures() { # NAME TYPE
     # An iPad shows a printer next to the list.
     [[ $name == pad ]] || "$reflex" do closePrinter >/dev/null 2>&1 || true
     shot printers
-    [[ $name == phone && $("$reflex" ls) == *'"from" : "printer"'* ]] || "$reflex" do openPrinter '{"id":1}' | cut -c1-300 || true
+    # A printer on the screen hides "openPrinter", but the app always has "openLink".
+    "$reflex" do openLink '{"id":1}' >/dev/null
     shot printer
     "$reflex" do selectSection '{"section":"history"}' >/dev/null
     "$reflex" do selectHistoryPage '{"page":"statistics"}' >/dev/null
