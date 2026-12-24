@@ -272,7 +272,8 @@ struct DemoPrint: Sendable {
         [
             "id": id, "print_name": job.name, "filename": job.name + ".3mf", "printer_id": printer, "status": status,
             "completed_at": completedAt.formatted(.iso8601), "print_time_seconds": job.minutes * 60,
-            "filament_used_grams": job.grams, "filament_type": job.material, "filament_color": "#" + job.color,
+            "cost": cost, "filament_used_grams": job.grams, "filament_type": job.material,
+            "filament_color": "#" + job.color,
             "layer_height": 0.2, "total_layers": job.layers, "is_favorite": isFavorite,
             "failure_reason": reason ?? NSNull(), "run_count": 1, "thumbnail_path": "demo",
         ]
@@ -287,7 +288,13 @@ extension DemoPrint {
             // A print that did not end used a part of its time and its filament.
             "actual_time_seconds": job.minutes * (status == "completed" ? 60 : 20),
             "filament_used_grams": job.grams * (status == "completed" ? 1 : 0.35), "filament_type": job.material,
+            "cost": cost, "energy_cost": Double(job.minutes) * 0.0004,
         ]
+    }
+
+    /// The price of all demo spools is 24 for one kilogram.
+    var cost: Double {
+        job.grams * (status == "completed" ? 1 : 0.35) * 0.024
     }
 }
 
@@ -411,7 +418,7 @@ struct DemoContent {
             [
                 "id": index + 1, "material": row.0, "subtype": row.1, "color_name": row.2, "rgba": row.3 + "FF",
                 "brand": row.4, "label_weight": 1000, "weight_used": row.5, "storage_location": row.6,
-                "low_stock_threshold_pct": NSNull(),
+                "low_stock_threshold_pct": NSNull(), "cost_per_kg": 24.0,
             ]
         }
     }

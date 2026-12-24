@@ -6,14 +6,14 @@ It shows your Bambu Lab printers on the phone, the tablet, the Mac, the TV and t
 Layerbay is an independent app.
 It has no connection to the Bambuddy project or to Bambu Lab.
 
-**Status: 0.6, before the first public release.**
+**Status: 0.7, before the first public release.**
 The iPhone app works with the server of its author.
 
 ## What it does
 
 - **Printers:** the camera, the progress, the temperatures, the filament and the problems of each printer.
 - **Control:** pause, resume, stop, light, speed, temperatures and fans.
-  You load, unload and dry filament, skip one object of a print and move the axes.
+  You load, unload and dry filament, now or at a later time, skip one object of a print and move the axes.
 - **Queue:** the order, the start and the removal of jobs.
 - **Virtual printer:** a tray with the files from your slicer. You accept or discard a file that waits.
 - **Models:** the folders and files of your server, with search, slice and "add to the queue".
@@ -21,10 +21,14 @@ The iPhone app works with the server of its author.
 - **Care of a printer:** the maintenance tasks with their counters, and the switch of a smart plug.
   The app does not switch the power off during a print.
 - **History:** old prints with search, favorites, "print again" and the timelapse.
-- **Statistics:** the print time, the filament and the results of a week, a month or a year.
+- **Statistics:** the print time, the filament, the cost and the results of a week, a month or a year.
 - **Filament:** all spools, with a mark for a low spool. You add, correct and archive a spool.
+  The app shows which filament ends within 30 days, and it has the shopping list of the server.
 - **Outside the app:** widgets for the Home Screen, the Lock Screen and the Mac.
   On the iPhone, a Live Activity shows each active print, and a message tells you about its end.
+  In the quiet hours, a message has no sound.
+- **Siri and Shortcuts:** the progress, a pause, a continue and the light.
+  The Control Center of the iPhone has a switch for the light and a button for a pause.
 - **Demo:** three simulated printers. It needs no server.
 - **Tour:** the first start shows the way of one print through the app.
   The settings open the tour again.

@@ -12,7 +12,7 @@ Bambuddy ── webhook ──► layerbay-push ──► Apple ──► iPhone
 
 ## What it stores
 
-For each phone: the tokens of Apple, the language, hashes of the names of the printers and hashes of the secrets.
+For each phone: the tokens of Apple, the language, the quiet hours with the time zone, hashes of the names of the printers and hashes of the secrets.
 It stores no name of a print or a printer, and it has no logs.
 A phone without a start of the app for 180 days disappears.
 

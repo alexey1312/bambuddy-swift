@@ -93,6 +93,28 @@ describe('messages', () => {
     expect((await event(hook, 'test')).status).toBe(502);
   });
 
+  it('has no sound in the quiet hours', async () => {
+    const all = { start: 0, end: 0, zone: 'Asia/Almaty' };
+    const { hook, manage } = await register({ quiet: all });
+    await event(hook, 'print_complete');
+    expect(sent[0]!.body.aps['interruption-level']).toBe('passive');
+    expect(sent[0]!.body.aps.sound).toBeUndefined();
+    // The person waits for the test message.
+    await event(hook, 'test');
+    expect(sent[1]!.body.aps.sound).toBe('default');
+    expect((await call('PUT', '/v1/device', profile, manage)).status).toBe(204);
+    await event(hook, 'print_complete');
+    expect(sent[2]!.body.aps.sound).toBe('default');
+  });
+
+  it.each([{ start: 0, end: 24, zone: 'UTC' }, { start: 0, end: 0, zone: 'Moon/Base' }, 'night', null])(
+    'keeps the sound with the incorrect hours %j', async (quiet) => {
+      const { hook } = await register({ quiet });
+      await event(hook, 'print_complete');
+      expect(sent[0]!.body.aps.sound).toBe('default');
+    },
+  );
+
   it('keeps the phone after a different error', async () => {
     const { hook } = await register();
     answer = () => Response.json({ reason: 'InternalServerError' }, { status: 500 });

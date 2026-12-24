@@ -37,6 +37,8 @@ public struct SpoolDraft: Codable, Equatable, Sendable {
     public var labelGrams = 1000
     public var remainingGrams = 1000
     public var place = ""
+    /// The price of one kilogram as the person writes it.
+    public var price = ""
 
     public init() {}
 
@@ -49,6 +51,17 @@ public struct SpoolDraft: Codable, Equatable, Sendable {
         labelGrams = Int(spool.labelGrams.rounded())
         remainingGrams = Int(spool.remainingGrams.rounded())
         place = spool.place ?? ""
+        price = spool.pricePerKg.map(Self.text) ?? ""
+    }
+
+    private static func text(_ price: Double) -> String {
+        price == price.rounded() ? String(Int(price)) : String((price * 100).rounded() / 100)
+    }
+
+    /// nil when the text is no price.
+    var pricePerKg: Double? {
+        Double(price.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
+            .flatMap { $0 >= 0 && $0 < 1_000_000 ? $0 : nil }
     }
 
     /// From 0 to 1.
@@ -74,6 +87,9 @@ public struct SpoolDraft: Codable, Equatable, Sendable {
         change.colorName = text(\.colorName)
         change.color = text(\.color)
         change.place = text(\.place)
+        if price != old?.price {
+            change.pricePerKg = price.isEmpty ? 0 : pricePerKg
+        }
         if labelGrams != old?.labelGrams {
             change.labelGrams = labelGrams
         }

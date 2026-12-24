@@ -140,6 +140,7 @@
                 } else {
                     values(dryer)
                 }
+                PlannedDryings(unit: unit, state: state, store: store)
                 if state.status.driesFromDisplayOnly {
                     Text(L("This printer dries only from its own display.")).role(.detail, .warning)
                 } else if let obstacle = dryer.obstacle {
@@ -178,10 +179,14 @@
                     .role(.small, isHigh ? .warning : .muted)
                 }
             }
-            PillButton(title: L("Start drying"), isBusy: state.command == command || !state.drying.isReady) {
-                store.send(.startDrying)
-            }
-            .disabled(!state.canSend(command))
+            DryingDelay(state: state, store: store)
+            let isLater = state.drying.delay > 0
+            PillButton(
+                title: isLater ? L("Plan the drying") : L("Start drying"),
+                isBusy: state.command == command || !state.drying.isReady || state.isPlanning,
+            ) { store.send(.startDrying) }
+                // The printer can be busy now: the server waits for the time.
+                .disabled(isLater ? state.isPlanning || state.status.driesFromDisplayOnly : !state.canSend(command))
         }
 
         var command: PrinterCommand {

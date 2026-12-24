@@ -12,11 +12,16 @@ public struct PrintRun: Codable, Equatable, Sendable {
     public var seconds: Int
     public var grams: Double
     public var material: String?
+    /// The cost of the filament and of the energy, in the currency of the server.
+    public var filamentCost: Double
+    public var energyCost: Double
 
     public init(
         printerID: Int? = nil, result: Result = .completed, date: Date, seconds: Int, grams: Double,
-        material: String? = nil,
+        material: String? = nil, filamentCost: Double = 0, energyCost: Double = 0,
     ) {
+        self.filamentCost = filamentCost
+        self.energyCost = energyCost
         self.printerID = printerID
         self.result = result
         self.date = date
@@ -42,6 +47,8 @@ public extension PrintRun {
         seconds = max(source.int("actual_time_seconds") ?? source.int("print_time_seconds") ?? 0, 0)
         grams = max(source.double("filament_used_grams") ?? 0, 0)
         material = source.string("filament_type")
+        filamentCost = max(source.double("cost") ?? 0, 0)
+        energyCost = max(source.double("energy_cost") ?? 0, 0)
     }
 }
 
@@ -55,6 +62,7 @@ public struct SpoolChange: Encodable, Equatable, Sendable {
     public var labelGrams: Int?
     public var usedGrams: Double?
     public var place: String?
+    public var pricePerKg: Double?
 
     public init() {}
 
@@ -71,6 +79,7 @@ public struct SpoolChange: Encodable, Equatable, Sendable {
         try fields.encodeIfPresent(labelGrams, forKey: AnyKey("label_weight"))
         try fields.encodeIfPresent(usedGrams, forKey: AnyKey("weight_used"))
         try fields.encodeIfPresent(place, forKey: AnyKey("storage_location"))
+        try fields.encodeIfPresent(pricePerKg, forKey: AnyKey("cost_per_kg"))
     }
 }
 

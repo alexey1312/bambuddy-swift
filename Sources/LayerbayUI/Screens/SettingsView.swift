@@ -110,6 +110,9 @@
                 if isOn, let isInstant = state.isInstant {
                     instant(isInstant)
                 }
+                if isOn {
+                    quiet
+                }
                 if state.isInstant != true {
                     Text(L("A message can be late: the iPhone decides when the app asks the server."))
                         .role(.small, .muted)
@@ -138,6 +141,41 @@
             Text(L("Your server sends the names of prints and printers through Layerbay and Apple."))
                 .role(.small, .muted)
             Text(L("The service of Layerbay does not store the names.")).role(.small, .muted)
+        }
+
+        @ViewBuilder var quiet: some View {
+            HStack {
+                Text(L("Quiet hours")).role(.label)
+                Spacer()
+                Toggle(
+                    L("Quiet hours"),
+                    isOn: Binding(
+                        get: { state.quiet != nil }, set: { store.send(.setQuiet($0 ? QuietHours() : nil)) },
+                    ),
+                )
+                .labelsHidden()
+            }
+            .frame(minHeight: Target.height)
+            if let hours = state.quiet {
+                HStack(spacing: Space.small) {
+                    hour(L("From"), hours.start) { QuietHours(start: $0, end: hours.end) }
+                    Spacer()
+                    hour(L("Until"), hours.end) { QuietHours(start: hours.start, end: $0) }
+                }
+                Text(L("In this time, a message has no sound. It waits in the list.")).role(.small, .muted)
+            }
+        }
+
+        func hour(_ name: String, _ value: Int, _ change: @escaping (Int) -> QuietHours) -> some View {
+            HStack(spacing: Space.tiny) {
+                Text(name).role(.detail, .muted)
+                Picker(name, selection: Binding(get: { value }, set: { store.send(.setQuiet(change($0))) })) {
+                    ForEach(0 ..< 24, id: \.self) { hour in
+                        Text(verbatim: "\(hour):00").tag(hour)
+                    }
+                }
+                .labelsHidden()
+            }
         }
 
         var languages: some View {

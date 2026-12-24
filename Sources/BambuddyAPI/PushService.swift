@@ -12,6 +12,19 @@ public struct PushProfile: Codable, Equatable, Sendable {
         }
     }
 
+    /// The hours without a sound, in the time zone of the phone.
+    public struct Quiet: Codable, Equatable, Sendable {
+        public var start: Int
+        public var end: Int
+        public var zone: String
+
+        public init(start: Int, end: Int, zone: String) {
+            self.start = start
+            self.end = end
+            self.zone = zone
+        }
+    }
+
     public var token: String
     /// A debug build uses the test server of Apple.
     public var isSandbox: Bool
@@ -19,10 +32,13 @@ public struct PushProfile: Codable, Equatable, Sendable {
     public var printers: [NamedPrinter]
     /// Apple starts a Live Activity with this token while the app is closed.
     public var startToken: String?
+    public var quiet: Quiet?
 
     public init(
         token: String, isSandbox: Bool, language: String, printers: [NamedPrinter], startToken: String? = nil,
+        quiet: Quiet? = nil,
     ) {
+        self.quiet = quiet
         self.token = token
         self.isSandbox = isSandbox
         self.language = language

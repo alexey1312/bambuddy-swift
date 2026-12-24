@@ -48,6 +48,7 @@
                             ) { store.send(.selectBar($0)) }
                                 // A new period draws its bars again.
                                 .id(state.period)
+                            CostCard(statistics: statistics, currency: state.currency)
                             PrintResults(statistics: statistics)
                             MaterialUse(statistics: statistics)
                         }

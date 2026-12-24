@@ -82,6 +82,9 @@ public protocol PreferenceStore: Sendable {
     func saveTour()
     func loadRating() -> RatingMemory
     func saveRating(_ memory: RatingMemory)
+    /// nil when a message always has its sound.
+    func loadQuiet() -> QuietHours?
+    func saveQuiet(_ quiet: QuietHours?)
 }
 
 /// A platform without messages, a tour or a rating keeps no choice.
@@ -97,6 +100,12 @@ public extension PreferenceStore {
     }
 
     func saveRating(_: RatingMemory) {}
+
+    func loadQuiet() -> QuietHours? {
+        nil
+    }
+
+    func saveQuiet(_: QuietHours?) {}
 
     func loadMessages() -> Bool {
         false
@@ -118,6 +127,15 @@ public final class MemoryPreferenceStore: PreferenceStore, @unchecked Sendable {
     private var push: PushRegistration?
     private var hasSeenTour: Bool
     private var rating = RatingMemory()
+    private var quiet: QuietHours?
+
+    public func loadQuiet() -> QuietHours? {
+        lock.withLock { quiet }
+    }
+
+    public func saveQuiet(_ quiet: QuietHours?) {
+        lock.withLock { self.quiet = quiet }
+    }
 
     public init(_ language: Language = .system, hasSeenTour: Bool = true) {
         self.language = language

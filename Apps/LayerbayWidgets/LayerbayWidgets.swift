@@ -8,6 +8,8 @@ struct LayerbayWidgets: WidgetBundle {
         PrintersWidget()
         #if os(iOS)
             PrintActivityWidget()
+            LightControl()
+            PauseControl()
         #endif
     }
 }

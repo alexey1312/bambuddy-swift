@@ -99,6 +99,12 @@ extension DemoServer {
     }
 
     func spoolRoute(_ entry: Entry, _ parts: [String]) -> HTTPResponse {
+        if parts.count > 1, parts[1] == "shopping-list" {
+            return shoppingRoute(entry, parts)
+        }
+        if entry.path == "inventory/usage" {
+            return Self.json(plan.uses(now: now()))
+        }
         if entry.method == "GET" {
             return parts.last == "spools" ? Self.json(spools) : Self.error(404, "Not found")
         }

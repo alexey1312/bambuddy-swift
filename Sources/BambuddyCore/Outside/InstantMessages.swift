@@ -98,6 +98,9 @@ public struct InstantMessages: Sendable {
         return PushProfile(
             token: token, isSandbox: notifier.isSandbox, language: services.preferences.loadLanguage().code,
             printers: printers.map { .init(id: $0.id, name: $0.name) },
+            quiet: services.preferences.loadQuiet().map {
+                .init(start: $0.start, end: $0.end, zone: TimeZone.current.identifier)
+            },
         )
     }
 }

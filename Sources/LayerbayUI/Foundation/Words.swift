@@ -239,6 +239,23 @@ public enum Words {
         return L("%1 km", decimal(meters / 1000, 10))
     }
 
+    /// The server gives a code such as `EUR`. An unknown code stays a code.
+    public static func money(_ value: Double, _ currency: String?) -> String {
+        // Two digits, also for 3.50.
+        let cents = Int((value * 100).rounded())
+        let rest = cents % 100
+        let isLarge = value >= 1000
+        let whole = isLarge ? String(Int(value.rounded())) : String(cents / 100)
+        let point = decimal(0.5, 10).contains(",") ? "," : "."
+        let text = isLarge || rest == 0 ? whole : whole + point + (rest < 10 ? "0" : "") + String(rest)
+        guard let currency, !currency.isEmpty else { return text }
+        return text + "\u{00A0}" + (symbols[currency] ?? currency)
+    }
+
+    static let symbols = [
+        "EUR": "€", "USD": "$", "GBP": "£", "KZT": "₸", "RUB": "₽", "UAH": "₴", "PLN": "zł", "JPY": "¥", "TRY": "₺",
+    ]
+
     public static func number(_ value: Double) -> String {
         decimal(value, 1000)
     }

@@ -24,6 +24,7 @@ This function is off until you switch it on.
 Your server then sends messages through the push service of Layerbay and through Apple.
 
 - **The service keeps:** the push tokens of your device, the language of the app,
+  your quiet hours with your time zone when you switch them on,
   and hashes of the names of your printers and of the secrets of the connection.
 - **The service does not keep:** the names of prints and printers, and your address on the internet.
   The names pass through the service while it sends a message.

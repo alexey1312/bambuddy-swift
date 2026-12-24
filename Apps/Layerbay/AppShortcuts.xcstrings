@@ -1,0 +1,96 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Continue the print in ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Continue the print in ${applicationName}",
+              "Resume ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Продолжи печать в ${applicationName}",
+              "Продолжи ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "How is my print in ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "How is my print in ${applicationName}",
+              "Print progress in ${applicationName}",
+              "When is my print ready in ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Как печать в ${applicationName}",
+              "Ход печати в ${applicationName}",
+              "Когда закончится печать в ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Pause the print in ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pause the print in ${applicationName}",
+              "Pause ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Поставь печать на паузу в ${applicationName}",
+              "Пауза в ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Switch the light in ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Switch the light in ${applicationName}",
+              "Printer light in ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Переключи свет в ${applicationName}",
+              "Свет принтера в ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

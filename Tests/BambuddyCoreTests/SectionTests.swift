@@ -212,7 +212,10 @@ extension BehaviorTests {
             app.open("filament")
             await app.until("the spools are loaded") { app.state["hasLoaded"] == .bool(true) }
             await app.server.broadcast(#"{"type":"inventory_changed"}"#)
-            await app.until("the app reads") { await app.requests("inventory/spools").count == 2 }
+            await app.until("the app reads") {
+                // The forecast reads the archived spools too.
+                await app.requests("inventory/spools").filter(\.query.isEmpty).count == 2
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { message, minutes, readEvent, say } from '../src/events';
+import { isQuietAt } from '../src/device';
 
 describe('events of Bambuddy', () => {
   it('reads the progress and the time that is left', () => {
@@ -69,5 +70,16 @@ describe('texts', () => {
 
   it.each(['start', 'progress', 'stopped'] as const)('has no message for %s', (kind) => {
     expect(message({ ...event, kind }, 'en')).toBeNull();
+  });
+});
+
+describe('quiet hours', () => {
+  it.each([
+    [22, 8, '2026-12-24T21:30:00Z', true], // 2:30 in Almaty
+    [22, 8, '2026-12-24T03:00:00Z', false], // 8:00
+    [22, 8, '2026-12-24T17:00:00Z', true], // 22:00
+    [13, 15, '2026-12-24T09:00:00Z', true], // 14:00
+  ])('from %i to %i at %s', (start, end, date, expected) => {
+    expect(isQuietAt({ start, end, zone: 'Asia/Almaty' }, new Date(date))).toBe(expected);
   });
 });

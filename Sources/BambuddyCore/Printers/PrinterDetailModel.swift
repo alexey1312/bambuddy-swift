@@ -12,6 +12,9 @@ public enum PrinterDetailAction: Sendable {
     case load(Int), unload(Int)
     case setDrying(temperature: Int, hours: Int)
     case startDrying, stopDrying
+    /// The hours until the start; 0 starts now.
+    case setDryingDelay(Int)
+    case cancelPlanned(Int)
     case toggleObject(Int)
     case requestSkip, confirmSkip, cancelSkip
     case move(PrinterMove)
@@ -25,6 +28,8 @@ public enum PrinterDetailMessage: Sendable {
     case status(PrinterStatus)
     case timeout
     case plan(Result<DryingPlan, APIError>)
+    /// The dryings that start later. The second value is an error of the last change.
+    case planned([PlannedDrying]?, APIError?)
     case objects(Result<[PrintObject], APIError>)
 }
 
@@ -42,9 +47,11 @@ public enum PrinterPanel: Codable, Equatable, Sendable {
 public struct DryingDraft: Codable, Equatable, Sendable {
     public static let lowest = 45
     public static let hourRange = 1 ... 24
+    public static let delayRange = 0 ... 24
 
     public var temperature = DryingDraft.lowest
     public var hours = 8
+    public var delay = 0
     /// The highest value that the server recommends for the spools in the unit.
     public var recommended: Int?
     public var isReady = false
@@ -102,6 +109,9 @@ public struct PrinterDetailState: Codable, Equatable, Sendable {
     public var drying = DryingDraft()
     public var skip = SkipDraft()
     public var movement = Movement()
+    /// The dryings of all units that the server starts later.
+    public var planned: [PlannedDrying] = []
+    public var isPlanning = false
 
     public var status: PrinterStatus {
         snapshot.status
@@ -171,6 +181,13 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
             state.drying.recommended = plan.temperature.map { min(max($0, DryingDraft.lowest), limit) }
             state.drying.temperature = state.drying.recommended ?? DryingDraft.lowest
             state.drying.hours = min(max(plan.hours ?? 8, 1), DryingDraft.hourRange.upperBound)
+        case let .message(.planned(planned, error)):
+            state.isPlanning = false
+            state.planned = planned ?? state.planned
+            state.error = error.map(UserError.init) ?? state.error
+            if error == nil {
+                state.drying.delay = 0
+            }
         case let .message(.objects(.success(objects))):
             state.skip.objects = objects
             let rest = Set(state.skip.rest.map(\.id))
@@ -203,7 +220,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         case .closePanel: close(&state)
         case let .load(slot): return start(&state, .load(slot))
         case let .unload(slot): return start(&state, .unload(slot))
-        case .setDrying, .startDrying, .stopDrying: return dry(&state, action)
+        case .setDrying, .startDrying, .stopDrying, .setDryingDelay, .cancelPlanned: return dry(&state, action)
         case .toggleObject, .requestSkip, .confirmSkip, .cancelSkip: return skip(&state, action)
         case let .move(move):
             guard state.panel == .movement, state.movement.allows(move) else { return .none }
@@ -227,6 +244,10 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         case let .dryer(unit):
             return .run(id: "panel") { [client] send in
                 await send(.plan(attempt { try await client.dryingPlan(unit: unit, printer: printer) }))
+                // A server without this function has no such dryings.
+                if let planned = try? await client.plannedDryings(printer: printer) {
+                    send(.planned(planned, nil))
+                }
             }
         case .objects: return readObjects(printer)
         default: return .none
@@ -267,6 +288,19 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         case let .setDrying(temperature, hours):
             state.drying.temperature = min(max(temperature, DryingDraft.lowest), limit)
             state.drying.hours = min(max(hours, 1), DryingDraft.hourRange.upperBound)
+        case let .setDryingDelay(hours):
+            state.drying.delay = min(max(hours, 0), DryingDraft.delayRange.upperBound)
+        case .startDrying where state.drying.isReady && state.drying.delay > 0:
+            let draft = state.drying
+            let start = clock.now().addingTimeInterval(Double(draft.delay) * 3600)
+            return plan(&state) { client, printer in
+                try await client.planDrying(
+                    unit: unit, temperature: draft.temperature, hours: draft.hours, start: start, printer: printer,
+                )
+            }
+        case let .cancelPlanned(id):
+            guard state.planned.contains(where: { $0.id == id }) else { return .none }
+            return plan(&state) { client, _ in try await client.cancelPlannedDrying(id) }
         case .startDrying where state.drying.isReady:
             return start(
                 &state, .dry(unit: unit, temperature: state.drying.temperature, hours: state.drying.hours),
@@ -275,6 +309,26 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         default: break
         }
         return .none
+    }
+
+    /// Changes the plan of the server and reads it again.
+    private func plan(
+        _ state: inout PrinterDetailState,
+        _ change: @escaping @Sendable (BambuddyClient, Int) async throws -> Void,
+    ) -> Effect<PrinterDetailMessage> {
+        guard !state.isPlanning else { return .none }
+        state.isPlanning = true
+        state.error = nil
+        let printer = state.snapshot.id
+        return .run(id: "plan") { [client] send in
+            let result = await attempt { try await change(client, printer) }
+            let planned = try? await client.plannedDryings(printer: printer)
+            if case let .failure(error) = result {
+                send(.planned(planned, error))
+            } else {
+                send(.planned(planned, nil))
+            }
+        }
     }
 
     private func skip(

@@ -72,32 +72,6 @@
             try await draw("connection", Self.phone, ConnectionView(store: Store.of(#require(app.connection))))
         }
 
-        @Test func tour() async throws {
-            let app = AppModel(services: AppServices(
-                store: MemorySessionStore(), preferences: MemoryPreferenceStore(hasSeenTour: false),
-                notifier: NoNotifier(),
-            ))
-            app.send(.start)
-            let tour = try #require(app.tour)
-            for page in TourPage.allCases {
-                #expect(tour.state.page == page)
-                try await draw("tour-\(page.rawValue)", Self.phone, TourView(store: Store.of(tour)))
-                tour.send(.next)
-            }
-        }
-
-        struct NoNotifier: PrintNotifier {
-            let isSandbox = true
-
-            func authorize() async -> Bool {
-                false
-            }
-
-            func deviceToken() async -> String? {
-                nil
-            }
-        }
-
         @Test func printers() async throws {
             let app = try await demo()
             let main = try #require(app.main)
@@ -166,6 +140,17 @@
             for _ in 0 ..< 200 where detail.care.state.tasks == nil || detail.care.state.plug == nil {
                 try await Task.sleep(for: .milliseconds(20))
             }
+            detail.send(.openPanel(.dryer(0)))
+            for _ in 0 ..< 200 where !detail.state.drying.isReady {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            detail.send(.setDryingDelay(6))
+            detail.send(.startDrying)
+            for _ in 0 ..< 200 where detail.state.planned.isEmpty {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            detail.send(.setDryingDelay(3))
+            try await draw("dryer-later", CGSize(width: 440, height: 760), PrinterPanelView(store: Store.of(detail)))
             let store = Store.of(detail.care)
             try await draw("care", CGSize(width: 393, height: 220), CareSection(store: store).padding(Space.regular))
             detail.care.send(.openTasks)

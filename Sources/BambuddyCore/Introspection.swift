@@ -109,6 +109,11 @@ extension MainModel: IntrospectionProviding {
                 IntrospectionAction("openSettings") { self.send(.openSettings) },
                 IntrospectionAction("closeSettings") { self.send(.closeSettings) },
                 IntrospectionAction("ratingShown") { self.send(.ratingShown) },
+                IntrospectionAction("addToList", "text", String.self) { self.stock.send(.addToList($0)) },
+                IntrospectionAction("buy", "id", Int.self) { self.stock.send(.setBought($0, true)) },
+                IntrospectionAction("keepOnList", "id", Int.self) { self.stock.send(.setBought($0, false)) },
+                IntrospectionAction("removeItem", "id", Int.self) { self.stock.send(.removeItem($0)) },
+                IntrospectionAction("dismissStockError") { self.stock.send(.dismissStockError) },
             ],
             child: child,
         )
@@ -123,6 +128,8 @@ extension SettingsModel: IntrospectionProviding {
                 IntrospectionAction("setMessages", "isOn", Bool.self) { self.send(.setMessages($0)) },
                 IntrospectionAction("setInstant", "isOn", Bool.self) { self.send(.setInstant($0)) },
                 IntrospectionAction("openTour") { self.send(.openTour) },
+                IntrospectionAction("setQuiet", "hours", QuietHours.self) { self.send(.setQuiet($0)) },
+                IntrospectionAction("endQuiet") { self.send(.setQuiet(nil)) },
                 IntrospectionAction("selectLanguage", "language", Language.self) { self.send(.selectLanguage($0)) },
             ],
         )
@@ -177,6 +184,8 @@ extension PrinterDetailModel: IntrospectionProviding {
             IntrospectionAction("setFan", "wind", Wind.self) { self.send(.setFan($0.fan, $0.speed)) },
             IntrospectionAction("openPanel", "panel", PrinterPanel.self) { self.send(.openPanel($0)) },
             IntrospectionAction("closePanel") { self.send(.closePanel) },
+            IntrospectionAction("setDryingDelay", "hours", Int.self) { self.send(.setDryingDelay($0)) },
+            IntrospectionAction("cancelPlanned", "id", Int.self) { self.send(.cancelPlanned($0)) },
             IntrospectionAction("load", "id", Int.self) { self.send(.load($0)) },
             IntrospectionAction("unload", "id", Int.self) { self.send(.unload($0)) },
             IntrospectionAction("setDrying", "drying", Dry.self) {

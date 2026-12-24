@@ -25,6 +25,7 @@ public enum ArchiveMessage: Sendable {
     case favorite(id: Int, previous: Bool, Result<ArchivedPrint, APIError>)
     case sent(printer: String, APIError?)
     case timelapse(print: Int, Result<URL, APIError>)
+    case currency(String)
 }
 
 /// The dialog for a new print of an old one.
@@ -53,6 +54,8 @@ public struct ArchiveState: Codable, Equatable, Sendable {
     /// The address of the video. It has a token that works for one hour.
     public var timelapse: URL?
     public var isOpeningTimelapse = false
+    /// The currency of the costs; nil when the server does not tell it.
+    public var currency: String?
     public var error: UserError?
 
     public var openedPrint: ArchivedPrint? {
@@ -113,6 +116,7 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
         case let .openPrint(id):
             state.opened = state.prints.contains { $0.id == id } ? id : nil
             state.sentTo = nil
+            return loadCurrency(state)
         case .closePrint:
             state.opened = nil
             state.printAgain = nil
@@ -209,8 +213,19 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
             state.printAgain = nil
             state.error = error.map(UserError.init)
             state.sentTo = error == nil ? printer : nil
+        case let .currency(currency): state.currency = currency
         }
         return .none
+    }
+
+    /// Reads the currency one time, for the first print with a cost.
+    private func loadCurrency(_ state: ArchiveState) -> Effect<ArchiveMessage> {
+        guard state.currency == nil, state.openedPrint?.cost != nil else { return .none }
+        return .run(id: "currency") { [client] send in
+            if let currency = try? await client.currency() {
+                send(.currency(currency))
+            }
+        }
     }
 
     private func load(_ state: inout ArchiveState, offset: Int, delay: Double = 0) -> Effect<ArchiveMessage> {

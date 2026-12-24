@@ -98,6 +98,8 @@
             var startToken: String?
             var language: Language
             var keys: PushKeys
+            var quiet: QuietHours?
+            var zone: String
         }
 
         func start(_ app: AppModel, services: AppServices) {
@@ -156,6 +158,7 @@
             }
             let profile = SentProfile(
                 printers: printers, startToken: startToken, language: services.preferences.loadLanguage(), keys: keys,
+                quiet: services.preferences.loadQuiet(), zone: TimeZone.current.identifier,
             )
             guard profile != sent else { return }
             sent = profile
@@ -225,7 +228,11 @@
             let content = UNMutableNotificationContent()
             content.title = event.title
             content.body = event.message
-            content.sound = .default
+            if services?.preferences.loadQuiet()?.contains(Date()) == true {
+                content.interruptionLevel = .passive
+            } else {
+                content.sound = .default
+            }
             content.userInfo = ["printer": event.printerID]
             // A new message about the same printer replaces the old one.
             let request = UNNotificationRequest(

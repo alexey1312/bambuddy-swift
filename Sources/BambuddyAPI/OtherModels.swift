@@ -66,11 +66,13 @@ struct NamePayload: Decodable {
 struct SettingsPayload: Decodable {
     let lowPercent: Double?
     let hasSlicer: Bool
+    let currency: String?
 
     init(from decoder: any Decoder) throws {
         let source = try LenientContainer(decoder)
         lowPercent = source.double("low_stock_threshold")
         hasSlicer = source.bool("use_slicer_api") ?? false
+        currency = source.string("currency")
     }
 }
 
@@ -227,7 +229,7 @@ public extension ArchivedPrint {
         totalLayers = source.int("total_layers")
         isFavorite = source.bool("is_favorite") ?? false
         failureReason = source.string("failure_reason")
-        cost = source.double("cost")
+        cost = source.double("cost").map { $0 + (source.double("energy_cost") ?? 0) }
         printCount = max(source.int("run_count") ?? 1, 1)
         hasImage = source.string("thumbnail_path") != nil
     }
@@ -246,12 +248,15 @@ public struct Spool: Codable, Equatable, Sendable, Identifiable {
     public var usedGrams: Double
     public var lowPercent: Int?
     public var place: String?
+    public var pricePerKg: Double?
+    public var isArchived = false
 
     public init(
         id: Int, material: String, subtype: String? = nil, brand: String? = nil, colorName: String? = nil,
         color: String? = nil, labelGrams: Double = 1000, usedGrams: Double = 0, lowPercent: Int? = nil,
-        place: String? = nil,
+        place: String? = nil, pricePerKg: Double? = nil,
     ) {
+        self.pricePerKg = pricePerKg
         self.id = id
         self.material = material
         self.subtype = subtype
@@ -291,6 +296,8 @@ public extension Spool {
         usedGrams = source.double("weight_used") ?? 0
         lowPercent = source.int("low_stock_threshold_pct")
         place = source.string("storage_location")
+        pricePerKg = source.double("cost_per_kg")
+        isArchived = source.string("archived_at") != nil
     }
 }
 

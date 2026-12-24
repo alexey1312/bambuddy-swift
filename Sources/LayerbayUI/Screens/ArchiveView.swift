@@ -246,6 +246,9 @@
                 if let grams = print.grams {
                     FactRow(name: L("Filament"), value: Words.list(print.material, Words.grams(grams)))
                 }
+                if let cost = print.cost, cost > 0 {
+                    FactRow(name: L("Cost"), value: Words.money(cost, state.currency))
+                }
                 if let height = print.layerHeight {
                     FactRow(name: L("Layer height"), value: L("%1 mm", Words.number(height)))
                 }

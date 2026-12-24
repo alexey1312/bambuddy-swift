@@ -1,0 +1,5 @@
+- [x] 1.1 Cost in the statistics, on the page of a print and for a spool
+- [x] 1.2 Forecast and shopping list
+- [x] 1.3 Drying at a later time
+- [x] 1.4 Quiet hours in the app and in the push service
+- [x] 1.5 Siri, Shortcuts and controls

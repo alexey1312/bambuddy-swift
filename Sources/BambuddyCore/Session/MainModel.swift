@@ -79,6 +79,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let archive: ArchiveModel
     public let statistics: StatisticsModel
     public let filament: FilamentModel
+    public let stock: StockModel
     public let browse: BrowseModel
     public let importer: ImportModel
     public let settings: SettingsModel
@@ -110,6 +111,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         archive = ArchiveModel(client: client, clock: services.clock)
         statistics = StatisticsModel(client: client, clock: services.clock)
         filament = FilamentModel(client: client)
+        stock = StockModel(client: client, clock: services.clock)
         browse = BrowseModel(isDemo: session.isDemo, open: services.open)
         importer = ImportModel(client: client, clock: services.clock, open: services.open)
         settings = SettingsModel(
@@ -207,6 +209,9 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             archive.receive(.setVisible(isVisible(.history) && new.historyPage == .prints))
             statistics.receive(.setVisible(isVisible(.history) && new.historyPage == .statistics))
             filament.receive(.setVisible(isVisible(.filament)))
+            if isVisible(.filament) {
+                stock.receive(.load)
+            }
             browse.receive(.setVisible(showsSite))
             if showsSite {
                 importer.receive(.loadRecent)
@@ -233,7 +238,9 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         case .queue: queue.send(.refresh)
         case .history where state.historyPage == .statistics: statistics.send(.refresh)
         case .history: archive.send(.refresh)
-        case .filament: filament.send(.refresh)
+        case .filament:
+            filament.send(.refresh)
+            stock.receive(.load)
         case .models where state.modelsPage == .library: library.send(.refresh)
         case .models:
             browse.send(.reload)
@@ -253,7 +260,11 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             queue.receive(.changed)
             archive.receive(.changed)
             statistics.receive(.changed)
-        case .inventoryChanged: filament.receive(.changed)
+        case .inventoryChanged:
+            filament.receive(.changed)
+            if state.isActive, state.section == .filament {
+                stock.receive(.load)
+            }
         case .status, .other: break
         }
     }
@@ -268,6 +279,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         archive.close()
         statistics.close()
         filament.close()
+        stock.close()
         browse.close()
         importer.close()
         settings.close()

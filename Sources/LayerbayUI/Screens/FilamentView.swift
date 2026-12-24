@@ -6,10 +6,12 @@
 
     struct FilamentView: View {
         let store: FilamentStore
+        let stock: StockStore
         let mainStore: MainStore
 
         init(main: MainModel) {
             store = Store.of(main.filament)
+            stock = Store.of(main.stock)
             mainStore = Store.of(main)
         }
 
@@ -36,6 +38,9 @@
                             .labelsHidden()
                             .frame(maxWidth: 360)
                         }
+                        if state.hasLoaded, state.query.isEmpty {
+                            StockSection(store: stock)
+                        }
                         if state.hasLoaded, state.visible.isEmpty {
                             EmptyNote(
                                 icon: .filament, title: L("No spools"),
@@ -55,7 +60,7 @@
                     }
                     .padding(Space.regular)
                 }
-                .refreshable { store.send(.refresh) }
+                .refreshable { mainStore.send(.refresh) }
                 .searchable(
                     text: Binding(get: { state.query }, set: { store.send(.search($0)) }),
                     prompt: Text(L("Search spools")),

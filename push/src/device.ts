@@ -10,6 +10,15 @@ export interface Profile {
   printers: { id: number; name: string }[];
   /** Apple starts a Live Activity with this token while the app is closed. */
   startToken?: string;
+  /** In these hours, a message has no sound. */
+  quiet?: Quiet;
+}
+
+/** Hours from 0 to 23 in the time zone of the phone. The end can be on the next day. */
+export interface Quiet {
+  start: number;
+  end: number;
+  zone: string;
 }
 
 interface Stored {
@@ -18,6 +27,7 @@ interface Stored {
   language: string;
   printers: Record<string, number>;
   startToken?: string;
+  quiet?: Quiet;
   hookHash: string;
   manageHash: string;
 }
@@ -79,6 +89,8 @@ export class Device extends DurableObject<Env> {
     const words = message(event, device.language);
     if (!words) return 'sent';
     const printer = device.printers[await this.hashName(event.printer)];
+    // The person waits for a test message, so it always has its sound.
+    const isQuiet = event.kind !== 'test' && device.quiet !== undefined && isQuietAt(device.quiet, new Date());
     return send(this.env, {
       token: device.token,
       isSandbox: device.isSandbox,
@@ -87,7 +99,10 @@ export class Device extends DurableObject<Env> {
       collapse: printer === undefined ? undefined : `printer-${printer}`,
       // A finished print has a value for one day, also when the phone was off.
       expires: Math.floor(Date.now() / 1000) + 24 * 3600,
-      payload: { aps: { alert: words, sound: 'default' }, printer },
+      payload: {
+        aps: { alert: words, ...(isQuiet ? { 'interruption-level': 'passive' } : { sound: 'default' }) },
+        printer,
+      },
     });
   }
 
@@ -152,9 +167,9 @@ export class Device extends DurableObject<Env> {
   private async write(profile: Profile, hookHash: string, manageHash: string): Promise<void> {
     const printers: Record<string, number> = {};
     for (const printer of profile.printers) printers[await this.hashName(printer.name)] = printer.id;
-    const { token, isSandbox, language, startToken } = profile;
+    const { token, isSandbox, language, startToken, quiet } = profile;
     await this.ctx.storage.put<Stored>('device', {
-      token, isSandbox, language, startToken, printers, hookHash, manageHash,
+      token, isSandbox, language, startToken, quiet, printers, hookHash, manageHash,
     });
     await this.ctx.storage.setAlarm(Date.now() + LIFETIME);
   }
@@ -172,6 +187,15 @@ export class Device extends DurableObject<Env> {
   private async activityName(printer: string): Promise<string> {
     return `activity:${await this.hashName(printer)}`;
   }
+}
+
+/** The same start and end mean the complete day. */
+export function isQuietAt(quiet: Quiet, date: Date): boolean {
+  const text = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: quiet.zone }).format(date);
+  const hour = Number(text);
+  return quiet.start < quiet.end
+    ? hour >= quiet.start && hour < quiet.end
+    : hour >= quiet.start || hour < quiet.end;
 }
 
 function phaseOf(event: PrintEvent): Phase | null {

@@ -28,7 +28,7 @@ let project = Project(
     packages: [.package(path: "..")],
     settings: .settings(
         base: [
-            "MARKETING_VERSION": "0.6.0",
+            "MARKETING_VERSION": "0.7.0",
             "CURRENT_PROJECT_VERSION": "1",
             "SWIFT_VERSION": "6.0",
             "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
@@ -56,8 +56,11 @@ let project = Project(
                 "BGTaskSchedulerPermittedIdentifiers": [.string(identifier + ".refresh")],
                 "CFBundleURLTypes": [["CFBundleURLName": .string(identifier), "CFBundleURLSchemes": ["layerbay"]]],
             ]),
-            sources: ["Layerbay/**/*.swift", "Shared/**/*.swift"],
-            resources: ["Layerbay/Assets.xcassets", "Layerbay/PrivacyInfo.xcprivacy"],
+            sources: ["Layerbay/**/*.swift", "Shared/**/*.swift", "Intents/**/*.swift"],
+            resources: [
+                "Layerbay/Assets.xcassets", "Layerbay/PrivacyInfo.xcprivacy", "Layerbay/AppShortcuts.xcstrings",
+                "Intents/Localizable.xcstrings",
+            ],
             entitlements: .file(path: "Layerbay/Layerbay.entitlements"),
             dependencies: [
                 .package(product: "LayerbayUI"), .package(product: "BambuddyCore"), .package(product: "ReflexServer"),
@@ -110,9 +113,12 @@ let project = Project(
                 "NSSupportsLiveActivities": true,
                 "NSExtension": ["NSExtensionPointIdentifier": "com.apple.widgetkit-extension"],
             ]),
-            sources: ["LayerbayWidgets/**/*.swift"],
+            sources: ["LayerbayWidgets/**/*.swift", "Intents/**/*.swift"],
+            resources: ["Intents/Localizable.xcstrings"],
             entitlements: .file(path: "LayerbayWidgets/LayerbayWidgets.entitlements"),
-            dependencies: [.package(product: "LayerbayWidget"), .package(product: "BambuddyCore")],
+            dependencies: [
+                .package(product: "LayerbayWidget"), .package(product: "LayerbayUI"), .package(product: "BambuddyCore"),
+            ],
         ),
         .target(
             name: "LayerbayTVApp",

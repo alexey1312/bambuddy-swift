@@ -108,6 +108,16 @@
             rating.save(memory)
         }
 
+        private let quiet = KeychainItem(service: "quiet")
+
+        public func loadQuiet() -> QuietHours? {
+            quiet.load(QuietHours.self)
+        }
+
+        public func saveQuiet(_ hours: QuietHours?) {
+            quiet.save(hours)
+        }
+
         private let push = KeychainItem(service: "push")
 
         public func loadPush() -> PushRegistration? {

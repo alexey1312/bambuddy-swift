@@ -8,6 +8,8 @@ public enum SettingsAction: Sendable {
     /// Messages without a delay, through the push service.
     case setInstant(Bool)
     case openTour
+    /// nil switches the quiet hours off.
+    case setQuiet(QuietHours?)
 }
 
 public enum SettingsMessage: Sendable {
@@ -34,6 +36,7 @@ public struct SettingsState: Codable, Equatable, Sendable {
     public var hasMessages: Bool?
     /// The system does not permit messages from this app.
     public var isRefused = false
+    public var quiet: QuietHours?
     /// nil when this platform or the demo has no messages without a delay.
     public var isInstant: Bool?
     public var isInstantBusy = false
@@ -71,6 +74,7 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
             serverName: session.address.displayName, address: session.address.text, access: access,
             language: preferences.loadLanguage(), hasMessages: notifier == nil ? nil : preferences.loadMessages(),
         )
+        state.quiet = notifier == nil ? nil : preferences.loadQuiet()
         state.isInstant = instant.map { _ in services.preferences.loadPush()?.server == session.address.text }
         super.init(initialState: state)
     }
@@ -100,6 +104,10 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
             return .run { [weak self] _ in self?.onLanguage?(language) }
         case .action(.openTour):
             return .run { [weak self] _ in self?.onTour?() }
+        case let .action(.setQuiet(quiet)):
+            guard state.hasMessages == true, state.quiet != quiet else { return .none }
+            state.quiet = quiet
+            preferences.saveQuiet(quiet)
         case let .action(.setMessages(isOn)):
             guard state.hasMessages != nil else { return .none }
             state.isRefused = false

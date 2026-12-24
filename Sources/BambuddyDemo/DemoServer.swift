@@ -41,6 +41,7 @@ public actor DemoServer: BambuddyTransport {
     var printers: [DemoPrinter]
     private var webhooks = 0
     var care = DemoCare()
+    var plan = DemoPlan()
     var queue: [DemoJob]
     var archive: [DemoPrint]
     var spools: [JSON]
@@ -231,12 +232,15 @@ public actor DemoServer: BambuddyTransport {
         case ("POST", "auth"): return auth(entry, parts)
         case ("GET", "auth"): return Self.json(["id": 1, "username": "maker"])
         case ("GET", "updates"): return Self.json(["version": "1.4.1"])
-        case ("GET", "settings"): return Self.json(["low_stock_threshold": 20.0, "use_slicer_api": maker.hasSlicer])
+        case ("GET", "settings"): return Self.json([
+                "low_stock_threshold": 20.0, "use_slicer_api": maker.hasSlicer, "currency": "EUR",
+            ])
         case (_, "printers"): return printerRoute(entry, parts)
         case (_, "queue"): return queueRoute(entry, parts)
         case (_, "archives"): return archiveRoute(entry, parts)
         case (_, "inventory"): return spoolRoute(entry, parts)
         case (_, "maintenance"): return careRoute(entry, parts)
+        case (_, "scheduled-dryings"): return dryingRoute(entry, parts)
         case (_, "smart-plugs"): return plugRoute(entry, parts)
         case (_, "makerworld"): return makerRoute(entry, parts)
         case ("POST", "cloud"): return cloudRoute(entry, parts)

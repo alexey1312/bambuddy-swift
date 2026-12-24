@@ -59,6 +59,12 @@ public struct Statistics: Codable, Equatable, Sendable {
     public var stopped = 0
     /// The filament of each material, the largest first.
     public var materials: [Share] = []
+    public var filamentCost = 0.0
+    public var energyCost = 0.0
+
+    public var cost: Double {
+        filamentCost + energyCost
+    }
 
     public var prints: Int {
         completed + failed + stopped
@@ -85,6 +91,8 @@ public struct Statistics: Codable, Equatable, Sendable {
             bars[index].prints += 1
             seconds += run.seconds
             grams += run.grams
+            filamentCost += run.filamentCost
+            energyCost += run.energyCost
             switch run.result {
             case .completed: completed += 1
             case .failed: failed += 1
@@ -110,12 +118,15 @@ public enum StatisticsMessage: Sendable {
     case setVisible(Bool)
     case changed
     case loaded(Result<[PrintRun], APIError>)
+    case currency(String)
 }
 
 public struct StatisticsState: Codable, Equatable, Sendable {
     public var period = StatisticsPeriod.month
     public var statistics: Statistics?
     public var selected: Int?
+    /// nil when the server does not tell it.
+    public var currency: String?
     public var isVisible = false
     public var error: UserError?
 
@@ -158,6 +169,7 @@ public final class StatisticsModel: ScreenModel<StatisticsState, StatisticsActio
             state.statistics = Statistics(runs, period: state.period, now: clock.now(), calendar: calendar)
         case let .message(.loaded(.failure(error))):
             state.error = UserError(error)
+        case let .message(.currency(currency)): state.currency = currency
         }
         return .none
     }
@@ -166,6 +178,10 @@ public final class StatisticsModel: ScreenModel<StatisticsState, StatisticsActio
         let start = period.starts(now: clock.now(), calendar: calendar).first ?? clock.now()
         return .run(id: "load") { [client, calendar] send in
             await send(.loaded(attempt { try await client.runs(since: start, calendar: calendar) }))
+            // An account without this permission sees the numbers only.
+            if let currency = try? await client.currency() {
+                send(.currency(currency))
+            }
         }
     }
 }

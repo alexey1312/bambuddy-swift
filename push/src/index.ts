@@ -1,4 +1,4 @@
-import type { Profile } from './device';
+import type { Profile, Quiet } from './device';
 import { readEvent } from './events';
 
 export { Signer } from './apns';
@@ -93,7 +93,24 @@ function readProfile(body: unknown): Profile | null {
     isSandbox: fields.isSandbox === true,
     language: typeof language === 'string' && LANGUAGES.has(language) ? language : 'en',
     printers: list,
+    quiet: readQuiet(fields.quiet),
   };
+}
+
+/** Incorrect hours are no reason to refuse the phone: its messages have their sound. */
+function readQuiet(value: unknown): Quiet | undefined {
+  const { start, end, zone } = (value ?? {}) as Record<string, unknown>;
+  if (!isHour(start) || !isHour(end) || typeof zone !== 'string' || zone.length > 64) return undefined;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zone });
+  } catch {
+    return undefined;
+  }
+  return { start, end, zone };
+}
+
+function isHour(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 23;
 }
 
 /** A token of Apple is hexadecimal. Its length can change. */

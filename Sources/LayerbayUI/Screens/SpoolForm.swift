@@ -47,6 +47,7 @@
                         }
                         InputField(L("Brand"), text: draft.brand, kind: .text) { change(\.brand, $0) }
                         InputField(L("Place"), text: draft.place, kind: .text) { change(\.place, $0) }
+                        InputField(L("Price of 1 kg"), text: draft.price, kind: .number) { change(\.price, $0) }
                         buttons(draft)
                     }
                     .padding(Space.huge)
