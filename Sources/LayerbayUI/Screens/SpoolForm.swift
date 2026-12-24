@@ -12,6 +12,18 @@
         ]
 
         let store: FilamentStore
+        #if !os(Android)
+            @Environment(\.dynamicTypeSize) var textSize
+        #endif
+
+        /// Large text needs wide cells.
+        var isLargeText: Bool {
+            #if os(Android)
+                AndroidText.isLarge
+            #else
+                textSize.isAccessibilitySize
+            #endif
+        }
 
         var state: FilamentState {
             store.state
@@ -93,10 +105,13 @@
             let names = known.contains(draft.material) ? known : [draft.material] + known
             return VStack(alignment: .leading, spacing: Space.small) {
                 Text(L("Material")).role(.label)
-                cellGrid(names.map(Name.init), minimum: 76, spacing: Space.small, androidColumns: 4) { name in
+                cellGrid(
+                    names.map(Name.init), minimum: isLargeText ? 140 : 76, spacing: Space.small,
+                    androidColumns: isLargeText ? 2 : 4,
+                ) { name in
                     let isSelected = name.id == draft.material
                     Button { change(\.material, name.id) } label: {
-                        Text(name.id).role(.label, isSelected ? .accent : .text).lineLimit(1)
+                        Text(name.id).role(.label, isSelected ? .accent : .text).lines(1)
                             .frame(maxWidth: .infinity, minHeight: Target.height)
                             .background(Color.app(isSelected ? .tint : .group))
                             .clipShape(RoundedRectangle(cornerRadius: Radius.medium))

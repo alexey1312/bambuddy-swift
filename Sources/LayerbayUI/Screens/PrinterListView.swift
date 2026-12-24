@@ -137,8 +137,8 @@
                 VStack(alignment: .leading, spacing: Space.medium) {
                     AdaptiveRow(spacing: Space.small) {
                         VStack(alignment: .leading, spacing: Space.hair) {
-                            Text(printer.printer.name).role(.heading).lineLimit(1)
-                            Text(status.jobName ?? "").role(.detail, .muted).lineLimit(1)
+                            Text(printer.printer.name).role(.heading).lines(1)
+                            Text(status.jobName ?? "").role(.detail, .muted).lines(1)
                         }
                         Spacer(minLength: Space.small)
                         HStack(spacing: Space.small) {
@@ -195,9 +195,9 @@
                     .opacity(status.phase == .offline ? 0.45 : 1)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Space.tiny) {
-                    Text(printer.printer.name).role(.heading).lineLimit(1)
+                    Text(printer.printer.name).role(.heading).lines(1)
                     StatusLabel(status)
-                    Text(detail).role(.detail, .muted).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(detail).role(.detail, .muted).lines(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
                 IconView(.chevron).role(.small, .muted)

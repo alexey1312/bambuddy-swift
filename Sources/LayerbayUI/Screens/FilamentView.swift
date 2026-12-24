@@ -81,17 +81,17 @@
         let isLow: Bool
 
         var body: some View {
-            HStack(spacing: Space.regular) {
+            AdaptiveRow(spacing: Space.regular) {
                 SpoolRing(color: spool.color, part: spool.remainingPart, size: 64)
                 VStack(alignment: .leading, spacing: Space.tiny) {
-                    Text(spool.colorName ?? spool.material).role(.label).lineLimit(1)
+                    Text(spool.colorName ?? spool.material).role(.label).lines(1)
                     Text(Words.list(
                         spool.brand,
                         [spool.material, spool.subtype].compactMap(\.self).joined(separator: " "),
                     ))
-                    .role(.detail, .muted).lineLimit(1)
+                    .role(.detail, .muted).lines(1)
                     if let place = spool.place {
-                        Text(place).role(.small, .muted).lineLimit(1)
+                        Text(place).role(.small, .muted).lines(1)
                     }
                 }
                 Spacer(minLength: 0)

@@ -71,7 +71,7 @@
                         ForEach(state.recent) { item in
                             HStack(spacing: Space.medium) {
                                 PrintPicture(.file(item.id), images: images, size: 44)
-                                Text(item.name).role(.detail).lineLimit(2)
+                                Text(item.name).role(.detail).lines(2)
                                 Spacer(minLength: 0)
                                 if let date = item.date {
                                     Text(Words.day(date)).role(.small, .muted)

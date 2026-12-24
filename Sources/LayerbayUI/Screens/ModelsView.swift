@@ -185,7 +185,7 @@
             Button { store.send(.closeFolder) } label: {
                 HStack(spacing: Space.small) {
                     IconView(.back).role(.label, .accent)
-                    Text(folder.name).role(.heading).lineLimit(1)
+                    Text(folder.name).role(.heading).lines(1)
                     Spacer(minLength: 0)
                 }
                 .frame(minHeight: Target.height)
@@ -221,7 +221,7 @@
                         size: 60, limit: 3,
                     )
                     HStack(spacing: Space.tiny) {
-                        Text(folder.name).role(.label).lineLimit(1)
+                        Text(folder.name).role(.label).lines(1)
                         Spacer(minLength: 0)
                         if folder.fileCount > 0 {
                             Text(String(folder.fileCount)).role(.detail, .muted).steadyDigits()
@@ -244,18 +244,18 @@
             VStack(alignment: .leading, spacing: Space.small) {
                 PrintPicture(file.hasImage ? .file(file.id) : nil, images: images, size: 116)
                     .frame(maxWidth: .infinity)
-                Text(file.title).role(.label).lineLimit(1)
+                Text(file.title).role(.label).lines(1)
                 if file.isSliced {
                     HStack(spacing: Space.tiny) {
                         IconView(.check).role(.small, .accent)
                         Text(file.seconds.map { Words.duration(seconds: $0) } ?? L("Sliced"))
-                            .role(.small, .muted).lineLimit(1)
+                            .role(.small, .muted).lines(1)
                     }
                     .accessibilityLabel(Text(Words.list(
                         L("Sliced"), file.seconds.map { Words.duration(seconds: $0) },
                     )))
                 } else {
-                    Text(Words.list(file.kind, L("Not sliced"))).role(.small, .muted).lineLimit(1)
+                    Text(Words.list(file.kind, L("Not sliced"))).role(.small, .muted).lines(1)
                 }
             }
             .card(padding: Space.medium)

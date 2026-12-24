@@ -133,7 +133,7 @@
                 HStack(spacing: Space.medium) {
                     PrintPicture(.archive(print.id), images: main.images, size: 64)
                     VStack(alignment: .leading, spacing: Space.tiny) {
-                        Text(print.name).role(.label).lineLimit(2).multilineTextAlignment(.leading)
+                        Text(print.name).role(.label).lines(2).multilineTextAlignment(.leading)
                         Text(Words.list(
                             print.completedAt.map(Words.day),
                             print.seconds.map { Words.duration(seconds: $0) },

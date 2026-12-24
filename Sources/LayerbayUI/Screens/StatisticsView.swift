@@ -215,7 +215,7 @@
                     Text(L("Filament by material")).role(.label)
                     ForEach(statistics.materials.prefix(8)) { item in
                         HStack(spacing: Space.medium) {
-                            Text(item.name).role(.detail).lineLimit(1)
+                            Text(item.name).role(.detail).lines(1)
                             Spacer(minLength: Space.small)
                             HStack(spacing: 0) {
                                 RoundedRectangle(cornerRadius: 4).fill(Color.app(.accent))

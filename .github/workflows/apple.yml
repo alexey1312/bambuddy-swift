@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       devices:
-        description: 'The simulators to start: phone pad tv watch. Or "audit", or "store" for the pictures of the App Store'
+        description: 'The simulators to start: phone pad tv watch. Or "audit", "store" for the pictures of the App Store, "large" for large text'
         default: phone pad tv watch
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
           DEVICES: ${{ inputs.devices }}
         run: |
           scripts/build_app.sh Layerbay 'generic/platform=iOS Simulator'
-          case $DEVICES in *audit* | *store*) exit 0 ;; esac
+          case $DEVICES in *audit* | *store* | *large*) exit 0 ;; esac
           scripts/build_app.sh LayerbayTV 'generic/platform=tvOS Simulator'
           scripts/build_app.sh LayerbayWatch 'generic/platform=watchOS Simulator'
           scripts/build_app.sh Layerbay 'platform=macOS'
@@ -47,6 +47,7 @@ jobs:
             case $device in
             audit) scripts/apple_audit.sh || status=$? ;;
             store) scripts/store_pictures.sh || status=$? ;;
+            large) scripts/store_pictures.sh large || status=$? ;;
             *) smoke+=("$device") ;;
             esac
           done

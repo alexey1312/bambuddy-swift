@@ -13,6 +13,28 @@ public extension View {
     }
 }
 
+extension View {
+    /// The largest number of lines. With an accessibility text size, the text has all the lines that it needs.
+    func lines(_ count: Int) -> some View {
+        modifier(LineCount(count: count))
+    }
+}
+
+struct LineCount: ViewModifier {
+    #if !os(Android)
+        @Environment(\.dynamicTypeSize) var textSize
+    #endif
+    let count: Int
+
+    func body(content: Content) -> some View {
+        #if os(Android)
+            content.lineLimit(AndroidText.isLarge ? nil : count)
+        #else
+            content.lineLimit(textSize.isAccessibilitySize ? nil : count)
+        #endif
+    }
+}
+
 extension RoundedRectangle {
     /// The outline of the selected item. Android draws a thin line for the width 0, so the color goes away too.
     func selectionStroke(_ isSelected: Bool) -> some View {

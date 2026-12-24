@@ -43,7 +43,7 @@
             VStack(alignment: .leading, spacing: Space.regular) {
                 HStack(alignment: .top, spacing: Space.small) {
                     VStack(alignment: .leading, spacing: Space.tiny) {
-                        Text(printer.name).role(.heading).lineLimit(1)
+                        Text(printer.name).role(.heading).lines(1)
                         StatusLabel(word: printer.word, tone: printer.tone)
                     }
                     Spacer(minLength: Space.small)
@@ -132,7 +132,7 @@
         func row(_ item: TrayItem) -> some View {
             VStack(alignment: .leading, spacing: Space.medium) {
                 VStack(alignment: .leading, spacing: Space.hair) {
-                    Text(item.name).role(.label).lineLimit(2)
+                    Text(item.name).role(.label).lines(2)
                     Text(Words.list(item.date.map(Words.moment), item.bytes.map(Words.size))).role(.detail, .muted)
                 }
                 HStack(spacing: Space.small) {

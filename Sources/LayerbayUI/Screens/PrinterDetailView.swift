@@ -398,7 +398,7 @@
                 VStack(alignment: .leading, spacing: 0) {
                     Text(Words.list(name, slot.remaining.flatMap { slot.isEmpty ? nil : "\($0)%" })).role(.label)
                         .steadyDigits()
-                    Text(slot.isEmpty ? L("Empty") : slot.name ?? slot.material ?? "").role(.small, .muted).lineLimit(2)
+                    Text(slot.isEmpty ? L("Empty") : slot.name ?? slot.material ?? "").role(.small, .muted).lines(2)
                 }
                 Spacer(minLength: 0)
             }

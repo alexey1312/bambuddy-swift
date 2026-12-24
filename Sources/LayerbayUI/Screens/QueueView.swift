@@ -68,7 +68,7 @@
             HStack(alignment: .center, spacing: Space.medium) {
                 PrintPicture(picture(of: item), images: main.images, size: 56)
                 VStack(alignment: .leading, spacing: Space.tiny) {
-                    Text(item.name).role(.label).lineLimit(2)
+                    Text(item.name).role(.label).lines(2)
                     Text(Words.list(
                         item.printerName, item.seconds.map { Words.duration(seconds: $0) }, item.grams.map(Words.grams),
                     ))
