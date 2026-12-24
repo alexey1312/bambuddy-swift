@@ -9,9 +9,12 @@
     /// The start of the Android app. `Android/app/src/main/kotlin/Main.kt` calls this file.
     @MainActor
     enum AndroidHost {
-        static let app = AppModel(services: AppServices(
-            store: AndroidSessionStore(), open: { UIApplication.shared.open($0) },
-        ))
+        static let app = AppModel(services: AppServices(store: AndroidSessionStore(), open: open))
+
+        /// Skip has only the async form of `open`.
+        static func open(_ url: URL) {
+            Task { await UIApplication.shared.open(url) }
+        }
     }
 
     // SKIP @bridge

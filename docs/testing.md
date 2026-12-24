@@ -19,7 +19,7 @@ When the repository is public, they run on the machines of GitHub. `runs-on` in 
 | --- | --- | --- |
 | `ci.yml`: style, core | Each push and pull request | Linux virtual machine |
 | `apple.yml`: all Apple apps and pictures | `gh workflow run apple.yml` | macOS virtual machine |
-| `android.yml`: APK and emulator | On demand | Skipped: that machine has no Android SDK |
+| `android.yml`: APK and emulator | On demand | The APK only: a macOS guest cannot start an emulator |
 
 ## Pictures of the screens
 

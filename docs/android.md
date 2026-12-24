@@ -9,11 +9,15 @@ The Apple apps do not use Skip.
 The workflow `Android` builds the APK, starts it on an emulator and takes pictures.
 The APK and the pictures are in the artifact `android` of the run.
 
+While the repository is private, the workflow runs on the Mac mini of the owner.
+There it only builds the APK for `aarch64`: a macOS guest cannot start an emulator.
+
 ## Build on a Mac
 
 1. Install Android Studio. You must accept the licence of the Android SDK yourself.
 2. Install Skip: `brew install skiptools/skip/skip`.
-3. Install the Swift SDK for Android: `skip android sdk install`.
+3. Install the Swift SDK for Android: `skip android sdk install --version 6.4.4`.
+   Skip needs a Swift toolchain of the same version, which is also in `.swift-version`.
 4. Run `mise run android:build`.
 
 The APK is in `.artifacts/android`.

@@ -1,5 +1,7 @@
 # The Android app: build with Skip Fuse, then start it on an emulator and take pictures.
 # It starts on demand only: one run takes about 15 minutes.
+# While the repository is private, a virtual machine on the Mac mini of the owner only builds the APK. See ci.yml.
+# There is no emulator there: a macOS guest has no nested virtualization.
 name: Android
 
 on:
@@ -13,8 +15,27 @@ permissions:
   contents: read
 
 jobs:
+  apk:
+    if: ${{ github.event.repository.private }}
+    runs-on: ["self-hosted", "macOS", "ARM64", "bambuddy-mini"]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the APK
+        run: |
+          . ~/.android-env
+          ARCHS=aarch64 scripts/android_build.sh debug
+      - name: Show the log of Skip
+        if: failure()
+        run: tail -n 200 /tmp/skip-export-*.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android
+          path: .artifacts/android/*.apk
+          include-hidden-files: true
+          retention-days: 14
+
   app:
-    # The Mac mini has no Android SDK yet, and a private repository does not use the paid runners of GitHub.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90

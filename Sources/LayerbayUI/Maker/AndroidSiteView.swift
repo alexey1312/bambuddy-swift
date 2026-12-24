@@ -85,6 +85,22 @@
         let onLoad: (String) -> Void
         let shouldLoad: (String, Bool) -> Bool
 
+        /// The bridge of Skip needs the word `@escaping`, and the automatic initializer does not have it.
+        init(
+            address: String, home: String, command: String, number: Int,
+            onPage: @escaping (String) -> Void, onHistory: @escaping (Bool) -> Void,
+            onLoad: @escaping (String) -> Void, shouldLoad: @escaping (String, Bool) -> Bool,
+        ) {
+            self.address = address
+            self.home = home
+            self.command = command
+            self.number = number
+            self.onPage = onPage
+            self.onHistory = onHistory
+            self.onLoad = onLoad
+            self.shouldLoad = shouldLoad
+        }
+
         // The protocol of Skip has this name.
         // swiftlint:disable:next identifier_name
         @Composable func Compose(context: ComposeContext) {
