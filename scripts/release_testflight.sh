@@ -80,12 +80,13 @@ verify() (
     grep -q "<string>$APPLE_TEAM_ID.$identifier.shared</string>" "$work/entitlements.plist"
     [[ $(plutil -extract SessionKeychainGroup raw "$bundle/Info.plist") == "$APPLE_TEAM_ID.$identifier.shared" ]]
   done
-  nm -j "$app/Layerbay" >"$work/symbols.txt"
-  if grep -q IntrospectionServer "$work/symbols.txt"; then
+  # A release has no symbols, but the names of the types and the texts stay in the file.
+  strings -a "$app/Layerbay" >"$work/texts.txt"
+  if grep -q IntrospectionServer "$work/texts.txt"; then
     echo "The build contains the introspection server" >&2
     exit 1
   fi
-  grep -q '^_tailscale_loopback$' "$work/symbols.txt" || { echo "The build has no Tailscale" >&2; exit 1; }
+  grep -q 'controlplane\.tailscale\.com' "$work/texts.txt" || { echo "The build has no Tailscale" >&2; exit 1; }
   echo "Correct: version $(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")," \
     "build $(plutil -extract CFBundleVersion raw "$app/Info.plist"), $(stat -f %z "$ipa") bytes"
 )
