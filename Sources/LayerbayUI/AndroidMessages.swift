@@ -10,6 +10,12 @@
             let center = UNUserNotificationCenter.current()
             guard await (try? center.requestAuthorization(options: [.alert, .sound])) == true else { return false }
             // Before Android 13 there is no question, but the user can switch the messages off in the settings.
+            return await isEnabled()
+        }
+
+        /// A call of Java through a dynamic object stops the app on a thread of Swift. The main thread permits it.
+        @MainActor
+        private func isEnabled() -> Bool {
             let context = ProcessInfo.processInfo.dynamicAndroidContext()
             guard let manager: AnyDynamicObject = try? context.getSystemService("notification"),
                   let isEnabled: Bool = try? manager.areNotificationsEnabled()

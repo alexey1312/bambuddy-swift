@@ -79,3 +79,5 @@ Skip accepts this code and shows no error, but the app then has an empty place, 
 - Give a closure for Compose at most five values. The bridge has no larger closures.
 - Use `Icon.bar` in a bar and `Icon.tab` in a tab.
   Skip draws an image in the size of its file.
+- Call `AnyDynamicObject` only in a function with `@MainActor`.
+  On a different thread, the first call stops the app.
