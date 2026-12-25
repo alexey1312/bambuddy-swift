@@ -32,6 +32,8 @@ struct WindowShape: Equatable {
     /// A part next to the fold is not smaller than this.
     static let smallestWidth = 280.0
     static let smallestHeight = 150.0
+    /// A page of this size, for example on a tablet on its side, has no room for the values below the camera.
+    static let shallow = CGSize(width: 800, height: 640)
 
     /// A layout of two parts.
     enum Panes: Equatable {
@@ -66,7 +68,13 @@ struct WindowShape: Equatable {
         {
             return .stacked(first: fold.frame.minY, gap: fold.frame.height)
         }
-        return isLow && size.width >= Self.smallestWidth * 2 ? .low : .column
+        if isLow {
+            return size.width >= Self.smallestWidth * 2 ? .low : .column
+        }
+        if size.width >= Self.shallow.width, size.height < Self.shallow.height {
+            return .sides(first: (size.width / 2).rounded(), gap: 1)
+        }
+        return .column
     }
 
     /// A list is next to its detail.

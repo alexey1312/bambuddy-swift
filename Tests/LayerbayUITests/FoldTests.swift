@@ -52,6 +52,20 @@
             #expect(!WindowShape(size: CGSize(width: 759, height: 800)).isWide)
         }
 
+        @Test func tabletOnItsSideHasTwoPartsNextToTheList() {
+            #expect(WindowShape(size: CGSize(width: 940, height: 571)).page == .sides(first: 470, gap: 1))
+            #expect(WindowShape(size: CGSize(width: 940, height: 571)).sides == nil, "there is no fold")
+            #expect(WindowShape(size: CGSize(width: 940, height: 700)).page == .column)
+            #expect(WindowShape(size: CGSize(width: 700, height: 571)).page == .column)
+        }
+
+        @Test func aTabletHasMoreCellsInARow() {
+            #expect(columnCount(width: 380, minimum: 150, spacing: 12, phone: 2) == 2)
+            #expect(columnCount(width: 968, minimum: 150, spacing: 12, phone: 2) == 6)
+            #expect(columnCount(width: 728, minimum: 300, spacing: 12, phone: 1) == 2)
+            #expect(columnCount(width: 600, minimum: 600, spacing: 16, phone: 1) == 1)
+        }
+
         @Test func foldOutsideAPartHasNoEffect() {
             // The page at the second side of the fold.
             let second = WindowShape(CGRect(x: 495.5, y: 0, width: 371.5, height: 635), fold: Self.book())

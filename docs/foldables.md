@@ -7,6 +7,7 @@ The app has one set of layouts for the iPhone Duo and for foldable Android phone
 |---|---|
 | Closed phone, upright | One column. Controls float at the bottom on Apple systems |
 | Closed phone on its side, or a height below 480 | The camera is next to the progress and the controls |
+| Tablet on its side, one printer next to the list | Camera and controls on one side, values on the other side |
 | Open phone, vertical fold | List on one side, printer on the other side |
 | Open phone, vertical fold, one printer | Camera and controls on one side, values on the other side |
 | Open phone, horizontal fold, flat | One column |

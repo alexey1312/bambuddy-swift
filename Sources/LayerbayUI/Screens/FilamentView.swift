@@ -69,6 +69,7 @@
                         }
                     }
                     .padding(Space.regular)
+                    .readable(1000)
                 }
                 .refreshable { mainStore.send(.refresh) }
                 .searchable(
