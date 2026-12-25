@@ -107,6 +107,12 @@ verify() (
       [[ $(plutil -extract SessionKeychainGroup raw "$bundle/${contents}Info.plist") == "$APPLE_TEAM_ID.$identifier.shared" ]]
     done
   fi
+  if [[ $platform == tv ]]; then
+    # App Store Connect refuses an app without these pictures.
+    for key in CFBundleIcons.CFBundlePrimaryIcon TVTopShelfImage.TVTopShelfPrimaryImageWide; do
+      plutil -extract "$key" raw "$app/Info.plist" >/dev/null || { echo "The build has no $key" >&2; exit 1; }
+    done
+  fi
   # A release has no symbols, but the names of the types and the texts stay in the file.
   strings -a "$program" >"$work/texts.txt"
   if grep -q IntrospectionServer "$work/texts.txt"; then

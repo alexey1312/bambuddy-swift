@@ -151,6 +151,8 @@ let project = Project(
                 .package(product: "LayerbayTV"), .package(product: "LayerbayUI"), .package(product: "BambuddyCore"),
                 .package(product: "ReflexServer"),
             ],
+            // The default of Tuist for tvOS has a different name, and the app then has no icon.
+            settings: .settings(base: ["ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon"]),
         ),
         .target(
             name: "LayerbayWatchApp",
