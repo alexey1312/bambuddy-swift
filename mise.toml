@@ -28,6 +28,9 @@ tuist = { version = "4.214.0", os = ["macos"] } # generates the Xcode project of
 node = "24.22.1"                                # OpenSpec needs Node
 "npm:@fission-ai/openspec" = "1.14.2"           # openspec/
 
+# Compiles the Tailscale library of the Apple apps: scripts/build_tailnet.sh.
+go = { version = "1.27.5", os = ["macos"] }
+
 [tasks.build]
 description = "Build all modules for the Mac"
 run = "swift build"
@@ -55,6 +58,10 @@ run = "swift run reflex ls"
 [tasks."app:do"]
 description = "Do an action on the screen, for example: mise run app:do -- openPrinter '{\"id\":1}'"
 run = "swift run reflex do"
+
+[tasks.tailnet]
+description = "Make the Tailscale library for the iPhone, iPad and Mac app. See docs/tailnet.md"
+run = "scripts/build_tailnet.sh"
 
 [tasks.project]
 description = "Generate the Xcode project"

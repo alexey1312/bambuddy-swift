@@ -19,6 +19,7 @@ See and control your Bambu Lab printers on the iPhone, iPad, Mac, Android, Apple
 - **Filament:** all spools, what ends soon, and the shopping list.
 - **History and statistics:** search with words, such as "blue PETG under 2 hours".
 - **Outside the app:** messages about prints. On Apple devices also widgets, Live Activities and Siri.
+- **Tailscale inside:** reach your server while the VPN is off (iPhone, iPad and Mac).
 - **Demo:** three simulated printers, without a server.
 
 The interface is in English, Russian and Kazakh.
@@ -36,7 +37,8 @@ This is an early version. The Android app has no test on a real phone yet.
 ## Your data
 
 The app has no analytics and talks to your own server.
-Only the page of MakerWorld and the messages without a delay use other services, and only after you turn to them.
+Only the page of MakerWorld, the messages without a delay and the sign-in to Tailscale use other services,
+and only after you turn to them.
 See [your data](docs/data.md) and the [privacy policy](PRIVACY.md).
 
 ## Build

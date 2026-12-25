@@ -38,6 +38,19 @@ Your server then sends messages through the push service of Layerbay and through
 - **Companies:** the service operates on Cloudflare, and Apple delivers the message.
   Their own privacy policies apply to their part.
 
+## Tailscale inside the app
+
+This function is off until you sign in to Tailscale in the app. The app is then a device in your Tailscale network.
+
+- **Tailscale receives:** the name `layerbay`, the public key of this device, its addresses on the internet,
+  and technical data about the device, such as its system version.
+  Tailscale needs this data to connect your devices. Its own privacy policy applies.
+- **The content stays private:** the encryption goes from your device to your server.
+  Tailscale and the project Layerbay cannot read it.
+- **The app keeps:** the private key of this device, in the storage of the app and not in a backup.
+- **No logs:** the app does not send the logs of the library to Tailscale.
+- **End:** "Leave the Tailscale network" in the settings removes the device and its key.
+
 ## Siri and Apple Intelligence
 
 The app gives Siri and the Shortcuts app the names of your printers and of your sliced models, and the answer to your question.

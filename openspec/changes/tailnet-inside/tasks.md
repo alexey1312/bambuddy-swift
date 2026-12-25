@@ -9,4 +9,4 @@
 - [ ] 2.1 The printers, the live updates and the camera on an iPhone with the VPN off
 - [ ] 2.2 The connection after the app sleeps for ten minutes
 - [ ] 2.3 The library in the GitHub build
-- [ ] 2.4 The privacy policy, the licences and the answers for the App Store
+- [x] 2.4 The privacy policy, the licences and the answers for the App Store

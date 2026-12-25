@@ -26,6 +26,7 @@ jobs:
           experimental: true
           cache: ${{ !github.event.repository.private }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
+      - run: mise run tailnet
       - run: mise run project
       - name: Build the apps
         env:

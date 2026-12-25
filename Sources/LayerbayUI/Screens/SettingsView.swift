@@ -76,6 +76,11 @@
                         }
                     #endif
                     #if os(iOS) || os(macOS) || os(Android)
+                        if let licences = Product.licences {
+                            Link(destination: licences) {
+                                Text(L("Licences")).role(.label, .accent).frame(minHeight: Target.height)
+                            }
+                        }
                         if let policy = Product.privacyPolicy {
                             Link(destination: policy) {
                                 Text(L("Privacy policy")).role(.label, .accent).frame(minHeight: Target.height)

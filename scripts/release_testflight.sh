@@ -29,6 +29,7 @@ xcode() {
 make_archive() {
   clean_tree
   local number=${BUILD_NUMBER:-$(git rev-list --count HEAD)}
+  mise run tailnet
   mise run project
   /bin/rm -rf "$archive" "$out/export"
   mkdir -p "$out"
@@ -84,6 +85,7 @@ verify() (
     echo "The build contains the introspection server" >&2
     exit 1
   fi
+  grep -q '^_tailscale_loopback$' "$work/symbols.txt" || { echo "The build has no Tailscale" >&2; exit 1; }
   echo "Correct: version $(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")," \
     "build $(plutil -extract CFBundleVersion raw "$app/Info.plist"), $(stat -f %z "$ipa") bytes"
 )

@@ -23,7 +23,7 @@ gh workflow run apple.yml -f devices=audit  # the accessibility audit
 | Question | Answer | Reason |
 | --- | --- | --- |
 | Data that the app collects | Device ID, for the function of the app, not linked, no tracking | The push service keeps the token of Apple |
-| Encryption | Only the exemption | HTTPS and the functions of the system |
+| Encryption | Standard algorithms that are not part of iOS | The Tailscale library has its own encryption (WireGuard, TLS). France needs a declaration |
 | Sign-in for the review | None; tell the reviewer to select "Try the demo" | The demo has all sections |
 | Site in the app | makerworld.com in a web view | The reviewer opens "Models", then "MakerWorld". It needs a server |
 | Rights to other content | The app shows a site of a different company | The person opens it, and the app reads only the address |

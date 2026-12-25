@@ -20,14 +20,17 @@ let hasTailnet = FileManager.default.fileExists(
 let tailnet: [TargetDependency] = hasTailnet
     ? [.xcframework(path: "../.artifacts/Tailnet.xcframework"), .sdk(name: "resolv", type: .library)] : []
 
-func info(_ keys: [String: Plist.Value]) -> InfoPlist {
-    .extendingDefault(with: [
-        "CFBundleDisplayName": "Layerbay",
-        "CFBundleShortVersionString": "$(MARKETING_VERSION)",
-        "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
-        "CFBundleLocalizations": ["en", "ru", "kk"],
-        "ITSAppUsesNonExemptEncryption": false,
-    ].merging(network) { $1 }.merging(keys) { $1 })
+/// `isExempt` is false for an app with its own encryption. App Store Connect then asks the owner about it.
+func info(_ keys: [String: Plist.Value], isExempt: Bool = true) -> InfoPlist {
+    .extendingDefault(
+        with: [
+            "CFBundleDisplayName": "Layerbay",
+            "CFBundleShortVersionString": "$(MARKETING_VERSION)",
+            "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
+            "CFBundleLocalizations": ["en", "ru", "kk"],
+        ].merging(isExempt ? ["ITSAppUsesNonExemptEncryption": false] : [:]) { $1 }
+            .merging(network) { $1 }.merging(keys) { $1 },
+    )
 }
 
 let project = Project(
@@ -36,7 +39,7 @@ let project = Project(
     packages: [.package(path: "..")],
     settings: .settings(
         base: [
-            "MARKETING_VERSION": "0.10.0",
+            "MARKETING_VERSION": "0.11.0",
             "CURRENT_PROJECT_VERSION": "1",
             "SWIFT_VERSION": "6.0",
             "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
@@ -63,7 +66,7 @@ let project = Project(
                 "UIBackgroundModes": ["fetch"],
                 "BGTaskSchedulerPermittedIdentifiers": [.string(identifier + ".refresh")],
                 "CFBundleURLTypes": [["CFBundleURLName": .string(identifier), "CFBundleURLSchemes": ["layerbay"]]],
-            ]),
+            ], isExempt: !hasTailnet),
             sources: ["Layerbay/**/*.swift", "Shared/**/*.swift", "Intents/**/*.swift", "Tailnet/**/*.swift"],
             resources: [
                 "Layerbay/Assets.xcassets", "Layerbay/PrivacyInfo.xcprivacy", "Layerbay/AppShortcuts.xcstrings",
@@ -77,6 +80,7 @@ let project = Project(
                 .target(name: "LayerbayWidgets"),
                 .package(product: "LayerbayWidget", condition: .when([.ios])),
             ] + tailnet,
+            settings: .settings(base: hasTailnet ? ["EXCLUDED_ARCHS": "x86_64"] : [:]),
         ),
         .target(
             name: "LayerbayAudit",

@@ -8,5 +8,9 @@ or Bambu Lab. These names appear only to describe compatibility.
 The Bambuddy server has the licence AGPL-3.0. This client talks to the server
 through its network API. It contains no code, text or image of the server.
 
+The iPhone, iPad and Mac build contains libtailscale (https://github.com/tailscale/libtailscale)
+and its libraries. Their licences are in docs/licences-tailscale.md.
+Layerbay is not affiliated with or endorsed by Tailscale Inc.
+
 The Android build contains Skip (https://skip.dev) and its libraries. Their
 licences are in their repositories.

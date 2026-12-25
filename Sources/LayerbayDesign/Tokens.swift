@@ -6,6 +6,8 @@ public enum Product {
     public static let serverPage = URL(string: "https://github.com/maziggy/bambuddy")
     /// The page opens after the app is in the App Store.
     public static let reviewPage = URL(string: "https://apps.apple.com/app/id6851534892?action=write-review")
+    /// The licences of the libraries in the app.
+    public static let licences = URL(string: "https://github.com/alexey1312/bambuddy-swift/blob/main/NOTICE")
     public static let privacyPolicy = URL(string: "https://github.com/alexey1312/bambuddy-swift/blob/main/PRIVACY.md")
 }
 
