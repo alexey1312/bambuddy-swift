@@ -43,6 +43,14 @@ run = "swift test"
 description = "Check the format, the style, the architecture and the text catalog"
 run = "hk run check --all"
 
+[tasks."site:check"]
+description = "Compare the site with the app. See .claude/skills/layerbay-site/SKILL.md"
+run = ["python3 -B scripts/test_website.py", "python3 -B scripts/website.py check"]
+
+[tasks."site:serve"]
+description = "Show the site at http://localhost:8123"
+run = "python3 -B scripts/website.py serve"
+
 [tasks."spec:validate"]
 description = "Check the OpenSpec files"
 run = "openspec validate --all --strict"

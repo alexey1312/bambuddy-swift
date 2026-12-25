@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page loads files only from its own address: no analytics, no fonts and no scripts of other companies. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Layerbay: a native client for your Bambuddy server</title>
+<meta name="description" content="See and control your 3D printers from the iPhone, iPad, Mac, Android, Apple TV and Apple Watch. An independent, open-source client for a self-hosted Bambuddy server.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D0F12" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="{{address}}">
+<meta property="og:title" content="Layerbay: a native client for your Bambuddy server">
+<meta property="og:description" content="See and control your 3D printers from your own devices. Independent and open source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{address}}">
+<meta property="og:image" content="{{address}}images/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Go to the content</a>
+<header class="top">
+  <a class="brand" href="#main"><img src="icon.svg" width="32" height="32" alt="">Layerbay</a>
+  <nav aria-label="Page">
+    <a href="#tailscale">Tailscale</a>
+    <a href="#app">The app</a>
+    <a href="#get">Get it</a>
+    <a href="https://github.com/alexey1312/bambuddy-swift">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <!-- The nozzle prints each band over the previous color. -->
+  <svg class="word" viewBox="0 -330 1112 400" aria-hidden="true">
+    <defs>
+      <linearGradient id="strand" x1="0" y1="0" x2="0" y2="1">
+        <stop class="strand-top" offset="0"/><stop class="strand-mid" offset=".4"/><stop class="strand-end" offset="1"/>
+      </linearGradient>
+      <pattern id="layers" width="1200" height="9" patternUnits="userSpaceOnUse"><rect width="1200" height="9" fill="url(#strand)"/></pattern>
+      <linearGradient id="old-strand" x1="0" y1="0" x2="0" y2="1">
+        <stop class="strand-top" offset="0"/><stop class="strand-mid" offset=".4"/><stop class="strand-end" offset="1"/>
+      </linearGradient>
+      <pattern id="old-layers" href="#layers"><rect width="1200" height="9" fill="url(#old-strand)"/></pattern>
+      <radialGradient id="heat">
+        <stop stop-color="white"/><stop offset=".25" class="hot"/><stop offset="1" class="hot" stop-opacity="0"/>
+      </radialGradient>
+      <clipPath id="previous"><rect class="level" x="-20" width="1160" height="400"/></clipPath>
+      <clipPath id="printed">
+        <rect class="level" x="-20" width="1160" height="400"/>
+        <rect class="pass" width="1160" height="400"/>
+      </clipPath>
+      <g id="letters" fill="none" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15-185V-15H88"/>
+        <path d="M239-125V-15M239-70A55 55 0 1 1 129-70A55 55 0 1 1 239-70"/>
+        <path d="M273-125 323-20M373-125 316 14Q305 43 276 43"/>
+        <path d="M405-70H512A55 55 0 1 0 496-31"/>
+        <path d="M556-125V-15M556-70Q558-122 604-125"/>
+        <path d="M640-185V-15M750-70A55 55 0 1 1 640-70A55 55 0 1 1 750-70"/>
+        <path d="M894-125V-15M894-70A55 55 0 1 1 784-70A55 55 0 1 1 894-70"/>
+        <path d="M928-125 978-20M1028-125 971 14Q960 43 931 43"/>
+      </g>
+      <!-- Safari cuts a pattern on a stroke, so the letters are a mask for the strands. -->
+      <mask id="shape" maskUnits="userSpaceOnUse" x="-20" y="-220" width="1160" height="300"><use href="#letters" stroke="white"/></mask>
+    </defs>
+    <use class="ghost" href="#letters"/>
+    <g class="previous" clip-path="url(#previous)"><rect x="-20" y="-220" width="1160" height="300" fill="url(#old-layers)" mask="url(#shape)"/></g>
+    <g clip-path="url(#printed)"><rect x="-20" y="-220" width="1160" height="300" fill="url(#layers)" mask="url(#shape)"/></g>
+    <g class="level gantry">
+      <path class="rail" d="M-3000-196H3000M-3000-164H3000"/>
+      <path class="line" d="M-3000 0H3000"/>
+      <g class="head">
+        <g transform="translate(0 -218)">
+          <g class="feed">
+            <path id="wire" d="M-62-242C-62-120 0-118 0 2"/>
+            <use href="#wire"/>
+          </g>
+        </g>
+        <rect class="dark" x="-50" y="-218" width="100" height="114" rx="18"/>
+        <circle class="fan" cy="-165" r="33"/>
+        <g transform="translate(0 -165)">
+          <g class="blades"><path id="blade" d="M0 0C-3-13 3-24 16-26 22-16 16-5 0 0Z"/>
+            <use href="#blade" transform="rotate(72)"/><use href="#blade" transform="rotate(144)"/>
+            <use href="#blade" transform="rotate(216)"/><use href="#blade" transform="rotate(288)"/>
+          </g>
+        </g>
+        <circle class="dark" cy="-165" r="6"/>
+        <path class="fins" d="M-24-98H24M-24-87H24M-24-76H24"/>
+        <rect class="dark" x="-27" y="-68" width="54" height="31" rx="5"/>
+        <path class="nozzle" d="M-14-37H14V-27L5-3H-5L-14-27Z"/>
+        <circle class="melt" r="6"/>
+        <circle class="heat" r="28" fill="url(#heat)"/>
+      </g>
+    </g>
+  </svg>
+  <div class="intro">
+    <h1>Your 3D printers in a native app.</h1>
+    <p class="lead">Layerbay is an independent, open-source client for your own Bambuddy server.
+      Watch the print, and act when it needs you.</p>
+    <div class="actions">
+      {{#appStore}}<a class="button" href="{{appStore}}">Get it on the App Store</a>{{/appStore}}
+      <a class="button{{#appStore}} second{{/appStore}}" href="https://github.com/alexey1312/bambuddy-swift/releases">Get the Android APK</a>
+      {{^appStore}}<p class="soon">iPhone and iPad: Apple reviews the app now.</p>{{/appStore}}
+    </div>
+    <fieldset class="spools">
+      <legend>Change the filament of this page</legend>
+      <div>
+          <label class="spool spool-lagoon"><input type="radio" name="spool" id="spool-lagoon" checked><span></span>Lagoon</label>
+          <label class="spool spool-ocean"><input type="radio" name="spool" id="spool-ocean"><span></span>Ocean</label>
+          <label class="spool spool-tangerine"><input type="radio" name="spool" id="spool-tangerine"><span></span>Tangerine</label>
+          <label class="spool spool-lemon"><input type="radio" name="spool" id="spool-lemon"><span></span>Lemon</label>
+          <label class="spool spool-cherry"><input type="radio" name="spool" id="spool-cherry"><span></span>Cherry</label>
+      </div>
+    </fieldset>
+  </div>
+  <div class="phone hero-phone"><picture><source srcset="images/printer-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/printer-light.webp" width="786" height="1704" alt="One printer: the camera shows a spiral vase, 46 percent, layer 142 of 310, 1 hour 24 minutes left." fetchpriority="high"></picture></div>
+</section>
+
+<section class="tail" id="tailscale">
+  <div class="wrap">
+    <div class="words">
+      <h2>Reach your server with the VPN off</h2>
+      <p class="lead">Layerbay can join your Tailscale network as a device of its own.
+        Sign in to Tailscale in the app, and you see your printers from any place.
+        The VPN of the system stays off.</p>
+    </div>
+    <div class="route" role="img" aria-label="The app on your device goes through Tailscale directly to the Bambuddy server at home. The VPN of the system is off.">
+      <div class="stop">
+        <strong>iPhone, iPad or Mac</strong>
+        <div class="row">VPN of the system<span class="switch"></span></div>
+        <div class="row">Tailscale in Layerbay<span class="switch on"></span></div>
+      </div>
+      <div class="tube"><span>Encrypted</span></div>
+      <div class="stop">
+        <strong>Your home</strong>
+        <div class="row">Bambuddy server<span class="lamp"></span></div>
+        <div class="row">Your printers<span class="lamp"></span></div>
+      </div>
+    </div>
+    <ul class="facts">
+      <li><strong>Only for iPhone, iPad and Mac.</strong> The Android, Apple TV and watch apps and the widgets do not have this connection.</li>
+      <li><strong>Only for your server.</strong> Just the requests to a Tailscale address take this way. The other apps on the device do not change.</li>
+      <li><strong>Only if you want it.</strong> It is off until you sign in, and “Leave the Tailscale network” removes the device and its key.</li>
+    </ul>
+    <p class="note">Your server must be in the same Tailscale network.</p>
+  </div>
+</section>
+
+<section id="app">
+  <div class="wrap">
+    <h2>Five sections, one job each</h2>
+  </div>
+  <ul class="shelf" tabindex="0" aria-label="The sections of the app">
+      <li>
+        <div class="phone"><picture><source srcset="images/printers-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/printers-light.webp" width="640" height="1388" alt="The list of the printers. The first one is paused because its filament ended."></picture></div>
+        <h3>Printers</h3>
+        <p>A printer that needs you moves to the top. The card says what is wrong.</p>
+      </li>
+      <li>
+        <div class="phone"><picture><source srcset="images/queue-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/queue-light.webp" width="640" height="1388" alt="The queue with two prints in progress and the next jobs."></picture></div>
+        <h3>Queue</h3>
+        <p>Put the jobs in order and start them. The app tells you before a job runs out of filament.</p>
+      </li>
+      <li>
+        <div class="phone"><picture><source srcset="images/library-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/library-light.webp" width="640" height="1388" alt="The library of the server with folders and models."></picture></div>
+        <h3>Models</h3>
+        <p>Search and slice the files on your server. Save a model from MakerWorld to it.</p>
+      </li>
+      <li>
+        <div class="phone"><picture><source srcset="images/filament-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/filament-light.webp" width="640" height="1388" alt="The spools with their weight and the days that are left."></picture></div>
+        <h3>Filament</h3>
+        <p>See how long each spool lasts, and put the next one on the shopping list.</p>
+      </li>
+      <li>
+        <div class="phone"><picture><source srcset="images/history-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/history-light.webp" width="640" height="1388" alt="Old prints with their pictures, dates and results."></picture></div>
+        <h3>History</h3>
+        <p>Find an old print with words, such as “blue PETG under 2 hours”. Statistics show time, filament and costs.</p>
+      </li>
+  </ul>
+</section>
+
+<section class="control">
+  <div class="wrap two">
+    <div class="window"><picture><source srcset="images/window-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/window-light.webp" width="1300" height="1046" alt="A wide window: the printers on the left, and on the right a paused print with the instruction to put PETG HF in slot A4."></picture></div>
+    <div class="words">
+      <h2>All the controls of the printer</h2>
+      <dl>
+        <div><dt>The print</dt><dd>Pause, resume and stop. Change the speed, or skip one object that came loose.</dd></div>
+        <div><dt>The machine</dt><dd>Light, fans, temperatures and movement.</dd></div>
+        <div><dt>The filament</dt><dd>Load and unload a spool. Dry it now or later.</dd></div>
+        <div><dt>The problems</dt><dd>The app names the problem and the next step. It also gives an alarm when the failure detection of your server sees something, with “Pause” next to it.</dd></div>
+        <div><dt>The care</dt><dd>Maintenance tasks, and the switch of a smart plug.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="rooms">
+  <div class="wrap">
+    <h2>Also when the phone is in your pocket</h2>
+    <div class="scene">
+      <figure class="tv"><img src="images/tv.webp" width="1440" height="810" alt="The Apple TV app: three cameras with the names, the state and the progress of the printers.">
+        <figcaption><strong>Apple TV</strong> shows all cameras on the wall.</figcaption></figure>
+      <figure class="watch"><img src="images/watch.webp" width="416" height="496" alt="The watch app: a vase at 46 percent, 1 hour 23 minutes left.">
+        <figcaption><strong>Apple Watch</strong> shows one printer at a time.</figcaption></figure>
+      <figure class="activity"><picture><source srcset="images/activity-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/activity-light.webp" width="1110" height="260" alt="A Live Activity: spiral vase, 46 percent, with the end time."></picture>
+        <figcaption><strong>Live Activities and widgets</strong> show the progress on the iPhone and iPad.</figcaption></figure>
+      <p class="also"><strong>Messages</strong> tell you about the end of a print, on Apple devices and on Android.
+        <strong>Siri and Shortcuts</strong> on the iPhone and iPad know your printers too.</p>
+    </div>
+  </div>
+</section>
+
+<section class="get" id="get">
+  <div class="wrap">
+    <h2>Get Layerbay</h2>
+    <p class="lead">The app is free. You need your own Bambuddy server.
+      No server yet? The demo in the app has three simulated printers.</p>
+    <ul class="ways">
+      <li><h3>Android</h3><p>Android 9 or later. This early version has no test on a real phone yet.</p>
+        <a href="https://github.com/alexey1312/bambuddy-swift/releases">Get the APK</a></li>
+      <li><h3>iPhone, iPad and Apple Watch</h3><p>iOS 18 and watchOS 11 or later.</p>
+        {{#appStore}}<a href="{{appStore}}">Get it on the App Store</a>{{/appStore}}{{^appStore}}<span>Apple reviews the app now</span>{{/appStore}}</li>
+      <li><h3>Mac and Apple TV</h3><p>macOS 15 and tvOS 18 or later.</p>
+        <a href="https://github.com/alexey1312/bambuddy-swift#build">Build it from the source code</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="own">
+  <div class="wrap two">
+    <div>
+      <h2>Your data stays with you</h2>
+      <p>The app has no account, no advertisements and no analytics, and this page has none either.
+        The app talks to your server.
+        MakerWorld, messages without a delay and Tailscale use other services, and only after you turn to them.</p>
+      <p><a href="https://github.com/alexey1312/bambuddy-swift/blob/main/PRIVACY.md">Read the privacy policy</a></p>
+    </div>
+    <div>
+      <h2>Independent and open</h2>
+      <p>Layerbay is an independent client for <a href="https://github.com/maziggy/bambuddy">Bambuddy</a>.
+        It has no connection to the Bambuddy project, to Bambu Lab or to Tailscale.
+        It uses only the API of Bambuddy and holds none of its code, texts or images.</p>
+      <p><a href="https://github.com/alexey1312/bambuddy-swift">Read the source code</a>, with the licence Apache-2.0.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>The source code has the version {{version}}. The app speaks English, Russian and Kazakh.</p>
+    <p><a href="https://github.com/alexey1312/bambuddy-swift/issues">Report a problem</a></p>
+  </div>
+</footer>
+</body>
+</html>

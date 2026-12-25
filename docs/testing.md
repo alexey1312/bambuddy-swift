@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | Format, style, architecture, texts | `mise run lint` | Nothing |
 | Specification | `mise run spec:validate` | Nothing |
+| Site: version, links, files | `mise run site:check` | Nothing |
 | Core, API client, design tokens, screens | `mise run test` | A Mac; Linux runs all except the screens |
 | No introspection in a Release build | `scripts/check_release.sh` | Nothing |
 | Contract with a real server | See below | Bambuddy on this machine |
@@ -21,6 +22,7 @@ When the repository is public, they run on the machines of GitHub. `runs-on` in 
 | Workflow | Start | Place while the repository is private |
 | --- | --- | --- |
 | `ci.yml`: style, core | Each push and pull request | Linux virtual machine |
+| `pages.yml`: publishes the site | A change of the site on `main` | GitHub only |
 | `apple.yml`: all Apple apps and pictures | `gh workflow run apple.yml` | macOS virtual machine |
 | `android.yml`: APK and emulator | On demand | The APK only: a macOS guest cannot start an emulator |
 
