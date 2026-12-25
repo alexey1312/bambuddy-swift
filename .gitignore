@@ -17,6 +17,8 @@ mise.local.toml
 __pycache__/
 .DS_Store
 .artifacts/
-.claude/
+# The skills belong to the repository. The other files are of one person.
+.claude/*
+!.claude/skills/
 /Package.resolved
 Apps/*.xcworkspace

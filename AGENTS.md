@@ -20,6 +20,8 @@ Read `openspec/changes/` for the behavior and `docs/design/DESIGN.md` for the ap
 - Run `mise run lint` and `mise run test` before a commit. See `docs/testing.md`.
 - Put a text for the user in `L("…")`. Then add the text to `scripts/translations_ru.json` and `scripts/translations_kk.json`,
   and run `python3 scripts/update_catalog.py`.
+- After a new version, a new function or a new screen, update the site in `site/`.
+  Follow `.claude/skills/layerbay-site/SKILL.md`. CI fails when the version of the site is not the version of the app.
 - Use the tokens for a color, a size and a distance. Do not write a number for them in a view.
 - Write English in short sentences with the active voice. Write Markdown with semantic line breaks.
 

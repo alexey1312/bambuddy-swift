@@ -37,3 +37,16 @@ The command does these steps. You can also run one step, for example `scripts/re
 The two platforms are in the same app record.
 
 The number of a build must be higher than the number of the build before it.
+
+## The site
+
+The site <https://alexey1312.github.io/bambuddy-swift/> has the version of the app,
+and CI fails when the two versions are different.
+The skill [layerbay-site](../.claude/skills/layerbay-site/SKILL.md) has the details.
+
+1. In the pull request with the new version, change `version` in `site/site.json`.
+   Do not describe a new function yet.
+2. After Apple publishes the version, or after the release of the APK, describe its new functions on the page.
+   Remove their words from `notReleased`.
+3. After the first publication in the App Store, put the address of the app in `appStore`.
+   The buttons of the App Store then appear.
