@@ -24,19 +24,12 @@ android {
     }
     packaging {
         jniLibs {
+            // scripts/release_android.sh removes the symbols: the computer that builds the app has no NDK.
+            keepDebugSymbols.add("**/*.so")
             pickFirsts.add("**/*.so")
             // Compress the libraries of Swift: the APK comes from GitHub, and no store makes the download smaller.
             useLegacyPackaging = true
         }
-    }
-
-    // Gradle removes the symbols from the libraries with the tool of the NDK. Without this version it finds no NDK,
-    // shows only a warning and keeps them. scripts/release_android.sh stops then.
-    val installedNdk = System.getenv("ANDROID_HOME")?.let { file("$it/ndk").list()?.filter { name -> name.first().isDigit() }?.maxOrNull() }
-    if (installedNdk != null) {
-        ndkVersion = installedNdk
-    } else {
-        System.getenv("ANDROID_NDK_HOME")?.let { ndkPath = it }
     }
 
     defaultConfig {
@@ -94,12 +87,5 @@ android {
             isDebuggable = false // can be set to true for debugging release build, but needs to be false when uploading to store
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-    }
-}
-
-// A debug build keeps the symbols, so a crash shows the names of the functions.
-androidComponents {
-    onVariants(selector().withBuildType("debug")) { variant ->
-        variant.packaging.jniLibs.keepDebugSymbols.add("**/*.so")
     }
 }

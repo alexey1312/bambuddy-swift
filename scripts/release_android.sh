@@ -18,6 +18,8 @@ code=$(git rev-list --count HEAD)
 apk=$out/Layerbay-$version.apk
 symbols=$out/Layerbay-$version-symbols.zip
 sdk=${ANDROID_HOME:?Set the folder of the Android SDK.}
+# The toolchain of Swift for Android has this tool. See docs/android.md.
+strip=$HOME/Library/Developer/Toolchains/swift-$(cat .swift-version)-RELEASE.xctoolchain/usr/bin/llvm-objcopy
 tools=$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
 
 clean_tree() {
@@ -45,6 +47,14 @@ sign)
   gh run download "$run" --name android --dir "$out/run"
   source=$(find "$out/run" -name '*-release*.apk')
   [[ -f $source ]] || { echo "The run has no release APK" >&2; exit 1; }
+  # The libraries of Swift have symbols, which are two thirds of the app. A crash report needs them, a phone does not.
+  unzip -q "$source" 'lib/*' -d "$out/run"
+  (cd "$out/run" && zip -q -r "$symbols" lib)
+  for library in "$out"/run/lib/*/*.so; do
+    "$strip" --strip-unneeded "$library"
+    [[ $(file "$library") == *", stripped"* ]] || { echo "$library has symbols" >&2; exit 1; }
+  done
+  (cd "$out/run" && zip -q -9 -r "$source" lib)
   "$tools/zipalign" -f -P 16 4 "$source" "$out/aligned.apk"
   "$tools/apksigner" sign --ks "$store" --ks-key-alias layerbay --ks-pass "file:$password" \
     --v4-signing-enabled false --out "$apk" "$out/aligned.apk"
@@ -57,14 +67,6 @@ sign)
   [[ $info == *"name='dev.proteinunit.layerbay' versionCode='$code' versionName='$version'"* ]] ||
     { echo "The version is wrong: ${info%%$'\n'*}" >&2; exit 1; }
   [[ $info != *application-debuggable* ]] || { echo "This is a debug build" >&2; exit 1; }
-  # Gradle keeps the symbols when it finds no NDK, and the app is then three times as large.
-  mkdir "$out/check"
-  unzip -q "$apk" 'lib/*' -d "$out/check"
-  for library in "$out"/check/lib/*/*.so; do
-    [[ $(file "$library") != *"not stripped"* ]] || { echo "$library has symbols" >&2; exit 1; }
-  done
-  rm -r "$out/check"
-  cp "$out/run/symbols.zip" "$symbols"
   (cd "$out" && shasum -a 256 "$(basename "$apk")" >"$(basename "$apk").sha256")
   echo "Correct: version $version, code $code, $(stat -f %z "$apk") bytes, certificate $signer"
   ;;
