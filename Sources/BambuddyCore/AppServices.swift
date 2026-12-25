@@ -28,12 +28,18 @@ public struct SavedSession: Codable, Equatable, Sendable {
     public var isDemo: Bool
     /// The name that the user gave to the server.
     public var name: String?
+    /// A phone gave its session to this device. Only the phone can end it on the server.
+    public var isShared: Bool?
 
-    public init(address: ServerAddress, credential: Credential?, isDemo: Bool = false, name: String? = nil) {
+    public init(
+        address: ServerAddress, credential: Credential?, isDemo: Bool = false, name: String? = nil,
+        isShared: Bool? = nil,
+    ) {
         self.address = address
         self.credential = credential
         self.isDemo = isDemo
         self.name = name
+        self.isShared = isShared
     }
 
     /// The name of the user, or a short form of the address.
@@ -242,6 +248,10 @@ public struct AppServices: Sendable {
     public var push: PushService?
     /// nil when the platform has no Tailscale inside the app.
     public var tailnet: (any TailnetAccess)?
+    /// An Apple TV accepts the sign-in of a phone. nil on each other device.
+    public var pairingHost: (any PairingHost)?
+    /// nil when the platform cannot give its sign-in to an Apple TV.
+    public var pairingSender: (any PairingSender)?
     /// The platform has a window for a rating.
     public var hasRating = false
     /// nil when the platform has no language model.

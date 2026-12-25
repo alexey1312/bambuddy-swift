@@ -6,6 +6,9 @@
     public struct ConnectionView: View {
         let store: ConnectionStore
         let tailnet: TailnetModel?
+        #if os(tvOS)
+            @Environment(\.scenePhase) private var phase
+        #endif
 
         public init(store: ConnectionStore, tailnet: TailnetModel? = nil) {
             self.store = store
@@ -26,6 +29,11 @@
                     if let error = state.error {
                         Banner(text: error.message, tone: .danger)
                     }
+                    #if os(tvOS)
+                        if state.step == .address, let offer = state.offer {
+                            PairingCode(offer: offer)
+                        }
+                    #endif
                     switch state.step {
                     case .address: address
                     case .credentials: credentials
@@ -36,12 +44,20 @@
                 .readable(480)
             }
             .background(Color.app(.base))
+            #if os(tvOS)
+                .onChange(of: phase, initial: true) { _, phase in store.send(.showCode(phase == .active)) }
+            #endif
         }
 
         var header: some View {
             VStack(alignment: .leading, spacing: Space.medium) {
                 if state.step == .address {
-                    PrintingVase(height: 230).padding(.bottom, Space.huge)
+                    #if os(tvOS)
+                        // The code of the phone needs the space.
+                        PrintingVase(height: state.offer == nil ? 230 : 120).padding(.bottom, Space.large)
+                    #else
+                        PrintingVase(height: 230).padding(.bottom, Space.huge)
+                    #endif
                 } else {
                     Image("Mark", bundle: .module).resizable().scaledToFit().frame(width: 72, height: 72)
                         .accessibilityHidden(true)

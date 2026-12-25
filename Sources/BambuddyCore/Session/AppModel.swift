@@ -12,6 +12,9 @@ public enum AppAction: Sendable {
     /// A tap on a widget, an activity or a message.
     case openPrinter(Int)
     case openTour
+    /// The camera read the code of an Apple TV.
+    case openPairing(PairingOffer)
+    case closePairing
 }
 
 public enum AppMessage: Sendable {
@@ -40,6 +43,8 @@ public struct AppState: Equatable, Sendable {
     public var language = Language.system
     /// The tour is above the route.
     public var isTourOpen = false
+    /// The Apple TV that waits for the sign-in of this phone.
+    public var pairing: PairingOffer?
 }
 
 /// The root: it decides between the connection screen and the main screen.
@@ -47,6 +52,7 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
     public private(set) var connection: ConnectionModel?
     public private(set) var main: MainModel?
     public private(set) var tour: TourModel?
+    public private(set) var pairing: PairingModel?
     /// The host sends a new session to the watch here.
     public var onSession: (@MainActor (SavedSession?) -> Void)?
     /// The host shows the printers outside the app. nil after a sign-out.
@@ -78,6 +84,13 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             state.isActive = false
         case .action(.openTour):
             state.isTourOpen = true
+        case let .action(.openPairing(offer)):
+            guard services.pairingSender != nil else { return .none }
+            state.pairing = offer
+            // Two panels at the same time are not possible.
+            return .run { [weak self] _ in self?.main?.send(.closeSettings) }
+        case .action(.closePairing):
+            state.pairing = nil
         case let .message(.tourEnded(startsDemo)):
             guard state.isTourOpen else { return .none }
             state.isTourOpen = false
@@ -145,6 +158,19 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         }
     }
 
+    private func openPairing(_ state: AppState) {
+        pairing?.close()
+        pairing = nil
+        guard let offer = state.pairing, let sender = services.pairingSender else { return }
+        var session: SavedSession?
+        if case let .main(current) = state.route, !current.isDemo {
+            session = current
+        }
+        pairing = PairingModel(offer: offer, session: session, sender: sender) { [weak self] in
+            self?.send(.closePairing)
+        }
+    }
+
     override public func stateDidChange(from old: AppState, to new: AppState) {
         if old.isTourOpen != new.isTourOpen {
             tour?.close()
@@ -158,6 +184,9 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
                     self?.receive(.tourEnded(startsDemo: end == .demo))
                 }
             }
+        }
+        if old.pairing != new.pairing {
+            openPairing(new)
         }
         if case let .main(before) = old.route, case let .main(now) = new.route, before != now,
            before.isSameConnection(as: now)
@@ -204,5 +233,6 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         connection?.close()
         main?.close()
         tour?.close()
+        pairing?.close()
     }
 }

@@ -62,6 +62,7 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
     private let preferences: any PreferenceStore
     private let notifier: (any PrintNotifier)?
     private let instant: InstantMessages?
+    private let isShared: Bool
     private let onSignOut: @MainActor @Sendable () -> Void
     var onLanguage: (@MainActor (Language) -> Void)?
     var onName: (@MainActor (String?) -> Void)?
@@ -72,6 +73,7 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
         onSignOut: @escaping @MainActor @Sendable () -> Void,
     ) {
         self.client = client
+        isShared = session.isShared == true
         preferences = services.preferences
         notifier = services.notifier
         instant = session.isDemo ? nil : InstantMessages(services)
@@ -167,7 +169,7 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
 
     private func signOut(_ state: inout SettingsState) -> Effect<SettingsMessage> {
         state.asksSignOut = false
-        let endsSession = state.access == .account
+        let endsSession = state.access == .account && !isShared
         return .run { [client, onSignOut, instant, preferences] _ in
             // The next server has different printers. The clean-up needs the session, so it comes first.
             if let instant, preferences.loadPush() != nil {

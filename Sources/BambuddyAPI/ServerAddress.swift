@@ -85,7 +85,7 @@ public struct ServerAddress: Equatable, Sendable, Codable {
     }
 
     /// A name or a number that exists only in a home network, on this machine or in a private overlay network.
-    static func isPrivate(_ host: String) -> Bool {
+    public static func isPrivate(_ host: String) -> Bool {
         let host = host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
         if host == "localhost" || host.hasSuffix(".local") || host.hasSuffix(".lan") || host.hasSuffix(".home.arpa") {
             return true

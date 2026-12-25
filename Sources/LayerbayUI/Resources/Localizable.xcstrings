@@ -2048,6 +2048,29 @@
         }
       }
     },
+    "Connect this phone to your server first. Then read the code again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect this phone to your server first. Then read the code again."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Алдымен осы телефонды серверге қосыңыз, содан кейін кодты қайта оқыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала подключите к серверу этот телефон, затем снова наведите камеру на код."
+          }
+        }
+      }
+    },
     "Connect through Tailscale": {
       "extractionState": "manual",
       "localizations": {
@@ -2159,6 +2182,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Продолжить правку"
+          }
+        }
+      }
+    },
+    "Continue only if the Apple TV shows the same number.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue only if the Apple TV shows the same number."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV дәл осы санды көрсетсе ғана жалғастырыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжайте, только если на Apple TV то же число."
           }
         }
       }
@@ -2458,6 +2504,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Готово"
+          }
+        }
+      }
+    },
+    "Done. The Apple TV shows your printers.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done. The Apple TV shows your printers."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайын. Apple TV принтерлеріңізді көрсетеді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово. Apple TV показывает ваши принтеры."
           }
         }
       }
@@ -6487,6 +6556,29 @@
         }
       }
     },
+    "Point the camera at the code. Layerbay must be on the phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point the camera at the code. Layerbay must be on the phone."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камераны кодқа бағыттаңыз. Телефонда Layerbay орнатылған болуы керек."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наведите камеру на код. На телефоне должен быть установлен Layerbay."
+          }
+        }
+      }
+    },
     "Power": {
       "extractionState": "manual",
       "localizations": {
@@ -7867,6 +7959,29 @@
         }
       }
     },
+    "Sign in on the Apple TV": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in on the Apple TV"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV құрылғысында кіру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход на Apple TV"
+          }
+        }
+      }
+    },
     "Sign in to Bambu Cloud": {
       "extractionState": "manual",
       "localizations": {
@@ -7909,6 +8024,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Войдите в Tailscale в браузере, затем вернитесь в приложение."
+          }
+        }
+      }
+    },
+    "Sign in with an iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with an iPhone"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone арқылы кіру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти с iPhone"
           }
         }
       }
@@ -8806,6 +8944,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "Для сушки подключите к AMS её блок питания."
+          }
+        }
+      }
+    },
+    "The Apple TV does not answer. The two devices must be in the same network.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Apple TV does not answer. The two devices must be in the same network."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV жауап бермейді. Екі құрылғы бір желіде болуы керек."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV не отвечает. Оба устройства должны быть в одной сети."
+          }
+        }
+      }
+    },
+    "The Apple TV does not reach this address. Enter the address of the server at home.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Apple TV does not reach this address. Enter the address of the server at home."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV бұл мекенжайды аша алмайды. Сервердің үйдегі мекенжайын енгізіңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV не может открыть этот адрес. Введите домашний адрес сервера."
+          }
+        }
+      }
+    },
+    "The Apple TV gets the access of this phone to “%1”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Apple TV gets the access of this phone to “%1”."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV осы телефонның «%1» серверіне қолжетімділігін алады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV получит доступ этого телефона к серверу «%1»."
+          }
+        }
+      }
+    },
+    "The Apple TV has no Tailscale in Layerbay. Enter the address of the server at home.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Apple TV has no Tailscale in Layerbay. Enter the address of the server at home."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV құрылғысындағы Layerbay ішінде Tailscale жоқ. Сервердің үйдегі мекенжайын енгізіңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В Layerbay на Apple TV нет Tailscale. Введите домашний адрес сервера."
           }
         }
       }

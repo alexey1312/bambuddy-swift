@@ -14,12 +14,15 @@ public enum ConnectionAction: Sendable {
     case verifyCode
     case back
     case startDemo
+    /// The Apple TV shows its code while the screen is visible.
+    case showCode(Bool)
 }
 
 public enum ConnectionMessage: Sendable {
     case status(Result<AuthStatus, APIError>)
     case login(Result<LoginResult, APIError>)
     case key(Result<String, APIError>)
+    case pairing(PairingEvent?)
 }
 
 public struct ConnectionState: Equatable, Sendable {
@@ -44,6 +47,8 @@ public struct ConnectionState: Equatable, Sendable {
     public var error: UserError?
     /// The server ended the last session.
     public var sessionEnded: Bool
+    /// The code for the camera of a phone.
+    public var offer: PairingOffer?
     var server: ServerAddress?
     var challenge: CodeChallenge?
 
@@ -79,6 +84,7 @@ public struct ConnectionState: Equatable, Sendable {
 /// Finds the server, then asks only for what this server needs.
 public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionAction, ConnectionMessage> {
     static let request = "request"
+    static let pairing = "pairing"
 
     /// nil when the platform has no Tailscale inside the app.
     public let tailnet: TailnetModel?
@@ -134,6 +140,16 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
             state.code = ""
             state.challenge = nil
             return .cancel(Self.request)
+        case let .showCode(isVisible):
+            state.offer = nil
+            guard isVisible, let host = services.pairingHost else { return .cancel(Self.pairing) }
+            let transport = services.transport
+            return .run(id: Self.pairing) { send in
+                for await event in host.listen(check: { await Self.check($0, transport) }) {
+                    send(.pairing(event))
+                }
+                send(.pairing(nil))
+            }
         case .startDemo:
             guard let address = ServerAddress("http://demo.local") else { return .none }
             return .run { [onSignIn] _ in
@@ -197,6 +213,14 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
     }
 
     private func handle(_ state: inout ConnectionState, _ message: ConnectionMessage) -> Effect<ConnectionMessage> {
+        if case let .pairing(event) = message {
+            switch event {
+            case let .offer(offer): state.offer = offer
+            case let .signedIn(session): return .run { [onSignIn] _ in onSignIn(session) }
+            case nil: state.offer = nil
+            }
+            return .none
+        }
         state.isBusy = false
         guard let server = state.server else { return .none }
         switch message {
@@ -220,8 +244,23 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
             state.error = UserError(error)
         case let .status(.failure(error)), let .key(.failure(error)):
             state.error = UserError(error)
+        case .pairing: break
         }
         return .none
+    }
+
+    /// The Apple TV asks the server itself, because the address of a phone can be useless for it.
+    private static func check(_ session: SavedSession, _ transport: any BambuddyTransport) async -> PairingAnswer {
+        guard let credential = session.credential, !session.isDemo else { return .refused }
+        let client = BambuddyClient(address: session.address, credential: credential, transport: transport)
+        do {
+            _ = try await client.printers()
+            return .accepted
+        } catch APIError.unauthorized, APIError.forbidden {
+            return .refused
+        } catch {
+            return .unreachable
+        }
     }
 
     private func finish(

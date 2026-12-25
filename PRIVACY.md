@@ -38,6 +38,13 @@ Your server then sends messages through the push service of Layerbay and through
 - **Companies:** the service operates on Cloudflare, and Apple delivers the message.
   Their own privacy policies apply to their part.
 
+## Sign-in on an Apple TV
+
+You can give the connection of your iPhone or iPad to your Apple TV with a QR code.
+After your confirmation, the two devices talk directly in your home network, and the data is encrypted.
+The Apple TV gets the address and the name of your server and your session or API key.
+No other service takes part.
+
 ## Tailscale inside the app
 
 This function is off until you sign in to Tailscale in the app. The app is then a device in your Tailscale network.

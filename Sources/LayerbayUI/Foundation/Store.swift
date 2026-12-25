@@ -39,6 +39,7 @@ public final class Store<State: Equatable & Sendable, Action: Sendable, Message:
 }
 
 public typealias AppStore = Store<AppState, AppAction, AppMessage>
+public typealias PairingStore = Store<PairingState, PairingAction, PairingMessage>
 public typealias ConnectionStore = Store<ConnectionState, ConnectionAction, ConnectionMessage>
 public typealias TailnetStore = Store<TailnetState, TailnetAction, TailnetMessage>
 public typealias TourStore = Store<TourState, TourAction, TourMessage>

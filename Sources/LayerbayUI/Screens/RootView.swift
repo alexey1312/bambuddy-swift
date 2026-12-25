@@ -37,9 +37,18 @@
             .animation(.smooth(duration: Motion.roll), value: store.state.route)
             .animation(.smooth(duration: Motion.roll), value: store.state.isTourOpen)
             #if os(iOS) || os(macOS)
+                .sheet(isPresented: Binding(
+                    get: { store.state.pairing != nil }, set: { if !$0 { store.send(.closePairing) } },
+                )) {
+                    if let pairing = app.pairing {
+                        PairingView(store: Store.of(pairing)).language(store.state.language)
+                    }
+                }
                 .onOpenURL { url in
                     if let printer = PrinterLink.printer(in: url) {
                         store.send(.openPrinter(printer))
+                    } else if let offer = PairingOffer(url) {
+                        store.send(.openPairing(offer))
                     }
                 }
             #endif
