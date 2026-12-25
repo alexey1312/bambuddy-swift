@@ -51,6 +51,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # The number of commits is the version code of a release.
       - name: Free the disk
         # The Swift build for Android needs more than the free space of the runner.
         run: |
@@ -66,13 +68,20 @@ jobs:
         with:
           install-swift-android-sdk: true
           run-doctor: false
-      - run: scripts/android_build.sh debug # The pictures need x86_64, a phone needs aarch64
+      - name: Build the APK
+        # The pictures need x86_64, a phone needs aarch64. A release is only for phones.
+        env:
+          BUILD: ${{ inputs.build }}
+        run: |
+          [ "$BUILD" = debug ] || export ARCHS=aarch64
+          scripts/android_build.sh "$BUILD"
       - name: Show the disk and the log of Skip
         if: failure()
         run: |
           df -h /
           tail -n 200 /tmp/skip-export-*.txt
-      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+      - if: inputs.build == 'debug'
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
           arch: x86_64
@@ -83,6 +92,8 @@ jobs:
         if: always()
         with:
           name: android
-          path: .artifacts/android
+          path: |
+            .artifacts/android
+            !.artifacts/android/**/*.aab
           include-hidden-files: true
           retention-days: 14
