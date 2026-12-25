@@ -74,7 +74,8 @@ run = "scripts/build_tailnet.sh"
 [tasks.project]
 description = "Generate the Xcode project"
 dir = "Apps"
-run = "tuist generate --no-open"
+# Tuist keeps the result of Project.swift. Only a TUIST_ variable tells it that the Tailscale library is new or gone.
+run = "TUIST_HAS_TAILNET=$(test -d ../.artifacts/Tailnet.xcframework && echo 1 || echo 0) tuist generate --no-open"
 
 [tasks."build:ios"]
 description = "Build the iPhone and iPad app, with the watch app in it"
