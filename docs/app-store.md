@@ -66,6 +66,15 @@ GOOD TO KNOW
 - The app connects to a server that the person operates. Such a server often has only an HTTP address in the
   home network. For this reason the app permits HTTP. It shows a warning before it sends a password to a public
   HTTP address.
+- The app can connect to a server in the Tailscale network of the person, or in a network with their own Headscale
+  server. This is optional and off by default. The open-source library of Tailscale (libtailscale) runs inside the
+  app and carries only the requests of this app to that server. The app is not a VPN app: it installs no VPN
+  profile, uses no Network Extension and does not touch the traffic of other apps. The person signs in on the page
+  of Tailscale, or of their own server, in the browser. To test it, such a network with a Bambuddy server is
+  necessary; the demo does not need it.
+- The app can sign in the Apple TV app of Layerbay. The camera of the iPhone opens a link from a QR code on the
+  television, and the person confirms it. The Apple TV app is not in the App Store yet, so this function has no
+  button in the app and you cannot test it now.
 - The background mode "fetch" checks for the end of a print.
 - The notification at the end of a print needs a real server.
 - The app is independent. It has no connection to the Bambuddy project or to Bambu Lab. It uses the names only to
