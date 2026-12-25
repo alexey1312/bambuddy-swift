@@ -128,6 +128,50 @@ extension BehaviorTests {
             #expect(await PrinterReader.read(empty) == .failure(.noSession))
         }
 
+        private func closedApp(isDemo: Bool = false) throws -> (AppServices, DemoServer) {
+            let address = try #require(ServerAddress("bambuddy.local"))
+            let server = DemoServer()
+            let session = SavedSession(address: address, credential: Credential.none, isDemo: isDemo)
+            let preferences = MemoryPreferenceStore()
+            preferences.saveMessages(true)
+            let services = AppServices(
+                transport: server, store: MemorySessionStore(session), preferences: preferences,
+            )
+            return (services, server)
+        }
+
+        @Test("A check without the app gives one message for the end of a print")
+        func check() async throws {
+            let (services, server) = try closedApp()
+            #expect(await BackgroundCheck.run(services)?.events == [])
+            await server.setOffline(true)
+            #expect(await BackgroundCheck.run(services) == BackgroundCheck.Answer())
+            await server.setOffline(false)
+            await server.change(printer: 2) { $0.activity = .finished }
+            #expect(await BackgroundCheck.run(services)?.events.map(\.kind) == [.finished])
+            #expect(await BackgroundCheck.run(services)?.events == [])
+        }
+
+        @Test("A check with the messages off, or in the demo, does nothing")
+        func noCheck() async throws {
+            let (services, _) = try closedApp()
+            services.preferences.saveMessages(false)
+            #expect(await BackgroundCheck.run(services) == nil)
+            let (demo, _) = try closedApp(isDemo: true)
+            #expect(await BackgroundCheck.run(demo) == nil)
+        }
+
+        @Test("The next check follows the print that ends first")
+        func nextCheck() {
+            let now = Date(timeIntervalSince1970: 1_800_000_000)
+            func minutes(_ snapshots: PrinterSnapshot...) -> Double? {
+                BackgroundCheck.next(snapshots, now: now).map { $0.timeIntervalSince(now) / 60 }
+            }
+            #expect(minutes(snapshot(.printing, minutes: 60), snapshot(.printing, minutes: 30)) == 31)
+            #expect(minutes(snapshot(.printing, minutes: 0)) == 5)
+            #expect(minutes(snapshot(.paused, minutes: 30), snapshot(.finished)) == nil)
+        }
+
         @Test("A link opens its printer, also before the printers are loaded")
         func link() async throws {
             let app = await Driver()

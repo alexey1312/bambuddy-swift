@@ -85,6 +85,9 @@ public protocol PreferenceStore: Sendable {
     /// nil when a message always has its sound.
     func loadQuiet() -> QuietHours?
     func saveQuiet(_ quiet: QuietHours?)
+    /// The last state of each printer, for the next check without the app.
+    func loadPrinterMemory() -> PrinterMemory
+    func savePrinterMemory(_ memory: PrinterMemory)
 }
 
 /// A platform without messages, a tour or a rating keeps no choice.
@@ -107,6 +110,12 @@ public extension PreferenceStore {
 
     func saveQuiet(_: QuietHours?) {}
 
+    func loadPrinterMemory() -> PrinterMemory {
+        PrinterMemory()
+    }
+
+    func savePrinterMemory(_: PrinterMemory) {}
+
     func loadMessages() -> Bool {
         false
     }
@@ -128,6 +137,15 @@ public final class MemoryPreferenceStore: PreferenceStore, @unchecked Sendable {
     private var hasSeenTour: Bool
     private var rating = RatingMemory()
     private var quiet: QuietHours?
+    private var printers = PrinterMemory()
+
+    public func loadPrinterMemory() -> PrinterMemory {
+        lock.withLock { printers }
+    }
+
+    public func savePrinterMemory(_ memory: PrinterMemory) {
+        lock.withLock { printers = memory }
+    }
 
     public func loadQuiet() -> QuietHours? {
         lock.withLock { quiet }
@@ -194,6 +212,8 @@ public struct AppServices: Sendable {
     public var clock: any AppClock
     /// nil when the platform shows no messages.
     public var notifier: (any PrintNotifier)?
+    /// The Lock Screen shows the progress of a print.
+    public var hasActivities = true
     /// nil when the platform has no messages without a delay.
     public var push: PushService?
     /// The platform has a window for a rating.

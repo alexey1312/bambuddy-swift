@@ -142,7 +142,10 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             tour = nil
             if new.isTourOpen {
                 let isFirst = if case .connection = new.route { true } else { false }
-                tour = TourModel(isFirst: isFirst, hasOutside: services.notifier != nil) { [weak self] end in
+                tour = TourModel(
+                    isFirst: isFirst,
+                    hasOutside: services.notifier != nil && services.hasActivities,
+                ) { [weak self] end in
                     self?.receive(.tourEnded(startsDemo: end == .demo))
                 }
             }

@@ -507,25 +507,25 @@
         }
       }
     },
-    "A message can be late: the iPhone decides when the app asks the server.": {
+    "A message can be late: the phone decides when the app asks the server.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A message can be late: the iPhone decides when the app asks the server."
+            "value": "A message can be late: the phone decides when the app asks the server."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Хабар кешігуі мүмкін: қолданба серверді қашан тексеретінін iPhone өзі шешеді."
+            "value": "Хабар кешігуі мүмкін: қолданба серверді қашан тексеретінін телефон өзі шешеді."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сообщение может опоздать: iPhone сам решает, когда приложение проверит сервер."
+            "value": "Сообщение может опоздать: телефон сам решает, когда приложение проверит сервер."
           }
         }
       }
@@ -10029,25 +10029,25 @@
         }
       }
     },
-    "The system does not permit messages. Change this in the settings of the iPhone.": {
+    "The system does not permit messages. Change this in the settings of the phone.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The system does not permit messages. Change this in the settings of the iPhone."
+            "value": "The system does not permit messages. Change this in the settings of the phone."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Жүйе хабарларға рұқсат бермейді. Оларды iPhone баптауларында қосыңыз."
+            "value": "Жүйе хабарларға рұқсат бермейді. Оларды телефон баптауларында қосыңыз."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Система не разрешает сообщения. Включите их в настройках iPhone."
+            "value": "Система не разрешает сообщения. Включите их в настройках телефона."
           }
         }
       }

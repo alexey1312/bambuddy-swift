@@ -71,12 +71,20 @@ open class MainActivity: AppCompatActivity {
         // A new start of the activity after a rotation has the same intent.
         if (savedInstanceState == null) {
             openShared(intent)
+            openMessage(intent)
         }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         openShared(intent)
+        openMessage(intent)
+    }
+
+    private fun openMessage(intent: android.content.Intent?) {
+        if (intent?.hasExtra(Messages.PRINTER) == true) {
+            AppDelegate.shared.onOpenPrinter(intent.getIntExtra(Messages.PRINTER, 0))
+        }
     }
 
     private fun openShared(intent: android.content.Intent?) {
@@ -88,6 +96,7 @@ open class MainActivity: AppCompatActivity {
     override fun onStart() {
         logger.info("onStart")
         super.onStart()
+        Messages.isVisible = true
     }
 
     override fun onResume() {
@@ -102,6 +111,8 @@ open class MainActivity: AppCompatActivity {
 
     override fun onStop() {
         super.onStop()
+        Messages.isVisible = false
+        Messages.leave(this)
         AppDelegate.shared.onStop()
     }
 

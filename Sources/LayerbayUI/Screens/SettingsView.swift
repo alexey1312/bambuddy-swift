@@ -113,7 +113,7 @@
                 }
                 .frame(minHeight: Target.height)
                 if state.isRefused {
-                    Text(L("The system does not permit messages. Change this in the settings of the iPhone."))
+                    Text(L("The system does not permit messages. Change this in the settings of the phone."))
                         .role(.small, .warning)
                 }
                 if isOn, let isInstant = state.isInstant {
@@ -123,7 +123,7 @@
                     quiet
                 }
                 if state.isInstant != true {
-                    Text(L("A message can be late: the iPhone decides when the app asks the server."))
+                    Text(L("A message can be late: the phone decides when the app asks the server."))
                         .role(.small, .muted)
                 }
             }

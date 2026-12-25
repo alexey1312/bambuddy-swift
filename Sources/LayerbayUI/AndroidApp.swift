@@ -9,9 +9,20 @@
     /// The start of the Android app. `Android/app/src/main/kotlin/Main.kt` calls this file.
     @MainActor
     enum AndroidHost {
-        static let app = AppModel(services: AppServices(
-            store: AndroidSessionStore(), preferences: AndroidPreferenceStore(), open: open,
-        ))
+        static let services: AppServices = {
+            var services = AppServices(
+                store: AndroidSessionStore(), preferences: AndroidPreferenceStore(), notifier: AndroidNotifier(),
+                open: open,
+            )
+            services.hasActivities = false
+            return services
+        }()
+
+        static let app: AppModel = {
+            let app = AppModel(services: services)
+            app.onPrinters = { AndroidMessages.show($0) }
+            return app
+        }()
 
         /// Skip has only the async form of `open`.
         static func open(_ url: URL) {
@@ -56,6 +67,24 @@
         public func onShared(_ text: String) {
             Task { @MainActor in AndroidHost.app.send(.openShared(text)) }
         }
+
+        // The user taps a message.
+        // SKIP @bridge
+        public func onOpenPrinter(_ id: Int) {
+            Task { @MainActor in AndroidHost.app.send(.openPrinter(id)) }
+        }
+
+        // The user leaves the app. The answer has the time of the next check.
+        // SKIP @bridge
+        public func onLeave() async -> String {
+            await AndroidMessages.plan().text
+        }
+
+        // The system starts the app without a screen.
+        // SKIP @bridge
+        public func onCheck() async -> String {
+            await AndroidMessages.check().text
+        }
     }
 
     /// The encrypted storage of the app. Its key stays in the Android Keystore, and the backup rules exclude it.
@@ -95,6 +124,44 @@
 
         func saveTour() {
             try? Keychain.shared.set("seen", forKey: "tour")
+        }
+
+        func loadMessages() -> Bool {
+            (try? Keychain.shared.string(forKey: "messages")) != nil
+        }
+
+        func saveMessages(_ isOn: Bool) {
+            save(isOn ? true : nil, "messages")
+        }
+
+        func loadQuiet() -> QuietHours? {
+            load("quiet")
+        }
+
+        func saveQuiet(_ quiet: QuietHours?) {
+            save(quiet, "quiet")
+        }
+
+        func loadPrinterMemory() -> PrinterMemory {
+            load("printers") ?? PrinterMemory()
+        }
+
+        func savePrinterMemory(_ memory: PrinterMemory) {
+            save(memory, "printers")
+        }
+
+        private func load<Value: Decodable>(_ key: String) -> Value? {
+            (try? Keychain.shared.string(forKey: key)).flatMap {
+                try? JSONDecoder().decode(Value.self, from: Data($0.utf8))
+            }
+        }
+
+        private func save(_ value: (some Encodable)?, _ key: String) {
+            guard let value, let data = try? JSONEncoder().encode(value) else {
+                try? Keychain.shared.removeValue(forKey: key)
+                return
+            }
+            try? Keychain.shared.set(String(decoding: data, as: UTF8.self), forKey: key)
         }
     }
 
