@@ -12,6 +12,7 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +25,7 @@ import org.json.JSONObject
 internal object Messages {
     const val PRINTER = "printer"
     private const val JOB = 1
+    private const val URGENT_JOB = 2
     private const val INTERVAL = 15 * 60 * 1000L
 
     /// The user sees each change in an open app.
@@ -56,6 +58,17 @@ internal object Messages {
         }
     }
 
+    /// An alarm has no network while the phone sleeps. An urgent job has it, but only since Android 12.
+    /// false when the system does not accept the job.
+    fun startUrgentJob(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+        val job = JobInfo.Builder(URGENT_JOB, ComponentName(context, CheckService::class.java))
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setExpedited(true)
+            .build()
+        return context.getSystemService(JobScheduler::class.java).schedule(job) == JobScheduler.RESULT_SUCCESS
+    }
+
     private fun plan(context: Context, answer: JSONObject) {
         val jobs = context.getSystemService(JobScheduler::class.java)
         val alarms = context.getSystemService(AlarmManager::class.java)
@@ -65,6 +78,7 @@ internal object Messages {
         )
         if (!answer.optBoolean("isOn")) {
             jobs.cancel(JOB)
+            jobs.cancel(URGENT_JOB)
             alarms.cancel(alarm)
             return
         }
@@ -80,7 +94,7 @@ internal object Messages {
         }
         val next = (answer.optDouble("next", 0.0) * 1000).toLong()
         if (next > 0) {
-            // This alarm also works while the phone sleeps. It needs no permission, because it is not exact.
+            // This alarm also comes while the phone sleeps. It needs no permission, because it is not exact.
             alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, alarm)
         }
     }
@@ -133,6 +147,7 @@ class CheckService : JobService() {
 /// The alarm after the expected end of a print.
 class CheckReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (Messages.startUrgentJob(context)) return
         val result = goAsync()
         Messages.check(context) { result.finish() }
     }
