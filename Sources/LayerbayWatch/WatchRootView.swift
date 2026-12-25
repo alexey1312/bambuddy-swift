@@ -191,6 +191,7 @@
                 }
             }
             .sensoryFeedback(.success, trigger: status.phase) { $1 == .finished }
+            .sensoryFeedback(.success, trigger: state.successes)
             .navigationTitle(state.snapshot.printer.name)
         }
     }

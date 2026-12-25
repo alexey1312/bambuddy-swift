@@ -70,6 +70,8 @@ public struct StockState: Codable, Equatable, Sendable {
     public var items: [ShoppingItem] = []
     /// The account can read the shopping list.
     public var hasList = false
+    /// Counts the actions of the user that succeeded. The device answers each one with a tap.
+    public var successes = 0
     public var isBusy = false
     public var error: UserError?
 
@@ -105,6 +107,7 @@ public final class StockModel: ScreenModel<StockState, StockAction, StockMessage
             state.isBusy = false
             switch result {
             case let .success(item):
+                state.successes += 1
                 if let index = state.items.firstIndex(where: { $0.id == item.id }) {
                     state.items[index] = item
                 } else {
@@ -115,7 +118,9 @@ public final class StockModel: ScreenModel<StockState, StockAction, StockMessage
         case let .message(.removed(id, result)):
             state.isBusy = false
             switch result {
-            case .success: state.items.removeAll { $0.id == id }
+            case .success:
+                state.items.removeAll { $0.id == id }
+                state.successes += 1
             case let .failure(error): state.error = UserError(error)
             }
         case .action(.dismissStockError): state.error = nil

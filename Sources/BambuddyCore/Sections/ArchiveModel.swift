@@ -52,6 +52,8 @@ public struct ArchiveState: Codable, Equatable, Sendable {
     public static let scanLimit = 1000
 
     public var prints: [ArchivedPrint] = []
+    /// Counts the actions of the user that succeeded. The device answers each one with a tap.
+    public var successes = 0
     public var printers: [Printer] = []
     public var query = ""
     /// What the app understood in the text; nil when the server searches for the text.
@@ -261,6 +263,7 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
             state.printAgain = nil
             state.error = error.map(UserError.init)
             state.sentTo = error == nil ? printer : nil
+            state.successes += error == nil ? 1 : 0
         case let .currency(currency): state.currency = currency
         }
         return .none

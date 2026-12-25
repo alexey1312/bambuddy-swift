@@ -31,6 +31,8 @@ public struct QueueState: Codable, Equatable, Sendable {
     public var start: Int?
     /// The items that the server accepted and that do not print yet.
     public var started: [Int] = []
+    /// Counts the actions of the user that succeeded. The device answers each one with a tap.
+    public var successes = 0
     public var error: UserError?
 
     public var printing: [QueueItem] {
@@ -94,6 +96,7 @@ public final class QueueModel: ScreenModel<QueueState, QueueAction, QueueMessage
                 state.started.append(started)
             }
             state.error = error.map(UserError.init)
+            state.successes += error == nil ? 1 : 0
             // The server has the last word, also after a success.
             return load()
         }

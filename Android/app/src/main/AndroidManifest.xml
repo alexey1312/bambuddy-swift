@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Messages about prints. The check must continue after a new start of the phone. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The signal after an action that succeeded. Skip stops the app without this permission. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 

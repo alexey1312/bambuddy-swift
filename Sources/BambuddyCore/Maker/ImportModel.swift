@@ -237,6 +237,7 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
         case let .queued(error):
             state.isBusy = false
             state.isInQueue = error == nil
+            state.successes += error == nil ? 1 : 0
             state.error = error.map(UserError.init)
         case let .studio(.success(url)):
             guard let link = Self.studioLink(url) else { return .none }
@@ -254,6 +255,7 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
         case let .success(file):
             state.file = file
             state.step = .saved
+            state.successes += 1
             state.sliced = file.isSliced ? file : nil
             guard !state.stopsWhenSaved else { return .none }
             return .merge(

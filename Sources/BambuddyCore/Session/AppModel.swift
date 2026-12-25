@@ -45,6 +45,8 @@ public struct AppState: Equatable, Sendable {
     public var isTourOpen = false
     /// The Apple TV that waits for the sign-in of this phone.
     public var pairing: PairingOffer?
+    /// Counts the sign-ins of the user.
+    public var successes = 0
 }
 
 /// The root: it decides between the connection screen and the main screen.
@@ -110,6 +112,7 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             state.isTourOpen = false
             return deliver(&state)
         case let .message(.signedIn(session)):
+            state.successes += 1
             services.store.save(session)
             state.route = .main(session)
             return deliver(&state)

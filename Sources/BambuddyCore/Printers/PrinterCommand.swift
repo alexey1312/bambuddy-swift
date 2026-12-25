@@ -82,6 +82,10 @@ public enum PrinterCommand: Codable, Equatable, Sendable {
         }
     }
 
+    var isMove: Bool {
+        if case .move = self { true } else { false }
+    }
+
     /// The status never shows the result, so the command ends when the server accepts it.
     var hasNoResult: Bool {
         switch self {

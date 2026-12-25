@@ -111,6 +111,8 @@ public struct ImportState: Codable, Equatable, Sendable {
     }
 
     public var isOpen = false
+    /// Counts the actions of the user that succeeded. The device answers each one with a tap.
+    public var successes = 0
     public var step = Step.link
     public var text = ""
     public var link: ModelLink?

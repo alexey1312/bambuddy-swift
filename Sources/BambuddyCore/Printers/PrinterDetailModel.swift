@@ -116,6 +116,8 @@ public struct PrinterDetailState: Codable, Equatable, Sendable {
     /// The dryings of all units that the server starts later.
     public var planned: [PlannedDrying] = []
     public var isPlanning = false
+    /// Counts the actions of the user that succeeded. The device answers each one with a tap.
+    public var successes = 0
 
     public var status: PrinterStatus {
         snapshot.status
@@ -187,6 +189,8 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
             state.drying.temperature = state.drying.recommended ?? DryingDraft.lowest
             state.drying.hours = min(max(plan.hours ?? 8, 1), DryingDraft.hourRange.upperBound)
         case let .message(.planned(planned, error)):
+            // The first read of the plan is not an action.
+            state.successes += state.isPlanning && error == nil ? 1 : 0
             state.isPlanning = false
             state.planned = planned ?? state.planned
             state.error = error.map(UserError.init) ?? state.error
@@ -362,6 +366,8 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         _ state: inout PrinterDetailState, _ command: PrinterCommand,
     ) -> Effect<PrinterDetailMessage> {
         state.command = nil
+        // A person moves an axis many times one after the other, so a step gives no signal.
+        if !command.isMove { state.successes += 1 }
         switch command {
         case let .move(move): state.movement.record(move)
         case .skip:
@@ -416,6 +422,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
     private func finishIfDone(_ state: inout PrinterDetailState) -> Effect<PrinterDetailMessage> {
         guard let command = state.command, command.isDone(state.status) else { return .none }
         state.command = nil
+        state.successes += 1
         return .cancel("command")
     }
 

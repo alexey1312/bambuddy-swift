@@ -36,6 +36,7 @@
             .language(store.state.language)
             .animation(.smooth(duration: Motion.roll), value: store.state.route)
             .animation(.smooth(duration: Motion.roll), value: store.state.isTourOpen)
+            .sensoryFeedback(.success, trigger: store.state.successes)
             #if os(iOS) || os(macOS)
                 .sheet(isPresented: Binding(
                     get: { store.state.pairing != nil }, set: { if !$0 { store.send(.closePairing) } },

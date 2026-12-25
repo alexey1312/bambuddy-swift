@@ -23,6 +23,8 @@ public struct PrinterCareState: Codable, Equatable, Sendable {
     public var tasks: [CareTask]?
     public var plug: SmartPlug?
     public var isOpen = false
+    /// Counts the actions of the user that succeeded. The device answers each one with a tap.
+    public var successes = 0
     /// The task that waits for a confirmation.
     public var question: Int?
     public var busyTask: Int?
@@ -92,8 +94,9 @@ public final class PrinterCareModel: ScreenModel<PrinterCareState, PrinterCareAc
             }
         case let .message(.finished(result)):
             state.busyTask = nil
-            if case let .failure(error) = result {
-                state.error = UserError(error)
+            switch result {
+            case .success: state.successes += 1
+            case let .failure(error): state.error = UserError(error)
             }
             return readTasks()
         case let .message(.switched(isOn, result)):
@@ -102,6 +105,7 @@ public final class PrinterCareModel: ScreenModel<PrinterCareState, PrinterCareAc
             case .success:
                 state.plug?.isOn = isOn
                 state.plug?.watts = nil
+                state.successes += 1
             case let .failure(error): state.error = UserError(error)
             }
         }

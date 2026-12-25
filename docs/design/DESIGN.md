@@ -147,6 +147,7 @@ The durations are in [tokens.json](tokens.json).
 | Movement | The head on the drawing goes to the side of the arrow and comes back. |
 | File arrives | It falls into the tray or the folder and comes to rest at a small angle. |
 | Press | The control becomes smaller and springs back. The iPhone gives a haptic tap for a command. |
+| An action succeeds | The device gives the haptic signal for success after the server or the printer confirms it. A step of an axis and the Apple TV give none. |
 | A printer needs the user | Its card moves to the first position. |
 | Pause and stop | The controls float above the content on glass. Older systems show a material. |
 | Reduce Motion | Each view shows its last state immediately. |

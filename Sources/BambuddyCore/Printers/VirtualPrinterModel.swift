@@ -62,6 +62,8 @@ public struct TrayItem: Codable, Equatable, Sendable, Identifiable {
 
 public struct VirtualPrinterState: Codable, Equatable, Sendable {
     public var content = VirtualPrinterContent()
+    /// Counts the actions of the user that succeeded. The device answers each one with a tap.
+    public var successes = 0
     public var isVisible = false
     public var opened: Int?
     /// A command is in progress for this file.
@@ -150,6 +152,7 @@ public final class VirtualPrinterModel: ScreenModel<
             state.busyUpload = nil
             state.error = error.map(UserError.init)
             state.accepted = error == nil ? accepted : nil
+            state.successes += error == nil ? 1 : 0
             return state.isVisible ? load() : .none
         }
         return .none

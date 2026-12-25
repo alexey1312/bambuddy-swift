@@ -108,6 +108,8 @@ public struct FilamentState: Codable, Equatable, Sendable {
     public var hasLoaded = false
     public var isVisible = false
     public var isLowOnly = false
+    /// Counts the actions of the user that succeeded. The device answers each one with a tap.
+    public var successes = 0
     public var query = ""
     /// The limit of the server in percent, for spools without their own limit.
     public var lowLimit = Spool.defaultLowPercent
@@ -194,6 +196,7 @@ public final class FilamentModel: ScreenModel<FilamentState, FilamentAction, Fil
             switch result {
             case let .success(spool):
                 state.spools = state.spools.filter { $0.id != spool.id } + [spool]
+                state.successes += 1
                 open(&state, nil)
                 // The server decides about the order.
                 return load()
@@ -204,6 +207,7 @@ public final class FilamentModel: ScreenModel<FilamentState, FilamentAction, Fil
             switch result {
             case .success:
                 state.spools.removeAll { $0.id == id }
+                state.successes += 1
                 open(&state, nil)
             case let .failure(error): state.error = UserError(error)
             }

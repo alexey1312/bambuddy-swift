@@ -69,6 +69,7 @@
             }
             .background(Color.app(.base))
             .presentationDetents([.large])
+            .sensoryFeedback(.success, trigger: state.answer) { $1 == .accepted }
             #if os(macOS)
                 .frame(minWidth: 460, minHeight: 520)
             #endif

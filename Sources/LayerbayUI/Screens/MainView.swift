@@ -26,6 +26,7 @@
 
         var body: some View {
             content
+                .background { SuccessFeedback(main: main) }
                 .sheet(isPresented: Binding(
                     get: { store.state.isSettingsOpen },
                     set: { if !$0 { store.send(.closeSettings) } },

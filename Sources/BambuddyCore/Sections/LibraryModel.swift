@@ -49,6 +49,8 @@ public struct LibraryState: Codable, Equatable, Sendable {
     public static let pageSize = 60
 
     public var content = LibraryContent()
+    /// Counts the actions of the user that succeeded. The device answers each one with a tap.
+    public var successes = 0
     public var printers: [Printer] = []
     public var hasLoaded = false
     public var isVisible = false
@@ -238,10 +240,12 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
             state.order = nil
             state.error = error.map(UserError.init)
             state.sentTo = error == nil ? printer : nil
+            state.successes += error == nil ? 1 : 0
         case let .removed(error):
             state.isRemoving = false
             guard let error else {
                 state.content.files.removeAll { $0.id == state.opened }
+                state.successes += 1
                 closeFile(&state)
                 return load()
             }
