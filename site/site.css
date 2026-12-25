@@ -1,0 +1,156 @@
+/* The colors, the radii and the font come from tokens.css, which scripts/website.py makes from docs/design/tokens.json. */
+* { box-sizing: border-box; margin: 0 }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100% }
+body { font: 400 17px/1.5 var(--font); color: var(--text); background: var(--base); overflow-x: clip }
+img { display: block; max-width: 100%; height: auto }
+ul { list-style: none; padding: 0 }
+a { color: var(--accent); text-underline-offset: .2em; text-decoration-thickness: 1px }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: var(--radius-small) }
+h1, h2, h3 { line-height: 1.12; text-wrap: balance }
+h1 { font-size: clamp(34px, 4vw, 52px); letter-spacing: -.022em }
+h2 { font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -.02em }
+h3 { font-size: 20px; letter-spacing: -.01em }
+p { text-wrap: pretty }
+.lead { font-size: clamp(18px, 1.5vw, 21px); color: var(--muted); max-width: 34em }
+.wrap { width: min(1200px, 100% - 40px); margin-inline: auto }
+section { padding-block: clamp(72px, 9vw, 128px) }
+.skip { position: absolute; left: 20px; top: -80px; z-index: 3; padding: 12px 20px; background: var(--base) }
+.skip:focus { top: 12px }
+
+.top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 max(20px, (100% - 1200px) / 2); height: 60px; background: var(--bar); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px) }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; min-height: 44px }
+nav { display: flex; gap: 4px }
+nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 12px; color: var(--text); text-decoration: none; font-size: 16px; font-weight: 500 }
+nav a:hover { color: var(--accent) }
+
+/* The first screen: the word, its layer line across the page, and the phone. */
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 56px; overflow: clip;
+  padding: 24px max(20px, (100% - 1200px) / 2) 0; background: var(--glow); transition: background var(--change) }
+.word { grid-column: 1; width: 100%; overflow: visible }
+.level { transform: translateY(var(--level, -61px)) }
+.ghost { stroke: var(--text); opacity: .1 }
+.strand-top { stop-color: color-mix(in srgb, var(--accent) 72%, white) }
+.strand-mid { stop-color: var(--accent) }
+.strand-end { stop-color: color-mix(in srgb, var(--accent) 70%, black) }
+.rail { fill: none; stroke: var(--text); stroke-opacity: .16; stroke-width: 6 }
+.line { stroke: var(--text); stroke-width: 2.5 }
+.head { transform: translateX(var(--head, 1030px)) }
+.dark { fill: var(--primary) }
+.fan, .fins { fill: var(--muted); stroke: var(--muted) }
+.fan { fill-opacity: .35; stroke: none }
+.fins { stroke-width: 5; stroke-linecap: round }
+.blades { fill: var(--filament); transform-origin: 0 -165px; transform: rotate(var(--turn, 0deg)) }
+.nozzle { fill: #F2A33A }
+.melt { fill: var(--filament); stroke: var(--text); stroke-width: 1.5 }
+.intro { grid-column: 1; padding-block: 28px 88px; position: relative }
+.intro .lead { margin-top: 16px; color: var(--text) }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px }
+.button { display: inline-flex; align-items: center; min-height: 50px; padding: 0 24px; border-radius: var(--radius-pill);
+  background: var(--primary); color: var(--on-primary); font-weight: 600; text-decoration: none; transition: transform var(--change) }
+.button:active { transform: scale(.97) }
+.button.second { background: var(--base); color: var(--text) }
+.soon { font-size: 16px; color: var(--text) }
+.spools { border: 0; padding: 0; margin-top: 40px; min-width: 0 }
+.spools legend { font-size: 15px; font-weight: 500; padding: 0 0 8px }
+.spools div { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-left: -4px }
+.spool { position: relative; display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: 15px; cursor: pointer }
+.spool input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer }
+.spool span { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--base); outline: 1.5px solid var(--muted);
+  background: radial-gradient(circle, var(--base) 0 5px, var(--muted) 5.5px 6.5px, var(--own) 7px); margin: 4px; transition: transform .45s var(--enter) }
+.spool input:checked + span { outline: 3px solid var(--text); transform: rotate(180deg) }
+.spool input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px }
+.spool:has(:checked) { font-weight: 600 }
+.spool-lagoon { --own: var(--spool-lagoon) } .spool-ocean { --own: var(--spool-ocean) } .spool-tangerine { --own: var(--spool-tangerine) }
+.spool-lemon { --own: var(--spool-lemon) } .spool-cherry { --own: var(--spool-cherry) }
+.phone { padding: 9px; border-radius: 44px; background: #0A0C0E; box-shadow: 0 0 0 1.5px #3B434A }
+.phone img { border-radius: 35px; width: 100% }
+.hero-phone { grid-column: 2; grid-row: 1 / 3; align-self: end; margin-bottom: -72px; position: relative; padding: 11px; border-radius: 54px }
+.hero-phone img { border-radius: 43px }
+
+/* Tailscale: the tube of the filament goes from the device to the home. */
+.tail .words { max-width: 760px }
+.tail .lead { margin-top: 18px }
+.route { display: grid; grid-template-columns: 340px 1fr 340px; align-items: center; margin-block: 56px }
+.stop { display: grid; gap: 14px; padding: 24px; border-radius: var(--radius-sheet); background: var(--group) }
+.stop strong { font-size: 20px; margin-bottom: 4px }
+.row { display: flex; align-items: center; justify-content: space-between; min-height: 32px }
+.switch { width: 51px; height: 31px; border-radius: 16px; background: var(--muted); position: relative }
+.switch::after { content: ""; position: absolute; inset: 2px auto 2px 2px; width: 27px; border-radius: 50%; background: #fff }
+.switch.on { background: var(--accent) }
+.switch.on::after { inset: 2px 2px 2px auto; background: var(--base) }
+.lamp { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); margin-right: 8px }
+.tube { position: relative; height: 26px; background: linear-gradient(var(--filament), var(--filament)) center / 100% 10px no-repeat;
+  border-block: 2px solid var(--muted) }
+.tube span { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -8px); font-weight: 600 }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 40px }
+.facts li { color: var(--muted) }
+.facts strong { display: block; color: var(--text); font-size: 19px; margin-bottom: 4px }
+.note { margin-top: 32px; color: var(--muted) }
+
+/* The five sections of the app stand on one shelf. A small screen moves the shelf. */
+#app { background: var(--group) }
+.shelf { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(212px, 1fr); gap: 28px; margin-top: 48px;
+  overflow-x: auto; scroll-snap-type: x proximity; padding: 4px max(20px, (100% - 1200px) / 2) 12px; scroll-padding-inline: 20px }
+.shelf li { scroll-snap-align: start }
+.shelf .phone { border-radius: 36px; padding: 7px }
+.shelf .phone img { border-radius: 29px }
+.shelf h3 { margin-top: 24px }
+.shelf p { margin-top: 6px; color: var(--muted); font-size: 16px }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 80px }
+.control .two { align-items: center; grid-template-columns: 1.5fr 1fr }
+.window img { width: 100%; border-radius: var(--radius-group); box-shadow: 0 0 0 1px var(--divider) }
+dl { margin-top: 32px; display: grid; gap: 22px }
+dt { font-weight: 600; font-size: 19px }
+dd { margin: 2px 0 0; color: var(--muted) }
+
+.rooms { background: var(--group) }
+.scene { display: grid; grid-template-columns: 2.3fr 1fr; gap: 48px 56px; margin-top: 48px; align-items: end }
+figcaption, .also { margin-top: 18px; color: var(--muted) }
+figcaption strong, .also strong { color: var(--text) }
+.tv img { border: 10px solid #0A0C0E; border-radius: 14px; width: 100% }
+.watch img { border: 12px solid #0A0C0E; border-radius: 64px; background: #000; width: min(260px, 100%); box-shadow: 0 0 0 1.5px #3B434A }
+.activity img { border-radius: var(--radius-sheet); width: 100% }
+.scene .activity { max-width: 640px }
+.also { align-self: center; margin: 0 }
+
+.ways { margin-top: 48px; border-top: 1px solid var(--divider) }
+.ways li { display: grid; grid-template-columns: 1.1fr 1.3fr 1fr; gap: 4px 32px; align-items: baseline; padding-block: 24px; border-bottom: 1px solid var(--divider) }
+.ways p, .ways span { color: var(--muted) }
+.ways a { font-weight: 600 }
+.get .lead { margin-top: 16px }
+.own { background: var(--glow); transition: background var(--change) }
+.own h2 { font-size: clamp(26px, 2.6vw, 32px) }
+.own p { margin-top: 16px; max-width: 34em }
+footer { padding-block: 28px; font-size: 16px; color: var(--muted); background: var(--base) }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px }
+
+@media (max-width: 1000px) {
+  .hero { column-gap: 32px; grid-template-columns: minmax(0, 1fr) 270px }
+  .route { grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr) }
+  .tube span { display: none }
+  .two { gap: 48px }
+}
+@media (max-width: 760px) {
+  .hero { display: flow-root; padding-top: 0 }
+  .intro { padding-block: 20px 40px }
+  .hero-phone { width: min(320px, 100%); margin: 0 auto -90px }
+  .button { flex: 1 1 100%; justify-content: center }
+  .route { grid-template-columns: 1fr; margin-block: 40px }
+  .tube { justify-self: center; width: 26px; height: 64px; border-block: 0; border-inline: 2px solid var(--muted); background-size: 10px 100% }
+  .tube span { display: block; left: 100%; bottom: auto; top: 50%; transform: translate(14px, -50%) }
+  .facts, .two, .control .two, .scene { grid-template-columns: 1fr }
+  .control .words { order: -1 }
+  .ways li { grid-template-columns: 1fr }
+  .shelf { grid-auto-columns: 240px; gap: 20px }
+}
+@media (max-width: 480px) {
+  .brand { font-size: 0; gap: 0 }
+  nav { flex: 1; justify-content: space-between }
+  nav a { padding-inline: 8px }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+  *, *::before, *::after { transition: none !important }
+}
