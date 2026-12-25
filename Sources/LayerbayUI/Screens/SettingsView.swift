@@ -5,11 +5,13 @@
 
     public struct SettingsView: View {
         let store: SettingsStore
+        let tailnet: TailnetModel?
         let onClose: () -> Void
         @State var hasRemovedSite = false
 
-        public init(store: SettingsStore, onClose: @escaping () -> Void) {
+        public init(store: SettingsStore, tailnet: TailnetModel? = nil, onClose: @escaping () -> Void) {
             self.store = store
+            self.tailnet = tailnet
             self.onClose = onClose
         }
 
@@ -35,6 +37,9 @@
                     }
                     if let hasMessages = state.hasMessages {
                         messages(hasMessages)
+                    }
+                    if let tailnet {
+                        TailnetSection(store: Store.of(tailnet))
                     }
                     languages
                     #if os(iOS) || os(macOS) || os(Android)

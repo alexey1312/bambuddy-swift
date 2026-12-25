@@ -2025,6 +2025,29 @@
         }
       }
     },
+    "Connect through Tailscale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect through Tailscale"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailscale арқылы қосылу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключиться через Tailscale"
+          }
+        }
+      }
+    },
     "Connect to your server": {
       "extractionState": "manual",
       "localizations": {
@@ -4072,6 +4095,29 @@
         }
       }
     },
+    "Leave the Tailscale network": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave the Tailscale network"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailscale желісінен шығу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выйти из сети Tailscale"
+          }
+        }
+      }
+    },
     "Left nozzle": {
       "extractionState": "manual",
       "localizations": {
@@ -5981,6 +6027,29 @@
         }
       }
     },
+    "Open the sign-in page": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the sign-in page"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кіру бетін ашу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть страницу входа"
+          }
+        }
+      }
+    },
     "Orange": {
       "extractionState": "manual",
       "localizations": {
@@ -7660,6 +7729,29 @@
         }
       }
     },
+    "Sign in to Tailscale in the browser. Then come back to the app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to Tailscale in the browser. Then come back to the app."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Браузерде Tailscale-ге кіріп, қолданбаға қайта оралыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войдите в Tailscale в браузере, затем вернитесь в приложение."
+          }
+        }
+      }
+    },
     "Silent": {
       "extractionState": "manual",
       "localizations": {
@@ -8396,6 +8488,29 @@
         }
       }
     },
+    "Tailscale does not connect. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailscale does not connect. Try again."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailscale қосылмай тұр. Қайталап көріңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailscale не подключается. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
     "Take the print from %1.": {
       "extractionState": "manual",
       "localizations": {
@@ -8576,6 +8691,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Это ответ не от сервера Bambuddy."
+          }
+        }
+      }
+    },
+    "The app connects to your Tailscale network itself. The Tailscale VPN can stay off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app connects to your Tailscale network itself. The Tailscale VPN can stay off."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданба Tailscale желіңізге өзі қосылады. Tailscale VPN-ін қоспауға болады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение само подключается к вашей сети Tailscale. VPN Tailscale можно не включать."
+          }
+        }
+      }
+    },
+    "The app is a device in your Tailscale network.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app is a device in your Tailscale network."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданба Tailscale желіңізге жеке құрылғы ретінде қосылған."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение подключено к вашей сети Tailscale как отдельное устройство."
           }
         }
       }

@@ -30,7 +30,9 @@
                     get: { store.state.isSettingsOpen },
                     set: { if !$0 { store.send(.closeSettings) } },
                 )) {
-                    SettingsView(store: Store.of(main.settings)) { store.send(.closeSettings) }
+                    SettingsView(store: Store.of(main.settings), tailnet: main.settings.tailnet) {
+                        store.send(.closeSettings)
+                    }
                 }
             #if os(iOS) || os(macOS)
                 .modifier(RatingQuestion(store: store))

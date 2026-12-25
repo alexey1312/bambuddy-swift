@@ -53,6 +53,11 @@ public struct ConnectionState: Equatable, Sendable {
         server?.displayName ?? address
     }
 
+    /// The server is a device in a network of Tailscale.
+    public var isTailnet: Bool {
+        ServerAddress(address)?.isTailnet ?? false
+    }
+
     public var canContinue: Bool {
         guard !isBusy else { return false }
         return switch step {
@@ -67,6 +72,8 @@ public struct ConnectionState: Equatable, Sendable {
 public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionAction, ConnectionMessage> {
     static let request = "request"
 
+    /// nil when the platform has no Tailscale inside the app.
+    public let tailnet: TailnetModel?
     private let services: AppServices
     private let onSignIn: @MainActor (SavedSession) -> Void
 
@@ -76,7 +83,14 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
     ) {
         self.services = services
         self.onSignIn = onSignIn
+        tailnet = services.tailnet.map { TailnetModel(access: $0, open: services.open) }
         super.init(initialState: ConnectionState(address: address, sessionEnded: sessionEnded))
+        tailnet?.onJoin = { [weak self] in self?.send(.connect) }
+    }
+
+    override public func close() {
+        super.close()
+        tailnet?.close()
     }
 
     override public func update(_ state: inout ConnectionState, _ event: Event) -> Effect<ConnectionMessage> {

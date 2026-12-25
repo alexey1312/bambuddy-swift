@@ -46,6 +46,24 @@ public struct ServerAddress: Equatable, Sendable, Codable {
         url.scheme == "http" && !Self.isPrivate(url.host() ?? "")
     }
 
+    /// The server is a device in a network of Tailscale.
+    public var isTailnet: Bool {
+        Self.isTailnet(url.host() ?? "")
+    }
+
+    /// The names of Tailscale, and the numbers 100.64.0.0/10 and fd7a:115c:a1e0::/48.
+    public static func isTailnet(_ host: String) -> Bool {
+        let host = host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+        if host.hasSuffix(".ts.net") || host.hasPrefix("fd7a:115c:a1e0:") {
+            return true
+        }
+        let numbers = host.split(separator: ".", omittingEmptySubsequences: false).map { UInt8($0) }
+        guard numbers.count == 4, numbers.allSatisfy({ $0 != nil }), numbers[0] == 100, let second = numbers[1] else {
+            return false
+        }
+        return (64 ... 127).contains(second)
+    }
+
     /// A name or a number that exists only in a home network, on this machine or in a private overlay network.
     static func isPrivate(_ host: String) -> Bool {
         let host = host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[]"))

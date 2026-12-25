@@ -47,6 +47,8 @@ public struct SettingsState: Codable, Equatable, Sendable {
 }
 
 public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, SettingsMessage> {
+    /// nil when the server is not in a network of Tailscale.
+    public let tailnet: TailnetModel?
     private let client: BambuddyClient
     private let preferences: any PreferenceStore
     private let notifier: (any PrintNotifier)?
@@ -64,6 +66,9 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
         notifier = services.notifier
         instant = session.isDemo ? nil : InstantMessages(services)
         self.onSignOut = onSignOut
+        tailnet = session.address.isTailnet ? services.tailnet.map {
+            TailnetModel(access: $0, open: services.open)
+        } : nil
         let access: SettingsState.Access = if session.isDemo {
             .demo
         } else {
@@ -80,6 +85,11 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
         state.quiet = notifier == nil ? nil : preferences.loadQuiet()
         state.isInstant = instant.map { _ in services.preferences.loadPush()?.server == session.address.text }
         super.init(initialState: state)
+    }
+
+    override public func close() {
+        super.close()
+        tailnet?.close()
     }
 
     override public func update(_ state: inout SettingsState, _ event: Event) -> Effect<SettingsMessage> {

@@ -25,6 +25,10 @@ struct LayerbayApp: App {
             },
         )
         services.hasRating = true
+        #if canImport(CTailscale)
+            services.transport = TailnetTransport()
+            services.tailnet = TailnetNode.shared
+        #endif
         services.searchReader = ModelReader()
         #if os(iOS)
             services.notifier = SystemNotifier()

@@ -5,9 +5,11 @@
 
     public struct ConnectionView: View {
         let store: ConnectionStore
+        let tailnet: TailnetModel?
 
-        public init(store: ConnectionStore) {
+        public init(store: ConnectionStore, tailnet: TailnetModel? = nil) {
             self.store = store
+            self.tailnet = tailnet
         }
 
         var state: ConnectionState {
@@ -69,6 +71,9 @@
                 }
                 PillButton(title: L("Connect"), isBusy: state.isBusy) { store.send(.connect) }
                     .disabled(!state.canContinue)
+                if state.isTailnet, let tailnet {
+                    TailnetSection(store: Store.of(tailnet))
+                }
                 PillButton(title: L("Try the demo"), icon: .play, kind: .normal) { store.send(.startDemo) }
                 Text(L("The demo shows three printers. It needs no server and no network.")).role(.small, .muted)
             }

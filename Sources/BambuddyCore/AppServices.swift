@@ -216,6 +216,8 @@ public struct AppServices: Sendable {
     public var hasActivities = true
     /// nil when the platform has no messages without a delay.
     public var push: PushService?
+    /// nil when the platform has no Tailscale inside the app.
+    public var tailnet: (any TailnetAccess)?
     /// The platform has a window for a rating.
     public var hasRating = false
     /// nil when the platform has no language model.

@@ -9,7 +9,13 @@ public struct URLSessionTransport: BambuddyTransport {
     private let streams: URLSession
 
     public init() {
+        self.init { _ in }
+    }
+
+    /// The host can add its own values, for example a proxy.
+    public init(configure: (URLSessionConfiguration) -> Void) {
         let configuration = URLSessionConfiguration.ephemeral
+        configure(configuration)
         configuration.timeoutIntervalForRequest = 15
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         // The credential goes in a header. The app keeps no cookie.

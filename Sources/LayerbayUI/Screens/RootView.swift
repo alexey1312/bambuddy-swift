@@ -21,7 +21,7 @@
                     Color.app(.group)
                 case .connection:
                     if let connection = app.connection {
-                        ConnectionView(store: Store.of(connection))
+                        ConnectionView(store: Store.of(connection), tailnet: connection.tailnet)
                     }
                 case .main:
                     if let main = app.main {

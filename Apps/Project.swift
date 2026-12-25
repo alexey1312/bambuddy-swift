@@ -1,3 +1,4 @@
+import Foundation
 import ProjectDescription
 
 let identifier = "dev.proteinunit.layerbay"
@@ -11,6 +12,13 @@ let network: [String: Plist.Value] = [
 
 /// The app and its share extension read the same session. A build without a signature has no such group.
 let sessionGroup: Plist.Value = .string("$(AppIdentifierPrefix)\(identifier).shared")
+
+/// `scripts/build_tailnet.sh` makes the library. Without it, the app has no Tailscale inside.
+let hasTailnet = FileManager.default.fileExists(
+    atPath: URL(filePath: #filePath).deletingLastPathComponent().path + "/../.artifacts/Tailnet.xcframework",
+)
+let tailnet: [TargetDependency] = hasTailnet
+    ? [.xcframework(path: "../.artifacts/Tailnet.xcframework"), .sdk(name: "resolv", type: .library)] : []
 
 func info(_ keys: [String: Plist.Value]) -> InfoPlist {
     .extendingDefault(with: [
@@ -56,7 +64,7 @@ let project = Project(
                 "BGTaskSchedulerPermittedIdentifiers": [.string(identifier + ".refresh")],
                 "CFBundleURLTypes": [["CFBundleURLName": .string(identifier), "CFBundleURLSchemes": ["layerbay"]]],
             ]),
-            sources: ["Layerbay/**/*.swift", "Shared/**/*.swift", "Intents/**/*.swift"],
+            sources: ["Layerbay/**/*.swift", "Shared/**/*.swift", "Intents/**/*.swift", "Tailnet/**/*.swift"],
             resources: [
                 "Layerbay/Assets.xcassets", "Layerbay/PrivacyInfo.xcprivacy", "Layerbay/AppShortcuts.xcstrings",
                 "Intents/Localizable.xcstrings",
@@ -68,7 +76,7 @@ let project = Project(
                 .target(name: "LayerbayShare"),
                 .target(name: "LayerbayWidgets"),
                 .package(product: "LayerbayWidget", condition: .when([.ios])),
-            ],
+            ] + tailnet,
         ),
         .target(
             name: "LayerbayAudit",
