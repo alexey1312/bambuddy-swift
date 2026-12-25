@@ -48,6 +48,9 @@
                 }
                 Text(state.step == .address ? L("Connect to your server") : state.serverName).role(.screen)
                     .accessibilityAddTraits(.isHeader)
+                if state.step != .address, state.serverName != state.address {
+                    Text(state.address).role(.small, .muted)
+                }
                 Text(explanation).role(.body, .muted)
             }
             .padding(.top, Space.section)
@@ -66,13 +69,14 @@
                 field(L("Server address"), text: state.address, prompt: "192.168.1.20:8000", kind: .url) {
                     .setAddress($0)
                 }
+                field(L("Name (optional)"), text: state.name, prompt: L("Home"), kind: .text) { .setName($0) }
                 if state.isExposed {
                     Banner(text: L("This address has no encryption. Other people can read your password on the way."))
                 }
                 PillButton(title: L("Connect"), isBusy: state.isBusy) { store.send(.connect) }
                     .disabled(!state.canContinue)
-                if state.isTailnet, let tailnet {
-                    TailnetSection(store: Store.of(tailnet))
+                if state.offersTailnet, let tailnet {
+                    TailnetSection(store: Store.of(tailnet), host: state.host)
                 }
                 PillButton(title: L("Try the demo"), icon: .play, kind: .normal) { store.send(.startDemo) }
                 Text(L("The demo shows three printers. It needs no server and no network.")).role(.small, .muted)

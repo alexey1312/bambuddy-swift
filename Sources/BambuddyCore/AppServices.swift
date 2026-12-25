@@ -26,11 +26,30 @@ public struct SavedSession: Codable, Equatable, Sendable {
     /// nil after a sign-out: the address stays for the next sign-in.
     public var credential: Credential?
     public var isDemo: Bool
+    /// The name that the user gave to the server.
+    public var name: String?
 
-    public init(address: ServerAddress, credential: Credential?, isDemo: Bool = false) {
+    public init(address: ServerAddress, credential: Credential?, isDemo: Bool = false, name: String? = nil) {
         self.address = address
         self.credential = credential
         self.isDemo = isDemo
+        self.name = name
+    }
+
+    /// The name of the user, or a short form of the address.
+    public var title: String {
+        name ?? address.shortName
+    }
+
+    /// A text without letters is no name.
+    static func name(from text: String) -> String? {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : String(text.prefix(40))
+    }
+
+    /// The two sessions are different only in their names.
+    func isSameConnection(as other: SavedSession) -> Bool {
+        address == other.address && credential == other.credential && isDemo == other.isDemo
     }
 }
 

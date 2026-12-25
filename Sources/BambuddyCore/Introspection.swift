@@ -57,6 +57,7 @@ extension ConnectionModel: IntrospectionProviding {
             ),
             actions: [
                 IntrospectionAction("setAddress", "text", String.self) { self.send(.setAddress($0)) },
+                IntrospectionAction("setName", "text", String.self) { self.send(.setName($0)) },
                 IntrospectionAction("connect") { self.send(.connect) },
                 IntrospectionAction("selectMethod", "method", ConnectionState.Method.self) {
                     self.send(.selectMethod($0))
@@ -127,6 +128,7 @@ extension SettingsModel: IntrospectionProviding {
                 IntrospectionAction("signOut") { self.send(.signOut) },
                 IntrospectionAction("confirmSignOut") { self.send(.confirmSignOut) },
                 IntrospectionAction("cancelSignOut") { self.send(.cancelSignOut) },
+                IntrospectionAction("setName", "text", String.self) { self.send(.setName($0)) },
                 IntrospectionAction("setMessages", "isOn", Bool.self) { self.send(.setMessages($0)) },
                 IntrospectionAction("setInstant", "isOn", Bool.self) { self.send(.setInstant($0)) },
                 IntrospectionAction("openTour") { self.send(.openTour) },

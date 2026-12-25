@@ -41,6 +41,7 @@ public enum MainAction: Sendable {
 }
 
 public enum MainMessage: Sendable {
+    case renamed(SavedSession)
     case activate
     case deactivate
     case hub(HubState)
@@ -119,7 +120,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         settings = SettingsModel(
             session: session, client: client, services: services,
         ) { report(.signedOut) }
-        super.init(initialState: MainState(isDemo: session.isDemo, serverName: session.address.displayName))
+        super.init(initialState: MainState(isDemo: session.isDemo, serverName: session.title))
         hub.onChange = { [weak self] in
             guard let self else { return }
             receive(.hub(hub.state))
@@ -129,6 +130,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         }
         hub.onEvent = { [weak self] in self?.forward($0) }
         browse.onImport = { [weak self] in self?.importer.receive(.open($0)) }
+        settings.onName = { report(.renamed($0)) }
         settings.onLanguage = { report(.language($0)) }
         library.onSlice = { [weak self] in self?.importer.receive(.openFile($0)) }
         virtualPrinters.onWaiting = { [weak self] in self?.receive(.waitingFiles($0)) }
@@ -167,6 +169,9 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         case .action(.refresh): refresh(state)
         case .action(.ratingShown): state.asksForRating = false
         case .message(.activate): state.isActive = true
+        case let .message(.renamed(session)):
+            state.serverName = session.title
+            settings.receive(.renamed(session))
         case .message(.deactivate): state.isActive = false
         case let .message(.shared(text)):
             state.section = .models

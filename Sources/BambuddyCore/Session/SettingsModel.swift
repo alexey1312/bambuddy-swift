@@ -12,11 +12,14 @@ public enum SettingsAction: Sendable {
     case openTour
     /// nil switches the quiet hours off.
     case setQuiet(QuietHours?)
+    /// The name of the server. An empty text removes it.
+    case setName(String)
 }
 
 public enum SettingsMessage: Sendable {
     case appeared
     case version(String?)
+    case renamed(SavedSession)
     case account(String?)
     /// The decision of the user about the permission of the system.
     case permission(Bool)
@@ -29,6 +32,8 @@ public struct SettingsState: Codable, Equatable, Sendable {
     }
 
     public var serverName: String
+    /// The text in the field of the name.
+    public var name = ""
     public var address: String
     public var access: Access
     public var account: String?
@@ -44,6 +49,10 @@ public struct SettingsState: Codable, Equatable, Sendable {
     public var isInstantBusy = false
     public var instantError: UserError?
     public var asksSignOut = false
+
+    public var host: String {
+        ServerAddress(address)?.host ?? ""
+    }
 }
 
 public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, SettingsMessage> {
@@ -55,6 +64,7 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
     private let instant: InstantMessages?
     private let onSignOut: @MainActor @Sendable () -> Void
     var onLanguage: (@MainActor (Language) -> Void)?
+    var onName: (@MainActor (String?) -> Void)?
     var onTour: (@MainActor () -> Void)?
 
     init(
@@ -66,7 +76,8 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
         notifier = services.notifier
         instant = session.isDemo ? nil : InstantMessages(services)
         self.onSignOut = onSignOut
-        tailnet = session.address.isTailnet ? services.tailnet.map {
+        tailnet = !session.isDemo && (session.address.isTailnet || services.tailnet?.network?
+            .contains(session.address.host) == true) ? services.tailnet.map {
             TailnetModel(access: $0, open: services.open)
         } : nil
         let access: SettingsState.Access = if session.isDemo {
@@ -79,7 +90,7 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
             }
         }
         var state = SettingsState(
-            serverName: session.address.displayName, address: session.address.text, access: access,
+            serverName: session.title, name: session.name ?? "", address: session.address.text, access: access,
             language: preferences.loadLanguage(), hasMessages: notifier == nil ? nil : preferences.loadMessages(),
         )
         state.quiet = notifier == nil ? nil : preferences.loadQuiet()
@@ -103,6 +114,16 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
             guard state.language != language else { return .none }
             state.language = language
             return .run { [weak self] _ in self?.onLanguage?(language) }
+        case let .action(.setName(text)):
+            guard state.access != .demo, state.name != text else { return .none }
+            state.name = text
+            return .run { [weak self] _ in self?.onName?(SavedSession.name(from: text)) }
+        case let .message(.renamed(session)):
+            state.serverName = session.title
+            // The field keeps a space at the end while the user types.
+            if SavedSession.name(from: state.name) != session.name {
+                state.name = session.name ?? ""
+            }
         case .action(.openTour):
             return .run { [weak self] _ in self?.onTour?() }
         case let .action(.setQuiet(quiet)):

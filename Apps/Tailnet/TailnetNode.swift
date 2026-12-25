@@ -4,6 +4,7 @@
     import CTailscale
     import Foundation
     import Network
+    import os
 
     /// The app as a device in the Tailscale network of the user. The library runs inside the app and needs no VPN.
     actor TailnetNode: TailnetAccess {
@@ -30,36 +31,58 @@
             path: "Tailnet",
             directoryHint: .isDirectory,
         )
+        /// The network that the app belongs to. Version 0.11 saved an empty file for the server of Tailscale.
         private static let mark = folder.appending(path: "joined")
+        private static let saved = OSAllocatedUnfairLock(initialState: readNetwork())
 
         private var handle: tailscale?
         private var proxy: Proxy?
 
-        nonisolated var isJoined: Bool {
-            FileManager.default.fileExists(atPath: Self.mark.path)
+        nonisolated var network: TailnetNetwork? {
+            Self.saved.withLock { $0 }
         }
 
-        nonisolated func join() -> AsyncStream<TailnetStatus> {
+        private static func readNetwork() -> TailnetNetwork? {
+            guard let data = try? Data(contentsOf: mark) else { return nil }
+            return (try? JSONDecoder().decode(TailnetNetwork.self, from: data)) ?? TailnetNetwork()
+        }
+
+        private static func save(_ network: TailnetNetwork) throws {
+            try JSONEncoder().encode(network).write(to: mark, options: .atomic)
+            saved.withLock { $0 = network }
+        }
+
+        nonisolated func join(host: String, control: URL?) -> AsyncStream<TailnetStatus> {
             AsyncStream { continuation in
                 let task = Task {
-                    await signIn { continuation.yield($0) }
+                    await signIn(host, control) { continuation.yield($0) }
                     continuation.finish()
                 }
                 continuation.onTermination = { _ in task.cancel() }
             }
         }
 
-        private func signIn(_ send: @Sendable (TailnetStatus) -> Void) async {
+        private func signIn(_ host: String, _ control: URL?, _ send: @Sendable (TailnetStatus) -> Void) async {
             do {
-                try start()
+                if let network, network.control != control {
+                    await leave()
+                } else if network == nil {
+                    // An earlier sign-in without an end can belong to a different control server.
+                    forget()
+                }
+                try start(control)
                 // The page of the sign-in is valid for some minutes.
                 for _ in 0 ..< 900 {
                     let status = try status()
                     if status.state == "Running" {
-                        try Data().write(to: Self.mark)
+                        var joined = network ?? TailnetNetwork(control: control)
+                        if !joined.contains(host) {
+                            joined.hosts.append(host)
+                        }
+                        try Self.save(joined)
                         return send(.on)
                     }
-                    if let page = status.page.flatMap(URL.init(string:)), page.scheme == "https" {
+                    if let page = status.page.flatMap(URL.init(string:)), Self.isPage(page, of: control) {
                         send(.needsSignIn(page))
                     }
                     try await Task.sleep(for: .seconds(1))
@@ -72,6 +95,12 @@
             }
         }
 
+        /// A page without encryption is correct only on the control server of the user.
+        private static func isPage(_ page: URL, of control: URL?) -> Bool {
+            page.scheme == "https" || page.scheme == "http" && control?.scheme == "http" && page.host() == control?
+                .host()
+        }
+
         func leave() async {
             if let proxy = try? ready(), let url = URL(string: "http://127.0.0.1:\(proxy.port)/localapi/v0/logout") {
                 var request = URLRequest(url: url, timeoutInterval: 10)
@@ -82,8 +111,13 @@
                 )
                 _ = try? await URLSession.shared.data(for: request)
             }
+            forget()
+        }
+
+        private func forget() {
             stop()
             try? FileManager.default.removeItem(at: Self.folder)
+            Self.saved.withLock { $0 = nil }
         }
 
         /// The transport through the network. It starts the device again after the system stopped its connection.
@@ -105,7 +139,7 @@
             if proxy != nil {
                 stop()
             }
-            try start()
+            try start(network?.control)
             guard let handle else { throw APIError.unreachable }
             var address = [CChar](repeating: 0, count: 64)
             var password = [CChar](repeating: 0, count: 33)
@@ -124,7 +158,7 @@
             return made
         }
 
-        private func start() throws {
+        private func start(_ control: URL?) throws {
             guard handle == nil else { return }
             var folder = Self.folder
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -136,6 +170,9 @@
             tailscale_set_logfd(made, -1)
             tailscale_set_dir(made, folder.path)
             tailscale_set_hostname(made, "layerbay")
+            if let control {
+                tailscale_set_control_url(made, control.absoluteString)
+            }
             guard tailscale_start(made) == 0 else {
                 tailscale_close(made)
                 throw APIError.unreachable
@@ -185,7 +222,7 @@
         let direct = URLSessionTransport()
 
         private func usesNode(_ url: URL) -> Bool {
-            TailnetNode.shared.isJoined && ServerAddress.isTailnet(url.host() ?? "")
+            TailnetNode.shared.network?.contains(url.host() ?? "") == true
         }
 
         func send(_ request: HTTPRequest) async throws -> HTTPResponse {

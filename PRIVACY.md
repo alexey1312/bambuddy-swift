@@ -49,7 +49,10 @@ This function is off until you sign in to Tailscale in the app. The app is then 
   Tailscale and the project Layerbay cannot read it.
 - **The app keeps:** the private key of this device, in the storage of the app and not in a backup.
 - **No logs:** the app does not send the logs of the library to Tailscale.
-- **End:** "Leave the Tailscale network" in the settings removes the device and its key.
+- **End:** "Leave the Tailscale network" in the settings ends the sign-in and deletes the key from the device.
+  The entry can stay in the list of devices of your network. You can remove it there.
+- **Own control server:** when you enter one, for example Headscale, it receives this data in place of Tailscale.
+  Your devices can still use the relay servers of Tailscale. The content stays encrypted.
 
 ## Siri and Apple Intelligence
 

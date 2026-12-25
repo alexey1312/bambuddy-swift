@@ -35,11 +35,16 @@
                             FactRow(name: L("Bambuddy version"), value: version)
                         }
                     }
+                    if state.access != .demo {
+                        InputField(L("Name of the server"), text: state.name, prompt: L("Home"), kind: .text) {
+                            store.send(.setName($0))
+                        }
+                    }
                     if let hasMessages = state.hasMessages {
                         messages(hasMessages)
                     }
                     if let tailnet {
-                        TailnetSection(store: Store.of(tailnet))
+                        TailnetSection(store: Store.of(tailnet), host: state.host)
                     }
                     languages
                     #if os(iOS) || os(macOS) || os(Android)

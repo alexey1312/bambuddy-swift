@@ -3,6 +3,7 @@ import ReflexKit
 
 public enum ConnectionAction: Sendable {
     case setAddress(String)
+    case setName(String)
     case connect
     case selectMethod(ConnectionState.Method)
     case setUsername(String)
@@ -32,6 +33,8 @@ public struct ConnectionState: Equatable, Sendable {
 
     public var step = Step.address
     public var address: String
+    /// The name of the server. It can be empty.
+    public var name = ""
     public var method = Method.password
     public var username = ""
     public var password = ""
@@ -50,12 +53,17 @@ public struct ConnectionState: Equatable, Sendable {
     }
 
     public var serverName: String {
-        server?.displayName ?? address
+        SavedSession.name(from: name) ?? server?.shortName ?? address
     }
 
-    /// The server is a device in a network of Tailscale.
-    public var isTailnet: Bool {
-        ServerAddress(address)?.isTailnet ?? false
+    public var host: String {
+        ServerAddress(address)?.host ?? ""
+    }
+
+    /// The server is a device in a network of Tailscale, or it can be one: its name gave no answer.
+    public var offersTailnet: Bool {
+        guard let server = ServerAddress(address) else { return false }
+        return server.isTailnet || server.isName && error?.kind == .unreachable
     }
 
     public var canContinue: Bool {
@@ -78,13 +86,15 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
     private let onSignIn: @MainActor (SavedSession) -> Void
 
     init(
-        services: AppServices, address: String, sessionEnded: Bool,
+        services: AppServices, address: String, name: String?, sessionEnded: Bool,
         onSignIn: @escaping @MainActor (SavedSession) -> Void,
     ) {
         self.services = services
         self.onSignIn = onSignIn
         tailnet = services.tailnet.map { TailnetModel(access: $0, open: services.open) }
-        super.init(initialState: ConnectionState(address: address, sessionEnded: sessionEnded))
+        super.init(initialState: ConnectionState(
+            address: address, name: name ?? "", sessionEnded: sessionEnded,
+        ))
         tailnet?.onJoin = { [weak self] in self?.send(.connect) }
     }
 
@@ -105,6 +115,7 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
         case let .setAddress(text):
             state.address = text
             state.error = nil
+        case let .setName(text): state.name = text
         case let .setUsername(text): state.username = text
         case let .setPassword(text): state.password = text
         case let .setKey(text): state.key = text
@@ -125,7 +136,9 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
             return .cancel(Self.request)
         case .startDemo:
             guard let address = ServerAddress("http://demo.local") else { return .none }
-            return finish(SavedSession(address: address, credential: Credential.none, isDemo: true))
+            return .run { [onSignIn] _ in
+                onSignIn(SavedSession(address: address, credential: Credential.none, isDemo: true))
+            }
         }
         return .none
     }
@@ -189,18 +202,18 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
         switch message {
         case let .status(.success(status)):
             guard status.isEnabled else {
-                return finish(SavedSession(address: server, credential: Credential.none))
+                return finish(state, server, Credential.none)
             }
             state.step = .credentials
         case let .login(.success(.signedIn(token))):
             state.password = ""
-            return finish(SavedSession(address: server, credential: .token(token)))
+            return finish(state, server, .token(token))
         case let .login(.success(.needsCode(challenge))):
             state.password = ""
             state.challenge = challenge
             state.step = .code
         case let .key(.success(key)):
-            return finish(SavedSession(address: server, credential: .apiKey(key)))
+            return finish(state, server, .apiKey(key))
         case let .login(.failure(error)):
             state.password = ""
             state.code = ""
@@ -211,8 +224,11 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
         return .none
     }
 
-    private func finish(_ session: SavedSession) -> Effect<ConnectionMessage> {
-        .run { [onSignIn] _ in onSignIn(session) }
+    private func finish(
+        _ state: ConnectionState, _ server: ServerAddress, _ credential: Credential,
+    ) -> Effect<ConnectionMessage> {
+        let session = SavedSession(address: server, credential: credential, name: SavedSession.name(from: state.name))
+        return .run { [onSignIn] _ in onSignIn(session) }
     }
 
     private func client(_ server: ServerAddress, _ credential: Credential) -> BambuddyClient {

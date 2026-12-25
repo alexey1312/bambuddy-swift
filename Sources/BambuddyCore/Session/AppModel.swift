@@ -19,13 +19,15 @@ public enum AppMessage: Sendable {
     case signedOut
     case sessionEnded
     case language(Language)
+    /// The user gave the server a different name.
+    case renamed(String?)
     case tourEnded(startsDemo: Bool)
 }
 
 public struct AppState: Equatable, Sendable {
     public enum Route: Equatable, Sendable {
         case starting
-        case connection(address: String, sessionEnded: Bool)
+        case connection(address: String, name: String?, sessionEnded: Bool)
         case main(SavedSession)
     }
 
@@ -65,7 +67,7 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             if let saved, saved.credential != nil {
                 state.route = .main(saved)
             } else {
-                state.route = .connection(address: saved?.address.text ?? "", sessionEnded: false)
+                state.route = .connection(address: saved?.address.text ?? "", name: saved?.name, sessionEnded: false)
                 // A saved address means that the person knows the app.
                 state.isTourOpen = saved == nil && !services.preferences.loadTour()
             }
@@ -101,6 +103,11 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         case let .message(.language(language)):
             services.preferences.saveLanguage(language)
             state.language = language
+        case let .message(.renamed(name)):
+            guard case var .main(session) = state.route, !session.isDemo, session.name != name else { return .none }
+            session.name = name
+            services.store.save(session)
+            state.route = .main(session)
         case .message(.signedOut):
             leave(&state, sessionEnded: false)
         case .message(.sessionEnded):
@@ -113,10 +120,12 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         guard case let .main(session) = state.route else { return }
         if session.isDemo {
             services.store.save(nil)
-            state.route = .connection(address: "", sessionEnded: false)
+            state.route = .connection(address: "", name: nil, sessionEnded: false)
         } else {
-            services.store.save(SavedSession(address: session.address, credential: nil))
-            state.route = .connection(address: session.address.text, sessionEnded: sessionEnded)
+            services.store.save(SavedSession(address: session.address, credential: nil, name: session.name))
+            state.route = .connection(
+                address: session.address.text, name: session.name, sessionEnded: sessionEnded,
+            )
         }
     }
 
@@ -150,7 +159,13 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
                 }
             }
         }
-        if old.route != new.route {
+        if case let .main(before) = old.route, case let .main(now) = new.route, before != now,
+           before.isSameConnection(as: now)
+        {
+            // A new name does not end the connection.
+            onSession?(now)
+            main?.receive(.renamed(now))
+        } else if old.route != new.route {
             connection?.close()
             connection = nil
             main?.close()
@@ -158,11 +173,11 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             switch new.route {
             case .starting:
                 break
-            case let .connection(address, sessionEnded):
+            case let .connection(address, name, sessionEnded):
                 onSession?(nil)
                 onPrinters?(nil)
                 connection = ConnectionModel(
-                    services: services, address: address, sessionEnded: sessionEnded,
+                    services: services, address: address, name: name, sessionEnded: sessionEnded,
                 ) { [weak self] in self?.receive(.signedIn($0)) }
             case let .main(session):
                 onSession?(session)

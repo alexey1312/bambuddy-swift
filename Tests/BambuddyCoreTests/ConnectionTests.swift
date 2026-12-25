@@ -17,6 +17,32 @@ extension BehaviorTests {
             #expect(app.store.load()?.address.text == "http://192.168.1.20:8000")
         }
 
+        @Test("The name of a server stays after a change and after a sign-out, and the screen stays open")
+        func serverName() async {
+            let app = await Driver(signedIn: false)
+            app.perform("setAddress", text: "192.168.1.20:8000")
+            app.perform("setName", text: " Home ")
+            app.perform("connect")
+            await app.until("the printers are open") { app.app.main != nil }
+            #expect(app.app.main?.state.serverName == "Home")
+            let main = app.app.main
+            main?.settings.send(.setName("Garage "))
+            await app.until("the new name is visible") { app.app.main?.state.serverName == "Garage" }
+            #expect(app.app.main === main)
+            #expect(main?.settings.state.name == "Garage ")
+            #expect(app.store.load()?.name == "Garage")
+            main?.settings.send(.setName(""))
+            await app.until("the address is the title") {
+                app.app.main?.state.serverName == "192.168.1.20:8000"
+            }
+            main?.settings.send(.setName("Garage"))
+            await app.until("the name is saved") { app.store.load()?.name == "Garage" }
+            main?.settings.send(.signOut)
+            main?.settings.send(.confirmSignOut)
+            await app.until("the address step is open") { app.app.connection != nil }
+            #expect(app.app.connection?.state.name == "Garage")
+        }
+
         @Test("A text that is not an address sends no request")
         func badAddress() async {
             let app = await Driver(signedIn: false)

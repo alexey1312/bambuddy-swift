@@ -921,6 +921,29 @@
         }
       }
     },
+    "Address of the control server": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Address of the control server"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басқару серверінің мекенжайы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адрес сервера управления"
+          }
+        }
+      }
+    },
     "All": {
       "extractionState": "manual",
       "localizations": {
@@ -3267,6 +3290,29 @@
         }
       }
     },
+    "Follow the steps on the page of your control server. Then come back to the app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow the steps on the page of your control server. Then come back to the app."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басқару серверіңіздің бетіндегі қадамдарды орындап, қолданбаға қайта оралыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выполните шаги на странице вашего сервера управления, затем вернитесь в приложение."
+          }
+        }
+      }
+    },
     "From": {
       "extractionState": "manual",
       "localizations": {
@@ -3585,6 +3631,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "История"
+          }
+        }
+      }
+    },
+    "Home": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үй"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дом"
           }
         }
       }
@@ -5084,6 +5153,29 @@
         }
       }
     },
+    "Name (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name (optional)"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Атауы (міндетті емес)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название (необязательно)"
+          }
+        }
+      }
+    },
     "Name of the color": {
       "extractionState": "manual",
       "localizations": {
@@ -5103,6 +5195,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Название цвета"
+          }
+        }
+      }
+    },
+    "Name of the server": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name of the server"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервердің атауы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название сервера"
           }
         }
       }
@@ -6092,6 +6207,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оранжевый"
+          }
+        }
+      }
+    },
+    "Own control server (Headscale)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Own control server (Headscale)"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өз басқару серверім (Headscale)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свой сервер управления (Headscale)"
           }
         }
       }
@@ -10301,6 +10439,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Этот адрес без шифрования. Пароль могут прочитать другие люди в сети."
+          }
+        }
+      }
+    },
+    "This address is not correct.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This address is not correct."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мекенжай дұрыс емес."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неправильный адрес."
           }
         }
       }

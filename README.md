@@ -19,7 +19,7 @@ See and control your Bambu Lab printers on the iPhone, iPad, Mac, Android, Apple
 - **Filament:** all spools, what ends soon, and the shopping list.
 - **History and statistics:** search with words, such as "blue PETG under 2 hours".
 - **Outside the app:** messages about prints. On Apple devices also widgets, Live Activities and Siri.
-- **Tailscale inside:** reach your server while the VPN is off (iPhone, iPad and Mac).
+- **Tailscale inside:** reach your server while the VPN is off (iPhone, iPad and Mac). Headscale works too.
 - **Demo:** three simulated printers, without a server.
 
 The interface is in English, Russian and Kazakh.

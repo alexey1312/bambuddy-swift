@@ -41,6 +41,26 @@ public struct ServerAddress: Equatable, Sendable, Codable {
         return url.port.map { "\(host):\($0)" } ?? host
     }
 
+    /// The host without its port.
+    public var host: String {
+        url.host() ?? ""
+    }
+
+    /// A title for a server without a name from the user: the name of the device in a network of Tailscale.
+    public var shortName: String {
+        guard host.lowercased().hasSuffix(".ts.net"), let device = host.split(separator: ".").first else {
+            return displayName
+        }
+        return String(device)
+    }
+
+    /// The host is a name that can belong to a network with its own control server.
+    public var isName: Bool {
+        let host = host.lowercased()
+        let isNumber = host.contains(":") || host.allSatisfy { $0.isNumber || $0 == "." }
+        return !isNumber && host != "localhost" && !host.hasSuffix(".local")
+    }
+
     /// The traffic to this address is readable on the way: it is public and has no encryption.
     public var isExposed: Bool {
         url.scheme == "http" && !Self.isPrivate(url.host() ?? "")
