@@ -34,7 +34,7 @@ The command does these steps. You can also run one step, for example `scripts/re
 4. `upload` sends the same archive to App Store Connect.
 
 `PLATFORM=mac` makes the Mac app in place of the iPhone app, for example `PLATFORM=mac scripts/release_testflight.sh all`.
-The two platforms are in the same app record.
+`PLATFORM=tv` makes the Apple TV app. All platforms are in the same app record.
 
 The number of a build must be higher than the number of the build before it.
 

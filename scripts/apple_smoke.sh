@@ -103,7 +103,7 @@ for name in "${@:-phone}"; do
   case $name in
   phone) run phone "iPhone .* Pro$" iOS "$ios" $app 9191 ;;
   pad) run pad "iPad Pro 11" iOS "$ios" $app 9192 ;;
-  tv) run tv "Apple TV 4K" tvOS $products/tvOS/Build/Products/Debug-appletvsimulator/LayerbayTVApp.app $app.tv 9193 ;;
+  tv) run tv "Apple TV 4K" tvOS $products/tvOS/Build/Products/Debug-appletvsimulator/LayerbayTVApp.app $app 9193 ;;
   watch) run watch "Apple Watch Series.*46mm" watchOS $products/watchOS/Build/Products/Debug-watchsimulator/LayerbayWatchApp.app $app.watch 9194 ;;
   esac
 done

@@ -141,11 +141,12 @@ let project = Project(
             destinations: [.appleTv],
             product: .app,
             productName: "LayerbayTVApp",
-            bundleId: identifier + ".tv",
+            // The same identifier as the iPhone app: the App Store then has one app for all devices.
+            bundleId: identifier,
             deploymentTargets: .tvOS("18.0"),
-            infoPlist: info(["UILaunchScreen": [:]]),
+            infoPlist: info(["UILaunchScreen": [:], "LSApplicationCategoryType": "public.app-category.utilities"]),
             sources: ["LayerbayTV/**/*.swift", "Shared/Introspection.swift"],
-            resources: ["LayerbayTV/Assets.xcassets"],
+            resources: ["LayerbayTV/Assets.xcassets", "LayerbayTV/PrivacyInfo.xcprivacy"],
             dependencies: [
                 .package(product: "LayerbayTV"), .package(product: "LayerbayUI"), .package(product: "BambuddyCore"),
                 .package(product: "ReflexServer"),
