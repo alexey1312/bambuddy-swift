@@ -45,6 +45,8 @@ The key never goes to GitHub: the virtual machine builds the app, and the comput
 6. Publish: `scripts/release_android.sh publish NOTES.md`.
 
 The APK is for `aarch64`, which each usual phone has.
+Its libraries are compressed and have no symbols.
+`Layerbay-VERSION-symbols.zip` in the release has the same libraries with symbols, for a crash report.
 The version code is the number of commits, as on Apple.
 
 ## Rules

@@ -16,6 +16,7 @@ out=$PWD/.artifacts/android-release
 version=$(sed -n 's/^MARKETING_VERSION = //p' Skip.env)
 code=$(git rev-list --count HEAD)
 apk=$out/Layerbay-$version.apk
+symbols=$out/Layerbay-$version-symbols.zip
 sdk=${ANDROID_HOME:?Set the folder of the Android SDK.}
 tools=$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
 
@@ -56,16 +57,24 @@ sign)
   [[ $info == *"name='dev.proteinunit.layerbay' versionCode='$code' versionName='$version'"* ]] ||
     { echo "The version is wrong: ${info%%$'\n'*}" >&2; exit 1; }
   [[ $info != *application-debuggable* ]] || { echo "This is a debug build" >&2; exit 1; }
+  # Gradle keeps the symbols when it finds no NDK, and the app is then three times as large.
+  mkdir "$out/check"
+  unzip -q "$apk" 'lib/*' -d "$out/check"
+  for library in "$out"/check/lib/*/*.so; do
+    [[ $(file "$library") != *"not stripped"* ]] || { echo "$library has symbols" >&2; exit 1; }
+  done
+  rm -r "$out/check"
+  cp "$out/run/symbols.zip" "$symbols"
   (cd "$out" && shasum -a 256 "$(basename "$apk")" >"$(basename "$apk").sha256")
   echo "Correct: version $version, code $code, $(stat -f %z "$apk") bytes, certificate $signer"
   ;;
 publish)
   clean_tree
   notes=${2:?Give the file with the text of the release.}
-  [[ -f $apk && -f $apk.sha256 ]] || { echo "Sign the app first" >&2; exit 1; }
+  [[ -f $apk && -f $apk.sha256 && -f $symbols ]] || { echo "Sign the app first" >&2; exit 1; }
   git fetch -q origin main
   git merge-base --is-ancestor HEAD origin/main || { echo "Push the commit first" >&2; exit 1; }
-  gh release create "v$version" "$apk" "$apk.sha256" --target "$(git rev-parse HEAD)" \
+  gh release create "v$version" "$apk" "$apk.sha256" "$symbols" --target "$(git rev-parse HEAD)" \
     --title "Layerbay $version" --notes-file "$notes"
   ;;
 *)

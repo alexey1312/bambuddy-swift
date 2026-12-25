@@ -18,4 +18,10 @@ fi
 skip export --project . --android --no-ios --no-export-project --"$mode" \
   --dir .artifacts/android ${ARCHS:+--arch ${ARCHS// / --arch }}
 find .artifacts/android -name "*.apk" | grep -q . || { echo "There is no APK"; exit 1; }
+if [[ $mode == release ]]; then
+  # The app has no symbols. Without this file nobody can read a crash report of this build.
+  symbols=$(find . -type d -path '*/merged_native_libs/release/*' -name lib 2>/dev/null | head -1)
+  [[ -n $symbols ]] || { echo "There are no libraries with symbols"; exit 1; }
+  (cd "$symbols" && zip -q -r - .) >.artifacts/android/symbols.zip
+fi
 ls -l .artifacts/android
