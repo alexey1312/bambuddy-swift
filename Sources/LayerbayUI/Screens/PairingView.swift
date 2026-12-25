@@ -1,4 +1,4 @@
-#if os(tvOS)
+#if os(tvOS) || os(macOS)
     import BambuddyCore
     import CoreImage.CIFilterBuiltins
     import LayerbayDesign
@@ -9,19 +9,18 @@
         let offer: PairingOffer
 
         var body: some View {
-            HStack(alignment: .top, spacing: Space.large) {
+            VStack(spacing: Space.large) {
                 if let image = Self.image(offer.url) {
                     Image(decorative: image, scale: 1).interpolation(.none).resizable().scaledToFit()
-                        .padding(Space.regular)
-                        .frame(width: 260, height: 260)
-                        .background(.white, in: RoundedRectangle(cornerRadius: Radius.large))
+                        .padding(Space.large)
+                        .frame(width: 460, height: 460)
+                        .background(.white, in: RoundedRectangle(cornerRadius: Radius.card))
                 }
-                VStack(alignment: .leading, spacing: Space.small) {
-                    Text(L("Sign in with an iPhone")).role(.heading)
-                    Text(L("Point the camera at the code. Layerbay must be on the phone.")).role(.detail, .muted)
-                    Text(offer.number).role(.heading).steadyDigits()
-                }
+                Text(L("Sign in with an iPhone")).role(.heading)
+                Text(L("Point the camera at the code. Layerbay must be on the phone.")).role(.detail, .muted)
+                Text(offer.number).role(.screen).steadyDigits().lineLimit(1)
             }
+            .multilineTextAlignment(.center)
             .accessibilityElement(children: .combine)
         }
 

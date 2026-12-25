@@ -20,6 +20,32 @@
         }
 
         public var body: some View {
+            content
+                .background(Color.app(.base))
+            #if os(tvOS)
+                .onChange(of: phase, initial: true) { _, phase in store.send(.showCode(phase == .active)) }
+            #endif
+        }
+
+        @ViewBuilder var content: some View {
+            #if os(tvOS) || os(macOS)
+                // Only an Apple TV has a code. The tests draw this screen on a Mac.
+                if state.step == .address, let offer = state.offer {
+                    HStack(spacing: Space.huge * 2) {
+                        PairingCode(offer: offer).frame(width: 620)
+                        form.defaultScrollAnchor(.center, for: .alignment)
+                    }
+                    .frame(maxWidth: 1500, maxHeight: .infinity)
+                    .frame(maxWidth: .infinity)
+                } else {
+                    form
+                }
+            #else
+                form
+            #endif
+        }
+
+        var form: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.large) {
                     header
@@ -29,11 +55,6 @@
                     if let error = state.error {
                         Banner(text: error.message, tone: .danger)
                     }
-                    #if os(tvOS)
-                        if state.step == .address, let offer = state.offer {
-                            PairingCode(offer: offer)
-                        }
-                    #endif
                     switch state.step {
                     case .address: address
                     case .credentials: credentials
@@ -41,23 +62,17 @@
                     }
                 }
                 .padding(Space.huge)
-                .readable(480)
+                .readable(state.offer == nil ? 480 : 720)
             }
-            .background(Color.app(.base))
-            #if os(tvOS)
-                .onChange(of: phase, initial: true) { _, phase in store.send(.showCode(phase == .active)) }
-            #endif
         }
 
         var header: some View {
             VStack(alignment: .leading, spacing: Space.medium) {
                 if state.step == .address {
-                    #if os(tvOS)
-                        // The code of the phone needs the space.
-                        PrintingVase(height: state.offer == nil ? 230 : 120).padding(.bottom, Space.large)
-                    #else
+                    // The code of an Apple TV is the picture of its screen.
+                    if state.offer == nil {
                         PrintingVase(height: 230).padding(.bottom, Space.huge)
-                    #endif
+                    }
                 } else {
                     Image("Mark", bundle: .module).resizable().scaledToFit().frame(width: 72, height: 72)
                         .accessibilityHidden(true)
