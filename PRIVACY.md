@@ -18,6 +18,11 @@ The app sends your password only to your server, and it does not save the passwo
 The printers, the pictures of the cameras, the files and the history are on your Bambuddy server.
 The app reads and changes them there. The owner of the server decides about this data.
 
+## Messages on Android
+
+The Android app asks your server itself, and the phone makes the message.
+No other service gets data for it.
+
 ## Messages without a delay
 
 This function is off until you switch it on.

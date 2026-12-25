@@ -8,7 +8,7 @@ It shows your Bambu Lab printers on the phone, the tablet, the Mac, the TV and t
 Layerbay is an independent app.
 It has no connection to the Bambuddy project or to Bambu Lab.
 
-**Status: 0.9, before the first public release.**
+**Status: 0.10, before the first public release.**
 The iPhone app works with the server of its author.
 
 <p>
@@ -73,7 +73,8 @@ One page is different: "MakerWorld" in the section "Models" shows the site maker
 The widgets ask only your Bambuddy server.
 A message about a print has two ways, and both are off until you switch them on:
 
-- Without the push service, iOS decides when the app looks for a finished print. A message can be late.
+- Without the push service, the phone decides when the app looks for a finished print. A message can be late.
+  Android always uses this way. It also looks one minute after the expected end of a print.
 - With the switch "Without a delay", your server sends the names of prints and printers
   through the [push service](push/) of Layerbay and through Apple.
   The service stores no names and has no logs.
@@ -117,6 +118,7 @@ one model for each screen, one place that changes the state, and tests without a
 - [Specification of the printer control](openspec/changes/printer-control)
 - [Specification of the widgets and the messages](openspec/changes/outside-the-app)
 - [Specification of the messages without a delay](openspec/changes/instant-messages)
+- [Specification of the messages on Android](openspec/changes/android-messages)
 - [Specification of the statistics, the spools and the care](openspec/changes/records-and-care)
 - [Design](docs/design/DESIGN.md)
 
