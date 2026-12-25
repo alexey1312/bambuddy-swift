@@ -38,7 +38,12 @@ public struct SavedSession: Codable, Equatable, Sendable {
 
     /// The name of the user, or a short form of the address.
     public var title: String {
-        name ?? address.shortName
+        heading ?? address.shortName
+    }
+
+    /// The title of a screen. nil when the server has only a number for an address.
+    public var heading: String? {
+        name ?? (address.isName ? address.shortName : nil)
     }
 
     /// A text without letters is no name.

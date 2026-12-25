@@ -25,16 +25,20 @@ extension BehaviorTests {
             app.perform("connect")
             await app.until("the printers are open") { app.app.main != nil }
             #expect(app.app.main?.state.serverName == "Home")
+            #expect(app.app.main?.state.heading == "Home")
             let main = app.app.main
             main?.settings.send(.setName("Garage "))
             await app.until("the new name is visible") { app.app.main?.state.serverName == "Garage" }
             #expect(app.app.main === main)
+            #expect(main?.state.heading == "Garage")
             #expect(main?.settings.state.name == "Garage ")
             #expect(app.store.load()?.name == "Garage")
             main?.settings.send(.setName(""))
             await app.until("the address is the title") {
                 app.app.main?.state.serverName == "192.168.1.20:8000"
             }
+            // A number is a bad title: the screen keeps the word "Printers".
+            #expect(main?.state.heading == nil)
             main?.settings.send(.setName("Garage"))
             await app.until("the name is saved") { app.store.load()?.name == "Garage" }
             main?.settings.send(.signOut)

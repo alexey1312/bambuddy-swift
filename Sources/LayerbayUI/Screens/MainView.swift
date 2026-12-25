@@ -120,6 +120,7 @@
                         .id(store.state.section)
                     }
                 }
+                .environment(\.hasSidebar, true)
             }
         #endif
     }
@@ -175,15 +176,33 @@
         }
     #endif
 
+    #if !os(Android)
+        extension EnvironmentValues {
+            /// The side bar shows the name of the server.
+            @Entry var hasSidebar = false
+        }
+    #endif
+
     /// The title, the settings button and the notes that all sections have.
     struct SectionFrame: ViewModifier {
         let store: MainStore
         let section: AppSection
+        #if !os(Android)
+            @Environment(\.hasSidebar) var hasSidebar
+        #endif
+
+        /// A phone has no side bar with the server, so the first section has its name.
+        var title: String {
+            #if !os(Android)
+                if hasSidebar { return section.word }
+            #endif
+            return section == .printers ? store.state.heading ?? section.word : section.word
+        }
 
         func body(content: Content) -> some View {
             content
                 .background(Color.app(.group))
-                .navigationTitle(section.word)
+                .navigationTitle(title)
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) {
                         Button { store.send(.openSettings) } label: { Icon.gear.bar }

@@ -60,6 +60,8 @@ public struct MainState: Codable, Equatable, Sendable {
     public var isActive = false
     public var isDemo: Bool
     public var serverName: String
+    /// The title of the printers on a phone. nil when the server has no name.
+    public var heading: String?
     /// The number of printers that need the user: the badge of the section.
     public var attention = 0
     /// The files that a virtual printer received and that wait for a decision.
@@ -120,7 +122,9 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         settings = SettingsModel(
             session: session, client: client, services: services,
         ) { report(.signedOut) }
-        super.init(initialState: MainState(isDemo: session.isDemo, serverName: session.title))
+        super.init(initialState: MainState(
+            isDemo: session.isDemo, serverName: session.title, heading: session.isDemo ? nil : session.heading,
+        ))
         hub.onChange = { [weak self] in
             guard let self else { return }
             receive(.hub(hub.state))
@@ -171,6 +175,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         case .message(.activate): state.isActive = true
         case let .message(.renamed(session)):
             state.serverName = session.title
+            state.heading = session.isDemo ? nil : session.heading
             settings.receive(.renamed(session))
         case .message(.deactivate): state.isActive = false
         case let .message(.shared(text)):
