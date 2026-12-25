@@ -41,6 +41,9 @@
                                 Text(print.printerName).foregroundStyle(.secondary)
                             }
                             .font(.subheadline).lineLimit(1)
+                            // The system cuts the lower corners of this region, so the text stays away from them.
+                            .padding(.horizontal, Space.medium)
+                            .padding(.bottom, Space.tiny)
                         }
                         .language(context.attributes.language)
                     }
