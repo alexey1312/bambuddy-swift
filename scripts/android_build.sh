@@ -13,6 +13,13 @@ if [[ $mode == release ]]; then
   trap 'cp "${TMPDIR:-/tmp}/Skip.env.saved" Skip.env' EXIT
   sed -i.old "s/^CURRENT_PROJECT_VERSION = .*/CURRENT_PROJECT_VERSION = $(git rev-list --count HEAD)/" Skip.env
   rm -f Skip.env.old
+  # Gradle makes the debug key only for a debug build. The key has no secret: release_android.sh signs the app again.
+  debug=$HOME/.android/debug.keystore
+  if [[ ! -f $debug ]]; then
+    mkdir -p "$HOME/.android"
+    keytool -genkeypair -keystore "$debug" -storepass android -keypass android -alias androiddebugkey \
+      -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+  fi
 fi
 # Without --module, Skip makes the app and not only the libraries.
 skip export --project . --android --no-ios --no-export-project --"$mode" \
