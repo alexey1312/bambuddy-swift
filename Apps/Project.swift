@@ -20,16 +20,17 @@ let hasTailnet = FileManager.default.fileExists(
 let tailnet: [TargetDependency] = hasTailnet
     ? [.xcframework(path: "../.artifacts/Tailnet.xcframework"), .sdk(name: "resolv", type: .library)] : []
 
-/// `isExempt` is false for an app with its own encryption. App Store Connect then asks the owner about it.
-func info(_ keys: [String: Plist.Value], isExempt: Bool = true) -> InfoPlist {
+/// The app needs no document about its encryption, because it is not in the App Store of France.
+/// The Tailscale library has standard algorithms that are not part of iOS. See docs/app-store.md before a change.
+func info(_ keys: [String: Plist.Value]) -> InfoPlist {
     .extendingDefault(
         with: [
             "CFBundleDisplayName": "Layerbay",
             "CFBundleShortVersionString": "$(MARKETING_VERSION)",
             "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
             "CFBundleLocalizations": ["en", "ru", "kk"],
-        ].merging(isExempt ? ["ITSAppUsesNonExemptEncryption": false] : [:]) { $1 }
-            .merging(network) { $1 }.merging(keys) { $1 },
+            "ITSAppUsesNonExemptEncryption": false,
+        ].merging(network) { $1 }.merging(keys) { $1 },
     )
 }
 
@@ -66,7 +67,7 @@ let project = Project(
                 "UIBackgroundModes": ["fetch"],
                 "BGTaskSchedulerPermittedIdentifiers": [.string(identifier + ".refresh")],
                 "CFBundleURLTypes": [["CFBundleURLName": .string(identifier), "CFBundleURLSchemes": ["layerbay"]]],
-            ], isExempt: !hasTailnet),
+            ]),
             sources: ["Layerbay/**/*.swift", "Shared/**/*.swift", "Intents/**/*.swift", "Tailnet/**/*.swift"],
             resources: [
                 "Layerbay/Assets.xcassets", "Layerbay/PrivacyInfo.xcprivacy", "Layerbay/AppShortcuts.xcstrings",
@@ -80,7 +81,10 @@ let project = Project(
                 .target(name: "LayerbayWidgets"),
                 .package(product: "LayerbayWidget", condition: .when([.ios])),
             ] + tailnet,
-            settings: .settings(base: hasTailnet ? ["EXCLUDED_ARCHS": "x86_64"] : [:]),
+            settings: .settings(base: [
+                // The Tailscale library opens ports, and the Mac needs a permission for this.
+                "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": "Layerbay/LayerbayMac.entitlements",
+            ].merging(hasTailnet ? ["EXCLUDED_ARCHS": "x86_64"] : [:]) { $1 }),
         ),
         .target(
             name: "LayerbayAudit",

@@ -1,6 +1,6 @@
 #!/bin/bash
-# Make the iPhone and iPad app, with the watch app in it, for TestFlight. See docs/release.md.
-# Usage: release_testflight.sh archive|export|verify|upload|all
+# Make the iPhone and iPad app, with the watch app in it, or the Mac app for TestFlight. See docs/release.md.
+# Usage: [PLATFORM=mac] release_testflight.sh archive|export|verify|upload|all
 # The team and the key come from the environment. They are not in the repository.
 set +x
 set -Eeuo pipefail
@@ -12,9 +12,14 @@ cd "$(dirname "$0")/.."
 : "${ASC_PRIVATE_KEY_PATH:?Set the path of the App Store Connect key file.}"
 [[ -r $ASC_PRIVATE_KEY_PATH ]] || { echo "The key file is not readable" >&2; exit 1; }
 
-out=$PWD/.artifacts/ios
+platform=${PLATFORM:-ios}
+out=$PWD/.artifacts/$platform
 archive=$out/Layerbay.xcarchive
-ipa=$out/export/Layerbay.ipa
+case $platform in
+  ios) destination='generic/platform=iOS' package=$out/export/Layerbay.ipa ;;
+  mac) destination='generic/platform=macOS' package=$out/export/Layerbay.pkg ;;
+  *) echo "The platform is ios or mac" >&2; exit 2 ;;
+esac
 identifier=dev.proteinunit.layerbay
 
 clean_tree() {
@@ -34,7 +39,7 @@ make_archive() {
   /bin/rm -rf "$archive" "$out/export"
   mkdir -p "$out"
   xcode archive -workspace Apps/Layerbay.xcworkspace -scheme Layerbay -configuration Release \
-    -destination 'generic/platform=iOS' -derivedDataPath Apps/DerivedData/Release -archivePath "$archive" \
+    -destination "$destination" -derivedDataPath "Apps/DerivedData/Release-$platform" -archivePath "$archive" \
     -skipPackagePluginValidation -skipMacroValidation \
     CODE_SIGN_STYLE=Automatic "DEVELOPMENT_TEAM=$APPLE_TEAM_ID" "CURRENT_PROJECT_VERSION=$number"
   git rev-parse HEAD >"$out/commit.txt"
@@ -65,30 +70,41 @@ export_archive() ( # DESTINATION FOLDER
 verify() (
   work=$(mktemp -d)
   trap '/bin/rm -rf "$work"' EXIT
-  ditto -x -k "$ipa" "$work"
-  app=$work/Payload/Layerbay.app
-  for item in ".:" "PlugIns/LayerbayShare.appex:.share" "PlugIns/LayerbayWidgets.appex:.widgets" "Watch/LayerbayWatchApp.app:.watch"; do
-    bundle=$app/${item%%:*}
+  items=(".:" "PlugIns/LayerbayShare.appex:.share" "PlugIns/LayerbayWidgets.appex:.widgets")
+  if [[ $platform == mac ]]; then
+    pkgutil --check-signature "$package" >/dev/null
+    pkgutil --expand-full "$package" "$work/package"
+    app=$(find "$work/package" -type d -name Layerbay.app | head -1)
+    contents=Contents/ program=$app/Contents/MacOS/Layerbay
+  else
+    ditto -x -k "$package" "$work"
+    app=$work/Payload/Layerbay.app
+    contents='' program=$app/Layerbay
+    items+=("Watch/LayerbayWatchApp.app:.watch")
+  fi
+  for item in "${items[@]}"; do
+    bundle=$app
+    [[ ${item%%:*} == . ]] || bundle=$app/$contents${item%%:*}
     codesign --verify --deep --strict "$bundle"
-    [[ $(plutil -extract CFBundleIdentifier raw "$bundle/Info.plist") == "$identifier${item#*:}" ]]
-    [[ $(plutil -extract CFBundleVersion raw "$bundle/Info.plist") == \
-      "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" ]]
+    [[ $(plutil -extract CFBundleIdentifier raw "$bundle/${contents}Info.plist") == "$identifier${item#*:}" ]]
+    [[ $(plutil -extract CFBundleVersion raw "$bundle/${contents}Info.plist") == \
+      "$(plutil -extract CFBundleVersion raw "$app/${contents}Info.plist")" ]]
   done
   # The app and its extensions must have the same keychain group, or an extension finds no session.
-  for bundle in "$app" "$app/PlugIns/LayerbayShare.appex" "$app/PlugIns/LayerbayWidgets.appex"; do
+  for bundle in "$app" "$app/${contents}PlugIns/LayerbayShare.appex" "$app/${contents}PlugIns/LayerbayWidgets.appex"; do
     codesign -d --entitlements - --xml "$bundle" >"$work/entitlements.plist" 2>/dev/null
     grep -q "<string>$APPLE_TEAM_ID.$identifier.shared</string>" "$work/entitlements.plist"
-    [[ $(plutil -extract SessionKeychainGroup raw "$bundle/Info.plist") == "$APPLE_TEAM_ID.$identifier.shared" ]]
+    [[ $(plutil -extract SessionKeychainGroup raw "$bundle/${contents}Info.plist") == "$APPLE_TEAM_ID.$identifier.shared" ]]
   done
   # A release has no symbols, but the names of the types and the texts stay in the file.
-  strings -a "$app/Layerbay" >"$work/texts.txt"
+  strings -a "$program" >"$work/texts.txt"
   if grep -q IntrospectionServer "$work/texts.txt"; then
     echo "The build contains the introspection server" >&2
     exit 1
   fi
   grep -q 'controlplane\.tailscale\.com' "$work/texts.txt" || { echo "The build has no Tailscale" >&2; exit 1; }
-  echo "Correct: version $(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")," \
-    "build $(plutil -extract CFBundleVersion raw "$app/Info.plist"), $(stat -f %z "$ipa") bytes"
+  echo "Correct: version $(plutil -extract CFBundleShortVersionString raw "$app/${contents}Info.plist")," \
+    "build $(plutil -extract CFBundleVersion raw "$app/${contents}Info.plist"), $(stat -f %z "$package") bytes"
 )
 
 # Do not join the steps with `&&`: Bash then ignores an error inside a step.
