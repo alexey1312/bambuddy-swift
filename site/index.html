@@ -35,14 +35,25 @@
 
 <main id="main">
 <section class="hero">
-  <!-- The word prints like a model. site.js moves the layer line when the page scrolls. -->
+  <!-- The nozzle prints each band over the previous color. -->
   <svg class="word" viewBox="0 -330 1112 400" aria-hidden="true">
     <defs>
       <linearGradient id="strand" x1="0" y1="0" x2="0" y2="1">
         <stop class="strand-top" offset="0"/><stop class="strand-mid" offset=".4"/><stop class="strand-end" offset="1"/>
       </linearGradient>
       <pattern id="layers" width="1200" height="9" patternUnits="userSpaceOnUse"><rect width="1200" height="9" fill="url(#strand)"/></pattern>
-      <clipPath id="printed"><rect class="level" x="-20" y="0" width="1160" height="400"/></clipPath>
+      <linearGradient id="old-strand" x1="0" y1="0" x2="0" y2="1">
+        <stop class="strand-top" offset="0"/><stop class="strand-mid" offset=".4"/><stop class="strand-end" offset="1"/>
+      </linearGradient>
+      <pattern id="old-layers" href="#layers"><rect width="1200" height="9" fill="url(#old-strand)"/></pattern>
+      <radialGradient id="heat">
+        <stop stop-color="white"/><stop offset=".25" class="hot"/><stop offset="1" class="hot" stop-opacity="0"/>
+      </radialGradient>
+      <clipPath id="previous"><rect class="level" x="-20" width="1160" height="400"/></clipPath>
+      <clipPath id="printed">
+        <rect class="level" x="-20" width="1160" height="400"/>
+        <rect class="pass" width="1160" height="400"/>
+      </clipPath>
       <g id="letters" fill="none" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
         <path d="M15-185V-15H88"/>
         <path d="M239-125V-15M239-70A55 55 0 1 1 129-70A55 55 0 1 1 239-70"/>
@@ -53,23 +64,36 @@
         <path d="M894-125V-15M894-70A55 55 0 1 1 784-70A55 55 0 1 1 894-70"/>
         <path d="M928-125 978-20M1028-125 971 14Q960 43 931 43"/>
       </g>
+      <!-- Safari cuts a pattern on a stroke, so the letters are a mask for the strands. -->
+      <mask id="shape" maskUnits="userSpaceOnUse" x="-20" y="-220" width="1160" height="300"><use href="#letters" stroke="white"/></mask>
     </defs>
     <use class="ghost" href="#letters"/>
-    <use stroke="url(#layers)" href="#letters" clip-path="url(#printed)"/>
+    <g class="previous" clip-path="url(#previous)"><rect x="-20" y="-220" width="1160" height="300" fill="url(#old-layers)" mask="url(#shape)"/></g>
+    <g clip-path="url(#printed)"><rect x="-20" y="-220" width="1160" height="300" fill="url(#layers)" mask="url(#shape)"/></g>
     <g class="level gantry">
       <path class="rail" d="M-3000-196H3000M-3000-164H3000"/>
       <path class="line" d="M-3000 0H3000"/>
       <g class="head">
+        <g transform="translate(0 -218)">
+          <g class="feed">
+            <path id="wire" d="M-62-242C-62-120 0-118 0 2"/>
+            <use href="#wire"/>
+          </g>
+        </g>
         <rect class="dark" x="-50" y="-218" width="100" height="114" rx="18"/>
         <circle class="fan" cy="-165" r="33"/>
-        <g class="blades"><path id="blade" d="M0-165C-3-178 3-189 16-191 22-181 16-170 0-165Z"/>
-          <use href="#blade" transform="rotate(72 0 -165)"/><use href="#blade" transform="rotate(144 0 -165)"/>
-          <use href="#blade" transform="rotate(216 0 -165)"/><use href="#blade" transform="rotate(288 0 -165)"/></g>
+        <g transform="translate(0 -165)">
+          <g class="blades"><path id="blade" d="M0 0C-3-13 3-24 16-26 22-16 16-5 0 0Z"/>
+            <use href="#blade" transform="rotate(72)"/><use href="#blade" transform="rotate(144)"/>
+            <use href="#blade" transform="rotate(216)"/><use href="#blade" transform="rotate(288)"/>
+          </g>
+        </g>
         <circle class="dark" cy="-165" r="6"/>
         <path class="fins" d="M-24-98H24M-24-87H24M-24-76H24"/>
         <rect class="dark" x="-27" y="-68" width="54" height="31" rx="5"/>
         <path class="nozzle" d="M-14-37H14V-27L5-3H-5L-14-27Z"/>
         <circle class="melt" r="6"/>
+        <circle class="heat" r="28" fill="url(#heat)"/>
       </g>
     </g>
   </svg>
@@ -132,27 +156,27 @@
   </div>
   <ul class="shelf" tabindex="0" aria-label="The sections of the app">
       <li>
-        <div class="phone"><picture><source srcset="images/printers-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/printers-light.webp" width="640" height="1388" alt="The list of the printers. The first one is paused because its filament ended." loading="lazy"></picture></div>
+        <div class="phone"><picture><source srcset="images/printers-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/printers-light.webp" width="640" height="1388" alt="The list of the printers. The first one is paused because its filament ended."></picture></div>
         <h3>Printers</h3>
         <p>A printer that needs you moves to the top. The card says what is wrong.</p>
       </li>
       <li>
-        <div class="phone"><picture><source srcset="images/queue-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/queue-light.webp" width="640" height="1388" alt="The queue with two prints in progress and the next jobs." loading="lazy"></picture></div>
+        <div class="phone"><picture><source srcset="images/queue-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/queue-light.webp" width="640" height="1388" alt="The queue with two prints in progress and the next jobs."></picture></div>
         <h3>Queue</h3>
         <p>Put the jobs in order and start them. The app tells you before a job runs out of filament.</p>
       </li>
       <li>
-        <div class="phone"><picture><source srcset="images/library-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/library-light.webp" width="640" height="1388" alt="The library of the server with folders and models." loading="lazy"></picture></div>
+        <div class="phone"><picture><source srcset="images/library-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/library-light.webp" width="640" height="1388" alt="The library of the server with folders and models."></picture></div>
         <h3>Models</h3>
         <p>Search and slice the files on your server. Save a model from MakerWorld to it.</p>
       </li>
       <li>
-        <div class="phone"><picture><source srcset="images/filament-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/filament-light.webp" width="640" height="1388" alt="The spools with their weight and the days that are left." loading="lazy"></picture></div>
+        <div class="phone"><picture><source srcset="images/filament-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/filament-light.webp" width="640" height="1388" alt="The spools with their weight and the days that are left."></picture></div>
         <h3>Filament</h3>
         <p>See how long each spool lasts, and put the next one on the shopping list.</p>
       </li>
       <li>
-        <div class="phone"><picture><source srcset="images/history-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/history-light.webp" width="640" height="1388" alt="Old prints with their pictures, dates and results." loading="lazy"></picture></div>
+        <div class="phone"><picture><source srcset="images/history-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/history-light.webp" width="640" height="1388" alt="Old prints with their pictures, dates and results."></picture></div>
         <h3>History</h3>
         <p>Find an old print with words, such as “blue PETG under 2 hours”. Statistics show time, filament and costs.</p>
       </li>
@@ -161,7 +185,7 @@
 
 <section class="control">
   <div class="wrap two">
-    <div class="window"><picture><source srcset="images/window-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/window-light.webp" width="1300" height="1046" alt="A wide window: the printers on the left, and on the right a paused print with the instruction to put PETG HF in slot A4." loading="lazy"></picture></div>
+    <div class="window"><picture><source srcset="images/window-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/window-light.webp" width="1300" height="1046" alt="A wide window: the printers on the left, and on the right a paused print with the instruction to put PETG HF in slot A4."></picture></div>
     <div class="words">
       <h2>All the controls of the printer</h2>
       <dl>
@@ -179,11 +203,11 @@
   <div class="wrap">
     <h2>Also when the phone is in your pocket</h2>
     <div class="scene">
-      <figure class="tv"><img src="images/tv.webp" width="1440" height="810" loading="lazy" alt="The Apple TV app: three cameras with the names, the state and the progress of the printers.">
+      <figure class="tv"><img src="images/tv.webp" width="1440" height="810" alt="The Apple TV app: three cameras with the names, the state and the progress of the printers.">
         <figcaption><strong>Apple TV</strong> shows all cameras on the wall.</figcaption></figure>
-      <figure class="watch"><img src="images/watch.webp" width="416" height="496" loading="lazy" alt="The watch app: a vase at 46 percent, 1 hour 23 minutes left.">
+      <figure class="watch"><img src="images/watch.webp" width="416" height="496" alt="The watch app: a vase at 46 percent, 1 hour 23 minutes left.">
         <figcaption><strong>Apple Watch</strong> shows one printer at a time.</figcaption></figure>
-      <figure class="activity"><picture><source srcset="images/activity-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/activity-light.webp" width="1110" height="260" alt="A Live Activity: spiral vase, 46 percent, with the end time." loading="lazy"></picture>
+      <figure class="activity"><picture><source srcset="images/activity-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/activity-light.webp" width="1110" height="260" alt="A Live Activity: spiral vase, 46 percent, with the end time."></picture>
         <figcaption><strong>Live Activities and widgets</strong> show the progress on the iPhone and iPad.</figcaption></figure>
       <p class="also"><strong>Messages</strong> tell you about the end of a print, on Apple devices and on Android.
         <strong>Siri and Shortcuts</strong> on the iPhone and iPad know your printers too.</p>
@@ -229,7 +253,7 @@
 
 <footer>
   <div class="wrap">
-    <p>Layerbay {{version}}. In English, Russian and Kazakh.</p>
+    <p>The source code has the version {{version}}. The app speaks English, Russian and Kazakh.</p>
     <p><a href="https://github.com/alexey1312/bambuddy-swift/issues">Report a problem</a></p>
   </div>
 </footer>
