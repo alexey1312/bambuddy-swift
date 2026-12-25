@@ -16,7 +16,7 @@ gh workflow run apple.yml -f devices=audit  # the accessibility audit
   Apple can ask for a permission. Without one, use "Client for your print server".
 - Read the Kazakh texts with a person who speaks the language.
 - Test a print, a message and a Live Activity with a real printer.
-- Set the version in App Store Connect to the version of the build.
+- Name the folder in `store/version/` after the version of the build. App Store Connect uses the same version.
 
 ## Answers for App Store Connect
 
