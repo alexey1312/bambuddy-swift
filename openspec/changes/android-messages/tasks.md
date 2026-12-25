@@ -4,6 +4,6 @@
 
 ## 2. Android
 
-- [ ] 2.1 Permission, job, alarm and message; check: an emulator with a test server
-- [ ] 2.2 Texts in English, Russian and Kazakh; check: `scripts/check_sources.py`
+- [x] 2.1 Permission, job, alarm and message; check: an emulator with a test server
+- [x] 2.2 Texts in English, Russian and Kazakh; check: `scripts/check_sources.py`
 - [ ] 2.3 Messages on a phone during a real print
