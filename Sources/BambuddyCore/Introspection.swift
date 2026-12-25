@@ -42,6 +42,7 @@ extension ConnectionModel: IntrospectionProviding {
         let step: ConnectionState.Step
         let address, username: String
         let method: ConnectionState.Method
+        let tailnet: String?
         let hasPassword, hasKey, hasCode, isBusy, isExposed, sessionEnded, canContinue: Bool
         let error: UserError?
     }
@@ -51,7 +52,8 @@ extension ConnectionModel: IntrospectionProviding {
             name: "connection",
             state: Shown(
                 step: state.step, address: state.address, username: state.username, method: state.method,
-                hasPassword: !state.password.isEmpty, hasKey: !state.key.isEmpty, hasCode: !state.code.isEmpty,
+                tailnet: tailnet.map { "\($0.state.status)" }, hasPassword: !state.password.isEmpty,
+                hasKey: !state.key.isEmpty, hasCode: !state.code.isEmpty,
                 isBusy: state.isBusy, isExposed: state.isExposed, sessionEnded: state.sessionEnded,
                 canContinue: state.canContinue, error: state.error,
             ),
@@ -70,6 +72,12 @@ extension ConnectionModel: IntrospectionProviding {
                 IntrospectionAction("verifyCode") { self.send(.verifyCode) },
                 IntrospectionAction("back") { self.send(.back) },
                 IntrospectionAction("startDemo") { self.send(.startDemo) },
+                IntrospectionAction("setControl", "address", String.self) {
+                    self.tailnet?.send(.setOwnControl(!$0.isEmpty))
+                    self.tailnet?.send(.setControl($0))
+                },
+                IntrospectionAction("joinTailnet") { self.tailnet?.send(.join(host: self.state.host)) },
+                IntrospectionAction("leaveTailnet") { self.tailnet?.send(.leave) },
             ],
         )
     }

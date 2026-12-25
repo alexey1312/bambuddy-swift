@@ -25,6 +25,13 @@ struct LayerbayApp: App {
             },
         )
         services.hasRating = true
+        #if DEBUG
+            // A test build without the signature of the team cannot read the keychain: the system asks the user.
+            if ProcessInfo.processInfo.environment["LAYERBAY_MEMORY"] != nil {
+                services.store = MemorySessionStore()
+                services.preferences = MemoryPreferenceStore()
+            }
+        #endif
         #if canImport(CTailscale)
             services.transport = TailnetTransport()
             services.tailnet = TailnetNode.shared
