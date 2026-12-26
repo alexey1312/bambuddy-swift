@@ -57,6 +57,23 @@
                             ServerSection(store: main)
                         }
                     #endif
+                    #if os(macOS)
+                        if let hasMenuBar = state.hasMenuBar {
+                            VStack(alignment: .leading, spacing: Space.small) {
+                                HStack {
+                                    Text(L("Show in the menu bar")).role(.label)
+                                    Spacer()
+                                    Toggle(
+                                        L("Show in the menu bar"),
+                                        isOn: Binding(get: { hasMenuBar }, set: { store.send(.setMenuBar($0)) }),
+                                    )
+                                    .labelsHidden()
+                                    .toggleStyle(.switch)
+                                }
+                                Text(L("The progress stays there after you close the window.")).role(.small, .muted)
+                            }
+                        }
+                    #endif
                     if let hasMessages = state.hasMessages {
                         messages(hasMessages)
                     }

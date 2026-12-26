@@ -7,6 +7,9 @@ import SwiftUI
 @main
 struct LayerbayApp: App {
     @State private var app: AppModel
+    #if os(macOS)
+        @NSApplicationDelegateAdaptor private var delegate: MacDelegate
+    #endif
     #if os(iOS)
         @Environment(\.scenePhase) private var phase
         @UIApplicationDelegateAdaptor private var delegate: PhoneDelegate
@@ -25,6 +28,9 @@ struct LayerbayApp: App {
             },
         )
         services.hasRating = true
+        #if os(macOS)
+            services.hasMenuBar = true
+        #endif
         services.lock = SystemLock()
         services.pairingSender = LocalPairingSender()
         #if DEBUG
@@ -49,6 +55,9 @@ struct LayerbayApp: App {
             WatchLink.shared.start(app)
             OutsideLink.shared.start(app, services: services)
         #endif
+        #if os(macOS)
+            MacDelegate.hasMenuBar = { [weak app] in app?.state.hasMenuBar == true }
+        #endif
         // An upload that the end of the app interrupted leaves its copy.
         UploadBody.removeAll()
         TimelapseFile.removeAll()
@@ -62,6 +71,7 @@ struct LayerbayApp: App {
                 RootView(app).frame(minWidth: 860, minHeight: 560)
             }
             .defaultSize(width: 1180, height: 780)
+            MenuBarScene(app: app)
         #else
             WindowGroup {
                 RootView(app)

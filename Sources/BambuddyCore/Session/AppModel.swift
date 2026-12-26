@@ -31,6 +31,7 @@ public enum AppMessage: Sendable {
     case signedOut
     case sessionEnded
     case language(Language)
+    case menuBar(Bool)
     /// The user gave the server a different name.
     case renamed(String?)
     case tourEnded(startsDemo: Bool)
@@ -55,6 +56,8 @@ public struct AppState: Equatable, Sendable {
     /// The link also asks about a stop.
     public var linkAsksStop = false
     public var language = Language.system
+    /// The Mac shows the app in the menu bar.
+    public var hasMenuBar = false
     /// The tour is above the route.
     public var isTourOpen = false
     /// The Apple TV that waits for the sign-in of this phone.
@@ -130,6 +133,9 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         case let .message(.language(language)):
             services.preferences.saveLanguage(language)
             state.language = language
+        case let .message(.menuBar(isOn)):
+            services.preferences.saveMenuBar(isOn)
+            state.hasMenuBar = isOn
         case let .message(.renamed(name)):
             guard case var .main(session) = state.route, !session.isDemo, session.name != name else { return .none }
             session.name = name
@@ -152,6 +158,7 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             book.adoptFirst(saved)
         }
         state.servers = book.entries
+        state.hasMenuBar = services.hasMenuBar && services.preferences.loadMenuBar()
         if let saved, saved.credential != nil {
             state.route = .main(saved)
         } else {
