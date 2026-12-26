@@ -89,6 +89,10 @@ public struct PrinterProblem: Codable, Equatable, Sendable, Identifiable {
     public var text: String?
     /// The printer waits for an answer to this problem.
     public var hasAction: Bool
+    /// The answers that the app can send.
+    public var answers: [ProblemAnswer] = []
+    /// The job of the problem. The printer compares it with an answer.
+    public var job: String?
 
     public var id: String {
         code
@@ -140,7 +144,10 @@ public extension PrinterProblem {
         self.code = code
         self.severity = severity
         text = source.string("description")
-        hasAction = source.value("actions", [String].self).map { !$0.isEmpty } ?? false
+        job = source.string("job_id")
+        let actions = source.list("actions", String.self)
+        hasAction = !actions.isEmpty
+        answers = hasFullCode ? ProblemAnswer.known(actions) : []
     }
 }
 

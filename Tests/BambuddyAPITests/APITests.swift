@@ -244,6 +244,29 @@ struct DecodingTests {
         #expect(status.activeSlot == nil)
     }
 
+    @Test("The app knows each answer that the server sends to the printer")
+    func answers() throws {
+        let names = [
+            "RESUME_PRINTING", "RESUME_PRINTING_PROBELM_SOLVED", "PROBLEM_SOLVED_RESUME", "FILAMENT_LOAD_RESUME",
+            "PROCEED", "DBL_CHECK_RESUME", "RESUME_PRINTING_DEFECTS", "IGNORE_RESUME",
+            "IGNORE_NO_REMINDER_NEXT_TIME", "DONT_REMIND_NEXT_TIME", "STOP_PRINTING", "CONTINUE",
+            "RETRY_FILAMENT_EXTRUDED", "RETRY_PROBLEM_SOLVED", "DBL_CHECK_RETRY", "FILAMENT_EXTRUDED",
+            "DBL_CHECK_DONE", "ABORT", "OK_BUTTON", "DBL_CHECK_OK", "NO_REMINDER_NEXT_TIME", "REFRESH_NOZZLE",
+            "STOP_DRYING", "DISABLE_PURIFICATION", "TURN_OFF_FIRE_ALARM", "JUMP_TO_LIVEVIEW",
+        ]
+        #expect(names.allSatisfy { ProblemAnswer(rawValue: $0) != nil })
+        #expect(ProblemAnswer.allCases.count == names.count)
+        let status = try status("""
+        {"connected":true,"state":"PAUSE","hms_errors":[
+          {"code":"0x8051","full_code":"05008051","severity":2,"job_id":"77",
+           "actions":["IGNORE_RESUME","RESUME_PRINTING","CHECK_ASSISTANT","PROCEED",5]}]}
+        """)
+        // Two answers with the same button give one button.
+        #expect(status.problems[0].answers == [.ignoreResume, .resume])
+        #expect(status.problems[0].job == "77")
+        #expect(!status.problems[0].needsDisplay)
+    }
+
     @Test("The slots have the tray number of the printer")
     func slots() throws {
         let status = try status("""

@@ -130,6 +130,7 @@
                                 tone: problem.severity == .error ? .danger : problem.needsUser ? .warning : .calm,
                             )
                         }
+                        ProblemAnswers(problem: problem, store: store)
                     }
                     Button { store.send(.clearProblems) } label: {
                         Text(L("Hide these messages")).role(.label, .accent).frame(minHeight: Target.height)
@@ -137,6 +138,36 @@
                     .buttonStyle(.plain)
                     .disabled(!store.state.canSend(.clearProblems))
                 }
+                .confirmationDialog(
+                    store.state.question?.answer.question ?? "",
+                    isPresented: question(store.state.question != nil) { store.send(.cancelAnswer) },
+                    titleVisibility: .visible,
+                ) {
+                    if let answer = store.state.question?.answer {
+                        Button(answer.title, role: .destructive) { store.send(.confirmAnswer) }
+                    }
+                    Button(L("Cancel"), role: .cancel) { store.send(.cancelAnswer) }
+                } message: {
+                    Text(store.state.question?.answer.warning ?? "")
+                }
+            }
+        }
+    }
+
+    /// The answers that the printer accepts for a problem.
+    struct ProblemAnswers: View {
+        let problem: PrinterProblem
+        let store: PrinterDetailStore
+
+        var body: some View {
+            if problem.needsDisplay {
+                Text(L("Answer on the display of the printer.")).role(.detail, .muted)
+            }
+            ForEach(problem.answers, id: \.self) { answer in
+                PillButton(title: answer.title, kind: answer.kind, isBusy: store.state.isSending(problem, answer)) {
+                    store.send(.answer(problem.code, answer))
+                }
+                .disabled(!store.state.canAnswer(problem, answer))
             }
         }
     }

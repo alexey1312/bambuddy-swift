@@ -121,6 +121,26 @@ public struct DemoPrinter: Sendable {
         }
     }
 
+    /// The path after the number of the printer, and the body of the request.
+    mutating func perform(_ path: ArraySlice<String>, _ query: [String: String], _ body: Data?, at now: Date) {
+        guard path.last == "execute-action", let body else {
+            return perform(path.joined(separator: "/"), query, at: now)
+        }
+        answer((try? JSONDecoder().decode([String: String].self, from: body))?["action"] ?? "", at: now)
+    }
+
+    /// The answer of a person to a problem.
+    private mutating func answer(_ action: String, at now: Date) {
+        switch action {
+        case "STOP_PRINTING": perform("print/stop", [:], at: now)
+        // The problem stays, only the sound ends.
+        case "TURN_OFF_FIRE_ALARM": break
+        case _ where action.contains("RESUME") || action.hasPrefix("IGNORE") || action == "PROCEED":
+            perform("print/resume", [:], at: now)
+        default: problem = nil
+        }
+    }
+
     private mutating func performTool(_ command: String, _ query: [String: String], at now: Date) {
         func number(_ name: String) -> Int {
             Int(query[name] ?? "") ?? 0
@@ -202,7 +222,7 @@ public struct DemoPrinter: Sendable {
         if let problem {
             status["hms_errors"] = [[
                 "code": problem.code, "full_code": problem.code, "severity": problem.severity, "module": 7,
-                "description": problem.text, "actions": problem.actions,
+                "description": problem.text, "actions": problem.actions, "job_id": "demo-\(id)",
             ] as DemoServer.JSON]
         }
         if !slots.isEmpty {
@@ -372,7 +392,8 @@ struct DemoContent {
                 id: 3, name: "Office", model: "P1S", activity: .paused, job: Self.box, doneBefore: 0.62, since: start,
                 nozzleTarget: 245, bedTarget: 70,
                 problem: (
-                    "0700230000020001", 2, "AMS A slot 4 has run out of filament. Insert a new filament.", ["resume"],
+                    "0700230000020001", 2, "AMS A slot 4 has run out of filament. Insert a new filament.",
+                    ["FILAMENT_LOAD_RESUME", "STOP_PRINTING"],
                 ),
                 slots: [
                     ("PETG", "PETG HF", "F3CA45", 88), ("PETG", "PETG HF", "24282D", 47),

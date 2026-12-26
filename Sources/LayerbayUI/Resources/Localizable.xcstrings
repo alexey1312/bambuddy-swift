@@ -990,6 +990,29 @@
         }
       }
     },
+    "Answer on the display of the printer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer on the display of the printer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтердің экранында жауап беріңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ответьте на экране принтера."
+          }
+        }
+      }
+    },
     "Back": {
       "extractionState": "manual",
       "localizations": {
@@ -2163,6 +2186,29 @@
         }
       }
     },
+    "Continue a print with a defect?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue a print with a defect?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ақауы бар басып шығаруды жалғастырасыз ба?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить печать с дефектом?"
+          }
+        }
+      }
+    },
     "Continue editing": {
       "extractionState": "manual",
       "localizations": {
@@ -2228,6 +2274,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Продолжить печать"
+          }
+        }
+      }
+    },
+    "Continue with the defect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue with the defect"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ақаумен жалғастыру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить с дефектом"
           }
         }
       }
@@ -2738,6 +2807,29 @@
         }
       }
     },
+    "End the change of the filament?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End the change of the filament?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Филамент ауыстыруды тоқтатасыз ба?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прервать смену филамента?"
+          }
+        }
+      }
+    },
     "End the demo": {
       "extractionState": "manual",
       "localizations": {
@@ -2757,6 +2849,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Завершить демо"
+          }
+        }
+      }
+    },
+    "End the filament change": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End the filament change"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Филамент ауыстыруды тоқтату"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прервать смену филамента"
           }
         }
       }
@@ -3773,6 +3888,52 @@
         }
       }
     },
+    "Ignore and continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignore and continue"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Елемей, жалғастыру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить и продолжить"
+          }
+        }
+      }
+    },
+    "Ignore this problem?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignore this problem?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл мәселені елемейсіз бе?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить эту проблему?"
+          }
+        }
+      }
+    },
     "In %1 h, at %2": {
       "extractionState": "manual",
       "localizations": {
@@ -4532,6 +4693,29 @@
         }
       }
     },
+    "Look at the camera": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look at the camera"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камерадан қарау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Посмотреть в камеру"
+          }
+        }
+      }
+    },
     "Look at the camera. AI can make a mistake.": {
       "extractionState": "manual",
       "localizations": {
@@ -4551,6 +4735,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Посмотрите на камеру: AI может ошибаться."
+          }
+        }
+      }
+    },
+    "Look at the printer first. This only ends the sound.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look at the printer first. This only ends the sound."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Алдымен принтерге қараңыз. Бұл тек дыбысты өшіреді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала посмотрите на принтер. Это выключит только звук."
           }
         }
       }
@@ -5889,6 +6096,29 @@
         }
       }
     },
+    "OK": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жарайды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ОК"
+          }
+        }
+      }
+    },
     "Off": {
       "extractionState": "manual",
       "localizations": {
@@ -6947,6 +7177,29 @@
         }
       }
     },
+    "Problem solved, continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problem solved, continue"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мәселе шешілді, жалғастыру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проблема решена, продолжить"
+          }
+        }
+      }
+    },
     "Process": {
       "extractionState": "manual",
       "localizations": {
@@ -7196,6 +7449,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оценить приложение"
+          }
+        }
+      }
+    },
+    "Read the nozzle again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the nozzle again"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Саптаманы қайта оқу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Считать сопло ещё раз"
           }
         }
       }
@@ -8764,6 +9040,75 @@
         }
       }
     },
+    "Switch off the air filter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch off the air filter"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ауа сүзгісін өшіру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выключить фильтр воздуха"
+          }
+        }
+      }
+    },
+    "Switch off the sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch off the sound"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дыбысты өшіру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выключить звук"
+          }
+        }
+      }
+    },
+    "Switch off the sound of the alarm?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch off the sound of the alarm?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дабыл дыбысын өшіресіз бе?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выключить звук тревоги?"
+          }
+        }
+      }
+    },
     "Switch the power of the printer off?": {
       "extractionState": "manual",
       "localizations": {
@@ -9289,6 +9634,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Данные сайта удалены"
+          }
+        }
+      }
+    },
+    "The defect stays in the print.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The defect stays in the print."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ақау бөлшекте қалады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дефект останется на детали."
           }
         }
       }
@@ -9914,6 +10282,29 @@
         }
       }
     },
+    "The printer continues and does not check this problem again. The print can fail.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer continues and does not check this problem again. The print can fail."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер жалғастырады және бұл мәселені қайта тексермейді. Басып шығару сәтсіз болуы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер продолжит и не проверит эту проблему ещё раз. Печать может не получиться."
+          }
+        }
+      }
+    },
     "The printer controls the filament during a print.": {
       "extractionState": "manual",
       "localizations": {
@@ -10048,6 +10439,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сначала отправьте принтер в начальное положение кнопкой «Домой»."
+          }
+        }
+      }
+    },
+    "The printer stops the filament change. Then look at the printer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer stops the filament change. Then look at the printer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер филамент ауыстыруды тоқтатады. Содан кейін принтерге қараңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер прервёт смену филамента. Потом посмотрите на принтер."
           }
         }
       }
