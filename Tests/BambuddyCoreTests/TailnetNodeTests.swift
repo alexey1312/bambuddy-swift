@@ -38,7 +38,11 @@ private final class FakeLibrary: TailnetLibrary, @unchecked Sendable {
 
     func proxy() throws -> TailnetProxy {
         guard hasProxy else { throw APIError.unreachable }
-        listener = socket(AF_INET, SOCK_STREAM, 0)
+        #if canImport(Glibc)
+            listener = socket(AF_INET, Int32(SOCK_STREAM.rawValue), 0)
+        #else
+            listener = socket(AF_INET, SOCK_STREAM, 0)
+        #endif
         var address = sockaddr_in()
         address.sin_family = sa_family_t(AF_INET)
         address.sin_addr.s_addr = inet_addr("127.0.0.1")
