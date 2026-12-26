@@ -908,5 +908,6 @@
   "Use the settings of the server": "Сервер баптауларын қайтару",
   "Waits in the queue until you tap “Start”": "Сіз «Бастау» түймесін басқанша кезекте күтеді",
   "You can print without them. The time, the weight and the colors are unknown.": "Оларсыз да басып шығаруға болады. Уақыты, салмағы және түстері белгісіз.",
-  "You select them: %1 of %2": "Өзіңіз таңдайсыз: %2 ішінен %1"
+  "You select them: %1 of %2": "Өзіңіз таңдайсыз: %2 ішінен %1",
+  "Progress of a print": "Басып шығару барысы"
 }

@@ -403,7 +403,8 @@ struct StatusPayload: Decodable {
         status.speed = source.int("speed_level").flatMap(PrintSpeed.init)
         status.isLightOn = source.bool("chamber_light")
         status.isDoorOpen = source.bool("door_open")
-        status.needsClearPlate = source.bool("awaiting_plate_clear") ?? false
+        // The server can keep the request of the last print after the next print starts.
+        status.needsClearPlate = !status.phase.hasPrint && source.bool("awaiting_plate_clear") ?? false
         status.archiveID = source.int("current_archive_id")
         status.signal = source.int("wifi_signal").flatMap { $0 == 0 ? nil : $0 }
         status.firmware = source.string("firmware_version")

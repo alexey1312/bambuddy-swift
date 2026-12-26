@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The values of docs/design/tokens.json. -->
+<resources>
+    <color name="widget_base">#FFFFFF</color>
+    <color name="widget_well">#F2F3F5</color>
+    <color name="widget_text">#171B20</color>
+    <color name="widget_muted">#545E68</color>
+    <color name="widget_accent">#006C61</color>
+    <color name="widget_warning">#8A4800</color>
+</resources>
