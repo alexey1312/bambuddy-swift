@@ -153,7 +153,13 @@ extension DemoServer {
         case "login": return login(entry)
         case "verify": return verify(entry)
         case "ws-token": return Self.json(["token": newToken("ws")])
-        case "media-token": return Self.json(["token": newToken("media")])
+        case "media-token":
+            let token = newToken("media")
+            // The real server gives a token to an API key too, and then refuses it.
+            if entry.headers["X-API-Key"] == nil {
+                mediaTokens.insert(token)
+            }
+            return Self.json(["token": token])
         case "logout":
             tokens = []
             return Self.json(["message": "ok"])

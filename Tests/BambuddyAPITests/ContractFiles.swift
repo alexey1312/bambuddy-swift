@@ -1,6 +1,9 @@
 import BambuddyAPI
 import Foundation
 import Testing
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
 
 /// The parts of a project that are files. Each test removes what it makes.
 extension ContractTests {
@@ -91,5 +94,15 @@ extension ContractTests {
         #expect(status.phase == .busy && status.jobName == nil)
         // The server counts the layers again after a new job.
         #expect(try await wait { $0.jobName == "Contract vase" && $0.layer == 142 && $0.totalLayers == 310 } != nil)
+    }
+
+    /// A player opens the address without a header. The address of an API key is a copy on this device.
+    func checkTimelapse(_ client: BambuddyClient) async throws {
+        let print = try #require(try await client.archive(limit: 10, offset: 0).first { $0.hasTimelapse })
+        let url = try await client.timelapseURL(print: print.id)
+        defer { TimelapseFile.remove(url) }
+        #expect(try await URLSession.shared.data(from: url).0 == Data("contract video".utf8))
+        guard case .apiKey = client.credential else { return }
+        #expect(url.isFileURL)
     }
 }

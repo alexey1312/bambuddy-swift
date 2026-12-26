@@ -81,6 +81,11 @@ for name, color in (("Contract vase", (34, 182, 158)), ("Contract gear", (243, 2
     body += f"\r\n--{boundary}--\r\n".encode()
     archive = call("POST", f"/archives/upload?printer_id={printer['id']}", raw=body,
                    headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
+    # Not a real video: the test compares only the bytes.
+    video = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="timelapse.mp4"\r\n'
+             f"Content-Type: video/mp4\r\n\r\ncontract video\r\n--{boundary}--\r\n").encode()
+    call("POST", f"/archives/{archive['id']}/timelapse/upload", raw=video,
+         headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
     call("POST", "/queue/", {"archive_id": archive["id"], "printer_id": printer["id"], "manual_start": True})
 for name, color, used in (("Lagoon", "22B69EFF", 280), ("Tangerine", "FF853DFF", 920)):
     call("POST", "/inventory/spools", {

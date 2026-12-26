@@ -309,6 +309,7 @@ struct DemoPrint: Sendable {
     var completedAt: Date
     var isFavorite = false
     var reason: String?
+    var video: Data?
 
     var json: DemoServer.JSON {
         [
@@ -318,6 +319,7 @@ struct DemoPrint: Sendable {
             "filament_color": "#" + job.color,
             "layer_height": 0.2, "total_layers": job.layers, "is_favorite": isFavorite,
             "failure_reason": reason ?? NSNull(), "run_count": 1, "thumbnail_path": "demo",
+            "timelapse_path": video == nil ? NSNull() : "demo.mp4" as Any,
         ]
     }
 }

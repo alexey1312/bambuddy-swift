@@ -30,6 +30,7 @@ public actor DemoServer: BambuddyTransport {
     var access: Access = .open
     var tokens: Set<String> = []
     private var cameraTokens: Set<String> = []
+    var mediaTokens: Set<String> = []
     var serial = 0
     var account = DemoAccount()
     var network = DemoNetwork()
@@ -80,6 +81,11 @@ public actor DemoServer: BambuddyTransport {
 
     public func setAccess(_ access: Access) {
         self.access = access
+    }
+
+    public func setVideo(_ video: Data?, print id: Int) {
+        guard let index = archive.firstIndex(where: { $0.id == id }) else { return }
+        archive[index].video = video
     }
 
     /// Makes each request to this path fail until `heal`. The path has no query, for example `queue/7/start`.
@@ -197,6 +203,9 @@ public actor DemoServer: BambuddyTransport {
         else { return nil }
         if entry.path.contains("/camera/"), let token = entry.query["token"] {
             return cameraTokens.contains(token) ? nil : Self.error(401, "Valid camera stream token required")
+        }
+        if entry.path.hasSuffix("/timelapse"), let token = entry.query["token"] {
+            return mediaTokens.contains(token) ? nil : Self.error(401, "Invalid media token")
         }
         if case let .apiKey(key) = access, entry.headers["X-API-Key"] == key {
             return adminRefusal(entry, hasRight: false)
@@ -376,6 +385,10 @@ public actor DemoServer: BambuddyTransport {
         }
         guard let index = archive.firstIndex(where: { $0.id == Int(parts[1]) }) else {
             return Self.error(404, "Archive not found")
+        }
+        if parts.last == "timelapse" {
+            guard let video = archive[index].video else { return Self.error(404, "Timelapse not found") }
+            return HTTPResponse(status: 200, body: video)
         }
         if parts.last == "thumbnail" {
             return HTTPResponse(status: 200, body: DemoPictures.model(archive[index].job.shape))

@@ -51,13 +51,52 @@ public extension BambuddyClient {
     }
 
     /// The address for a video player, which cannot send the header of the session.
+    /// An account gets a token for the address. The server refuses such a token from an API key,
+    /// so the app then loads the video with the header, and the address is a file in `TimelapseFile.folder`.
     func timelapseURL(print id: Int) async throws -> URL {
-        try await url("archives/\(id)/timelapse", mediaQuery())
+        let path = "archives/\(id)/timelapse"
+        switch credential {
+        case .none: return try url(path, [:])
+        case .token:
+            let token = try await decode(TokenPayload.self, from: call("POST", "auth/media-token")).token
+            return try url(path, ["token": token])
+        case .apiKey:
+            let file = try TimelapseFile.new()
+            do {
+                _ = try await exchange(request("GET", path)) { try await $0.download($1, to: file) }
+                return file
+            } catch {
+                TimelapseFile.remove(file)
+                throw error
+            }
+        }
+    }
+}
+
+/// The copy of a video for the player.
+public enum TimelapseFile {
+    /// Only the app writes in this folder.
+    public static var folder: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("LayerbayTimelapse", isDirectory: true)
     }
 
-    /// The player of a video cannot send the header of the session.
-    internal func mediaQuery() async throws -> [String: String] {
-        guard credential != .none else { return [:] }
-        return try await ["token": decode(TokenPayload.self, from: call("POST", "auth/media-token")).token]
+    static func new() throws -> URL {
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        } catch {
+            throw APIError(error)
+        }
+        return folder.appendingPathComponent(UUID().uuidString + ".mp4")
+    }
+
+    /// Removes a copy. An address of the server stays.
+    public static func remove(_ url: URL?) {
+        guard let url, url.isFileURL else { return }
+        try? FileManager.default.removeItem(at: url)
+    }
+
+    /// Removes also a copy that the end of the app left. Call it at the start of the app.
+    public static func removeAll() {
+        try? FileManager.default.removeItem(at: folder)
     }
 }
