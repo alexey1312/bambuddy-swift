@@ -17,7 +17,7 @@
             return printer + Store.of(main.queue).state.successes + Store.of(main.library).state.successes
                 + Store.of(main.archive).state.successes + Store.of(main.filament).state.successes
                 + Store.of(main.stock).state.successes + Store.of(main.virtualPrinters).state.successes
-                + Store.of(main.importer).state.successes
+                + Store.of(main.importer).state.successes + Store.of(main.slots).state.successes
         }
 
         var body: some View {

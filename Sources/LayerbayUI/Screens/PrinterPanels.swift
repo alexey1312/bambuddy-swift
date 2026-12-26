@@ -8,6 +8,7 @@
     struct PrinterPanelView: View {
         let store: PrinterDetailStore
         let watch: WatchStore
+        let slots: SlotStore
 
         var state: PrinterDetailState {
             store.state
@@ -20,7 +21,7 @@
                         Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
                     }
                     switch state.panel {
-                    case let .slot(id): SlotPanel(id: id, store: store)
+                    case let .slot(id): SlotPanel(id: id, store: store, slots: slots)
                     case let .dryer(unit): DryerPanel(unit: unit, store: store)
                     case let .heater(heater): HeaterPanel(heater: heater, store: store)
                     case let .fan(fan): FanPanel(fan: fan, store: store)
@@ -61,6 +62,15 @@
     struct SlotPanel: View {
         let id: Int
         let store: PrinterDetailStore
+        let slots: SlotStore
+
+        var place: SlotPlace? {
+            status.place(of: id, printer: store.state.snapshot.id)
+        }
+
+        var isChoosing: Bool {
+            place.map { slots.state.choice == .spool(for: $0) } ?? false
+        }
 
         var status: PrinterStatus {
             store.state.status
@@ -84,7 +94,20 @@
                     title: slot.isEmpty ? L("Empty") : slot.name ?? slot.material ?? "",
                     detail: Words.list(status.name(of: id), word),
                 )
-                FilamentRoute(slot: slot, position: position)
+                if isChoosing, let place {
+                    SpoolChoice(place: place, store: slots)
+                } else {
+                    FilamentRoute(slot: slot, position: position)
+                    if let place {
+                        SlotSpool(place: place, store: slots)
+                    }
+                    controls(slot)
+                }
+            }
+        }
+
+        func controls(_ slot: FilamentSlot) -> some View {
+            VStack(alignment: .leading, spacing: Space.large) {
                 if slot.isLoaded {
                     PillButton(title: L("Unload"), isBusy: store.state.command == .unload(id)) {
                         store.send(.unload(id))

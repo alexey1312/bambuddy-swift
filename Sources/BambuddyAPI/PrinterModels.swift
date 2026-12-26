@@ -164,6 +164,8 @@ public struct FilamentSlot: Codable, Equatable, Sendable, Identifiable {
     public var isEmpty: Bool
     /// The filament is in a nozzle.
     public var isLoaded = false
+    /// The number inside the unit. The inventory uses it.
+    public var tray: Int?
 
     public init(
         id: Int, material: String?, name: String? = nil, color: String? = nil,
@@ -302,6 +304,7 @@ struct StatusPayload: Decodable {
                 var slot = tray.slot
                 slot.id = Self.number(unit: id, type: type, tray: tray.id)
                 slot.isLoaded = tray.isInNozzle ?? false
+                slot.tray = tray.id
                 return slot
             }
             var unit = FilamentUnit(

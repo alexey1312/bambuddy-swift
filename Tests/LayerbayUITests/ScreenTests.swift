@@ -129,7 +129,10 @@
             }
             main.filament.send(.openSpool(main.filament.state.spools[1].id))
             try await draw(
-                "spool", CGSize(width: 440, height: 680), SpoolForm(store: Store.of(main.filament)),
+                "spool", CGSize(width: 440, height: 680), SpoolForm(
+                    store: Store.of(main.filament),
+                    slots: Store.of(main.slots),
+                ),
             )
         }
 
@@ -153,7 +156,7 @@
             try await draw(
                 "dryer-later",
                 CGSize(width: 440, height: 760),
-                PrinterPanelView(store: Store.of(detail), watch: Store.of(main.watch)),
+                PrinterPanelView(store: Store.of(detail), watch: Store.of(main.watch), slots: Store.of(main.slots)),
             )
             let store = Store.of(detail.care)
             try await draw("care", CGSize(width: 393, height: 220), CareSection(store: store).padding(Space.regular))
@@ -219,7 +222,7 @@
             try await draw(
                 "panel-" + name,
                 CGSize(width: 440, height: 900),
-                PrinterPanelView(store: Store.of(detail), watch: Store.of(main.watch)),
+                PrinterPanelView(store: Store.of(detail), watch: Store.of(main.watch), slots: Store.of(main.slots)),
             )
             app.close()
         }

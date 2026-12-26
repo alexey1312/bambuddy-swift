@@ -48,6 +48,8 @@ public actor DemoServer: BambuddyTransport {
     var queue: [DemoJob]
     var archive: [DemoPrint]
     var spools: [JSON]
+    var places = DemoPlace.start
+    var usesSpoolman = false
     var maker: DemoMaker
     var inbox: DemoInbox
 
@@ -210,6 +212,7 @@ public actor DemoServer: BambuddyTransport {
         case ("GET", "updates"): return Self.json(["version": "1.4.1"])
         case ("GET", "settings"): return Self.json([
                 "low_stock_threshold": 20.0, "use_slicer_api": maker.hasSlicer, "currency": "EUR",
+                "spoolman_enabled": usesSpoolman,
             ])
         case (_, "printers"): return printerRoute(entry, parts)
         case (_, "queue"): return queueRoute(entry, parts)

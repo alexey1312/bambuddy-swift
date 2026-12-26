@@ -8,11 +8,13 @@
         let store: FilamentStore
         let stock: StockStore
         let mainStore: MainStore
+        let slots: SlotStore
 
         init(main: MainModel) {
             store = Store.of(main.filament)
             stock = Store.of(main.stock)
             mainStore = Store.of(main)
+            slots = Store.of(main.slots)
         }
 
         var state: FilamentState {
@@ -63,7 +65,10 @@
                         }
                         cellGrid(state.visible, minimum: 300, spacing: Space.medium) { spool in
                             Button { store.send(.openSpool(spool.id)) } label: {
-                                SpoolCard(spool: spool, warning: state.warning(spool))
+                                SpoolCard(
+                                    spool: spool, warning: state.warning(spool),
+                                    slot: slots.state.place(of: spool.id).map(slots.state.name),
+                                )
                             }
                             .pressable()
                         }
@@ -86,7 +91,7 @@
                 .sheet(isPresented: Binding(
                     get: { isFormOpen }, set: { if !$0 { store.send(.closeSpool) } },
                 )) {
-                    SpoolForm(store: store)
+                    SpoolForm(store: store, slots: slots)
                 }
                 #if os(Android)
                 .discardQuestion(store)
@@ -98,6 +103,8 @@
     struct SpoolCard: View {
         let spool: Spool
         let warning: FilamentState.Warning?
+        /// The printer and the slot of this spool.
+        var slot: String?
 
         var body: some View {
             AdaptiveRow(spacing: Space.regular) {
@@ -109,8 +116,8 @@
                         [spool.material, spool.subtype].compactMap(\.self).joined(separator: " "),
                     ))
                     .role(.detail, .muted).lines(1)
-                    if let place = spool.place {
-                        Text(place).role(.small, .muted).lines(1)
+                    if slot != nil || spool.place != nil {
+                        Text(slot ?? spool.place ?? "").role(.small, .muted).lines(1)
                     }
                 }
                 Spacer(minLength: 0)

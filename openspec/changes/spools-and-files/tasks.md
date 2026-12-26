@@ -1,9 +1,9 @@
 ## 1. Spool in a slot
 
-- [ ] 1.1 Assignments in the API, with the numbers of each kind of unit; check: API tests for AMS, AMS HT, rack and external
-- [ ] 1.2 Demo server with assignments and the three results
-- [ ] 1.3 `AssignmentHub` and the actions; check: a behavior test for each scenario, introspection nodes
-- [ ] 1.4 Selection from a slot and from a spool; check: `ScreenTests`, fold layouts
+- [x] 1.1 Assignments in the API, with the numbers of each kind of unit; check: API tests for AMS, AMS HT, rack and external
+- [x] 1.2 Demo server with assignments and the three results
+- [x] 1.3 `SlotModel` and the actions; check: a behavior test for each scenario, introspection nodes
+- [x] 1.4 Selection from a slot and from a spool; check: `ScreenTests`, fold layouts
 
 ## 2. File from the device
 

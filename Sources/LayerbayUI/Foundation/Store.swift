@@ -57,6 +57,7 @@ public typealias LibraryStore = Store<LibraryState, LibraryAction, LibraryMessag
 public typealias QueueStore = Store<QueueState, QueueAction, QueueMessage>
 public typealias ArchiveStore = Store<ArchiveState, ArchiveAction, ArchiveMessage>
 public typealias StockStore = Store<StockState, StockAction, StockMessage>
+public typealias SlotStore = Store<SlotState, SlotAction, SlotMessage>
 public typealias FilamentStore = Store<FilamentState, FilamentAction, FilamentMessage>
 public typealias SettingsStore = Store<SettingsState, SettingsAction, SettingsMessage>
 public typealias BrowseStore = Store<BrowseState, BrowseAction, BrowseMessage>

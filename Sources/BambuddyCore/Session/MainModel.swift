@@ -84,6 +84,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let statistics: StatisticsModel
     public let filament: FilamentModel
     public let stock: StockModel
+    /// The spools in the slots of the printers.
+    public let slots: SlotModel
     public let browse: BrowseModel
     public let importer: ImportModel
     public let settings: SettingsModel
@@ -119,6 +121,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         statistics = StatisticsModel(client: client, clock: services.clock)
         filament = FilamentModel(client: client)
         stock = StockModel(client: client, clock: services.clock)
+        slots = SlotModel(client: client)
         browse = BrowseModel(isDemo: session.isDemo, open: services.open)
         importer = ImportModel(client: client, clock: services.clock, open: services.open)
         setup = PrinterSetupModel(
@@ -203,6 +206,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
                 state.asksForRating = true
             }
             printers.receive(.hub(hub))
+            slots.receive(.printers(hub.printers))
             tellWatch(state.isActive, hub.printers)
             archive.receive(.printers(hub.printers.map(\.printer)))
             library.receive(.printers(hub.printers.map(\.printer)))
@@ -233,6 +237,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             archive.receive(.setVisible(isVisible(.history) && new.historyPage == .prints))
             statistics.receive(.setVisible(isVisible(.history) && new.historyPage == .statistics))
             filament.receive(.setVisible(isVisible(.filament)))
+            slots.receive(.setVisible(isVisible(.filament) || isVisible(.printers)))
             if isVisible(.filament) {
                 stock.receive(.load)
             }
@@ -266,13 +271,16 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
 
     private func refresh(_ state: MainState) {
         switch state.section {
-        case .printers: printers.send(.refresh)
+        case .printers:
+            printers.send(.refresh)
+            slots.receive(.changed)
         case .queue: queue.send(.refresh)
         case .history where state.historyPage == .statistics: statistics.send(.refresh)
         case .history: archive.send(.refresh)
         case .filament:
             filament.send(.refresh)
             stock.receive(.load)
+            slots.receive(.changed)
         case .models where state.modelsPage == .library: library.send(.refresh)
         case .models:
             browse.send(.reload)
@@ -294,6 +302,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             statistics.receive(.changed)
         case .inventoryChanged:
             filament.receive(.changed)
+            slots.receive(.changed)
             if state.isActive, state.section == .filament {
                 stock.receive(.load)
             }
@@ -313,6 +322,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         statistics.close()
         filament.close()
         stock.close()
+        slots.close()
         browse.close()
         importer.close()
         settings.close()

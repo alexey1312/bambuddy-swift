@@ -31,7 +31,7 @@
             }
             try await draw(
                 "alarm-panel", CGSize(width: 440, height: 620),
-                PrinterPanelView(store: Store.of(detail), watch: Store.of(main.watch)),
+                PrinterPanelView(store: Store.of(detail), watch: Store.of(main.watch), slots: Store.of(main.slots)),
             )
             app.close()
         }
