@@ -89,13 +89,16 @@
 
     struct TVButtonStyle: ButtonStyle {
         let kind: TVButton.Kind
+        /// A row on the full width of a column grows less than a small button.
+        var growth = 1.05
 
         func makeBody(configuration: Configuration) -> some View {
-            Face(kind: kind, isPressed: configuration.isPressed) { configuration.label }
+            Face(kind: kind, growth: growth, isPressed: configuration.isPressed) { configuration.label }
         }
 
         private struct Face<Content: View>: View {
             let kind: TVButton.Kind
+            let growth: Double
             let isPressed: Bool
             @ViewBuilder let content: Content
             @Environment(\.isFocused) var isFocused
@@ -109,7 +112,7 @@
                     .frame(minHeight: TVSize.control)
                     .background(fill, in: Capsule())
                     .opacity(isEnabled ? 1 : 0.45)
-                    .scaleEffect(isFocused && !isPressed && !reduceMotion ? 1.05 : 1)
+                    .scaleEffect(isFocused && !isPressed && !reduceMotion ? growth : 1)
                     .animation(reduceMotion ? nil : .easeOut(duration: Motion.change), value: isFocused)
             }
 
@@ -138,7 +141,7 @@
                     }
                 }
             }
-            .buttonStyle(TVButtonStyle(kind: .normal))
+            .buttonStyle(TVButtonStyle(kind: .normal, growth: 1.02))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
     }
@@ -159,7 +162,7 @@
                         .frame(width: Space.huge, height: Space.huge)
                 }
                 Text(value).tv(.label).monospacedDigit().lineLimit(2).multilineTextAlignment(.trailing)
-                    .minimumScaleFactor(0.7)
+                    .layoutPriority(1)
             }
             .accessibilityElement(children: .combine)
         }

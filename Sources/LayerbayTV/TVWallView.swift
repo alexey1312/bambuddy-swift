@@ -45,6 +45,7 @@
                         .frame(maxWidth: .infinity, minHeight: hasShelf ? nil : TVSize.wallHeight)
                         if hasShelf {
                             SavedShelf(items: importStore.state.recent, images: main.images)
+                                .padding(.top, Space.large)
                         }
                     }
                     .frame(maxWidth: TVSize.page)
