@@ -3,7 +3,7 @@
 - [x] 1.1 `AccountRights` from `auth/status` and `auth/me`; check: API tests for an account, an API key and no sign-in
 - [x] 1.2 Page about a missing right and the remembered account, with an authenticator code; check: behavior tests, introspection node
 - [x] 1.3 Check that the password is in no store and that no log or introspection has the session
-- [ ] 1.4 Switch for Face ID and "Forget this account"; check: behavior tests with a simulated question, a run in a simulator
+- [x] 1.4 Switch for Face ID and "Forget this account"; check: behavior tests with a simulated question, a run in a simulator
 
 ## 2. Answers to a problem (separate pull request, works with an API key)
 
