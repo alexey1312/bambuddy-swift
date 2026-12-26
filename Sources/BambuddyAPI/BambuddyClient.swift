@@ -385,10 +385,13 @@ public struct BambuddyClient: Sendable {
         try await exchange(request(method, path, query, body: body)).body
     }
 
-    func exchange(_ request: HTTPRequest, endsSession: Bool = true) async throws -> HTTPResponse {
+    func exchange(
+        _ request: HTTPRequest, endsSession: Bool = true,
+        send: (any BambuddyTransport, HTTPRequest) async throws -> HTTPResponse = { try await $0.send($1) },
+    ) async throws -> HTTPResponse {
         let response: HTTPResponse
         do {
-            response = try await transport.send(request)
+            response = try await send(transport, request)
         } catch {
             throw APIError(error)
         }

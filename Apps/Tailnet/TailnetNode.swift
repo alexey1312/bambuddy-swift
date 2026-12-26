@@ -230,6 +230,15 @@
             return try await TailnetNode.shared.transport().send(request)
         }
 
+        func upload(
+            _ request: HTTPRequest, from file: URL, progress: @escaping @Sendable (Double) -> Void,
+        ) async throws -> HTTPResponse {
+            guard usesNode(request.url) else {
+                return try await direct.upload(request, from: file, progress: progress)
+            }
+            return try await TailnetNode.shared.transport().upload(request, from: file, progress: progress)
+        }
+
         func webSocket(_ url: URL) -> AsyncThrowingStream<String, any Error> {
             usesNode(url) ? through { $0.webSocket(url) } : direct.webSocket(url)
         }

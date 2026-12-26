@@ -23,6 +23,7 @@ public struct DemoMaker: Sendable {
         var folder: Int?
         var printerModel: String?
         var isExternal = false
+        var bytes: Int?
 
         var isSliced: Bool {
             FileName.isSliced(name)
@@ -31,7 +32,7 @@ public struct DemoMaker: Sendable {
         var json: DemoServer.JSON {
             [
                 "id": id, "folder_id": folder ?? NSNull(), "filename": name, "is_external": isExternal,
-                "file_type": isSliced ? "gcode.3mf" : "3mf", "file_size": Int(object.grams * 41000),
+                "file_type": isSliced ? "gcode.3mf" : "3mf", "file_size": bytes ?? Int(object.grams * 41000),
                 "thumbnail_path": "demo", "print_count": 0, "created_at": date.formatted(.iso8601),
                 "print_time_seconds": isSliced ? object.minutes * 60 : NSNull(),
                 "filament_used_grams": isSliced ? object.grams : NSNull(),
@@ -222,10 +223,12 @@ extension DemoServer {
         ])
     }
 
-    func addFile(_ name: String, _ object: DemoObject, link: ModelLink?, folder: Int? = nil) -> DemoMaker.File {
+    func addFile(
+        _ name: String, _ object: DemoObject, link: ModelLink?, folder: Int? = nil, bytes: Int? = nil,
+    ) -> DemoMaker.File {
         let file = DemoMaker.File(
             id: max(maker.files.map(\.id).max() ?? 0, 299) + 1, name: name, link: link, object: object, date: now(),
-            folder: link == nil ? folder : 1,
+            folder: link == nil ? folder : 1, bytes: bytes,
         )
         maker.files.append(file)
         broadcast(#"{"type":"library_files_changed","data":{}}"#)
@@ -266,6 +269,9 @@ extension DemoServer {
         }
         if entry.path == "library/folders" {
             return Self.json(DemoMaker.tree(nil, maker.files))
+        }
+        if entry.path == "library/files", entry.method == "POST" {
+            return receiveFile(entry)
         }
         if entry.path == "library/files" {
             let folder = Int(entry.query["folder_id"] ?? "")

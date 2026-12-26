@@ -75,6 +75,8 @@ struct ContractTests {
         try await checkSlots(client, status, printer.id, spools)
         try await checkLibrary(client)
 
+        try await checkUpload(client)
+
         var hasStatus = false
         for try await event in try await client.events() {
             if case let .status(id, _) = event, id == printer.id {
@@ -105,6 +107,33 @@ struct ContractTests {
         try await client.unassign(second)
         try await client.unassign(second)
         #expect(try await client.slotAssignments().isEmpty)
+    }
+
+    /// Each test sends a different content. The test removes its files.
+    private func checkUpload(_ client: BambuddyClient) async throws {
+        let source = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: source) }
+        try Data("solid \(UUID().uuidString)\nendsolid\n".utf8).write(to: source)
+        let name = "Contract куб.stl"
+        let first = try await client.upload(source, name: name, folder: nil) { _ in }
+        let second = try await client.upload(source, name: name, folder: nil) { _ in }
+        #expect(first.sameAs == nil)
+        #expect(second.sameAs == first.id)
+        let stored = try #require(try await client.files().first { $0.id == first.id })
+        #expect(stored.filename == name)
+        #expect(try stored.bytes == Data(contentsOf: source).count)
+        #expect(stored.canSlice)
+        try await client.removeFile(first.id)
+        try await client.removeFile(second.id)
+        for (name, folder) in [("a.gcode", nil), ("a.3mf", nil), ("a?.stl", nil), ("a.stl", 999_999)] as [(
+            String,
+            Int?
+        )] {
+            await #expect(throws: APIError.self, "\(name)") {
+                _ = try await client.upload(source, name: name, folder: folder) { _ in }
+            }
+        }
+        #expect(try await !client.files().contains { $0.filename.hasPrefix("a") })
     }
 
     /// These requests change nothing.
