@@ -182,6 +182,8 @@ public struct ArchivedPrint: Codable, Equatable, Sendable, Identifiable {
     public var hasImage: Bool
     /// Apple devices play this video. The server converts other formats after some time.
     public var hasTimelapse = false
+    public var projectID: Int?
+    public var projectName: String?
 
     public init(
         id: Int, name: String, printerID: Int? = nil, result: Result = .completed, completedAt: Date? = nil,
@@ -234,6 +236,8 @@ public extension ArchivedPrint {
         cost = source.double("cost").map { $0 + (source.double("energy_cost") ?? 0) }
         printCount = max(source.int("run_count") ?? 1, 1)
         hasImage = source.string("thumbnail_path") != nil
+        projectID = source.int("project_id")
+        projectName = source.string("project_name")
     }
 }
 

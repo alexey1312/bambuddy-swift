@@ -51,6 +51,7 @@ public actor DemoServer: BambuddyTransport {
     var places = DemoPlace.start
     var usesSpoolman = false
     var maker: DemoMaker
+    var projects: DemoProjects
     var inbox: DemoInbox
     var upload = DemoUpload()
     /// The file of the upload that the server answers now.
@@ -68,6 +69,7 @@ public actor DemoServer: BambuddyTransport {
         printers = content.printers
         queue = content.queue
         archive = content.archive
+        projects = DemoProjects(start: now(), archive: content.archive)
         spools = DemoContent.spools
         maker = DemoMaker(start: now())
         inbox = DemoInbox(start: now())
@@ -220,6 +222,7 @@ public actor DemoServer: BambuddyTransport {
         case (_, "printers"): return printerRoute(entry, parts)
         case (_, "queue"): return queueRoute(entry, parts)
         case (_, "archives"): return archiveRoute(entry, parts)
+        case (_, "projects"): return projectRoute(entry, parts)
         case (_, "inventory"): return spoolRoute(entry, parts)
         case (_, "maintenance"): return careRoute(entry, parts)
         case (_, "scheduled-dryings"): return dryingRoute(entry, parts)
@@ -358,7 +361,7 @@ public actor DemoServer: BambuddyTransport {
             let found = archive.filter { text.isEmpty || $0.job.name.lowercased().contains(text) }
             let page = found.dropFirst(Int(entry.query["offset"] ?? "") ?? 0)
                 .prefix(Int(entry.query["limit"] ?? "") ?? 50)
-            return Self.json(page.map(\.json))
+            return Self.json(page.map(archiveJSON))
         }
         guard let index = archive.firstIndex(where: { $0.id == Int(parts[1]) }) else {
             return Self.error(404, "Archive not found")
@@ -369,7 +372,7 @@ public actor DemoServer: BambuddyTransport {
         if entry.method == "PATCH", let isFavorite = entry.json?["is_favorite"] as? Bool {
             archive[index].isFavorite = isFavorite
         }
-        return Self.json(archive[index].json)
+        return Self.json(archiveJSON(archive[index]))
     }
 
     // MARK: Time

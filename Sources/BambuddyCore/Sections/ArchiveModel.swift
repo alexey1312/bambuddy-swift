@@ -34,6 +34,9 @@ public enum ArchiveMessage: Sendable {
     case sent(printer: String, APIError?)
     case timelapse(print: Int, Result<URL, APIError>)
     case currency(String)
+    /// A different section opens this print.
+    case show(ArchivedPrint)
+    case project(print: Int, Project?)
 }
 
 /// The dialog for a new print of an old one.
@@ -265,6 +268,15 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
             state.sentTo = error == nil ? printer : nil
             state.successes += error == nil ? 1 : 0
         case let .currency(currency): state.currency = currency
+        case let .show(print):
+            if !state.prints.contains(where: { $0.id == print.id }) {
+                state.prints.append(print)
+            }
+            return select(&state, .openPrint(print.id))
+        case let .project(id, project):
+            guard let index = state.prints.firstIndex(where: { $0.id == id }) else { return .none }
+            state.prints[index].projectID = project?.id
+            state.prints[index].projectName = project?.name
         }
         return .none
     }

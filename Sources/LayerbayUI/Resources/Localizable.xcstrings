@@ -392,6 +392,29 @@
         }
       }
     },
+    "%1 of %2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 of %2"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2 ішінен %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 из %2"
+          }
+        }
+      }
+    },
     "%1 of %2 addresses": {
       "extractionState": "manual",
       "localizations": {
@@ -599,6 +622,29 @@
         }
       }
     },
+    "A different color": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A different color"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басқа түс"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другой цвет"
+          }
+        }
+      }
+    },
     "A message can be late: the phone decides when the app asks the server.": {
       "extractionState": "manual",
       "localizations": {
@@ -664,6 +710,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Из этого слота сейчас идёт печать. Замена может ей помешать."
+          }
+        }
+      }
+    },
+    "A project keeps the prints and the parts of one thing together.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A project keeps the prints and the parts of one thing together."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоба бір заттың басып шығарулары мен бөлшектерін бірге сақтайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проект собирает вместе печати и детали одной вещи."
           }
         }
       }
@@ -1013,6 +1082,29 @@
         }
       }
     },
+    "Active": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белсенді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активные"
+          }
+        }
+      }
+    },
     "Add %1 to the shopping list": {
       "extractionState": "manual",
       "localizations": {
@@ -1032,6 +1124,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Добавить %1 в список покупок"
+          }
+        }
+      }
+    },
+    "Add a date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a date"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Күн қосу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить дату"
+          }
+        }
+      }
+    },
+    "Add a part": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a part"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бөлшек қосу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить деталь"
           }
         }
       }
@@ -1101,6 +1239,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Добавьте первый принтер. Здесь будет видно, что он печатает и когда закончит."
+          }
+        }
+      }
+    },
+    "Add to a project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to a project"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жобаға қосу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить в проект"
           }
         }
       }
@@ -1745,6 +1906,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Коричневый"
+          }
+        }
+      }
+    },
+    "Budget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджет"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджет"
           }
         }
       }
@@ -2531,6 +2715,52 @@
         }
       }
     },
+    "Complete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайын"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        }
+      }
+    },
+    "Complete the project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete the project"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жобаны аяқтау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершить проект"
+          }
+        }
+      }
+    },
     "Completed": {
       "extractionState": "manual",
       "localizations": {
@@ -2968,6 +3198,75 @@
         }
       }
     },
+    "Delete the part": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the part"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бөлшекті жою"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить деталь"
+          }
+        }
+      }
+    },
+    "Delete the project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the project"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жобаны жою"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить проект"
+          }
+        }
+      }
+    },
+    "Delete “%1”?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%1”?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» жойылсын ба?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить «%1»?"
+          }
+        }
+      }
+    },
     "Demo": {
       "extractionState": "manual",
       "localizations": {
@@ -3355,6 +3654,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Прошлые тревоги"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өзгерту"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить"
           }
         }
       }
@@ -3838,6 +4160,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ошибка"
+          }
+        }
+      }
+    },
+    "Failed prints: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed prints: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сәтсіз басып шығару: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неудачных печатей: %1"
           }
         }
       }
@@ -4578,6 +4923,29 @@
         }
       }
     },
+    "High": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоғары"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Высокий"
+          }
+        }
+      }
+    },
     "History": {
       "extractionState": "manual",
       "localizations": {
@@ -4758,6 +5126,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Через %1 ч, в %2"
+          }
+        }
+      }
+    },
+    "In the archive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the archive"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мұрағатта"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В архиве"
           }
         }
       }
@@ -5268,6 +5659,29 @@
         }
       }
     },
+    "Less": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Less"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Азырақ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Меньше"
+          }
+        }
+      }
+    },
     "Library": {
       "extractionState": "manual",
       "localizations": {
@@ -5402,6 +5816,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Включить свет"
+          }
+        }
+      }
+    },
+    "Link": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сілтеме"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ссылка"
           }
         }
       }
@@ -5728,6 +6165,29 @@
         }
       }
     },
+    "M3 × 12 screw": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M3 × 12 screw"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "М3 × 12 бұранда"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Винт М3 × 12"
+          }
+        }
+      }
+    },
     "Maintenance": {
       "extractionState": "manual",
       "localizations": {
@@ -5981,6 +6441,29 @@
         }
       }
     },
+    "Marks all pieces as there": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marks all pieces as there"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барлығы бар деп белгілейді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмечает, что всё есть"
+          }
+        }
+      }
+    },
     "Material": {
       "extractionState": "manual",
       "localizations": {
@@ -6119,6 +6602,29 @@
         }
       }
     },
+    "More": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көбірек"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Больше"
+          }
+        }
+      }
+    },
     "Move": {
       "extractionState": "manual",
       "localizations": {
@@ -6161,6 +6667,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ниже"
+          }
+        }
+      }
+    },
+    "Move the print": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the print"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығаруды көшіру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенести печать"
           }
         }
       }
@@ -6464,6 +6993,29 @@
         }
       }
     },
+    "Necessary number": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necessary number"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қанша керек"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сколько нужно"
+          }
+        }
+      }
+    },
     "Network of the printer": {
       "extractionState": "manual",
       "localizations": {
@@ -6487,6 +7039,29 @@
         }
       }
     },
+    "New part": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New part"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңа бөлшек"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новая деталь"
+          }
+        }
+      }
+    },
     "New printer on the server": {
       "extractionState": "manual",
       "localizations": {
@@ -6506,6 +7081,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Новый принтер на сервере"
+          }
+        }
+      }
+    },
+    "New project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New project"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңа жоба"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый проект"
           }
         }
       }
@@ -6552,6 +7150,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дальше"
+          }
+        }
+      }
+    },
+    "No active projects": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active projects"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белсенді жобалар жоқ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активных проектов нет"
           }
         }
       }
@@ -6878,6 +7499,29 @@
         }
       }
     },
+    "No projects": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No projects"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жобалар жоқ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проектов нет"
+          }
+        }
+      }
+    },
     "No spools": {
       "extractionState": "manual",
       "localizations": {
@@ -6920,6 +7564,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Такой печати нет."
+          }
+        }
+      }
+    },
+    "Normal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қалыпты"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обычный"
           }
         }
       }
@@ -6989,6 +7656,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не нарезано"
+          }
+        }
+      }
+    },
+    "Note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ескертпе"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заметка"
+          }
+        }
+      }
+    },
+    "Notes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жазбалар"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заметки"
           }
         }
       }
@@ -7269,6 +7982,52 @@
         }
       }
     },
+    "One less: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One less: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Біреуге кем: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Меньше на одну: %1"
+          }
+        }
+      }
+    },
+    "One more: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One more: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Біреуге көп: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Больше на одну: %1"
+          }
+        }
+      }
+    },
     "One object must stay. To end the complete print, use “Stop”.": {
       "extractionState": "manual",
       "localizations": {
@@ -7426,6 +8185,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Откройте модель или прошлую печать и добавьте её в очередь."
+          }
+        }
+      }
+    },
+    "Open a print in the history and put it in this project.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open a print in the history and put it in this project."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тарихтан басып шығаруды ашып, оны осы жобаға қосыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте печать в истории и добавьте её в этот проект."
           }
         }
       }
@@ -7614,6 +8396,29 @@
         }
       }
     },
+    "Open the project again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the project again"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жобаны қайта ашу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть проект в работу"
+          }
+        }
+      }
+    },
     "Open the sign-in page": {
       "extractionState": "manual",
       "localizations": {
@@ -7633,6 +8438,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Открыть страницу входа"
+          }
+        }
+      }
+    },
+    "Opens the form of this part": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the form of this part"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осы бөлшектің пішінін ашады"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает форму этой детали"
           }
         }
       }
@@ -7706,6 +8534,29 @@
         }
       }
     },
+    "Part": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Part"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бөлшек"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деталь"
+          }
+        }
+      }
+    },
     "Part fan": {
       "extractionState": "manual",
       "localizations": {
@@ -7725,6 +8576,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обдув детали"
+          }
+        }
+      }
+    },
+    "Parts to get": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parts to get"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сатып алу керек"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что докупить"
+          }
+        }
+      }
+    },
+    "Parts to print": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parts to print"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қанша бөлшек басып шығару керек"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сколько деталей напечатать"
           }
         }
       }
@@ -8051,6 +8948,29 @@
         }
       }
     },
+    "Price of one piece": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price of one piece"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бір данасының бағасы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цена за штуку"
+          }
+        }
+      }
+    },
     "Print again": {
       "extractionState": "manual",
       "localizations": {
@@ -8162,6 +9082,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Напечатать «%1» ещё раз"
+          }
+        }
+      }
+    },
+    "Printed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Printed"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығарылды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напечатано"
           }
         }
       }
@@ -8304,6 +9247,52 @@
         }
       }
     },
+    "Prints of the project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prints of the project"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығарулар"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печати"
+          }
+        }
+      }
+    },
+    "Prints to make": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prints to make"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қанша рет басып шығару керек"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сколько печатей сделать"
+          }
+        }
+      }
+    },
     "Prints: %1": {
       "extractionState": "manual",
       "localizations": {
@@ -8323,6 +9312,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Печатей: %1"
+          }
+        }
+      }
+    },
+    "Priority": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priority"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басымдық"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приоритет"
+          }
+        }
+      }
+    },
+    "Priority: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priority: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басымдық: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приоритет: %1"
           }
         }
       }
@@ -8438,6 +9473,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "Профиль %1"
+          }
+        }
+      }
+    },
+    "Project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоба"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проект"
+          }
+        }
+      }
+    },
+    "Project of “%1”": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project of “%1”"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» жобасы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проект для «%1»"
+          }
+        }
+      }
+    },
+    "Project: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоба: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проект: %1"
+          }
+        }
+      }
+    },
+    "Projects": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projects"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жобалар"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проекты"
           }
         }
       }
@@ -8695,6 +9822,29 @@
         }
       }
     },
+    "Ready until": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready until"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайын болу күні"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово к"
+          }
+        }
+      }
+    },
     "Red": {
       "extractionState": "manual",
       "localizations": {
@@ -8810,6 +9960,29 @@
         }
       }
     },
+    "Remove from the project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from the project"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жобадан алып тастау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать из проекта"
+          }
+        }
+      }
+    },
     "Remove from the search: %1": {
       "extractionState": "manual",
       "localizations": {
@@ -8852,6 +10025,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Удалить данные MakerWorld"
+          }
+        }
+      }
+    },
+    "Remove the date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the date"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Күнді алып тастау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать дату"
           }
         }
       }
@@ -9151,6 +10347,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сохранено в библиотеке"
+          }
+        }
+      }
+    },
+    "Screws, magnets and other things that you do not print.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screws, magnets and other things that you do not print."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұрандалар, магниттер және басып шығарылмайтын басқа заттар."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Винты, магниты и всё, что не печатается."
           }
         }
       }
@@ -10351,6 +11570,29 @@
         }
       }
     },
+    "Start with https://": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start with https://"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https:// деп бастаңыз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начните с https://"
+          }
+        }
+      }
+    },
     "Starts %1": {
       "extractionState": "manual",
       "localizations": {
@@ -10761,6 +12003,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Включите принтер. Сервер найдёт его в своей сети."
+          }
+        }
+      }
+    },
+    "Tags": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белгілер"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Метки"
           }
         }
       }
@@ -11382,29 +12647,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проверка нашла проблему"
-          }
-        }
-      }
-    },
-    "The color of this spool": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The color of this spool"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Осы катушканың түсі"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Цвет этой катушки"
           }
         }
       }
@@ -12283,6 +13525,29 @@
         }
       }
     },
+    "The print is in “%1” now. Move it?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The print is in “%1” now. Move it?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қазір басып шығару «%1» жобасында. Көшіру керек пе?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас печать в проекте «%1». Перенести?"
+          }
+        }
+      }
+    },
     "The print starts": {
       "extractionState": "manual",
       "localizations": {
@@ -12697,6 +13962,29 @@
         }
       }
     },
+    "The prints and the files stay. The list of parts goes away.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The prints and the files stay. The list of parts goes away."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығарулар мен файлдар қалады. Бөлшектер тізімі жойылады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печати и файлы останутся. Список деталей удалится."
+          }
+        }
+      }
+    },
     "The progress and the end time of your prints.": {
       "extractionState": "manual",
       "localizations": {
@@ -12716,6 +14004,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ход печати и время окончания."
+          }
+        }
+      }
+    },
+    "The progress of the project comes from one of these goals.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The progress of the project comes from one of these goals."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жобаның дайындығы осы мақсаттардың бірі бойынша есептеледі."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По одной из этих целей считается готовность проекта."
           }
         }
       }
@@ -13226,6 +14537,29 @@
         }
       }
     },
+    "The server keeps a goal. Set a new number.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server keeps a goal. Set a new number."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер мақсатты алып тастай алмайды. Жаңа сан енгізіңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не умеет убирать цель. Укажите новое число."
+          }
+        }
+      }
+    },
     "The server keeps its spools in Spoolman. Layerbay cannot assign them.": {
       "extractionState": "manual",
       "localizations": {
@@ -13663,6 +14997,29 @@
         }
       }
     },
+    "There is no active project. Make one in “Models”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no active project. Make one in “Models”."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белсенді жоба жоқ. «Модельдер» бөлімінде жоба жасаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активных проектов нет. Создайте проект в «Моделях»."
+          }
+        }
+      }
+    },
     "This Apple TV does not reach the server. Continue on the phone.": {
       "extractionState": "manual",
       "localizations": {
@@ -13682,6 +15039,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple TV не может связаться с сервером. Продолжите на телефоне."
+          }
+        }
+      }
+    },
+    "This account cannot change this print.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account cannot change this print."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл тіркелгі осы басып шығаруды өзгерте алмайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта учётная запись не может менять эту печать."
+          }
+        }
+      }
+    },
+    "This account does not see all prints of the project.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account does not see all prints of the project."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл тіркелгіге жобаның барлық басып шығарулары көрінбейді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этой учётной записи видны не все печати проекта."
           }
         }
       }
@@ -14004,6 +15407,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Этот сервер требует входа."
+          }
+        }
+      }
+    },
+    "This sign-in cannot change projects. An API key needs the permission “Manage Projects”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in cannot change projects. An API key needs the permission “Manage Projects”."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл кіру арқылы жобаларды өзгертуге болмайды. API кілтіне «Manage Projects» рұқсаты керек."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Под этим входом нельзя менять проекты. Ключу API нужно разрешение «Manage Projects»."
           }
         }
       }
@@ -14372,6 +15798,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "До %1"
+          }
+        }
+      }
+    },
+    "Urgent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urgent"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шұғыл"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Срочный"
           }
         }
       }
@@ -14790,6 +16239,29 @@
         }
       }
     },
+    "Write a complete number above zero.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write a complete number above zero."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нөлден үлкен бүтін сан енгізіңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите целое число больше нуля."
+          }
+        }
+      }
+    },
     "Year": {
       "extractionState": "manual",
       "localizations": {
@@ -15204,6 +16676,29 @@
         }
       }
     },
+    "home, gift": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "home, gift"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "үй, сыйлық"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "дом, подарок"
+          }
+        }
+      }
+    },
     "of %1": {
       "extractionState": "manual",
       "localizations": {
@@ -15246,6 +16741,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "филамента, это нить длиной %1"
+          }
+        }
+      }
+    },
+    "until %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "until %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 дейін"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "до %1"
           }
         }
       }

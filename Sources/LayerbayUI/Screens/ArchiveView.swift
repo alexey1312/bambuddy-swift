@@ -40,7 +40,7 @@
                 .onChange(of: state.opened) { places.offsets["print"] = nil }
             #if os(iOS) || os(macOS)
                 // A fold makes the page again and would close its dialogs.
-                .background { Color.clear.modifier(PrintDialogs(store: store)) }
+                .background { Color.clear.modifier(PrintDialogs(store: store, project: Store.of(main.printProject))) }
             #endif
         }
 
@@ -99,7 +99,11 @@
 
         @ViewBuilder var detail: some View {
             if let print = state.openedPrint {
-                PrintDetailView(print: print, store: store, images: main.images, places: places).id(print.id)
+                PrintDetailView(
+                    print: print, store: store, images: main.images, project: Store.of(main.printProject),
+                    places: places,
+                )
+                .id(print.id)
             } else {
                 Color.app(.base)
             }
@@ -180,6 +184,7 @@
         let print: ArchivedPrint
         let store: ArchiveStore
         let images: ImageLibrary
+        let project: PrintProjectStore
         var places: ScrollPlaces?
 
         var state: ArchiveState {
@@ -223,6 +228,11 @@
                             ) { store.send(.openTimelapse) }
                         }
                     #endif
+                    PillButton(
+                        title: print.projectID == nil
+                            ? L("Add to a project") : L("Project: %1", print.projectName ?? ""),
+                        icon: .layers, kind: .normal,
+                    ) { project.send(.choose(print)) }
                     facts
                 }
                 .column()
@@ -234,7 +244,7 @@
                 .navigationBarTitleDisplayMode(.inline)
             #endif
             #if os(Android)
-            .modifier(PrintDialogs(store: store))
+            .modifier(PrintDialogs(store: store, project: project))
             #endif
         }
 
@@ -268,6 +278,7 @@
     /// The dialogs of an old print.
     struct PrintDialogs: ViewModifier {
         let store: ArchiveStore
+        let project: PrintProjectStore
 
         var state: ArchiveState {
             store.state
@@ -279,6 +290,11 @@
                     get: { state.printAgain != nil }, set: { if !$0 { store.send(.cancelPrintAgain) } },
                 )) {
                     PrintAgainSheet(name: state.openedPrint?.name ?? "", store: store)
+                }
+                .sheet(isPresented: Binding(
+                    get: { project.state.print != nil }, set: { if !$0 { project.send(.close) } },
+                )) {
+                    PrintProjectSheet(store: project)
                 }
             #if os(iOS) || os(macOS)
                 .sheet(isPresented: Binding(

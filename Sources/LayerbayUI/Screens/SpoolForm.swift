@@ -6,11 +6,6 @@
 
     /// The form for one spool. The spool above the fields changes with them.
     struct SpoolForm: View {
-        static let colors = [
-            "FFFFFF", "9AA1A8", "24282D", "DD5057", "FF853D", "F3CA45", "6CBF4B", "22B69E", "4281DC", "7A5AC8",
-            "E88BB5", "8A5A3C",
-        ]
-
         let store: FilamentStore
         let slots: SlotStore
         #if !os(Android)
@@ -45,7 +40,7 @@
                         }
                         rest(draft)
                         materials(draft)
-                        colors(draft)
+                        ColorChoice(selected: draft.color) { change(\.color, $0) }
                         InputField(L("Name of the color"), text: draft.colorName, kind: .text) {
                             change(\.colorName, $0)
                         }
@@ -130,50 +125,8 @@
             }
         }
 
-        static func word(_ color: String) -> String {
-            switch color {
-            case "FFFFFF": L("White")
-            case "9AA1A8": L("Gray")
-            case "24282D": L("Black")
-            case "DD5057": L("Red")
-            case "FF853D": L("Orange")
-            case "F3CA45": L("Yellow")
-            case "6CBF4B": L("Green")
-            case "22B69E": L("Teal")
-            case "4281DC": L("Blue")
-            case "7A5AC8": L("Purple")
-            case "E88BB5": L("Pink")
-            case "8A5A3C": L("Brown")
-            default: L("The color of this spool")
-            }
-        }
-
         struct Name: Identifiable {
             let id: String
-        }
-
-        func colors(_ draft: SpoolDraft) -> some View {
-            let names = Self.colors.contains(draft.color) ? Self.colors : [draft.color] + Self.colors
-            return VStack(alignment: .leading, spacing: Space.small) {
-                Text(L("Color")).role(.label)
-                cellGrid(
-                    names.map(Name.init),
-                    minimum: Target.height,
-                    spacing: Space.small,
-                    androidColumns: 6,
-                ) { name in
-                    let isSelected = name.id == draft.color
-                    Button { change(\.color, name.id) } label: {
-                        Circle().fill(Color(filament: name.id)).frame(width: 36, height: 36)
-                            .overlay { Circle().stroke(Color.app(.muted), lineWidth: 1).frame(width: 36, height: 36) }
-                            .frame(width: Target.height, height: Target.height)
-                            .overlay { Circle().stroke(Color.app(isSelected ? .accent : .base), lineWidth: 3) }
-                    }
-                    .pressable()
-                    .accessibilityLabel(Text(Self.word(name.id)))
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                }
-            }
         }
 
         func buttons(_ draft: SpoolDraft) -> some View {

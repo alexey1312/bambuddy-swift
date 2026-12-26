@@ -1,10 +1,10 @@
 ## 1. Project, prints and parts
 
-- [ ] 1.1 Projects, parts and prints in the API; check: API tests with the field names of the server
-- [ ] 1.2 Demo server with projects: active, complete, without a goal, with a sub-project
-- [ ] 1.3 `ProjectsModel` and the form, with nodes; check: a behavior test for each scenario
-- [ ] 1.4 Project of an old print in `ArchiveModel`; check: behavior tests
-- [ ] 1.5 Page, detail, form and list of parts; check: `ScreenTests` in three languages, large text, fold layouts
+- [x] 1.1 Projects, parts and prints in the API; check: API tests with the field names of the server
+- [x] 1.2 Demo server with projects: active, complete, without a goal, with a sub-project
+- [x] 1.3 `ProjectsModel` and the form, with nodes; check: a behavior test for each scenario
+- [x] 1.4 Project of an old print in `ArchiveModel`; check: behavior tests
+- [x] 1.5 Page, detail, form and list of parts; check: `ScreenTests` in three languages, large text, fold layouts
 
 ## 2. Planning
 

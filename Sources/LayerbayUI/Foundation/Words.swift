@@ -168,6 +168,7 @@ public extension ModelsPage {
         switch self {
         case .library: L("Library")
         case .makerWorld: L("MakerWorld")
+        case .projects: L("Projects")
         }
     }
 }

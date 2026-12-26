@@ -52,10 +52,12 @@ public extension BambuddyClient {
 
     /// The address for a video player, which cannot send the header of the session.
     func timelapseURL(print id: Int) async throws -> URL {
-        var query: [String: String] = [:]
-        if case .none = credential {} else {
-            query["token"] = try await decode(TokenPayload.self, from: call("POST", "auth/media-token")).token
-        }
-        return try url("archives/\(id)/timelapse", query)
+        try await url("archives/\(id)/timelapse", mediaQuery())
+    }
+
+    /// A video or a picture of a project does not accept the header of the session.
+    internal func mediaQuery() async throws -> [String: String] {
+        guard credential != .none else { return [:] }
+        return try await ["token": decode(TokenPayload.self, from: call("POST", "auth/media-token")).token]
     }
 }
