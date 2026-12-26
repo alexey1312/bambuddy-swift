@@ -130,6 +130,8 @@ struct ContractTests {
         #expect(try await client.slotAssignments().isEmpty)
         try await checkPrintChecks(client, printer)
         try await checkCalibration(client, printer)
+        #expect(try await client.checksFirmware() == false)
+        #expect(try await client.firmware(of: printer).latest == nil)
     }
 
     /// Each test sends a different content. The test removes its files.

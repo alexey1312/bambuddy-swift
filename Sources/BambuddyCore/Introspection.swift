@@ -210,9 +210,19 @@ extension PrinterDetailModel: IntrospectionProviding {
                 IntrospectionAction("cancelAnswer") { self.send(.cancelAnswer) },
                 IntrospectionAction("dismissError") { self.send(.dismissError) },
             ] + panels,
-            child: care.state.isOpen
-                ? care.introspectionNode : state.panel == .calibration ? calibration.introspectionNode : nil,
+            child: openPart,
         )
+    }
+
+    private var openPart: IntrospectionNode? {
+        if care.state.isOpen {
+            return care.introspectionNode
+        }
+        return switch state.panel {
+        case .calibration: calibration.introspectionNode
+        case .firmware: firmware.introspectionNode
+        default: nil
+        }
     }
 
     private var panels: [IntrospectionAction] {

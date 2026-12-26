@@ -110,6 +110,11 @@ enum Texts {
         source.bundle
     }
 
+    /// The key "en" has the code of the language as its text.
+    static var isEnglish: Bool {
+        L("en") == "en"
+    }
+
     static var locale: Locale {
         #if os(Android)
             // Android selects the texts in the language of the app, but `Locale.current` is the one of the device.

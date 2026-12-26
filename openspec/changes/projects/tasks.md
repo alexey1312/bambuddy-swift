@@ -21,4 +21,4 @@
 
 - [x] 4.1 Contract test: make, change and delete a project, a part and a template
 - [x] 4.2 Texts, `PRIVACY.md`, site and documents; check: `mise run lint`, `mise run site:check`
-- [ ] 4.3 Android on an emulator with a release build
+- [x] 4.3 Android on an emulator with a release build

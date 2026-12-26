@@ -9,6 +9,7 @@
         let detail: PrinterDetailModel
         let store: PrinterDetailStore
         let careStore: PrinterCareStore
+        let firmwareStore: FirmwareStore
         let watchStore: WatchStore
         let slotStore: SlotStore
         let mainStore: MainStore
@@ -27,6 +28,7 @@
             self.detail = detail
             store = Store.of(detail)
             careStore = Store.of(detail.care)
+            firmwareStore = Store.of(detail.firmware)
             watchStore = Store.of(main.watch)
             slotStore = Store.of(main.slots)
             mainStore = Store.of(main)
@@ -148,6 +150,7 @@
             lightAndSpeed
             CareSection(store: careStore)
             ChecksRow(store: store)
+            FirmwareRow(printer: store, store: firmwareStore)
             tools
         }
 

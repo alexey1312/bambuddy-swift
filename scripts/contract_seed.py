@@ -68,6 +68,8 @@ if "--with-sign-in" in sys.argv:
     print(f"CONTRACT_SERVER={BASE} CONTRACT_USER={USER} CONTRACT_PASSWORD={PASSWORD} CONTRACT_KEY={key}")
     sys.exit()
 
+# The test must not send a request to Bambu Lab.
+call("PATCH", "/settings/", {"check_printer_firmware": False})
 printer = call("POST", "/printers/", {
     "name": "Contract printer", "serial_number": SERIAL, "ip_address": "127.0.0.1", "access_code": "12345678",
     "model": "X1C",

@@ -80,6 +80,24 @@
             app.close()
         }
 
+        @Test func firmware() async throws {
+            let app = try await demo()
+            let main = try #require(app.main)
+            main.printers.send(.openPrinter(2))
+            let detail = try #require(main.printers.detail)
+            for _ in 0 ..< 300 where detail.firmware.state.isLoading {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            try #require(detail.firmware.state.news == .newer)
+            detail.send(.openPanel(.firmware))
+            try await draw(
+                "firmware", CGSize(width: 402, height: 720), PrinterPanelView(main: main, detail: detail),
+            )
+            let row = FirmwareRow(printer: Store.of(detail), store: Store.of(detail.firmware)).padding()
+            try await draw("firmware-row", CGSize(width: 402, height: 120), row)
+            app.close()
+        }
+
         @Test func search() async throws {
             let app = try await demo()
             let main = try #require(app.main)

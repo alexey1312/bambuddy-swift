@@ -51,7 +51,7 @@
             if status.checks != nil || status.phase == .offline {
                 Button { store.send(.openPanel(.checks)) } label: {
                     HStack(spacing: Space.medium) {
-                        IconView(.layers)
+                        IconView(.layers).role(.heading, .muted).frame(width: 32)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(L("Checks of the printer")).role(.label)
                             Text(words).role(.small, .muted).multilineTextAlignment(.leading)

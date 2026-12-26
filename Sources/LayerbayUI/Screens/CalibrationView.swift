@@ -110,7 +110,12 @@
 
         @ViewBuilder var choice: some View {
             if state.hasEnded {
-                Banner(text: L("The calibration ended."), tone: .calm)
+                HStack(spacing: Space.small) {
+                    IconView(.check)
+                    Text(L("The calibration ended."))
+                }
+                .role(.label, .accent)
+                .spokenAsOne()
             }
             VStack(alignment: .leading, spacing: Space.small) {
                 ForEach(state.parts) { part in

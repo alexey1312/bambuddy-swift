@@ -406,3 +406,50 @@ struct CalibrationPartTests {
         #expect(CalibrationPart.parts(of: nil, hasTwoNozzles: true) == Self.always + [.nozzleOffset])
     }
 }
+
+@Suite("Firmware")
+struct FirmwareInfoTests {
+    @Test(arguments: [
+        ("01.09.00.00", "01.08.02.00", true), ("01.10.00.00", "01.09.00.00", true),
+        ("01.08.02.00", "01.08.02.00", false), ("01.08", "01.08.00.00", false),
+        ("01.08.00.00", "01.09.00.00", false), ("beta", "01.08.00.00", nil), ("", "01.08", nil),
+    ] as [(String, String, Bool?)])
+    func versions(new: String, old: String, isNewer: Bool?) {
+        #expect(FirmwareInfo.isNewer(new, than: old) == isNewer)
+    }
+
+    @Test("An empty text is not a version and not a note")
+    func empty() throws {
+        let json = Data(#"{"current_version":null,"latest_version":"","release_notes":" \n"}"#.utf8)
+        #expect(try JSONDecoder().decode(FirmwarePayload.self, from: json).info == FirmwareInfo())
+    }
+
+    @Test("The request waits for a slow server")
+    func slow() async throws {
+        let transport = RecordingTransport()
+        let client = try BambuddyClient(
+            address: #require(ServerAddress("http://nas:8000")), credential: .none, transport: transport,
+        )
+        _ = try await client.firmware(of: 3)
+        let request = try #require(await transport.requests.first)
+        #expect(request.isSlow)
+        #expect(request.url.path().hasSuffix("firmware/updates/3"))
+    }
+}
+
+private actor RecordingTransport: BambuddyTransport {
+    private(set) var requests: [HTTPRequest] = []
+
+    func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+        requests.append(request)
+        return HTTPResponse(status: 200, body: Data(#"{"latest_version":"01.02"}"#.utf8))
+    }
+
+    nonisolated func webSocket(_: URL) -> AsyncThrowingStream<String, any Error> {
+        AsyncThrowingStream { $0.finish() }
+    }
+
+    nonisolated func imageStream(_: HTTPRequest) -> AsyncThrowingStream<Data, any Error>? {
+        nil
+    }
+}

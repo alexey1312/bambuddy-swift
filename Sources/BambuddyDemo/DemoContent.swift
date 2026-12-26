@@ -52,6 +52,7 @@ public struct DemoPrinter: Sendable {
     public var hasTwoNozzles = false
     public var checks = DemoChecks()
     var calibration: DemoCalibration?
+    public var firmware = "01.08.02.00"
 
     static let firstObject = 501
 
@@ -230,7 +231,7 @@ public struct DemoPrinter: Sendable {
             "temperatures": temperatures, "speed_level": speed, "chamber_light": isLightOn, "door_open": false,
             "awaiting_plate_clear": needsClearPlate, "tray_now": isChanging(at: now) ? 255 : activeSlot,
             "wifi_signal": -52,
-            "firmware_version": "01.08.02.00", "vt_tray": [DemoServer.JSON](), "ams": [DemoServer.JSON](),
+            "firmware_version": firmware, "vt_tray": [DemoServer.JSON](), "ams": [DemoServer.JSON](),
         ]
         status.merge(tools(at: now)) { $1 }
         status.merge(calibration?.json(at: now) ?? [:]) { $1 }

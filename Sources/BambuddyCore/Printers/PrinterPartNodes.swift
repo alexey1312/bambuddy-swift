@@ -32,3 +32,13 @@ extension CalibrationModel: IntrospectionProviding {
         )
     }
 }
+
+extension FirmwareModel: IntrospectionProviding {
+    public var introspectionNode: IntrospectionNode {
+        IntrospectionNode(
+            name: "firmware",
+            state: state,
+            actions: [IntrospectionAction("refreshFirmware") { self.send(.refresh) }],
+        )
+    }
+}

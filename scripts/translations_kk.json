@@ -839,5 +839,20 @@
   "Start the calibration": "Калибрлеуді бастау",
   "Is the plate empty?": "Пластина бос па?",
   "The printer moves and becomes hot. A print or a tool on the plate can damage it.": "Принтер қозғалады және қызады. Пластинадағы модель немесе құрал оны зақымдауы мүмкін.",
-  "The plate is empty, start": "Пластина бос, бастау"
+  "The plate is empty, start": "Пластина бос, бастау",
+  "Looking for a newer version…": "Жаңа нұсқа ізделуде…",
+  "Version %1 is available": "%1 нұсқасы бар",
+  "The server knows no newer version": "Сервер жаңарақ нұсқаны білмейді",
+  "The server does not look for a newer version": "Сервер жаңа нұсқаны іздемейді",
+  "The server does not know the newest version": "Сервер соңғы нұсқаны білмейді",
+  "Firmware %1": "Микробағдарлама %1",
+  "Firmware": "Микробағдарлама",
+  "On the printer": "Принтерде",
+  "Newest version": "Соңғы нұсқа",
+  "Install it on the display of the printer": "Оны принтердің экранында орнатыңыз",
+  "Open the settings on the display and find the firmware. The app cannot install it.": "Экрандағы баптауларды ашып, микробағдарламаны табыңыз. Қолданба оны орната алмайды.",
+  "A new firmware can change how other programs reach the printer. Read the notes first.": "Жаңа микробағдарлама басқа бағдарламалардың принтерге қолжетімділігін өзгертуі мүмкін. Алдымен сипаттаманы оқыңыз.",
+  "Notes of version %1": "%1 нұсқасының сипаттамасы",
+  "This text comes from Bambu Lab in English.": "Бұл мәтінді Bambu Lab ағылшын тілінде жариялайды.",
+  "The server has no notes of this version.": "Серверде бұл нұсқаның сипаттамасы жоқ."
 }

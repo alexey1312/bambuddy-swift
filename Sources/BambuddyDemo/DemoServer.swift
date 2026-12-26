@@ -50,6 +50,7 @@ public actor DemoServer: BambuddyTransport {
     var spools: [JSON]
     var places = DemoPlace.start
     var usesSpoolman = false
+    var firmware = DemoFirmware()
     var maker: DemoMaker
     var projects: DemoProjects
     var inbox: DemoInbox
@@ -222,7 +223,7 @@ public actor DemoServer: BambuddyTransport {
         case ("GET", "updates"): return Self.json(["version": "1.4.1"])
         case ("GET", "settings"): return Self.json([
                 "low_stock_threshold": 20.0, "use_slicer_api": maker.hasSlicer, "currency": "EUR",
-                "spoolman_enabled": usesSpoolman,
+                "spoolman_enabled": usesSpoolman, "check_printer_firmware": firmware.isChecked,
             ])
         case (_, "printers"): return printerRoute(entry, parts)
         case (_, "queue"): return queueRoute(entry, parts)
@@ -240,6 +241,11 @@ public actor DemoServer: BambuddyTransport {
         case (_, "notifications"): return notificationRoute(entry, parts)
         case ("GET", "slice-jobs"): return sliceJobRoute(parts)
         case ("GET", "obico"): return watchRoute(parts)
+        case ("GET", "firmware"):
+            guard let printer = printers.first(where: { String($0.id) == parts.last }) else {
+                return Self.error(404, "Printer not found")
+            }
+            return Self.json(firmware.json(printer: printer))
         case ("GET", "slicer"): return Self.json(DemoMaker.presets)
         default: return Self.error(404, "Not found")
         }

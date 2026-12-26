@@ -839,5 +839,20 @@
   "Start the calibration": "Начать калибровку",
   "Is the plate empty?": "Пластина пустая?",
   "The printer moves and becomes hot. A print or a tool on the plate can damage it.": "Принтер двигается и нагревается. Модель или инструмент на пластине могут его повредить.",
-  "The plate is empty, start": "Пластина пустая, начать"
+  "The plate is empty, start": "Пластина пустая, начать",
+  "Looking for a newer version…": "Ищем новую версию…",
+  "Version %1 is available": "Есть версия %1",
+  "The server knows no newer version": "Сервер не знает более новой версии",
+  "The server does not look for a newer version": "Сервер не ищет новую версию",
+  "The server does not know the newest version": "Сервер не знает последнюю версию",
+  "Firmware %1": "Прошивка %1",
+  "Firmware": "Прошивка",
+  "On the printer": "На принтере",
+  "Newest version": "Последняя версия",
+  "Install it on the display of the printer": "Установите её на экране принтера",
+  "Open the settings on the display and find the firmware. The app cannot install it.": "Откройте настройки на экране и найдите прошивку. Приложение не может её установить.",
+  "A new firmware can change how other programs reach the printer. Read the notes first.": "Новая прошивка может изменить доступ других программ к принтеру. Сначала прочитайте описание.",
+  "Notes of version %1": "Описание версии %1",
+  "This text comes from Bambu Lab in English.": "Этот текст Bambu Lab публикует на английском.",
+  "The server has no notes of this version.": "На сервере нет описания этой версии."
 }

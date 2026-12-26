@@ -20,5 +20,5 @@
 ## 3. End
 
 - [ ] 3.1 Texts, `PRIVACY.md`, site and documents; check: `mise run lint`, `mise run site:check`
-- [ ] 3.2 Android on an emulator with a release build
+- [x] 3.2 Android on an emulator with a release build
 - [ ] 3.3 Real printer, with the permission of its owner: a spool for a full slot and for an empty slot
