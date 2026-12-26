@@ -54,6 +54,8 @@ public struct DemoMaker: Sendable {
     var sliceFailure: String?
     var files: [File]
     var jobs: [Job] = []
+    /// These folders are on an external disk without write access.
+    var readOnly: Set<Int> = []
 
     /// The folders of the library: identifier, name and parent.
     static let folders: [(id: Int, name: String, parent: Int?)] = [
@@ -83,11 +85,12 @@ public struct DemoMaker: Sendable {
         ]
     }
 
-    static func tree(_ parent: Int?, _ files: [File]) -> [DemoServer.JSON] {
-        folders.filter { $0.parent == parent }.map { folder in
+    func tree(_ parent: Int?) -> [DemoServer.JSON] {
+        Self.folders.filter { $0.parent == parent }.map { folder in
             [
-                "id": folder.id, "name": folder.name, "parent_id": folder.parent ?? NSNull(), "is_external": false,
-                "file_count": files.count { $0.folder == folder.id }, "children": tree(folder.id, files),
+                "id": folder.id, "name": folder.name, "parent_id": folder.parent ?? NSNull(),
+                "is_external": readOnly.contains(folder.id), "external_readonly": readOnly.contains(folder.id),
+                "file_count": files.count { $0.folder == folder.id }, "children": tree(folder.id),
             ]
         }
     }
@@ -268,7 +271,7 @@ extension DemoServer {
             return addFilesToQueue(entry)
         }
         if entry.path == "library/folders" {
-            return Self.json(DemoMaker.tree(nil, maker.files))
+            return Self.json(maker.tree(nil))
         }
         if entry.path == "library/files", entry.method == "POST" {
             return receiveFile(entry)

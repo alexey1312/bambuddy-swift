@@ -60,7 +60,7 @@ public struct UploadBody: Sendable {
         FileManager.default.temporaryDirectory.appendingPathComponent("LayerbayUpload", isDirectory: true)
     }
 
-    /// Removes each copy, also one from an upload that the end of the app interrupted.
+    /// Removes each copy, also one from an upload that the end of the app interrupted. Call it at the start of the app.
     public static func removeAll() {
         try? FileManager.default.removeItem(at: folder)
     }
@@ -131,9 +131,8 @@ public extension BambuddyClient {
     /// Sends one file to a folder of the library; nil is the start of the library.
     /// `progress` gets values from 0 to 1. The function removes its temporary copy in each case.
     func upload(
-        _ source: URL, name: String, folder: Int?, progress: @escaping @Sendable (Double) -> Void,
+        _ body: UploadBody, folder: Int?, progress: @escaping @Sendable (Double) -> Void,
     ) async throws -> UploadedFile {
-        let body = try UploadBody(source: source, name: name)
         defer { body.remove() }
         var request = try request("POST", "library/files", folder.map { ["folder_id": String($0)] } ?? [:])
         request.headers["Content-Type"] = "multipart/form-data; boundary=\(body.boundary)"

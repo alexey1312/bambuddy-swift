@@ -49,6 +49,8 @@ struct LayerbayApp: App {
             WatchLink.shared.start(app)
             OutsideLink.shared.start(app, services: services)
         #endif
+        // An upload that the end of the app interrupted leaves its copy.
+        UploadBody.removeAll()
         startIntrospection(app)
         app.send(.start)
     }

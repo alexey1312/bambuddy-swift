@@ -5,6 +5,9 @@ import Foundation
 struct DemoUpload: Sendable {
     /// The server saves the next file, but its answer does not come.
     var losesAnswer = false
+    /// The connection ends in the middle of the next file.
+    var breaks = false
+    var limit = Int.max
     /// The first bytes and the size of each file that a person sent.
     var contents: [Int: Content] = [:]
 
@@ -34,9 +37,22 @@ struct DemoUpload: Sendable {
 }
 
 public extension DemoServer {
+    /// The folder is on an external disk without write access.
+    func setReadOnly(folder: Int) {
+        maker.readOnly.insert(folder)
+    }
+
     /// The file comes to the library, but the app gets no answer.
     func loseNextUploadAnswer() {
         upload.losesAnswer = true
+    }
+
+    func breakNextUpload() {
+        upload.breaks = true
+    }
+
+    func limitUploads(to bytes: Int) {
+        upload.limit = bytes
     }
 
     func upload(
@@ -45,6 +61,10 @@ public extension DemoServer {
         guard let (name, content) = try DemoUpload.read(file) else { return Self.error(400, "Incorrect form") }
         for step in 1 ... 10 {
             try await sleep(0.2)
+            if step > 5, upload.breaks {
+                upload.breaks = false
+                throw URLError(.networkConnectionLost)
+            }
             progress(Double(step) / 10)
         }
         incoming = (name, content)
@@ -59,6 +79,9 @@ public extension DemoServer {
 
     internal func receiveFile(_ entry: Entry) -> HTTPResponse {
         guard let incoming else { return Self.error(422, "The request has no file") }
+        guard incoming.content.size <= upload.limit else {
+            return HTTPResponse(status: 413, body: Data("<html></html>".utf8))
+        }
         let folder = entry.query["folder_id"].flatMap(Int.init)
         let same = upload.contents.first { $0.value == incoming.content }?.key
         let file = addFile(incoming.name, DemoContent.gear, link: nil, folder: folder, bytes: incoming.content.size)

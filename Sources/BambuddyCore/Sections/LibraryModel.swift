@@ -28,6 +28,8 @@ public enum LibraryMessage: Sendable {
     case printers([Printer])
     /// Shows a folder that a different section knows. The next answer of the server confirms it.
     case showFolder(Int?)
+    /// Opens a file. A new file comes with the next answer of the server.
+    case showFile(Int, folder: Int?)
     case loaded(Result<LibraryContent, APIError>)
     case queued(printer: String, APIError?)
     case removed(APIError?)
@@ -59,6 +61,8 @@ public struct LibraryState: Codable, Equatable, Sendable {
     public var query = ""
     public var limit = pageSize
     public var opened: Int?
+    /// This file opens when it is in the list.
+    public var waitsFor: Int?
     public var order: QueueOrder?
     public var asksRemoval = false
     public var isRemoving = false
@@ -115,6 +119,7 @@ public struct LibraryState: Codable, Equatable, Sendable {
 /// The files on the server: folders, search, and the way to the slicer or to the queue.
 public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, LibraryMessage> {
     var onSlice: (@MainActor (LibraryFile) -> Void)?
+    var onFolders: (@MainActor ([LibraryFolder]) -> Void)?
 
     private let client: BambuddyClient
 
@@ -172,6 +177,13 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
         return .none
     }
 
+    private func openWaiting(_ state: inout LibraryState) {
+        guard let file = state.content.files.first(where: { $0.id == state.waitsFor }) else { return }
+        state.waitsFor = nil
+        state.opened = file.id
+        state.folder = file.folderID
+    }
+
     private func closeFile(_ state: inout LibraryState) {
         state.opened = nil
         state.order = nil
@@ -220,8 +232,18 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
             state.folder = folder
             state.query = ""
             state.limit = LibraryState.pageSize
+        case let .showFile(id, folder):
+            closeFile(&state)
+            state.query = ""
+            state.limit = LibraryState.pageSize
+            state.folder = folder ?? state.content.files.first { $0.id == id }?.folderID
+            state.waitsFor = id
+            openWaiting(&state)
+            return state.waitsFor == nil ? .none : load()
         case let .loaded(.success(content)):
             state.content = content
+            onFolders?(content.folders)
+            openWaiting(&state)
             state.hasLoaded = true
             if state.error?.kind == .unreachable {
                 state.error = nil

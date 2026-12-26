@@ -2,6 +2,8 @@ import Foundation
 import ProjectDescription
 
 let identifier = "dev.proteinunit.layerbay"
+/// The type of a 3MF file. The system has no type for it.
+let model3MF = "org.3mf.model"
 
 /// A home server often has only an HTTP address, and it can have any name or number.
 /// The app shows a warning before it sends a password to a public HTTP address.
@@ -68,6 +70,20 @@ let project = Project(
                 "UIBackgroundModes": ["fetch"],
                 "BGTaskSchedulerPermittedIdentifiers": [.string(identifier + ".refresh")],
                 "CFBundleURLTypes": [["CFBundleURLName": .string(identifier), "CFBundleURLSchemes": ["layerbay"]]],
+                // "Open with Layerbay". The system copies the file into the folder of the app.
+                "LSSupportsOpeningDocumentsInPlace": false,
+                "CFBundleDocumentTypes": [[
+                    "CFBundleTypeName": "3D model",
+                    "CFBundleTypeRole": "Viewer",
+                    "LSHandlerRank": "Alternate",
+                    "LSItemContentTypes": [.string(model3MF), "public.standard-tesselated-geometry-format"],
+                ]],
+                "UTImportedTypeDeclarations": [[
+                    "UTTypeIdentifier": .string(model3MF),
+                    "UTTypeDescription": "3MF model",
+                    "UTTypeConformsTo": ["public.data"],
+                    "UTTypeTagSpecification": ["public.filename-extension": ["3mf"], "public.mime-type": ["model/3mf"]],
+                ]],
             ]),
             sources: ["Layerbay/**/*.swift", "Shared/**/*.swift", "Intents/**/*.swift", "Tailnet/**/*.swift"],
             resources: [

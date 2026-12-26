@@ -115,8 +115,8 @@ struct ContractTests {
         defer { try? FileManager.default.removeItem(at: source) }
         try Data("solid \(UUID().uuidString)\nendsolid\n".utf8).write(to: source)
         let name = "Contract куб.stl"
-        let first = try await client.upload(source, name: name, folder: nil) { _ in }
-        let second = try await client.upload(source, name: name, folder: nil) { _ in }
+        let first = try await client.upload(UploadBody(source: source, name: name), folder: nil) { _ in }
+        let second = try await client.upload(UploadBody(source: source, name: name), folder: nil) { _ in }
         #expect(first.sameAs == nil)
         #expect(second.sameAs == first.id)
         let stored = try #require(try await client.files().first { $0.id == first.id })
@@ -130,7 +130,7 @@ struct ContractTests {
             Int?
         )] {
             await #expect(throws: APIError.self, "\(name)") {
-                _ = try await client.upload(source, name: name, folder: folder) { _ in }
+                _ = try await client.upload(UploadBody(source: source, name: name), folder: folder) { _ in }
             }
         }
         #expect(try await !client.files().contains { $0.filename.hasPrefix("a") })

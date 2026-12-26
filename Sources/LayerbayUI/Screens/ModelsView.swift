@@ -71,6 +71,7 @@
                     }
                 }
                 .section(.models, mainStore)
+                .uploads(main, isShown: mainStore.state.modelsPage == .library)
                 #if os(iOS)
                     .navigationBarTitleDisplayMode(.inline)
                 #endif
@@ -235,7 +236,8 @@
                 title: state.activeQuery != nil ? L("No files") : state.folder != nil
                     ? L("The folder is empty") : L("The library is empty"),
                 text: state.activeQuery != nil
-                    ? L("Nothing matches this search.") : L("Save a model from MakerWorld, or add a file in Bambuddy."),
+                    ? L("Nothing matches this search.") :
+                    L("Save a model from MakerWorld, or add a file with the plus."),
                 button: state.activeQuery == nil && state.folder == nil ? L("Open MakerWorld") : nil,
             ) { mainStore.send(.selectModelsPage(.makerWorld)) }
         }

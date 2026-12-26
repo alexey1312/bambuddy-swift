@@ -1,5 +1,6 @@
 // swiftformat:disable docComments
 #if os(Android)
+    import BambuddyAPI
     import BambuddyCore
     import Foundation
     import SkipFuse
@@ -19,6 +20,8 @@
         }()
 
         static let app: AppModel = {
+            // An upload that the end of the app interrupted leaves its copy.
+            UploadBody.removeAll()
             let app = AppModel(services: services)
             app.onPrinters = { AndroidMessages.show($0) }
             return app

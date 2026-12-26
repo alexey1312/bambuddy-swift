@@ -6,8 +6,11 @@ public struct LibraryFolder: Codable, Equatable, Sendable, Identifiable {
     public var name: String
     public var parentID: Int?
     public var fileCount: Int
+    /// The folder is on an external disk, and the server does not write there.
+    public var isReadOnly: Bool
 
-    public init(id: Int, name: String, parentID: Int? = nil, fileCount: Int = 0) {
+    public init(id: Int, name: String, parentID: Int? = nil, fileCount: Int = 0, isReadOnly: Bool = false) {
+        self.isReadOnly = isReadOnly
         self.id = id
         self.name = name
         self.parentID = parentID
@@ -25,6 +28,7 @@ struct FolderPayload: Decodable {
         let folder = LibraryFolder(
             id: id, name: source.string("name") ?? "#\(id)", parentID: source.int("parent_id"),
             fileCount: source.int("file_count") ?? 0,
+            isReadOnly: source.bool("is_external") == true && source.bool("external_readonly") == true,
         )
         folders = [folder] + source.list("children", FolderPayload.self).flatMap(\.folders)
     }

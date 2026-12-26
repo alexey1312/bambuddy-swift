@@ -61,7 +61,7 @@ struct UploadTests {
         let content = Data((0 ..< 2_500_000).map { UInt8(truncatingIfNeeded: $0) })
         let file = try source(content)
         defer { try? FileManager.default.removeItem(at: file) }
-        let result = try await client(transport).upload(file, name: "Кубик.stl", folder: 4) { _ in }
+        let result = try await client(transport).upload(UploadBody(source: file, name: "Кубик.stl"), folder: 4) { _ in }
         #expect(result == UploadedFile(id: 7, sameAs: 3))
         let request = try #require(await transport.requests.first)
         #expect(request.method == "POST")
@@ -88,7 +88,7 @@ struct UploadTests {
         let transport = Watcher(status: status, seen: seen)
         let address = try #require(ServerAddress("http://printer.local:8000"))
         let client = BambuddyClient(address: address, credential: .none, transport: transport)
-        _ = try? await client.upload(file, name: "a.3mf", folder: nil) { _ in }
+        _ = try? await client.upload(UploadBody(source: file, name: "a.3mf"), folder: nil) { _ in }
         let copy = try #require(await seen.file)
         #expect(!FileManager.default.fileExists(atPath: copy.path))
         #expect(FileManager.default.fileExists(atPath: file.path))
