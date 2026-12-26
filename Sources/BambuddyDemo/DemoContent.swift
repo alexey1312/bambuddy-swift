@@ -50,6 +50,7 @@ public struct DemoPrinter: Sendable {
     public var objects: [(name: String, x: Double, y: Double)] = []
     public var skipped: Set<Int> = []
     public var hasTwoNozzles = false
+    public var checks = DemoChecks()
 
     static let firstObject = 501
 
@@ -167,6 +168,7 @@ public struct DemoPrinter: Sendable {
             dryUntil = now.addingTimeInterval(Double(number("duration")) * 3600)
             dryTarget = number("temp")
         case "drying/stop": dryUntil = nil
+        case "print-options": checks.set(query, at: now)
         default: break
         }
     }
@@ -260,7 +262,7 @@ public struct DemoPrinter: Sendable {
             "big_fan2_speed": fans["chamber"] ?? NSNull(), "ams_status_main": isChanging(at: now) ? 1 : 0,
             "supports_chamber_heater": hasChamberHeater, "supports_drying": unitType != 1 && !driesFromDisplayOnly,
             "supports_drying_while_printing": unitType == 3, "drying_screen_only": driesFromDisplayOnly,
-            "printable_objects_count": job == nil ? 0 : objects.count,
+            "printable_objects_count": job == nil ? 0 : objects.count, "print_options": checks.json(at: now),
         ]
     }
 

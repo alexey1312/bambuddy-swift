@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """A simulated Bambu Lab printer for the contract test: MQTT over TLS on 127.0.0.1:8883.
 
-It accepts only the access code 12345678. It answers the commands that Layerbay uses: pause, resume, stop, speed, light, nozzle and bed.
+It accepts only the access code 12345678. It answers the commands that Layerbay uses: pause, resume, stop, speed, light, nozzle, bed
+and the checks of the print.
 It has no camera and no file server. Usage: fake_printer.py SERIAL
 """
 
@@ -21,6 +22,7 @@ status = {
     "mc_remaining_time": 84, "layer_num": 142, "total_layer_num": 310, "nozzle_temper": 219.6,
     "nozzle_target_temper": 220, "bed_temper": 55, "bed_target_temper": 55, "chamber_temper": 36, "spd_lvl": 2,
     "wifi_signal": "-52dBm", "lights_report": [{"node": "chamber_light", "mode": "off"}], "hms": [],
+    "xcam": {"cfg": 0b1010_0000, "first_layer_inspector": True},
     "ams": {
         "ams": [{"id": "0", "humidity": "4", "temp": "26.1", "tray": [
             {"id": "0", "tray_type": "PLA", "tray_sub_brands": "PLA Basic", "tray_color": "22B69EFF", "remain": 72},
@@ -72,6 +74,14 @@ def handle(message):
             status["bed_target_temper"] = int(command["temp"])
         case "set_nozzle_temp":
             status["nozzle_target_temper"] = int(command["target_temp"])
+    check = message.get("xcam", {})
+    match check.get("module_name"):
+        case "first_layer_inspector":
+            status["xcam"]["first_layer_inspector"] = check["control"]
+        case "spaghetti_detector":
+            # Bits 5 and 6 are the sensitivity, bit 7 is the switch.
+            level = ["low", "medium", "high"].index(check["halt_print_sensitivity"])
+            status["xcam"]["cfg"] = level << 5 | check["control"] << 7
     light = message.get("system", {})
     if light.get("command") == "ledctrl" and light.get("led_node") == "chamber_light":
         status["lights_report"][0]["mode"] = light["led_mode"]

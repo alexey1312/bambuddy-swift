@@ -316,6 +316,8 @@ public struct UserError: Codable, Equatable, Sendable {
         case address
         /// The server accepted a command, but the printer did not do it in time.
         case notConfirmed
+        /// The printer went back to its old value.
+        case checkRefused
         /// The temperature is above the limit.
         case limit
         /// The text has no link of a model.

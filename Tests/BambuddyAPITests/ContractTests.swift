@@ -87,6 +87,27 @@ struct ContractTests {
         #expect(hasStatus)
     }
 
+    /// The server ignores the printer for 3 seconds, so an earlier status proves nothing.
+    private func checkPrintChecks(_ client: BambuddyClient, _ printer: Int) async throws {
+        func change(_ check: PrintCheck, _ isOn: Bool, _ sensitivity: CheckSensitivity) async throws {
+            try await client.setCheck(check, isOn: isOn, sensitivity: sensitivity, printer: printer)
+        }
+        func confirmed() async throws -> PrintChecks? {
+            try await Task.sleep(for: .seconds(4))
+            try await client.refreshStatus(of: printer)
+            try await Task.sleep(for: .seconds(1))
+            return try await client.status(of: printer).checks
+        }
+        try await change(.firstLayer, false, .medium)
+        try await change(.spaghetti, false, .high)
+        let off = try await confirmed()
+        #expect(off == PrintChecks(firstLayer: false, spaghetti: false, sensitivity: .high))
+        try await change(.firstLayer, true, .high)
+        try await change(.spaghetti, true, .medium)
+        let on = try await confirmed()
+        #expect(on == PrintChecks(firstLayer: true, spaghetti: true, sensitivity: .medium))
+    }
+
     /// The simulated printer has a filament in the first slot. The test leaves the slots without spools.
     private func checkSlots(
         _ client: BambuddyClient, _ status: PrinterStatus, _ printer: Int, _ spools: [Spool],
@@ -107,6 +128,7 @@ struct ContractTests {
         try await client.unassign(second)
         try await client.unassign(second)
         #expect(try await client.slotAssignments().isEmpty)
+        try await checkPrintChecks(client, printer)
     }
 
     /// Each test sends a different content. The test removes its files.

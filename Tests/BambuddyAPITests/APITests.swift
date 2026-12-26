@@ -209,6 +209,16 @@ struct DecodingTests {
         try JSONDecoder().decode(StatusPayload.self, from: Data(json.utf8)).status
     }
 
+    @Test("The checks of the printer have their own names, and an old server has none")
+    func checks() throws {
+        let checks = try status("""
+        {"connected":true,"state":"IDLE","print_options":
+         {"first_layer_inspector":true,"spaghetti_detector":false,"halt_print_sensitivity":"high"}}
+        """).checks
+        #expect(checks == PrintChecks(firstLayer: true, spaghetti: false, sensitivity: .high))
+        #expect(try status(#"{"connected":true,"print_options":null}"#).checks == nil)
+    }
+
     @Test("An empty status is an offline printer")
     func empty() throws {
         #expect(try status("{}").phase == .offline)

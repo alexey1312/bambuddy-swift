@@ -104,8 +104,12 @@ public struct WatchLine: View {
 
     /// What the detection saw on this printer.
     struct WatchPanel: View {
-        let id: Int
+        let printer: PrinterDetailStore
         let store: WatchStore
+
+        var id: Int {
+            printer.state.snapshot.id
+        }
 
         var events: [WatchEvent] {
             store.state.events(of: id)
@@ -139,6 +143,11 @@ public struct WatchLine: View {
                 }
             }
             .onAppear { store.send(.loadEvents) }
+            if printer.state.status.checks != nil {
+                PillButton(title: L("Checks of the printer"), icon: .layers, kind: .normal) {
+                    printer.send(.openPanel(.checks))
+                }
+            }
         }
     }
 #endif

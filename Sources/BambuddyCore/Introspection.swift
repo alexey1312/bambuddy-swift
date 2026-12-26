@@ -240,6 +240,10 @@ extension PrinterDetailModel: IntrospectionProviding {
             IntrospectionAction("confirmSkip") { self.send(.confirmSkip) },
             IntrospectionAction("cancelSkip") { self.send(.cancelSkip) },
             IntrospectionAction("move", "move", PrinterMove.self) { self.send(.move($0)) },
+            IntrospectionAction("setCheck", "check", Check.self) { self.send(.setCheck($0.check, $0.isOn)) },
+            IntrospectionAction("setSensitivity", "sensitivity", CheckSensitivity.self) {
+                self.send(.setSensitivity($0))
+            },
         ]
     }
 
@@ -260,6 +264,11 @@ extension PrinterDetailModel: IntrospectionProviding {
 
     private struct Dry: Decodable {
         let temperature, hours: Int
+    }
+
+    private struct Check: Decodable {
+        let check: PrintCheck
+        let isOn: Bool
     }
 }
 

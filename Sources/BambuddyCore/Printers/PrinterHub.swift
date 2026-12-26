@@ -112,6 +112,9 @@ final class PrinterHub: ScreenModel<HubState, HubAction, HubMessage> {
                 // A printer that the app does not know: the server has a new one.
                 return state.hasLoaded ? load(state) : .none
             }
+            var status = status
+            // The WebSocket sends no checks. The next read has them.
+            status.checks = status.checks ?? state.printers[index].status.checks
             state.printers[index].status = status
             state.lastUpdate = clock.now()
             state.failures = 0

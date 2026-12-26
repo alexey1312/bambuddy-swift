@@ -423,6 +423,8 @@ public actor DemoServer: BambuddyTransport {
         // The message of the real server has no identity in its data.
         data["id"] = nil
         data["name"] = nil
+        // The real server sends the checks only in the answer to a request.
+        data["print_options"] = nil
         let body = Self.json(["type": "printer_status", "printer_id": printer.id, "data": data]).body
         return String(decoding: body, as: UTF8.self)
     }

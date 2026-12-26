@@ -2485,6 +2485,29 @@
         }
       }
     },
+    "Checks of the printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checks of the printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтердің тексерулері"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверки принтера"
+          }
+        }
+      }
+    },
     "Choose a model": {
       "extractionState": "manual",
       "localizations": {
@@ -4877,6 +4900,29 @@
         }
       }
     },
+    "First layer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First layer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бірінші қабат"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Первый слой"
+          }
+        }
+      }
+    },
     "Fits your printer": {
       "extractionState": "manual",
       "localizations": {
@@ -5379,6 +5425,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Высокий"
+          }
+        }
+      }
+    },
+    "High level": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High level"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоғары"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Высокая"
           }
         }
       }
@@ -6602,6 +6671,52 @@
         }
       }
     },
+    "Looks for defects after the first layer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looks for defects after the first layer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бірінші қабаттан кейін ақауларды іздейді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ищет дефекты после первого слоя."
+          }
+        }
+      }
+    },
+    "Looks for loose filament in place of the print.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looks for loose filament in place of the print."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельдің орнына шатасқан пластикті іздейді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ищет спутанный пластик вместо модели."
+          }
+        }
+      }
+    },
     "Low": {
       "extractionState": "manual",
       "localizations": {
@@ -6621,6 +6736,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Мало"
+          }
+        }
+      }
+    },
+    "Low level": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low level"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Төмен"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Низкая"
           }
         }
       }
@@ -7058,6 +7196,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Материал"
+          }
+        }
+      }
+    },
+    "Medium level": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medium level"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Орташа"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Средняя"
           }
         }
       }
@@ -8277,6 +8438,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обычный"
+          }
+        }
+      }
+    },
+    "Not available while the printer is offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available while the printer is offline"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер желіде болмағанда қолжетімсіз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недоступно, пока принтер не в сети"
+          }
+        }
+      }
+    },
+    "Not each model has these checks. The printer needs some seconds to confirm a change.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not each model has these checks. The printer needs some seconds to confirm a change."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мұндай тексерулер барлық үлгіде бола бермейді. Принтер өзгерісті бірнеше секундта растайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Такие проверки есть не у всех моделей. Принтер подтверждает изменение за несколько секунд."
           }
         }
       }
@@ -11455,6 +11662,29 @@
         }
       }
     },
+    "Sensitivity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensitivity"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сезімталдық"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чувствительность"
+          }
+        }
+      }
+    },
     "Sent: %1": {
       "extractionState": "manual",
       "localizations": {
@@ -13548,6 +13778,29 @@
         }
       }
     },
+    "The check of the waste chute uses this sensitivity too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The check of the waste chute uses this sensitivity too."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл сезімталдық қалдық науасын тексеруге де қолданылады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта чувствительность действует и на проверку лотка для отходов."
+          }
+        }
+      }
+    },
     "The connection ended, and the file is not in the library. Send it again.": {
       "extractionState": "manual",
       "localizations": {
@@ -14767,6 +15020,29 @@
         }
       }
     },
+    "The printer did not accept the change. This model may not have the check.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer did not accept the change. This model may not have the check."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер өзгерісті қабылдамады. Бұл үлгіде мұндай тексеру болмауы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер не принял изменение. Возможно, у этой модели нет такой проверки."
+          }
+        }
+      }
+    },
     "The printer did not confirm the command. Look at the printer.": {
       "extractionState": "manual",
       "localizations": {
@@ -14970,6 +15246,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Принтер уже есть на сервере"
+          }
+        }
+      }
+    },
+    "The printer looks at the print itself. It can pause the print when it finds a problem.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer looks at the print itself. It can pause the print when it finds a problem."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер басып шығаруды өзі бақылайды. Мәселе тапса, басып шығаруды кідірте алады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер сам следит за печатью. Если он найдёт проблему, он может поставить печать на паузу."
           }
         }
       }
@@ -17780,6 +18079,29 @@
         }
       }
     },
+    "Your Bambuddy server watches this print too. This is a different check.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Bambuddy server watches this print too. This is a different check."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл басып шығаруды Bambuddy серверіңіз де бақылайды. Бұл бөлек тексеру."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За этой печатью следит и ваш сервер Bambuddy. Это отдельная проверка."
+          }
+        }
+      }
+    },
     "Your account cannot read the earlier alarms.": {
       "extractionState": "manual",
       "localizations": {
@@ -18236,6 +18558,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%1» ждёт в очереди, принтер %2. Запустите печать в приложении."
+          }
+        }
+      }
+    },
+    "“Spaghetti”": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Spaghetti”"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Спагетти»"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Спагетти»"
           }
         }
       }
