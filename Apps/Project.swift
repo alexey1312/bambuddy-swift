@@ -70,8 +70,8 @@ let project = Project(
                 "UIBackgroundModes": ["fetch"],
                 "BGTaskSchedulerPermittedIdentifiers": [.string(identifier + ".refresh")],
                 "CFBundleURLTypes": [["CFBundleURLName": .string(identifier), "CFBundleURLSchemes": ["layerbay"]]],
-                // "Open with Layerbay". The system copies the file into the folder of the app.
-                "LSSupportsOpeningDocumentsInPlace": false,
+                // "Open with Layerbay". The app reads the file in its place, and it does not change the file.
+                "LSSupportsOpeningDocumentsInPlace": true,
                 "CFBundleDocumentTypes": [[
                     "CFBundleTypeName": "3D model",
                     "CFBundleTypeRole": "Viewer",
