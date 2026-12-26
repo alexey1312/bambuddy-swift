@@ -1,6 +1,6 @@
 {
-  "version": "0.15.0",
+  "version": "0.16.0",
   "address": "https://alexey1312.github.io/bambuddy-swift/",
   "appStore": null,
-  "notReleased": ["Headscale", "QR code"]
+  "notReleased": ["Headscale", "QR code", "answer to a problem"]
 }
