@@ -26,6 +26,7 @@
   "%1% successful": "%1 % сәтті",
   "%1: the API key stays active": "%1: API кілті жұмысын жалғастырады",
   "A message can be late: the phone decides when the app asks the server.": "Хабар кешігуі мүмкін: қолданба серверді қашан тексеретінін телефон өзі шешеді.",
+  "A print uses one of these slots now. The change can disturb the print.": "Қазір басып шығару осы слоттардың бірін пайдаланып тұр. Өзгеріс оған кедергі болуы мүмкін.",
   "A print uses this slot now. The change can disturb the print.": "Қазір басып шығару осы слотты пайдаланып тұр. Өзгеріс оған кедергі болуы мүмкін.",
   "A slot": "Слот",
   "AI does not see the print now": "AI қазір басып шығаруды көрмейді",

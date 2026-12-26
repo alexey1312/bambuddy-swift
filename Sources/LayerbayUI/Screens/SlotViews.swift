@@ -84,7 +84,11 @@
                 Button(L("Cancel"), role: .cancel) { store.send(.cancel) }
             } message: {
                 if asked?.isPrinting == true {
-                    Text(L("A print uses this slot now. The change can disturb the print."))
+                    if asked?.from == nil {
+                        Text(L("A print uses this slot now. The change can disturb the print."))
+                    } else {
+                        Text(L("A print uses one of these slots now. The change can disturb the print."))
+                    }
                 }
             }
         }
@@ -168,7 +172,15 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: Space.small) {
-                Text(L("Select a spool")).role(.heading).accessibilityAddTraits(.isHeader)
+                AdaptiveRow(spacing: Space.medium) {
+                    Text(L("Select a spool")).role(.heading).accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
+                    // The list can be long, so the way back is above it.
+                    Button { store.send(.close) } label: {
+                        Text(L("Back to the slot")).role(.label, .accent).frame(minHeight: Target.height).wholeArea()
+                    }
+                    .pressable()
+                }
                 SlotNote(store: store)
                 if state.spools == nil {
                     ProgressView().frame(maxWidth: .infinity, minHeight: Target.height)
@@ -183,7 +195,6 @@
                     .pressable()
                     .disabled(state.isSaving)
                 }
-                QuietButton(L("Back to the slot")) { store.send(.close) }
             }
             .slotQuestion(store)
             .onDisappear {

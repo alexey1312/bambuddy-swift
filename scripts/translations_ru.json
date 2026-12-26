@@ -26,6 +26,7 @@
   "%1% successful": "%1 % удачных",
   "%1: the API key stays active": "%1: ключ API продолжит работать",
   "A message can be late: the phone decides when the app asks the server.": "Сообщение может опоздать: телефон сам решает, когда приложение проверит сервер.",
+  "A print uses one of these slots now. The change can disturb the print.": "Из одного из этих слотов сейчас идёт печать. Замена может ей помешать.",
   "A print uses this slot now. The change can disturb the print.": "Из этого слота сейчас идёт печать. Замена может ей помешать.",
   "A slot": "Слот",
   "AI does not see the print now": "AI сейчас не видит печать",

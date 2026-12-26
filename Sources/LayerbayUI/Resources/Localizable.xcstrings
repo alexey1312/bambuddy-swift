@@ -622,6 +622,29 @@
         }
       }
     },
+    "A print uses one of these slots now. The change can disturb the print.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A print uses one of these slots now. The change can disturb the print."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қазір басып шығару осы слоттардың бірін пайдаланып тұр. Өзгеріс оған кедергі болуы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Из одного из этих слотов сейчас идёт печать. Замена может ей помешать."
+          }
+        }
+      }
+    },
     "A print uses this slot now. The change can disturb the print.": {
       "extractionState": "manual",
       "localizations": {
