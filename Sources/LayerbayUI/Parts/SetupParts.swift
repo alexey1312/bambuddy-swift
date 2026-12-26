@@ -15,6 +15,21 @@
         }
     }
 
+    /// The icon in a large circle. Android draws each icon in the size of a text line, so it needs a size.
+    struct LargeIcon: View {
+        let icon: Icon
+        let color: ColorToken
+        let size: Double
+
+        var body: some View {
+            #if os(Android)
+                icon.drawing(size).foregroundStyle(Color.app(color)).accessibilityHidden(true)
+            #else
+                IconView(icon).role(.screen, color).steadyIcon()
+            #endif
+        }
+    }
+
     /// A picture, a title and a text in the center of a step.
     struct SetupMessage<Picture: View>: View {
         let title: String
@@ -70,7 +85,7 @@
         let tone: PrinterStatus.Tone
 
         var body: some View {
-            IconView(icon).role(.screen, tone.color).steadyIcon()
+            LargeIcon(icon: icon, color: tone.color, size: 44)
                 .frame(width: 88, height: 88)
                 .background(Color.app(tone.tint))
                 .clipShape(Circle())
