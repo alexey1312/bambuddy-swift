@@ -248,6 +248,50 @@ extension BehaviorTests {
             #expect(url.query()?.contains("session") == false)
         }
 
+        @Test("With an API key, the app plays a copy and deletes it when the player closes", arguments: [
+            "closeTimelapse", "closePrint",
+        ])
+        func copy(action: String) async throws {
+            let (app, model) = try await withKey()
+            app.perform("openTimelapse")
+            await app.until("the player is open") { model.state.timelapse != nil }
+            let file = try #require(model.state.timelapse)
+            #expect(file.isFileURL && file.pathExtension == "mp4")
+            #expect(try Data(contentsOf: file) == Self.video)
+            let request = try #require(await app.requests("archives/101/timelapse").first)
+            #expect(request.query.isEmpty)
+            app.perform(action)
+            #expect(model.state.timelapse == nil)
+            #expect(!FileManager.default.fileExists(atPath: file.path))
+        }
+
+        @Test("An error of the server opens no player and leaves the session")
+        func failedCopy() async throws {
+            let (app, model) = try await withKey()
+            await app.server.fail("archives/101/timelapse", status: 404)
+            app.perform("openTimelapse")
+            await app.until("the error is visible") { model.state.error != nil }
+            #expect(model.state.timelapse == nil && !model.state.isOpeningTimelapse)
+            #expect(app.app.main != nil)
+        }
+
+        private static let video = Data("demo video".utf8)
+
+        private func withKey() async throws -> (Driver, ArchiveModel) {
+            let saved = try SavedSession(
+                address: #require(ServerAddress("bambuddy.local:8000")), credential: .apiKey("bb_key"),
+            )
+            let app = await Driver(saved: saved) {
+                await $0.setVideo(Self.video, print: 101)
+                await $0.setAccess(.apiKey("bb_key"))
+            }
+            app.open("history")
+            let model = try #require(app.app.main?.archive)
+            await app.until("the prints are there") { model.state.hasLoaded }
+            app.perform("openPrint", id: 101)
+            return (app, model)
+        }
+
         @Test("A print without a timelapse opens no player")
         func noTimelapse() async {
             let app = await Driver()

@@ -130,6 +130,7 @@ struct ContractTests {
         #expect(try await client.slotAssignments().isEmpty)
         try await checkPrintChecks(client, printer)
         try await checkCalibration(client, printer)
+        try await checkTimelapse(client)
         #expect(try await client.checksFirmware() == false)
         #expect(try await client.firmware(of: printer).latest == nil)
     }

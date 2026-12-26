@@ -73,7 +73,7 @@ public struct ArchiveState: Codable, Equatable, Sendable {
     public var printAgain: PrintAgain?
     /// The name of the printer that got the last print. The screen shows it as a confirmation.
     public var sentTo: String?
-    /// The address of the video. It has a token that works for one hour.
+    /// The address of the video with a token for one hour, or a copy of the video on this device.
     public var timelapse: URL?
     public var isOpeningTimelapse = false
     /// The currency of the costs; nil when the server does not tell it.
@@ -215,8 +215,31 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
         state.isOpeningTimelapse = true
         state.error = nil
         return .run(id: "timelapse") { [client] send in
-            await send(.timelapse(print: print.id, attempt { try await client.timelapseURL(print: print.id) }))
+            let result = await attempt { try await client.timelapseURL(print: print.id) }
+            // Nobody waits for this copy after the person left the print.
+            guard !Task.isCancelled else { return TimelapseFile.remove(try? result.get()) }
+            send(.timelapse(print: print.id, result))
         }
+    }
+
+    private func showTimelapse(_ state: inout ArchiveState, _ print: Int, _ result: Result<URL, APIError>) {
+        state.isOpeningTimelapse = false
+        guard state.opened == print else { return TimelapseFile.remove(try? result.get()) }
+        switch result {
+        case let .success(url): state.timelapse = url
+        case let .failure(error): state.error = UserError(error)
+        }
+    }
+
+    override public func stateDidChange(from old: ArchiveState, to new: ArchiveState) {
+        if old.timelapse != new.timelapse {
+            TimelapseFile.remove(old.timelapse)
+        }
+    }
+
+    override public func close() {
+        super.close()
+        TimelapseFile.remove(state.timelapse)
     }
 
     private func handle(_ state: inout ArchiveState, _ message: ArchiveMessage) -> Effect<ArchiveMessage> {
@@ -256,12 +279,7 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
                 state.error = UserError(error)
             }
         case let .timelapse(print, result):
-            state.isOpeningTimelapse = false
-            guard state.opened == print else { return .none }
-            switch result {
-            case let .success(url): state.timelapse = url
-            case let .failure(error): state.error = UserError(error)
-            }
+            showTimelapse(&state, print, result)
         case let .sent(printer, error):
             state.printAgain = nil
             state.error = error.map(UserError.init)

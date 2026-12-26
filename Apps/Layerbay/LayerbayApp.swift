@@ -51,6 +51,7 @@ struct LayerbayApp: App {
         #endif
         // An upload that the end of the app interrupted leaves its copy.
         UploadBody.removeAll()
+        TimelapseFile.removeAll()
         startIntrospection(app)
         app.send(.start)
     }
