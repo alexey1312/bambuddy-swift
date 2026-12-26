@@ -74,7 +74,7 @@ A ready job stays in the queue until the owner starts the job.
 | Maintenance | Task, used part of the interval, "Done" | Put a late task first. Ask before the counter starts again. |
 | Timelapse | Video from the server | Show the button only if the print has a video that the device plays. |
 | Connection | Server address, API key or sign-in fields, demo entry | Keep the form available after an error. Explain how to check the address and network. |
-| Camera wall | One to four cameras, names, progress, status, focus outline | Move focus with the arrow keys. Select a camera to enlarge the view. Select the camera again to return. |
+| Camera wall | Cameras, names, progress, status, focus outline | Fill the screen: three printers have one large camera and two small ones. Start the focus on the first printer. Select a camera to open its printer. |
 
 ## Filament color and contrast
 
@@ -115,7 +115,7 @@ Use the numeric layer count when a model has little visible detail.
 | iPad | 1194 × 834 pt | Keep the sidebar, printer list, and detail visible together. |
 | Mac | 1360 × 860 pt | Use a window toolbar, a compact sidebar, and a selection in the middle column. |
 | Apple Watch | 205 × 251 pt | Show one printer at a time. Keep the controls separate from the progress view. |
-| Apple TV | 1920 × 1080 pt | Keep a visible focus outline and large labels. Provide a single camera view for close inspection. |
+| Apple TV | 1920 × 1080 pt | Use the own text sizes and distances in `TVStyle.swift`. Keep a visible focus and a dark background. Put the facts of a print next to its camera, and open the camera on the full screen on selection. Do not use a screen of the phone. |
 | Android | 412 × 915 dp | Use a Material 3 top bar, a navigation bar with a selection indicator, and rounded action buttons. |
 
 Use native stacks, grids, lists, toolbars, and shapes in SwiftUI.

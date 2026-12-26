@@ -83,53 +83,146 @@
         }
     }
 
+    /// The key and the port of the code. They stay the same until a phone signs in.
+    private final class PairingIdentity: @unchecked Sendable {
+        private let lock = NSLock()
+        private var current = Curve25519.KeyAgreement.PrivateKey()
+        private var lastPort: UInt16?
+
+        var key: Curve25519.KeyAgreement.PrivateKey {
+            lock.withLock { current }
+        }
+
+        var port: UInt16? {
+            get { lock.withLock { lastPort } }
+            set { lock.withLock { lastPort = newValue } }
+        }
+
+        func renew() {
+            lock.withLock { current = Curve25519.KeyAgreement.PrivateKey() }
+        }
+    }
+
+    /// Is false after the end of the stream. A phone must not get "accepted" after that.
+    private final class PairingGate: @unchecked Sendable {
+        private let lock = NSLock()
+        private var isClosed = false
+
+        var isOpen: Bool {
+            lock.withLock { !isClosed }
+        }
+
+        func close() {
+            lock.withLock { isClosed = true }
+        }
+    }
+
     /// The Apple TV listens in the home network while its connection screen is open.
     public struct LocalPairingHost: PairingHost {
         private let address: @Sendable () -> String?
+        /// The time in seconds between two looks at the network.
+        private let pause: Double
+        private let identity = PairingIdentity()
 
         public init() {
-            address = { Self.homeAddress() }
+            self.init(pause: 2) { Self.homeAddress() }
         }
 
         init(address: String) {
-            self.address = { address }
+            self.init(pause: 2) { address }
+        }
+
+        init(pause: Double, address: @escaping @Sendable () -> String?) {
+            self.pause = pause
+            self.address = address
         }
 
         public func listen(
             check: @escaping @Sendable (SavedSession) async -> PairingAnswer,
         ) -> AsyncStream<PairingEvent> {
             AsyncStream { events in
-                guard let host = address(), let listener = try? NWListener(using: .tcp) else {
-                    events.finish()
-                    return
+                let gate = PairingGate()
+                let work = Task { await run(events, gate, check) }
+                events.onTermination = { _ in
+                    gate.close()
+                    work.cancel()
                 }
-                let key = Curve25519.KeyAgreement.PrivateKey()
+            }
+        }
+
+        /// Follows the network: it can come after the start of the app, and the address can change.
+        private func run(
+            _ events: AsyncStream<PairingEvent>.Continuation, _ gate: PairingGate,
+            _ check: @escaping @Sendable (SavedSession) async -> PairingAnswer,
+        ) async {
+            var listener: NWListener?
+            var last: PairingEvent?
+            while !Task.isCancelled {
+                if let current = listener, current.state != .ready {
+                    current.cancel()
+                    listener = nil
+                }
+                var event = PairingEvent.noNetwork
+                if let host = address() {
+                    if listener == nil {
+                        listener = await open(events, gate, check)
+                    }
+                    if let port = listener?.port?.rawValue {
+                        event = .offer(PairingOffer(
+                            host: host,
+                            port: port,
+                            key: identity.key.publicKey.rawRepresentation,
+                        ))
+                    }
+                }
+                if event != last {
+                    last = event
+                    events.yield(event)
+                }
+                try? await Task.sleep(for: .seconds(pause))
+            }
+            listener?.cancel()
+        }
+
+        /// The last port first, because a phone can already have the code. Then each free port.
+        private func open(
+            _ events: AsyncStream<PairingEvent>.Continuation, _ gate: PairingGate,
+            _ check: @escaping @Sendable (SavedSession) async -> PairingAnswer,
+        ) async -> NWListener? {
+            for port in [identity.port.flatMap(NWEndpoint.Port.init(rawValue:)), .any].compactMap(\.self) {
+                let parameters = NWParameters.tcp
+                parameters.allowLocalEndpointReuse = true
+                guard let listener = try? NWListener(using: parameters, on: port) else { continue }
                 listener.newConnectionLimit = 20
-                listener.stateUpdateHandler = { state in
+                listener.newConnectionHandler = { [identity] connection in
+                    Task {
+                        guard let session = await Self.serve(connection, identity.key, events, gate, check)
+                        else { return }
+                        identity.renew()
+                        events.yield(.signedIn(session))
+                    }
+                }
+                let (states, line) = AsyncStream.makeStream(of: NWListener.State.self)
+                listener.stateUpdateHandler = { line.yield($0) }
+                listener.start(queue: .global(qos: .userInitiated))
+                for await state in states {
                     switch state {
                     case .ready:
-                        guard let port = listener.port?.rawValue else { return }
-                        events.yield(.offer(PairingOffer(
-                            host: host, port: port, key: key.publicKey.rawRepresentation,
-                        )))
-                    case .failed: events.finish()
+                        identity.port = listener.port?.rawValue
+                        return listener
+                    case .setup: continue
                     default: break
                     }
+                    break
                 }
-                listener.newConnectionHandler = { connection in
-                    Task {
-                        if let session = await Self.serve(connection, key, check) {
-                            events.yield(.signedIn(session))
-                        }
-                    }
-                }
-                events.onTermination = { _ in listener.cancel() }
-                listener.start(queue: .global(qos: .userInitiated))
+                listener.cancel()
             }
+            return nil
         }
 
         private static func serve(
             _ connection: NWConnection, _ key: Curve25519.KeyAgreement.PrivateKey,
+            _ events: AsyncStream<PairingEvent>.Continuation, _ gate: PairingGate,
             _ check: @Sendable (SavedSession) async -> PairingAnswer,
         ) async -> SavedSession? {
             connection.start(queue: .global(qos: .userInitiated))
@@ -144,7 +237,12 @@
                   ),
                   let data = try? await connection.take(), let session = try? box.session(in: data)
             else { return nil }
+            events.yield(.checking)
             let answer = await check(session)
+            guard gate.isOpen else { return nil }
+            if answer != .accepted {
+                events.yield(.failed(answer))
+            }
             if let reply = try? box.seal(answer) {
                 try? await connection.put(reply)
             }
@@ -175,17 +273,20 @@
     }
 
     public struct LocalPairingSender: PairingSender {
+        /// The Apple TV needs up to 24 seconds for its tries.
+        static let answerLimit = 35.0
+
         public init() {}
 
         public func send(_ session: SavedSession, to offer: PairingOffer) async -> PairingAnswer {
             guard let port = NWEndpoint.Port(rawValue: offer.port) else { return .noAnswer }
             let connection = NWConnection(host: NWEndpoint.Host(offer.host), port: port, using: .tcp)
-            let limit = connection.end(after: 30)
-            defer {
-                limit.cancel()
-                connection.cancel()
+            defer { connection.cancel() }
+            if let problem = await connection.open() {
+                return problem
             }
-            connection.start(queue: .global(qos: .userInitiated))
+            let limit = connection.end(after: Self.answerLimit)
+            defer { limit.cancel() }
             do {
                 let key = Curve25519.KeyAgreement.PrivateKey()
                 let own = key.publicKey.rawRepresentation
@@ -196,6 +297,44 @@
             } catch {
                 return .noAnswer
             }
+        }
+    }
+
+    private extension NWConnection {
+        static let openLimit = 12.0
+        /// The person reads the question of the system about the local network.
+        static let questionLimit = 60.0
+
+        var isDenied: Bool {
+            currentPath?.unsatisfiedReason == .localNetworkDenied
+        }
+
+        /// Waits for the connection. nil when it is ready.
+        ///
+        /// The system refuses the first connection while it asks for the permission, and connects again after a "yes".
+        func open() async -> PairingAnswer? {
+            let (states, line) = AsyncStream.makeStream(of: NWConnection.State.self)
+            stateUpdateHandler = { line.yield($0) }
+            start(queue: .global(qos: .userInitiated))
+            let limit = Task {
+                try? await Task.sleep(for: .seconds(Self.openLimit))
+                if isDenied {
+                    try? await Task.sleep(for: .seconds(Self.questionLimit))
+                }
+                if !Task.isCancelled { cancel() }
+            }
+            defer { limit.cancel() }
+            var wasDenied = false
+            for await state in states {
+                switch state {
+                case .ready: return nil
+                case .waiting(.posix(.ECONNREFUSED)): return .noAnswer
+                case .waiting: wasDenied = isDenied
+                case .failed, .cancelled: return wasDenied ? .notAllowed : .noAnswer
+                default: break
+                }
+            }
+            return .noAnswer
         }
     }
 #endif

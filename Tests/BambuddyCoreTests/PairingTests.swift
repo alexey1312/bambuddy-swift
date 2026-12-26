@@ -71,11 +71,13 @@ struct PairingTests {
         app.send(.openPairing(PairingOffer(host: "192.168.1.5", port: 51000, key: Self.key)))
         let pairing = try #require(app.pairing)
         #expect(pairing.state.serverName == "Home")
+        #expect(!pairing.state.asksAddress)
         #expect(mailbox.sessions.isEmpty)
         pairing.send(.send)
         await until("the phone has the first answer") { pairing.state.answer == .unreachable }
         pairing.send(.setAddress("10.0.0.2:8000"))
         #expect(pairing.state.answer == nil)
+        #expect(pairing.state.asksAddress)
         pairing.send(.send)
         await until("the Apple TV accepted") { pairing.state.answer == .accepted }
         #expect(mailbox.sessions.map(\.address.text) == ["http://192.168.1.20:8000", "http://10.0.0.2:8000"])

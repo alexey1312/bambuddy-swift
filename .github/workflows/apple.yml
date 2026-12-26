@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       devices:
-        description: 'The simulators to start: phone pad tv watch. Or "audit", "store" for the pictures of the App Store, "large" for large text'
+        description: 'The simulators to start: phone pad tv watch. Or "remote" for the focus of the Apple TV, "audit", "store" for the pictures of the App Store, "large" for large text'
         default: phone pad tv watch
 
 permissions:
@@ -32,6 +32,10 @@ jobs:
         env:
           DEVICES: ${{ inputs.devices }}
         run: |
+          if [[ $DEVICES == tv || $DEVICES == "tv remote" || $DEVICES == remote ]]; then
+            scripts/build_app.sh LayerbayTV 'generic/platform=tvOS Simulator'
+            exit 0
+          fi
           scripts/build_app.sh Layerbay 'generic/platform=iOS Simulator'
           case $DEVICES in *audit* | *store* | *large*) exit 0 ;; esac
           scripts/build_app.sh LayerbayTV 'generic/platform=tvOS Simulator'
@@ -46,6 +50,7 @@ jobs:
           status=0
           for device in "${devices[@]}"; do
             case $device in
+            remote) scripts/tv_remote.sh || status=$? ;;
             audit) scripts/apple_audit.sh || status=$? ;;
             store) scripts/store_pictures.sh || status=$? ;;
             large) scripts/store_pictures.sh large || status=$? ;;

@@ -44,6 +44,7 @@ extension ConnectionModel: IntrospectionProviding {
         let method: ConnectionState.Method
         let tailnet: String?
         let hasPassword, hasKey, hasCode, isBusy, isExposed, sessionEnded, canContinue: Bool
+        let hasPairingCode, hasNetwork, isChecking, isFormOpen: Bool
         let error: UserError?
     }
 
@@ -55,9 +56,11 @@ extension ConnectionModel: IntrospectionProviding {
                 tailnet: tailnet.map { "\($0.state.status)" }, hasPassword: !state.password.isEmpty,
                 hasKey: !state.key.isEmpty, hasCode: !state.code.isEmpty,
                 isBusy: state.isBusy, isExposed: state.isExposed, sessionEnded: state.sessionEnded,
-                canContinue: state.canContinue, error: state.error,
+                canContinue: state.canContinue, hasPairingCode: state.offer != nil, hasNetwork: state.hasNetwork,
+                isChecking: state.isChecking, isFormOpen: state.isFormOpen, error: state.error,
             ),
             actions: [
+                IntrospectionAction("showForm", "isOpen", Bool.self) { self.send(.showForm($0)) },
                 IntrospectionAction("setAddress", "text", String.self) { self.send(.setAddress($0)) },
                 IntrospectionAction("setName", "text", String.self) { self.send(.setName($0)) },
                 IntrospectionAction("connect") { self.send(.connect) },
