@@ -12,7 +12,9 @@
   SkipKit copies the file on the main thread, so a large file stops the interface for some seconds.
 - [x] 2.2 Upload in the transport with progress and cancel; check: API tests, a 300 MB file with a constant memory use (measured on a Mac: 11 MB more)
 - [x] 2.3 Checks of type and name, lost answer, temporary copy; check: a behavior test for each scenario
-- [ ] 2.4 Button, "Open with" and drag and drop; check: `ScreenTests` and a run in a simulator
+- [ ] 2.4 Button, "Open with" and drag and drop; check: `ScreenTests` and a run in a simulator.
+  Done on an iPhone simulator: the button, "Open with", and a file that waits for the sign-in.
+  Open: drag and drop in the Mac app. It builds, but nobody dropped a file yet.
 - [x] 2.5 Contract test: upload, same content, plain G-code, damaged 3MF, unknown folder
 
 ## 3. End
