@@ -8,11 +8,14 @@
     public struct ImportView: View {
         let store: ImportStore
         let images: ImageLibrary
+        /// nil in the share extension: it does not print.
+        let start: PrintStartStore?
         @Environment(\.accessibilityReduceMotion) var reduceMotion
 
-        public init(store: ImportStore, images: ImageLibrary) {
+        public init(store: ImportStore, images: ImageLibrary, start: PrintStartStore? = nil) {
             self.store = store
             self.images = images
+            self.start = start
         }
 
         var state: ImportState {
@@ -46,6 +49,7 @@
             #if os(macOS)
                 .frame(width: 480).frame(minHeight: 480, idealHeight: 680)
             #endif
+                .modifier(ImportPrint(start: start, images: images))
         }
 
         // MARK: Link
@@ -131,6 +135,20 @@
                         store.send(.openInBrowser)
                     }
                 }
+            }
+        }
+    }
+
+    /// The screen before a print, above the import.
+    struct ImportPrint: ViewModifier {
+        let start: PrintStartStore?
+        let images: ImageLibrary
+
+        func body(content: Content) -> some View {
+            if let start {
+                content.startsPrints(start, .importer, images: images)
+            } else {
+                content
             }
         }
     }
@@ -300,7 +318,7 @@
                 .frame(maxWidth: .infinity)
             } else {
                 if state.sliced != nil {
-                    PillButton(title: L("Add to the queue"), icon: .queue, isBusy: state.isBusy) {
+                    PillButton(title: L("Print"), icon: .play, isBusy: state.isBusy) {
                         store.send(.addToQueue)
                     }
                 } else if state.hasSlicer == true {
@@ -327,9 +345,19 @@
                 ProgressView().frame(maxWidth: .infinity).padding(Space.large)
             } else {
                 VStack(alignment: .leading, spacing: Space.medium) {
+                    if form.plates.count > 1 {
+                        plates
+                    }
                     choice(L("Printer"), .printer, form.printer)
                     choice(L("Process"), .process, form.process)
-                    choice(L("Filament"), .filament, form.filament)
+                    if form.isReadingColors {
+                        HStack(spacing: Space.small) {
+                            ProgressView()
+                            Text(L("The server reads the colors of the file…")).role(.detail, .muted)
+                        }
+                    } else {
+                        ForEach(form.usedColors) { filament($0) }
+                    }
                     Toggle(isOn: Binding(
                         get: { form.usesFileSettings }, set: { store.send(.setFileSettings($0)) },
                     )) {
@@ -342,6 +370,46 @@
                 PillButton(title: L("Slice"), icon: .slice) { store.send(.confirmSlice) }.disabled(!form.canSlice)
             }
             PillButton(title: L("Back"), kind: .normal) { store.send(.cancelSlice) }
+        }
+
+        var plates: some View {
+            VStack(alignment: .leading, spacing: Space.tiny) {
+                Text(L("Plate")).role(.small, .muted)
+                Picker(L("Plate"), selection: Binding(
+                    get: { form.plate }, set: { store.send(.selectSlicePlate($0)) },
+                )) {
+                    ForEach(form.plates) { plate in
+                        Text(Words.list(String(plate.id), plate.name)).tag(plate.id)
+                    }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+            }
+        }
+
+        func filament(_ color: PlateFilament) -> some View {
+            VStack(alignment: .leading, spacing: Space.tiny) {
+                HStack(spacing: Space.small) {
+                    if color.color != nil {
+                        Swatch(color: color.color)
+                    }
+                    Text(Words.list(L("Filament"), color.material)).role(.small, .muted)
+                }
+                .spokenAsOne()
+                Picker(L("Filament"), selection: Binding(
+                    get: { form.filaments[color.id]?.id ?? "" },
+                    set: { store.send(.selectFilament(color: color.id, id: $0)) },
+                )) {
+                    if form.filaments[color.id] == nil {
+                        Text(L("Select a profile")).tag("")
+                    }
+                    ForEach(form.options(.filament), id: \.id) { preset in
+                        Text(preset.name).tag(preset.id)
+                    }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+            }
         }
 
         func choice(_ name: String, _ kind: ImportState.PresetKind, _ selected: SlicePreset?) -> some View {

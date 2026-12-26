@@ -174,9 +174,12 @@ extension BehaviorTests {
             let app = await open()
             app.perform("openPrint", id: 106)
             app.perform("requestPrintAgain")
-            #expect(app.state["printAgain"]?["printerID"] == .number(2))
+            await app.until("the start screen is ready") {
+                app.screen == "printStart" && app.state["isLoading"] == .bool(false)
+            }
+            #expect(app.state["printer"] == .number(2))
             app.perform("selectPrinter", id: 1)
-            app.perform("confirmPrintAgain")
+            app.perform("confirm")
             await app.until("the print is in the queue") { app.state["sentTo"] == .string("Workshop") }
             let body = try #require(await app.requests("queue/").last?.body)
             let sent = try JSONDecoder().decode(JSONValue.self, from: body)
@@ -186,19 +189,6 @@ extension BehaviorTests {
             await app.until("the queue has the print") {
                 app.state["items"]?.names().count(where: { $0 == "Ribbed planter" }) == 2
             }
-        }
-
-        @Test("The server refuses a file for a different model")
-        func refusedPrintAgain() async {
-            let app = await open()
-            await app.server.fail("queue/", status: 400, body: #"{"detail":"Sliced for a different model"}"#)
-            app.perform("openPrint", id: 106)
-            app.perform("requestPrintAgain")
-            app.perform("confirmPrintAgain")
-            await app.until("the reason is visible") {
-                app.state["error"]?["reason"] == .string("Sliced for a different model")
-            }
-            #expect(app.state["sentTo"] == nil)
         }
     }
 

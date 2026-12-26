@@ -152,8 +152,8 @@ public struct DemoMaker: Sendable {
                     preset("0.20mm Standard @BBL A1", [a1]), preset("0.28mm Extra Draft @BBL A1", [a1]),
                 ],
                 "filament": [
-                    preset("Bambu PLA Basic @BBL X1C", [x1, p1]), preset("Bambu PETG HF @BBL X1C", [x1, p1]),
-                    preset("Bambu PLA Basic @BBL A1", [a1]),
+                    preset("Bambu PLA Basic @BBL X1C", [x1, p1]), preset("Bambu PETG HF @BBL X1C", [x1]),
+                    preset("Bambu PLA Basic @BBL A1", [a1]), preset("Bambu PETG HF @BBL A1", [a1]),
                 ],
             ] as DemoServer.JSON,
         ]
@@ -271,9 +271,6 @@ extension DemoServer {
     }
 
     func libraryRoute(_ entry: Entry, _ parts: [String]) -> HTTPResponse {
-        if parts.last == "add-to-queue" {
-            return addFilesToQueue(entry)
-        }
         if entry.path == "library/folders" {
             return Self.json(maker.tree(nil))
         }
@@ -298,8 +295,11 @@ extension DemoServer {
             broadcast(#"{"type":"library_files_changed","data":{}}"#)
             return Self.json(["status": "success", "trashed": true])
         }
-        guard parts.count == 4, let file = maker.files.first(where: { $0.id == Int(parts[2]) }) else {
+        guard parts.count >= 4, let file = maker.files.first(where: { $0.id == Int(parts[2]) }) else {
             return Self.error(404, "File not found")
+        }
+        if let answer = plateRoute(entry, file.object, parts) {
+            return answer
         }
         switch parts[3] {
         case "thumbnail": return HTTPResponse(status: 200, body: DemoPictures.model(file.object.shape))
@@ -333,27 +333,5 @@ extension DemoServer {
         return Self.json([
             "job_id": id, "status": "completed", "result": ["library_file_id": file.id, "name": source.object.name],
         ])
-    }
-
-    func stageFile(_ id: Int, _ entry: Entry) -> HTTPResponse {
-        guard let file = maker.files.first(where: { $0.id == id }) else { return Self.error(404, "File not found") }
-        let job = appendJob(file.object, printer: entry.json?["printer_id"] as? Int, file: id)
-        if entry.json?["manual_start"] as? Bool == true, let index = queue.firstIndex(where: { $0.id == job.id }) {
-            queue[index].needsManualStart = true
-        }
-        return Self.json(["id": job.id, "position": job.position, "status": "pending"])
-    }
-
-    private func addFilesToQueue(_ entry: Entry) -> HTTPResponse {
-        var added: [JSON] = [], errors: [JSON] = []
-        for id in entry.json?["file_ids"] as? [Int] ?? [] {
-            guard let file = maker.files.first(where: { $0.id == id }), file.name.hasSuffix(".gcode.3mf") else {
-                errors.append(["file_id": id, "filename": "", "error": "Only sliced files can be added"])
-                continue
-            }
-            let job = appendJob(file.object, printer: entry.json?["printer_id"] as? Int, file: id)
-            added.append(["file_id": id, "filename": file.name, "queue_item_id": job.id])
-        }
-        return Self.json(["added": added, "errors": errors])
     }
 }

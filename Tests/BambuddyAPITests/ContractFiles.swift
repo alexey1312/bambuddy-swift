@@ -96,6 +96,32 @@ extension ContractTests {
         #expect(try await wait { $0.jobName == "Contract vase" && $0.layer == 142 && $0.totalLayers == 310 } != nil)
     }
 
+    /// The queue keeps the plate, the slots, the copies and the time. The prints wait for a person.
+    func checkPrintStart(_ client: BambuddyClient, _ print: Int, _ printer: Int) async throws {
+        let source = PrintSource.archive(print)
+        let plate = try #require(try await client.plates(of: source).first)
+        #expect(plate.id == 1 && plate.seconds == 9360 && plate.filaments.map(\.material) == ["PLA"])
+        #expect(try await client.filaments(of: source, plate: 1, isWholeProject: true).map(\.id) == [1])
+        #expect(try await !client.plateImage(of: source, plate: 1).isEmpty)
+        #expect(try await client.defaultPrintOptions().hasTimelapse != nil)
+
+        let old = try await Set(client.queue().map(\.id))
+        let date = Date(timeIntervalSince1970: (Date.now.timeIntervalSince1970 + 86400).rounded())
+        var order = PrintOrder(source: source, printer: printer)
+        (order.plate, order.trays, order.copies, order.startsAt) = (1, [1: 2], 2, date)
+        order.waitsForPerson = true
+        order.options.hasTimelapse = true
+        order.options.bedLevelling = .off
+        try await client.startPrint(order)
+        let added = try await client.queue().filter { !old.contains($0.id) }
+        #expect(added.count == 2)
+        #expect(added.allSatisfy { $0.archiveID == print && $0.scheduledAt == date && $0.needsManualStart })
+        for item in added {
+            try await client.removeQueueItem(item.id)
+        }
+        #expect(try await Set(client.queue().map(\.id)) == old)
+    }
+
     /// A player opens the address without a header. The address of an API key is a copy on this device.
     func checkTimelapse(_ client: BambuddyClient) async throws {
         let print = try #require(try await client.archive(limit: 10, offset: 0).first { $0.hasTimelapse })

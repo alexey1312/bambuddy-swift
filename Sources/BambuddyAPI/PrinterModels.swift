@@ -189,6 +189,8 @@ public struct FilamentUnit: Codable, Equatable, Sendable, Identifiable {
     public var slots: [FilamentSlot]
     /// The slots of a rack AMS feed one nozzle each.
     public var rack: Rack?
+    /// The only nozzle that this unit feeds. nil when it feeds each nozzle.
+    public var nozzle: Int?
     /// nil for a unit without a dryer.
     public var dryer: Dryer?
 
@@ -394,6 +396,7 @@ struct StatusPayload: Decodable {
         status.chamber = temperature("chamber")
         status.problems = source.list("hms_errors", PrinterProblem.self)
         status.units = source.list("ams", Unit.self).map(\.unit)
+        Self.readNozzles(source, &status)
         status.external = source.list("vt_tray", Tray.self).map(\.slot)
         // 255 means that no filament is loaded.
         status.activeSlot = source.int("tray_now").flatMap { $0 == 255 ? nil : $0 }
@@ -423,6 +426,16 @@ struct StatusPayload: Decodable {
         }
         (status.jobName, status.stage, status.progress, status.remainingMinutes) = (nil, nil, nil, nil)
         (status.layer, status.totalLayers) = (nil, nil)
+    }
+
+    /// On a printer with two nozzles, a tube connects each unit to one of them. A switch connects it to both.
+    private static func readNozzles(_ source: LenientContainer, _ status: inout PrinterStatus) {
+        guard source.value("fila_switch", Switch.self)?.isInstalled != true,
+              let nozzles = source.value("ams_extruder_map", [String: JSONNumber].self)
+        else { return }
+        for index in status.units.indices where status.units[index].rack == nil {
+            status.units[index].nozzle = nozzles[String(status.units[index].id)]?.value.map { Int($0) }
+        }
     }
 
     private static func readTools(_ source: LenientContainer, _ status: inout PrinterStatus) {

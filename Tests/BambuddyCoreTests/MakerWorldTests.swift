@@ -259,9 +259,9 @@ extension BehaviorTests {
         func slice() async throws {
             let app = await saved()
             app.perform("addToQueue")
-            #expect(await app.requests("library/files/add-to-queue").isEmpty)
+            #expect(app.screen == "import")
             app.perform("slice")
-            await app.until("the presets are loaded") { app.state["slice"]?["printer"] != nil }
+            await app.until("the presets are loaded") { app.app.main?.importer.state.slice?.canSlice == true }
             // The demo has an A1, and the profile is for it.
             #expect(app.state["slice"]?["printer"]?["name"] == .string("Bambu Lab X1 Carbon 0.4 nozzle"))
             #expect(app.state["slice"]?["process"]?["name"] == .string("0.20mm Standard @BBL X1C"))
@@ -280,8 +280,14 @@ extension BehaviorTests {
             }
             await app.until("the file is sliced") { app.state["sliced"] != nil }
             app.perform("addToQueue")
+            await app.until("the start screen is ready") {
+                app.screen == "printStart" && app.state["isLoading"] == .bool(false)
+            }
+            // The A1 that the file is for.
+            #expect(app.state["printer"] == .number(2))
+            app.perform("confirm")
             await app.until("the file is in the queue") { app.state["isInQueue"] == .bool(true) }
-            #expect(await app.requests("library/files/add-to-queue").count == 1)
+            #expect(await app.requests("queue/").count { $0.method == "POST" } == 1)
         }
 
         @Test("A failed slice job shows its reason, and the file stays")
@@ -289,7 +295,7 @@ extension BehaviorTests {
             let app = await saved()
             await app.server.setSlicer(true, failure: "The model is too large")
             app.perform("slice")
-            await app.until("the presets are loaded") { app.state["slice"]?["printer"] != nil }
+            await app.until("the presets are loaded") { app.app.main?.importer.state.slice?.canSlice == true }
             app.perform("confirmSlice")
             await app.until("the job runs") { app.state["job"] != nil }
             for _ in 0 ..< 4 {

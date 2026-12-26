@@ -61,11 +61,7 @@ struct ContractTests {
         #expect(try await client.setFavorite(!print.isFavorite, print: print.id).isFavorite == !print.isFavorite)
         #expect(try await !client.archiveImage(print.id).isEmpty)
 
-        try await client.printAgain(print.id, printer: printer.id)
-        let added = try #require(try await client.queue().filter { $0.status == .pending }.max { $0.id < $1.id })
-        #expect(added.archiveID == print.id)
-        try await client.removeQueueItem(added.id)
-        #expect(try await !client.queue().contains { $0.id == added.id })
+        try await checkPrintStart(client, print.id, printer.id)
 
         let spools = try await client.spools()
         let limit = try await client.lowStockLimit() ?? Spool.defaultLowPercent

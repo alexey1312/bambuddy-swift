@@ -1588,6 +1588,29 @@
         }
       }
     },
+    "An option that you do not change comes from the settings of Bambuddy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An option that you do not change comes from the settings of Bambuddy."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өзгертпеген параметр Bambuddy баптауларынан алынады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если параметр не менять, он берётся из настроек Bambuddy."
+          }
+        }
+      }
+    },
     "Answer on the display of the printer.": {
       "extractionState": "manual",
       "localizations": {
@@ -1699,6 +1722,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Назначить катушку в слот %1?"
+          }
+        }
+      }
+    },
+    "At a time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At a time"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уақыты бойынша"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По времени"
+          }
+        }
+      }
+    },
+    "Automatic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Авто"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Авто"
           }
         }
       }
@@ -1956,6 +2025,29 @@
         }
       }
     },
+    "Bed levelling": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bed levelling"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үстелді тегістеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выравнивание стола"
+          }
+        }
+      }
+    },
     "Black": {
       "extractionState": "manual",
       "localizations": {
@@ -2163,6 +2255,29 @@
         }
       }
     },
+    "By hand": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By hand"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолмен"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вручную"
+          }
+        }
+      }
+    },
     "Calibrate the printer": {
       "extractionState": "manual",
       "localizations": {
@@ -2205,6 +2320,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Калибровка"
+          }
+        }
+      }
+    },
+    "Calibration of the nozzle offset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibration of the nozzle offset"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Саптама ығысуын калибрлеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калибровка смещения сопел"
           }
         }
       }
@@ -2481,6 +2619,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проверить и начать"
+          }
+        }
+      }
+    },
+    "Check of the first layer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check of the first layer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бірінші қабатты тексеру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка первого слоя"
           }
         }
       }
@@ -3474,6 +3635,29 @@
         }
       }
     },
+    "Copies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copies"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көшірмелер"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копии"
+          }
+        }
+      }
+    },
     "Copies of each file": {
       "extractionState": "manual",
       "localizations": {
@@ -3750,6 +3934,29 @@
         }
       }
     },
+    "Different material": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Different material"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басқа материал"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другой материал"
+          }
+        }
+      }
+    },
     "Discard": {
       "extractionState": "manual",
       "localizations": {
@@ -3999,6 +4206,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пора сделать: %1"
+          }
+        }
+      }
+    },
+    "Each copy is a separate print in the queue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each copy is a separate print in the queue."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Әр көшірме кезекте жеке басылым болады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Каждая копия идёт в очередь отдельной печатью."
           }
         }
       }
@@ -5130,6 +5360,29 @@
         }
       }
     },
+    "Flow calibration": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flow calibration"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ағынды калибрлеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калибровка потока"
+          }
+        }
+      }
+    },
     "Folder": {
       "extractionState": "manual",
       "localizations": {
@@ -6138,6 +6391,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Готово: «%1»?"
+          }
+        }
+      }
+    },
+    "It compares the material and the color when the print starts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It compares the material and the color when the print starts."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару басталғанда ол материал мен түсті салыстырады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При старте печати он сравнит материал и цвет."
           }
         }
       }
@@ -8442,6 +8718,29 @@
         }
       }
     },
+    "No loaded slot can print this color.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No loaded slot can print this color."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл түсті басып шығара алатын катушкасы бар слот жоқ."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет слота с катушкой, который может напечатать этот цвет."
+          }
+        }
+      }
+    },
     "No network. Connect the Apple TV to your home network.": {
       "extractionState": "manual",
       "localizations": {
@@ -8783,6 +9082,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Недоступно, пока принтер не в сети"
+          }
+        }
+      }
+    },
+    "Not before %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not before %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 дейін басталмайды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не раньше %1"
           }
         }
       }
@@ -9201,6 +9523,29 @@
         }
       }
     },
+    "On": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қосулы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вкл."
+          }
+        }
+      }
+    },
     "On the printer": {
       "extractionState": "manual",
       "localizations": {
@@ -9243,6 +9588,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "На катушке"
+          }
+        }
+      }
+    },
+    "One copy less": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One copy less"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бір көшірмеге азайту"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На одну копию меньше"
+          }
+        }
+      }
+    },
+    "One copy more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One copy more"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бір көшірмеге көбейту"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На одну копию больше"
           }
         }
       }
@@ -10167,6 +10558,52 @@
         }
       }
     },
+    "Plate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plate"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пластина"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пластина"
+          }
+        }
+      }
+    },
+    "Plate %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plate %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1-пластина"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пластина %1"
+          }
+        }
+      }
+    },
     "Plates": {
       "extractionState": "manual",
       "localizations": {
@@ -10328,6 +10765,29 @@
         }
       }
     },
+    "Print": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Print"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печать"
+          }
+        }
+      }
+    },
     "Print again": {
       "extractionState": "manual",
       "localizations": {
@@ -10347,6 +10807,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Напечатать ещё раз"
+          }
+        }
+      }
+    },
+    "Print options": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Print options"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару параметрлері"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметры печати"
           }
         }
       }
@@ -10416,29 +10899,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Напечатать «%1»"
-          }
-        }
-      }
-    },
-    "Print “%1” again": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Print “%1” again"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«%1» моделін қайта басып шығару"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Напечатать «%1» ещё раз"
           }
         }
       }
@@ -11156,6 +11616,29 @@
         }
       }
     },
+    "Read the plates again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the plates again"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пластиналарды қайта оқу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитать пластины ещё раз"
+          }
+        }
+      }
+    },
     "Ready to receive": {
       "extractionState": "manual",
       "localizations": {
@@ -11198,6 +11681,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Готово к"
+          }
+        }
+      }
+    },
+    "Record a timelapse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record a timelapse"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таймлапс жазу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записать таймлапс"
           }
         }
       }
@@ -11911,6 +12417,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Второй боковой обдув"
+          }
+        }
+      }
+    },
+    "Select a profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a profile"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профильді таңдаңыз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите профиль"
           }
         }
       }
@@ -15296,29 +15825,6 @@
         }
       }
     },
-    "The print goes to the end of the queue. Clear the plate before it starts.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The print goes to the end of the queue. Clear the plate before it starts."
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Модель кезектің соңына тұрады. Басталғанға дейін үстелді босатыңыз."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Печать встанет в конец очереди. Освободите стол до её начала."
-          }
-        }
-      }
-    },
     "The print head shakes to find its vibrations. This is loud.": {
       "extractionState": "manual",
       "localizations": {
@@ -15499,6 +16005,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Печать начнётся сразу. Старая деталь на столе может повредить принтер."
+          }
+        }
+      }
+    },
+    "The print starts when the printer is free. Clear the plate first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The print starts when the printer is free. Clear the plate first."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер босағанда басып шығару басталады. Алдымен үстелді босатыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печать начнётся, когда принтер освободится. Сначала очистите стол."
+          }
+        }
+      }
+    },
+    "The print waits in the queue until you tap “Start”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The print waits in the queue until you tap “Start”."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Бастау» түймесін басқанша басылым кезекте күтеді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печать ждёт в очереди, пока вы не нажмёте «Начать»."
           }
         }
       }
@@ -16189,6 +16741,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Принтер переходит в начальное положение"
+          }
+        }
+      }
+    },
+    "The printer must be free at this time, and its plate must be clear.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer must be free at this time, and its plate must be clear."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осы уақытта принтер бос, ал үстел таза болуы керек."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "К этому времени принтер должен быть свободен, а стол пуст."
           }
         }
       }
@@ -17044,6 +17619,29 @@
         }
       }
     },
+    "The server reads the colors of the file…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server reads the colors of the file…"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер файл түстерін оқып жатыр…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер читает цвета файла…"
+          }
+        }
+      }
+    },
     "The server reads the file.": {
       "extractionState": "manual",
       "localizations": {
@@ -17155,6 +17753,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер ищет…"
+          }
+        }
+      }
+    },
+    "The server selects the slots": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server selects the slots"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слоттарды сервер таңдайды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слоты выбирает сервер"
           }
         }
       }
@@ -17987,6 +18608,29 @@
         }
       }
     },
+    "This time is over. Select a later one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This time is over. Select a later one."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл уақыт өтіп кетті. Кейінірек уақытты таңдаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это время уже прошло. Выберите более позднее."
+          }
+        }
+      }
+    },
     "Time": {
       "extractionState": "manual",
       "localizations": {
@@ -18493,6 +19137,29 @@
         }
       }
     },
+    "Vibration calibration": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibration calibration"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дірілді калибрлеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калибровка вибраций"
+          }
+        }
+      }
+    },
     "Virtual printer": {
       "extractionState": "manual",
       "localizations": {
@@ -18742,6 +19409,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Что такое Bambuddy?"
+          }
+        }
+      }
+    },
+    "When free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When free"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бірден"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сразу"
+          }
+        }
+      }
+    },
+    "When to print": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When to print"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қашан басып шығару"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когда печатать"
           }
         }
       }

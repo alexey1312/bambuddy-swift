@@ -288,20 +288,22 @@ struct PresetsPayload: Decodable {
 public struct SliceOrder: Equatable, Sendable {
     public var printer: SlicePreset
     public var process: SlicePreset
-    public var filament: SlicePreset
-    public var filamentCount: Int
+    /// One profile for each filament of the project, in the order of the project.
+    public var filaments: [SlicePreset]
+    /// The color of each filament. Without it, the slicer writes its own green.
+    public var colors: [String?]
     public var plate: Int
     /// The settings of the author stay. The presets are then only a formality of the request.
     public var usesFileSettings: Bool
 
     public init(
-        printer: SlicePreset, process: SlicePreset, filament: SlicePreset, filamentCount: Int = 1, plate: Int = 1,
+        printer: SlicePreset, process: SlicePreset, filaments: [SlicePreset], colors: [String?] = [], plate: Int = 1,
         usesFileSettings: Bool,
     ) {
         self.printer = printer
         self.process = process
-        self.filament = filament
-        self.filamentCount = filamentCount
+        self.filaments = filaments
+        self.colors = colors
         self.plate = plate
         self.usesFileSettings = usesFileSettings
     }
@@ -318,11 +320,13 @@ public struct SliceOrder: Equatable, Sendable {
 
         enum CodingKeys: String, CodingKey {
             case printer = "printer_preset", process = "process_preset", filaments = "filament_presets"
+            case colors = "filament_colours"
             case plate, exportsProject = "export_3mf", usesFileSettings = "use_embedded_settings"
         }
 
         let printer, process: Reference
         let filaments: [Reference]
+        let colors: [String]?
         let plate: Int
         // The queue needs the plate picture and the filament data of a project file.
         let exportsProject = true
@@ -332,7 +336,8 @@ public struct SliceOrder: Equatable, Sendable {
     var body: Body {
         Body(
             printer: .init(printer), process: .init(process),
-            filaments: Array(repeating: .init(filament), count: max(filamentCount, 1)), plate: plate,
+            filaments: filaments.map(Body.Reference.init),
+            colors: colors.contains { $0 != nil } ? colors.map { $0.map { "#" + $0 } ?? "" } : nil, plate: plate,
             usesFileSettings: usesFileSettings,
         )
     }
@@ -409,21 +414,5 @@ struct CloudSignInPayload: Decodable {
         } else {
             .refused(source.string("message"))
         }
-    }
-}
-
-struct AddedPayload: Decodable {
-    let reason: String?
-
-    private struct Failure: Decodable {
-        let error: String?
-
-        init(from decoder: any Decoder) throws {
-            error = try LenientContainer(decoder).string("error")
-        }
-    }
-
-    init(from decoder: any Decoder) throws {
-        reason = try LenientContainer(decoder).list("errors", Failure.self).first?.error
     }
 }

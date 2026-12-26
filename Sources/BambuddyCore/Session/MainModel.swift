@@ -81,6 +81,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let watch: WatchModel
     public let virtualPrinters: VirtualPrinterModel
     public let queue: QueueModel
+    /// The screen before a print. The library, the history and the import open it.
+    public let printStart: PrintStartModel
     public let library: LibraryModel
     /// Sends a file of the device to the library.
     public let upload: UploadModel
@@ -124,6 +126,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         printers = PrinterListModel(client: client, clock: services.clock)
         watch = WatchModel(client: client, clock: services.clock)
         queue = QueueModel(client: client, clock: services.clock)
+        printStart = PrintStartModel(client: client, clock: services.clock)
         virtualPrinters = VirtualPrinterModel(client: client, clock: services.clock)
         library = LibraryModel(client: client)
         upload = UploadModel(client: client, clock: services.clock)
@@ -150,6 +153,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         ))
         connectHub()
         connectLibrary()
+        connectPrintStart()
         connectProjects()
         browse.onImport = { [weak self] in self?.importer.receive(.open($0)) }
         settings.onName = { report(.renamed($0)) }
@@ -215,6 +219,19 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         upload.onOpen = { [weak self] in self?.library.receive(.showFile($0, folder: $1)) }
     }
 
+    private func connectPrintStart() {
+        library.onPrint = { [weak self] in self?.printStart.receive(.open($0)) }
+        archive.onPrint = { [weak self] in self?.printStart.receive(.open($0)) }
+        importer.onPrint = { [weak self] in self?.printStart.receive(.open($0)) }
+        printStart.onSent = { [weak self] job, printer in
+            switch job.origin {
+            case .library: self?.library.receive(.queued(printer: printer))
+            case .history: self?.archive.receive(.queued(printer: printer))
+            case .importer: self?.importer.receive(.queued)
+            }
+        }
+    }
+
     /// The camera of a printer. The list and the detail screen share it.
     public func camera(for printer: Int) -> CameraModel {
         if let camera = cameras[printer] {
@@ -265,6 +282,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             printers.receive(.hub(hub))
             slots.receive(.printers(hub.printers))
             tellWatch(state.isActive, hub.printers)
+            printStart.receive(.printers(hub.printers))
             archive.receive(.printers(hub.printers.map(\.printer)))
             library.receive(.printers(hub.printers.map(\.printer)))
             importer.receive(.printers(hub.printers.map(\.printer)))
@@ -378,6 +396,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         watch.close()
         virtualPrinters.close()
         queue.close()
+        printStart.close()
         library.close()
         upload.close()
         projects.close()

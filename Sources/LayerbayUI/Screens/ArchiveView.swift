@@ -38,6 +38,7 @@
             content
                 .readsWindow { shape = $0 }
                 .onChange(of: state.opened) { places.offsets["print"] = nil }
+                .startsPrints(Store.of(main.printStart), .history, images: main.images)
             #if os(iOS) || os(macOS)
                 // A fold makes the page again and would close its dialogs.
                 .background { Color.clear.modifier(PrintDialogs(store: store, project: Store.of(main.printProject))) }
@@ -113,7 +114,7 @@
             ScrollView {
                 LazyVStack(spacing: Space.medium) {
                     ConnectionNotes(store: mainStore)
-                    if let error = state.error, state.printAgain == nil {
+                    if let error = state.error {
                         Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
                     }
                     if let filter = state.filter {
@@ -287,11 +288,6 @@
         func body(content: Content) -> some View {
             content
                 .sheet(isPresented: Binding(
-                    get: { state.printAgain != nil }, set: { if !$0 { store.send(.cancelPrintAgain) } },
-                )) {
-                    PrintAgainSheet(name: state.openedPrint?.name ?? "", store: store)
-                }
-                .sheet(isPresented: Binding(
                     get: { project.state.print != nil }, set: { if !$0 { project.send(.close) } },
                 )) {
                     PrintProjectSheet(store: project)
@@ -305,59 +301,6 @@
                     }
                 }
             #endif
-        }
-    }
-
-    struct PrintAgainSheet: View {
-        let name: String
-        let store: ArchiveStore
-
-        var body: some View {
-            PrinterChoice(
-                title: L("Print “%1” again", name), printers: store.state.printers,
-                selected: store.state.printAgain?.printerID, isSending: store.state.printAgain?.isSending ?? false,
-                onSelect: { store.send(.selectPrinter($0)) }, onConfirm: { store.send(.confirmPrintAgain) },
-                onCancel: { store.send(.cancelPrintAgain) },
-            )
-        }
-    }
-
-    /// The sheet that sends a print to the queue of one printer.
-    struct PrinterChoice: View {
-        let title: String
-        let printers: [Printer]
-        let selected: Int?
-        let isSending: Bool
-        /// A reason against a printer, for example a file for a different model.
-        var note: (Printer) -> String? = { _ in nil }
-        let onSelect: (Int) -> Void
-        let onConfirm: () -> Void
-        let onCancel: () -> Void
-
-        var body: some View {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.regular) {
-                    Text(title).role(.heading).accessibilityAddTraits(.isHeader)
-                    Text(L("The print goes to the end of the queue. Clear the plate before it starts."))
-                        .role(.detail, .muted)
-                    ForEach(printers) { printer in
-                        ChoiceRow(
-                            title: printer.name, detail: Words.list(printer.model, note(printer)),
-                            isSelected: selected == printer.id,
-                        ) { onSelect(printer.id) }
-                    }
-                    PillButton(title: L("Add to the queue"), isBusy: isSending, action: onConfirm)
-                        .disabled(selected == nil)
-                    PillButton(title: L("Cancel"), kind: .normal, action: onCancel)
-                }
-                .padding(Space.huge)
-                .readable(480)
-            }
-            .background(Color.app(.base))
-            #if os(macOS)
-                .frame(width: 420, height: 440)
-            #endif
-                .presentationDetents([.medium, .large])
         }
     }
 #endif
