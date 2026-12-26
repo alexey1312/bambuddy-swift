@@ -250,6 +250,9 @@ public struct PrinterStatus: Codable, Equatable, Sendable {
     public var objectCount = 0
     /// nil when the server sends no checks.
     public var checks: PrintChecks?
+    /// The printer calibrates itself. The phase is then `busy`.
+    public var isCalibrating = false
+    public var calibrationStep: CalibrationStep?
 
     public init() {}
 
@@ -380,6 +383,7 @@ struct StatusPayload: Decodable {
             status.remainingMinutes = source.int("remaining_time")
             status.stage = source.string("stg_cur_name")
         }
+        Self.readCalibration(source, &status)
         let temperatures = source.value("temperatures", [String: JSONNumber].self) ?? [:]
         func temperature(_ name: String) -> Temperature? {
             temperatures[name]?.value.map { Temperature($0, target: temperatures[name + "_target"]?.value) }
@@ -403,6 +407,22 @@ struct StatusPayload: Decodable {
         Self.readTools(source, &status)
         Self.markLoadedSlots(source, &status)
         self.status = status
+    }
+
+    /// The printer reports its own calibration as a print. Without this change, the app shows a print
+    /// that no person started, and says that it is finished.
+    private static func readCalibration(_ source: LenientContainer, _ status: inout PrinterStatus) {
+        guard PrinterStatus.isCalibration(file: source.string("gcode_file"), job: source.string("subtask_name"))
+        else { return }
+        if status.phase.hasPrint || status.phase == .busy {
+            status.phase = .busy
+            status.isCalibrating = true
+            status.calibrationStep = CalibrationStep(stage: source.int("stg_cur"))
+        } else if status.phase == .finished || status.phase == .failed {
+            status.phase = .idle
+        }
+        (status.jobName, status.stage, status.progress, status.remainingMinutes) = (nil, nil, nil, nil)
+        (status.layer, status.totalLayers) = (nil, nil)
     }
 
     private static func readTools(_ source: LenientContainer, _ status: inout PrinterStatus) {

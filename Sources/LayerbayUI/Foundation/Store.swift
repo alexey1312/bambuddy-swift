@@ -52,6 +52,7 @@ public typealias WatchStore = Store<WatchState, WatchAction, WatchMessage>
 public typealias CameraStore = Store<CameraState, CameraAction, CameraMessage>
 public typealias StatisticsStore = Store<StatisticsState, StatisticsAction, StatisticsMessage>
 public typealias PrinterCareStore = Store<PrinterCareState, PrinterCareAction, PrinterCareMessage>
+public typealias CalibrationStore = Store<CalibrationState, CalibrationAction, CalibrationMessage>
 public typealias VirtualPrinterStore = Store<VirtualPrinterState, VirtualPrinterAction, VirtualPrinterMessage>
 public typealias LibraryStore = Store<LibraryState, LibraryAction, LibraryMessage>
 public typealias QueueStore = Store<QueueState, QueueAction, QueueMessage>

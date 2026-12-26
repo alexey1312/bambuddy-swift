@@ -383,3 +383,26 @@ struct MJPEGTests {
         #expect(images == [Data(first), Data(second)])
     }
 }
+
+@Suite("Calibration")
+struct CalibrationPartTests {
+    private static let always: [CalibrationPart] = [.bedLevel, .vibration]
+
+    /// Each line of the table, with the names and the codes that a server sends.
+    @Test(arguments: [
+        ("X1", [CalibrationPart.motorNoise]), ("X1C", [.motorNoise]), ("X1E", []), ("P1P", [.motorNoise]),
+        ("P1S", [.motorNoise]), ("P2S", [.motorNoise, .hotBed]), ("A1", [.motorNoise]), ("A1 Mini", [.motorNoise]),
+        ("A2L", [.motorNoise, .hotBed]), ("X2D", [.nozzleOffset, .hotBed]), ("H2S", [.hotBed]),
+        ("H2C", [.nozzleOffset, .hotBed]), ("H2D", [.nozzleOffset, .hotBed]), ("H2D Pro", [.nozzleOffset, .hotBed]),
+        ("H3C", [.nozzleOffset]), ("P3C", [.nozzleOffset]), ("N7", [.motorNoise, .hotBed]),
+        ("Bambu Lab A1 mini", [.motorNoise]), ("Z9", []),
+    ] as [(String, [CalibrationPart])])
+    func models(name: String, extra: [CalibrationPart]) {
+        #expect(CalibrationPart.parts(of: name, hasTwoNozzles: false) == Self.always + extra)
+    }
+
+    @Test("A second nozzle in the status is sufficient for its calibration")
+    func secondNozzle() {
+        #expect(CalibrationPart.parts(of: nil, hasTwoNozzles: true) == Self.always + [.nozzleOffset])
+    }
+}

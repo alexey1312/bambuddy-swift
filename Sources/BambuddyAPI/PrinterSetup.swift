@@ -306,6 +306,7 @@ enum PrinterModelName {
     private static let names = [
         "BL-P001": "X1C", "BL-P002": "X1", "C13": "X1E", "N6": "X2D", "C11": "P1P", "C12": "P1S", "N7": "P2S",
         "N1": "A1 Mini", "N2S": "A1", "O1D": "H2D", "O1E": "H2D Pro", "O1C": "H2C", "O1S": "H2S",
+        "O1C2": "H2C", "N9": "A2L", "N10": "H3C", "N11": "P3C",
     ]
 
     static func name(_ code: String) -> String {

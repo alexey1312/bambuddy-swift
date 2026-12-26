@@ -51,6 +51,7 @@ public struct DemoPrinter: Sendable {
     public var skipped: Set<Int> = []
     public var hasTwoNozzles = false
     public var checks = DemoChecks()
+    var calibration: DemoCalibration?
 
     static let firstObject = 501
 
@@ -67,7 +68,7 @@ public struct DemoPrinter: Sendable {
 
     /// The status of this printer changes without a command.
     func isBusy(at now: Date) -> Bool {
-        activity == .printing || changeEnd.map { $0.addingTimeInterval(6) > now } ?? false
+        activity == .printing || calibration != nil || changeEnd.map { $0.addingTimeInterval(6) > now } ?? false
     }
 
     public func part(at now: Date) -> Double {
@@ -83,6 +84,10 @@ public struct DemoPrinter: Sendable {
     }
 
     mutating func finishIfDone(at now: Date) -> Bool {
+        if let run = calibration, run.stage(at: now) == nil {
+            calibration = nil
+            return true
+        }
         guard activity == .printing, part(at: now) >= 1 else { return false }
         activity = .finished
         needsClearPlate = true
@@ -168,6 +173,7 @@ public struct DemoPrinter: Sendable {
             dryUntil = now.addingTimeInterval(Double(number("duration")) * 3600)
             dryTarget = number("temp")
         case "drying/stop": dryUntil = nil
+        case "calibration": calibration = DemoCalibration(query, at: now)
         case "print-options": checks.set(query, at: now)
         default: break
         }
@@ -227,6 +233,7 @@ public struct DemoPrinter: Sendable {
             "firmware_version": "01.08.02.00", "vt_tray": [DemoServer.JSON](), "ams": [DemoServer.JSON](),
         ]
         status.merge(tools(at: now)) { $1 }
+        status.merge(calibration?.json(at: now) ?? [:]) { $1 }
         if let job {
             status["subtask_name"] = job.name
             status["layer_num"] = Int(part * Double(job.layers))

@@ -155,7 +155,7 @@
             try await draw(
                 "dryer-later",
                 CGSize(width: 440, height: 760),
-                PrinterPanelView(store: Store.of(detail), watch: Store.of(main.watch), slots: Store.of(main.slots)),
+                PrinterPanelView(main: main, detail: detail),
             )
             let store = Store.of(detail.care)
             try await draw("care", CGSize(width: 393, height: 220), CareSection(store: store).padding(Space.regular))
@@ -221,7 +221,7 @@
             try await draw(
                 "panel-" + name,
                 CGSize(width: 440, height: 900),
-                PrinterPanelView(store: Store.of(detail), watch: Store.of(main.watch), slots: Store.of(main.slots)),
+                PrinterPanelView(main: main, detail: detail),
             )
             app.close()
         }

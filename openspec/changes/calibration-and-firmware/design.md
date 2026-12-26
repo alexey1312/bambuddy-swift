@@ -8,6 +8,8 @@ These facts come from the behavior of the API of Bambuddy 1.4.1.
 - The server does not check if a print is in progress. It also does not check if the model has the function.
 - Success says that the server sent the command. The status shows the current step in `stg_cur` and the plan in `stg`.
 - There is no request to cancel a calibration.
+- During a calibration, the printer reports a print with the state "RUNNING".
+  The job has the name `auto_cali_for_user` or `auto_cali_for_user_param`.
 - The web page of this version does not use this request or the request for the checks.
   So these requests have less use than the others, and a real printer must confirm them.
 
@@ -38,12 +40,18 @@ A start on the server between this read and the command stays possible. The time
 **2. The app shows only calibrations that the model has.**
 Bed level and vibration are for all models. Nozzle offset is for a printer that reports two nozzles.
 Motor noise, hot bed and other nozzle systems use a table in the core.
-We fill the table from the public documents of Bambu Lab. An unknown model gets only the first two.
+The table comes from two public sources of Bambu Lab:
+the [list of functions](https://github.com/bambulab/BambuStudio/tree/master/resources/printers) in Bambu Studio,
+and, for the motor noise of X1, X1C, P1P, P1S and P2S, the guides for the display of the printer.
+We read them on 2026-12-26. An unknown model gets only the first two.
 Alternative: show all five. The printer then ignores a command without an error.
 
 **3. A calibration has a page of its own while it is in progress.**
 It shows the current step and tells the person not to open the door and where to stop it: on the display.
 The app does not promise a remaining time, because the server gives none.
+
+The app does not show a calibration as a print.
+In the core, it is a busy printer without a job, so no message says that a print is complete.
 
 **4. The app asks the printer before it believes a check.**
 It shows "in progress" and waits 4 seconds, because the server ignores the printer for 3 seconds.

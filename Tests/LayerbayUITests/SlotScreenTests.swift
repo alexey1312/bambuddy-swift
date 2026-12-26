@@ -22,7 +22,7 @@
             let place = try #require(detail.state.status.place(of: id, printer: 2))
             detail.send(.openPanel(.slot(id)))
             func panel() -> some View {
-                PrinterPanelView(store: Store.of(detail), watch: Store.of(main.watch), slots: Store.of(slots))
+                PrinterPanelView(main: main, detail: detail)
             }
             try await draw("slot-free", Self.slotPanel, panel())
             slots.send(.choose(.spool(for: place)))

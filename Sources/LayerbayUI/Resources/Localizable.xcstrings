@@ -1910,6 +1910,29 @@
         }
       }
     },
+    "Bed level": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bed level"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үстел деңгейі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уровень стола"
+          }
+        }
+      }
+    },
     "Black": {
       "extractionState": "manual",
       "localizations": {
@@ -2113,6 +2136,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Автор: %1"
+          }
+        }
+      }
+    },
+    "Calibrate the printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibrate the printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтерді калибрлеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откалибровать принтер"
+          }
+        }
+      }
+    },
+    "Calibration": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibration"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калибрлеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калибровка"
           }
         }
       }
@@ -2968,6 +3037,29 @@
         }
       }
     },
+    "Confirm first that the plate is clear.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm first that the plate is clear."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Алдымен пластинаның бос екенін растаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала подтвердите, что пластина свободна."
+          }
+        }
+      }
+    },
     "Confirmation code": {
       "extractionState": "manual",
       "localizations": {
@@ -3746,6 +3838,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отключиться от %1?"
+          }
+        }
+      }
+    },
+    "Do not touch the printer. You can stop the calibration on its display.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do not touch the printer. You can stop the calibration on its display."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтерге қол тигізбеңіз. Калибрлеуді оның экранында тоқтатуға болады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не трогайте принтер. Остановить калибровку можно на его экране."
           }
         }
       }
@@ -5866,6 +5981,29 @@
         }
       }
     },
+    "Is the plate empty?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is the plate empty?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пластина бос па?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пластина пустая?"
+          }
+        }
+      }
+    },
     "Is the plate of %1 clear?": {
       "extractionState": "manual",
       "localizations": {
@@ -6299,6 +6437,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Меньше"
+          }
+        }
+      }
+    },
+    "Level of the hot bed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level of the hot bed"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ыстық үстел деңгейі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уровень горячего стола"
           }
         }
       }
@@ -7380,6 +7541,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Другие действия"
+          }
+        }
+      }
+    },
+    "Motor noise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motor noise"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мотор шуы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шум моторов"
           }
         }
       }
@@ -9818,6 +10002,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Наведите камеру телефона на код и откройте ссылку."
+          }
+        }
+      }
+    },
+    "Position of the two nozzles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position of the two nozzles"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Екі саптаманың орны"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Положение двух сопел"
           }
         }
       }
@@ -12582,6 +12789,29 @@
         }
       }
     },
+    "Start the calibration": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the calibration"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калибрлеуді бастау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начать калибровку"
+          }
+        }
+      }
+    },
     "Start the print": {
       "extractionState": "manual",
       "localizations": {
@@ -13732,6 +13962,52 @@
         }
       }
     },
+    "The bed becomes very hot. Unload the filament from the nozzle first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bed becomes very hot. Unload the filament from the nozzle first."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үстел қатты қызады. Алдымен саптамадан пластикті шығарыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стол сильно нагреется. Сначала выгрузите пластик из сопла."
+          }
+        }
+      }
+    },
+    "The calibration ended.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The calibration ended."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калибрлеу аяқталды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калибровка закончилась."
+          }
+        }
+      }
+    },
     "The camera of this printer does not answer. Its picture can be missing.": {
       "extractionState": "manual",
       "localizations": {
@@ -14514,6 +14790,29 @@
         }
       }
     },
+    "The motors become quieter.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The motors become quieter."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Моторлар тынышырақ болады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Моторы станут тише."
+          }
+        }
+      }
+    },
     "The new project gets the goals and the parts, but no prints.": {
       "extractionState": "manual",
       "localizations": {
@@ -14629,6 +14928,29 @@
         }
       }
     },
+    "The parts of the two nozzles then fit together.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The parts of the two nozzles then fit together."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Екі саптама басқан бөліктер дәл сәйкес келеді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Части, напечатанные двумя соплами, будут точно совпадать."
+          }
+        }
+      }
+    },
     "The plate is clear": {
       "extractionState": "manual",
       "localizations": {
@@ -14648,6 +14970,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Стол свободен"
+          }
+        }
+      }
+    },
+    "The plate is empty, start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The plate is empty, start"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пластина бос, бастау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пластина пустая, начать"
           }
         }
       }
@@ -14763,6 +15108,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Печать встанет в конец очереди. Освободите стол до её начала."
+          }
+        }
+      }
+    },
+    "The print head shakes to find its vibrations. This is loud.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The print head shakes to find its vibrations. This is loud."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару басы дірілді өлшеу үшін шайқалады. Бұл дауысты."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печатающая голова трясётся, чтобы измерить вибрации. Это громко."
           }
         }
       }
@@ -14928,6 +15296,29 @@
         }
       }
     },
+    "The printer calibrates itself": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer calibrates itself"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калибрлеу жүріп жатыр"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Идёт калибровка"
+          }
+        }
+      }
+    },
     "The printer changes the filament": {
       "extractionState": "manual",
       "localizations": {
@@ -14947,6 +15338,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Принтер меняет филамент"
+          }
+        }
+      }
+    },
+    "The printer cleans the nozzle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer cleans the nozzle"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер саптаманы тазалап жатыр"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер чистит сопло"
           }
         }
       }
@@ -14993,6 +15407,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Во время печати филаментом управляет сам принтер."
+          }
+        }
+      }
+    },
+    "The printer cools": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer cools"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер сууда"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер остывает"
           }
         }
       }
@@ -15204,6 +15641,29 @@
         }
       }
     },
+    "The printer heats": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer heats"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер қызып жатыр"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер нагревается"
+          }
+        }
+      }
+    },
     "The printer is added": {
       "extractionState": "manual",
       "localizations": {
@@ -15250,6 +15710,52 @@
         }
       }
     },
+    "The printer is in use. Wait until it is ready.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer is in use. Wait until it is ready."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер бос емес. Босағанша күтіңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер занят. Подождите, пока он освободится."
+          }
+        }
+      }
+    },
+    "The printer is offline.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer is offline."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер желіде емес."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер не в сети."
+          }
+        }
+      }
+    },
     "The printer looks at the print itself. It can pause the print when it finds a problem.": {
       "extractionState": "manual",
       "localizations": {
@@ -15269,6 +15775,213 @@
           "stringUnit": {
             "state": "translated",
             "value": "Принтер сам следит за печатью. Если он найдёт проблему, он может поставить печать на паузу."
+          }
+        }
+      }
+    },
+    "The printer makes its motors quieter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer makes its motors quieter"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер моторлардың тыныш жұмысын баптап жатыр"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер настраивает тихую работу моторов"
+          }
+        }
+      }
+    },
+    "The printer measures its nozzles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer measures its nozzles"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер саптамалардың орнын өлшеп жатыр"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер измеряет положение сопел"
+          }
+        }
+      }
+    },
+    "The printer measures its vibrations": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer measures its vibrations"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер дірілді өлшеп жатыр"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер измеряет вибрации"
+          }
+        }
+      }
+    },
+    "The printer measures itself again. Do this after a move, a repair or a new firmware.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer measures itself again. Do this after a move, a repair or a new firmware."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер өзін қайта өлшейді. Мұны көшіргеннен, жөндегеннен немесе жаңа микробағдарламадан кейін жасаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер заново измеряет себя. Делайте это после переезда, ремонта или новой прошивки."
+          }
+        }
+      }
+    },
+    "The printer measures the hot bed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer measures the hot bed"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер ыстық үстелді өлшеп жатыр"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер измеряет горячий стол"
+          }
+        }
+      }
+    },
+    "The printer measures the plate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer measures the plate"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер пластинаны өлшеп жатыр"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер измеряет пластину"
+          }
+        }
+      }
+    },
+    "The printer measures the plate for a good first layer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer measures the plate for a good first layer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бірінші қабат тегіс болуы үшін принтер пластинаны өлшейді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер измеряет пластину, чтобы первый слой был ровным."
+          }
+        }
+      }
+    },
+    "The printer moves and becomes hot. A print or a tool on the plate can damage it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer moves and becomes hot. A print or a tool on the plate can damage it."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер қозғалады және қызады. Пластинадағы модель немесе құрал оны зақымдауы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер двигается и нагревается. Модель или инструмент на пластине могут его повредить."
+          }
+        }
+      }
+    },
+    "The printer moves to the start position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer moves to the start position"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер бастапқы орынға жылжып жатыр"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер переходит в начальное положение"
           }
         }
       }
@@ -17408,6 +18121,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обычно 8 знаков"
+          }
+        }
+      }
+    },
+    "Vibration": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibration"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Діріл"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрации"
           }
         }
       }

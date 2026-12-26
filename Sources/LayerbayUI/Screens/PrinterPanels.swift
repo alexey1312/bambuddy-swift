@@ -9,6 +9,14 @@
         let store: PrinterDetailStore
         let watch: WatchStore
         let slots: SlotStore
+        let calibration: CalibrationStore
+
+        init(main: MainModel, detail: PrinterDetailModel) {
+            store = Store.of(detail)
+            watch = Store.of(main.watch)
+            slots = Store.of(main.slots)
+            calibration = Store.of(detail.calibration)
+        }
 
         var state: PrinterDetailState {
             store.state
@@ -29,6 +37,7 @@
                     case .movement: MovementPanel(store: store)
                     case .watch: WatchPanel(printer: store, store: watch)
                     case .checks: ChecksPanel(store: store, watch: watch)
+                    case .calibration: CalibrationPanel(store: calibration)
                     // The camera has its own screen.
                     case .camera, nil: EmptyView()
                     }

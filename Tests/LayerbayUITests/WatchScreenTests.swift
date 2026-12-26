@@ -32,7 +32,7 @@
             }
             try await draw(
                 "alarm-panel", CGSize(width: 440, height: 620),
-                PrinterPanelView(store: Store.of(detail), watch: Store.of(main.watch), slots: Store.of(main.slots)),
+                PrinterPanelView(main: main, detail: detail),
             )
             app.close()
         }
@@ -46,9 +46,7 @@
                 try await Task.sleep(for: .milliseconds(20))
             }
             detail.send(.openPanel(.checks))
-            let panel = PrinterPanelView(
-                store: Store.of(detail), watch: Store.of(main.watch), slots: Store.of(main.slots),
-            )
+            let panel = PrinterPanelView(main: main, detail: detail)
             try await draw("checks", CGSize(width: 402, height: 720), panel)
             try await draw(
                 "checks-large", CGSize(width: 402, height: 1100), panel.environment(\.dynamicTypeSize, .accessibility2),
@@ -56,6 +54,29 @@
             try await draw(
                 "checks-row", CGSize(width: 402, height: 80), ChecksRow(store: Store.of(detail)).padding(Space.regular),
             )
+            app.close()
+        }
+
+        @Test func calibration() async throws {
+            let app = try await demo()
+            let main = try #require(app.main)
+            main.printers.send(.openPrinter(2))
+            let detail = try #require(main.printers.detail)
+            let model = detail.calibration
+            detail.send(.openPanel(.calibration))
+            let panel = PrinterPanelView(main: main, detail: detail)
+            let size = CGSize(width: 402, height: 720)
+            try await draw("calibration", size, panel)
+            model.send(.request)
+            try await draw("calibration-question", size, panel)
+            model.send(.confirm)
+            for _ in 0 ..< 300 where !model.state.isRunning {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            try #require(model.state.isRunning)
+            try await draw("calibration-step", size, panel)
+            detail.send(.closePanel)
+            try await draw("calibration-page", Self.phone, PrinterDetailView(main: main, detail: detail))
             app.close()
         }
 
