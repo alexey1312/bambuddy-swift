@@ -8,6 +8,7 @@ xcuserdata/
 .gradle/
 Android/app/build/
 Android/build/
+Android/app/src/main/jniLibs/
 Android/local.properties
 *.apk
 *.aab
