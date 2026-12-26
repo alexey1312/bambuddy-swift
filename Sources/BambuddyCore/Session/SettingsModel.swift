@@ -12,6 +12,8 @@ public enum SettingsAction: Sendable {
     case openTour
     /// nil switches the quiet hours off.
     case setQuiet(QuietHours?)
+    /// The item in the menu bar of a Mac.
+    case setMenuBar(Bool)
     /// The name of the server. An empty text removes it.
     case setName(String)
 }
@@ -49,6 +51,8 @@ public struct SettingsState: Codable, Equatable, Sendable {
     public var isInstantBusy = false
     public var instantError: UserError?
     public var asksSignOut = false
+    /// nil on a platform without a menu bar.
+    public var hasMenuBar: Bool?
 
     public var host: String {
         ServerAddress(address)?.host ?? ""
@@ -67,6 +71,7 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
     var onLanguage: (@MainActor (Language) -> Void)?
     var onName: (@MainActor (String?) -> Void)?
     var onTour: (@MainActor () -> Void)?
+    var onMenuBar: (@MainActor (Bool) -> Void)?
 
     init(
         session: SavedSession, client: BambuddyClient, services: AppServices,
@@ -95,6 +100,7 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
             serverName: session.title, name: session.name ?? "", address: session.address.text, access: access,
             language: preferences.loadLanguage(), hasMessages: notifier == nil ? nil : preferences.loadMessages(),
         )
+        state.hasMenuBar = services.hasMenuBar ? preferences.loadMenuBar() : nil
         state.quiet = notifier == nil ? nil : preferences.loadQuiet()
         state.isInstant = instant.map { _ in services.preferences.loadPush()?.server == session.address.text }
         super.init(initialState: state)
@@ -126,6 +132,7 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
             if SavedSession.name(from: state.name) != session.name {
                 state.name = session.name ?? ""
             }
+        case let .action(.setMenuBar(isOn)): return setMenuBar(&state, isOn)
         case .action(.openTour):
             return .run { [weak self] _ in self?.onTour?() }
         case let .action(.setQuiet(quiet)):
@@ -165,6 +172,12 @@ public final class SettingsModel: ScreenModel<SettingsState, SettingsAction, Set
         case let .message(.account(name)): state.account = name
         }
         return .none
+    }
+
+    private func setMenuBar(_ state: inout SettingsState, _ isOn: Bool) -> Effect<SettingsMessage> {
+        guard state.hasMenuBar != nil else { return .none }
+        state.hasMenuBar = isOn
+        return .run { [weak self] _ in self?.onMenuBar?(isOn) }
     }
 
     private func signOut(_ state: inout SettingsState) -> Effect<SettingsMessage> {

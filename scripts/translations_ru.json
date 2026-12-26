@@ -983,5 +983,12 @@
   "%1: sign-in needed": "%1: нужен вход",
   "Manage the servers": "Настроить серверы",
   "Server: %1": "Сервер: %1",
-  "Remove the server %1?": "Удалить сервер %1?"
+  "Remove the server %1?": "Удалить сервер %1?",
+  "%1 needs your attention": "%1: нужно ваше внимание",
+  "No server is connected.": "Сервер не подключён.",
+  "Open %1": "Открыть %1",
+  "Quit": "Завершить",
+  "Open": "Открыть",
+  "Show in the menu bar": "Показывать в строке меню",
+  "The progress stays there after you close the window.": "Ход печати останется там, когда вы закроете окно."
 }

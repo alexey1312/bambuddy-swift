@@ -118,6 +118,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let browse: BrowseModel
     public let importer: ImportModel
     public let settings: SettingsModel
+    /// The printers in the menu bar of a Mac.
+    public let menuBar: MenuBarModel
     /// Adds a printer. Its account is also in the settings.
     public let setup: PrinterSetupModel
     public let images: ImageLibrary
@@ -143,6 +145,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         rating = services.hasRating && !session.isDemo ? services.preferences.loadRating() : nil
         hub = PrinterHub(client: client, clock: services.clock)
         images = ImageLibrary(client: client)
+        menuBar = MenuBarModel(client: client)
         printers = PrinterListModel(client: client, clock: services.clock)
         watch = WatchModel(client: client, clock: services.clock)
         queue = QueueModel(client: client, clock: services.clock)
@@ -192,6 +195,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     }
 
     private func connectHub() {
+        menuBar.onRefresh = { [weak self] in self?.hub.send(.refresh) }
+        settings.onMenuBar = { [report] in report(.menuBar($0)) }
         hub.onChange = { [weak self] in
             guard let self else { return }
             receive(.hub(hub.state))
@@ -316,6 +321,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
                 state.asksForRating = true
             }
             printers.receive(.hub(hub))
+            menuBar.receive(.hub(hub))
             slots.receive(.printers(hub.printers))
             tellWatch(state.isActive, hub.printers)
             printStart.receive(.printers(hub.printers))

@@ -112,7 +112,8 @@ extension MainModel: IntrospectionProviding {
                 IntrospectionAction("keepOnList", "id", Int.self) { self.stock.send(.setBought($0, false)) },
                 IntrospectionAction("removeItem", "id", Int.self) { self.stock.send(.removeItem($0)) },
                 IntrospectionAction("dismissStockError") { self.stock.send(.dismissStockError) },
-            ] + projectTransfer.lentActions(projects) + (slots.state.choice == nil ? slots.actions : []),
+            ] + projectTransfer.lentActions(projects) + menuBar
+                .actions + (slots.state.choice == nil ? slots.actions : []),
             child: child,
         )
     }
@@ -129,6 +130,7 @@ extension SettingsModel: IntrospectionProviding {
                 IntrospectionAction("setMessages", "isOn", Bool.self) { self.send(.setMessages($0)) },
                 IntrospectionAction("setInstant", "isOn", Bool.self) { self.send(.setInstant($0)) },
                 IntrospectionAction("openTour") { self.send(.openTour) },
+                IntrospectionAction("setMenuBar", "isOn", Bool.self) { self.send(.setMenuBar($0)) },
                 IntrospectionAction("setQuiet", "hours", QuietHours.self) { self.send(.setQuiet($0)) },
                 IntrospectionAction("endQuiet") { self.send(.setQuiet(nil)) },
                 IntrospectionAction("selectLanguage", "language", Language.self) { self.send(.selectLanguage($0)) },
