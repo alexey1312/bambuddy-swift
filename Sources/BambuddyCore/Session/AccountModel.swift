@@ -119,7 +119,7 @@ public final class AccountModel: ScreenModel<AccountState, AccountAction, Accoun
             guard state.step == .credentials, state.canContinue else { return .none }
             state.isBusy = true
             state.error = nil
-            let (name, password, client) = (state.username, state.password, client(nil))
+            let (name, password, client) = (state.username.trimmed, state.password, client(nil))
             return .run(id: Self.work) { send in
                 await send(.login(attempt { try await client.login(username: name, password: password.value) }))
             }
@@ -210,7 +210,7 @@ public final class AccountModel: ScreenModel<AccountState, AccountAction, Accoun
         switch result {
         case let .success(rights) where rights.allows(right):
             if isNew {
-                let name = state.username.trimmingCharacters(in: .whitespacesAndNewlines)
+                let name = state.username.trimmed
                 let isLocked = saved?.username == name && saved?.isLocked == true
                 save(SavedAccount(address: address, username: name, token: token, isLocked: isLocked), &state)
                 isUnlocked = true

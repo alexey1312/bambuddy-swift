@@ -51,7 +51,7 @@ extension BehaviorTests {
 
         private func signIn(_ app: Driver, _ setup: PrinterSetupModel) async {
             await app.until("the sign-in is open") { setup.state.step == .signIn }
-            app.perform("setUsername", text: "admin")
+            app.perform("setUsername", text: "admin ")
             app.perform("setPassword", text: "demo-password")
             app.perform("signIn")
         }
