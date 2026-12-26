@@ -11,17 +11,48 @@ public enum QueueAction: Sendable {
     case confirmRemoval
     case cancelRemoval
     case dismissError
+    /// Asks before a task that can start a print.
+    case requestTask(TodoTask)
+    case confirmTask, cancelTask
+}
+
+/// What the app can do for an entry of the list "What to do now".
+public enum TodoTask: Codable, Hashable, Sendable {
+    case clearPlate(printer: Int)
+    case refillPlates(printer: Int)
+    case resume(printer: Int)
+    case resumeModel(String)
+
+    /// nil when only a hand can help. A print that waits for a start has its own action.
+    public init?(_ entry: TodoEntry, in group: TodoGroup) {
+        switch (entry.kind, group.printer) {
+        case let (.clearPlate, printer?): self = .clearPlate(printer: printer)
+        case let (.refillPlates, printer?): self = .refillPlates(printer: printer)
+        case let (.lastPrintFailed, printer?): self = .resume(printer: printer)
+        case (.lastPrintFailed, nil):
+            guard let model = entry.model else { return nil }
+            self = .resumeModel(model)
+        default: return nil
+        }
+    }
 }
 
 public enum QueueMessage: Sendable {
     case setVisible(Bool)
     case changed
     case loaded(Result<[QueueItem], APIError>)
+    case todo([TodoGroup])
     case finished(APIError?, started: Int? = nil)
+    case taskFinished(TodoTask, APIError?)
 }
 
 public struct QueueState: Codable, Equatable, Sendable {
     public var items: [QueueItem] = []
+    /// What the prints need from a person.
+    public var todo: [TodoGroup] = []
+    /// The app asks before it does this.
+    public var task: TodoTask?
+    public var busyTask: TodoTask?
     public var hasLoaded = false
     public var isVisible = false
     /// A command is in progress for this item.
@@ -34,6 +65,10 @@ public struct QueueState: Codable, Equatable, Sendable {
     /// Counts the actions of the user that succeeded. The device answers each one with a tap.
     public var successes = 0
     public var error: UserError?
+
+    public var taskCount: Int {
+        todo.reduce(0) { $0 + $1.entries.count }
+    }
 
     public var printing: [QueueItem] {
         items.filter { $0.status == .printing }
@@ -72,7 +107,7 @@ public final class QueueModel: ScreenModel<QueueState, QueueAction, QueueMessage
             state.isVisible = isVisible
             return isVisible ? load() : .cancel("load")
         case .message(.changed):
-            return state.isVisible && state.busyItem == nil ? load() : .none
+            return state.isVisible && state.busyItem == nil && state.busyTask == nil ? load() : .none
         case let .message(.loaded(result)):
             switch result {
             case let .success(items):
@@ -89,6 +124,12 @@ public final class QueueModel: ScreenModel<QueueState, QueueAction, QueueMessage
             case let .failure(error):
                 state.error = UserError(error)
             }
+        case let .message(.todo(groups)): state.todo = groups
+        case let .message(.taskFinished(_, error)):
+            state.busyTask = nil
+            state.error = error.map(UserError.init)
+            state.successes += error == nil ? 1 : 0
+            return load()
         case let .message(.finished(error, started)):
             state.busyItem = nil
             if let started, let index = state.items.firstIndex(where: { $0.id == started }) {
@@ -141,6 +182,14 @@ public final class QueueModel: ScreenModel<QueueState, QueueAction, QueueMessage
             return perform(&state, id) { try await $0.removeQueueItem(id) }
         case .dismissError:
             state.error = nil
+        case let .requestTask(task):
+            let isKnown = state.todo.contains { group in group.entries.contains { TodoTask($0, in: group) == task } }
+            state.task = isKnown && state.busyTask == nil ? task : nil
+        case .cancelTask: state.task = nil
+        case .confirmTask:
+            guard let task = state.task else { return .none }
+            state.task = nil
+            return perform(&state, task)
         }
         return .none
     }
@@ -160,13 +209,40 @@ public final class QueueModel: ScreenModel<QueueState, QueueAction, QueueMessage
         })
     }
 
+    private func perform(_ state: inout QueueState, _ task: TodoTask) -> Effect<QueueMessage> {
+        guard state.busyTask == nil else { return .none }
+        state.busyTask = task
+        state.error = nil
+        return .merge(.cancel("load"), .run(id: "task") { [client] send in
+            let result = await attempt {
+                switch task {
+                case let .clearPlate(printer): try await client.clearPlate(printer)
+                case let .refillPlates(printer): try await client.refillPlates(printer)
+                case let .resume(printer): try await client.resumeQueue(printer: printer)
+                case let .resumeModel(model): try await client.resumeQueue(model: model)
+                }
+            }
+            if case let .failure(error) = result {
+                send(.taskFinished(task, error))
+            } else {
+                send(.taskFinished(task, nil))
+            }
+        })
+    }
+
     /// Reads now and then each 30 seconds.
     private func load() -> Effect<QueueMessage> {
         .run(id: "load") { [client, clock] send in
             repeat {
+                async let todo = try? client.todo()
                 let result = await attempt { try await client.queue() }
+                // Without an answer the last list stays: the error is above the queue.
+                let groups = await todo
                 guard !Task.isCancelled else { return }
                 send(.loaded(result))
+                if let groups {
+                    send(.todo(groups))
+                }
             } while await (try? clock.sleep(Self.interval)) != nil
         }
     }

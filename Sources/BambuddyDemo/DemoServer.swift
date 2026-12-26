@@ -47,6 +47,7 @@ public actor DemoServer: BambuddyTransport {
     var plan = DemoPlan()
     var watch = DemoWatch()
     var queue: [DemoJob]
+    var todo = DemoTodo()
     var archive: [DemoPrint]
     var spools: [JSON]
     var places = DemoPlace.start
@@ -312,8 +313,12 @@ public actor DemoServer: BambuddyTransport {
 
     private func queueRoute(_ entry: Entry, _ parts: [String]) -> HTTPResponse {
         switch (entry.method, parts.count) {
+        case ("GET", 2) where parts[1] == "todo":
+            return readTodo()
         case ("GET", _):
             return Self.json(queueJSON())
+        case ("POST", 4) where parts[3] == "resume":
+            return resume(parts[2])
         case ("POST", 2) where parts[1].isEmpty:
             return newQueueItem(entry)
         case ("POST", 2) where parts[1] == "reorder":
