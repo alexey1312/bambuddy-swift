@@ -101,6 +101,8 @@ Two values with the same button text give one button: the first value of the ser
 **7. An answer is a `PrinterCommand`.**
 It follows the rule for a command in progress, and a stop can replace it.
 The result is visible when the problem is gone or when the phase of the print changes.
+A problem can stay after a confirmation, an equipment command or the end of the alarm sound.
+For these answers, the acknowledgement of the printer is the result.
 
 ## State and actions
 
@@ -112,7 +114,7 @@ The result is visible when the problem is gone or when the phase of the print ch
   `setSerial`, `setCode`, `submit`, `back`, `openServerPage`, `close`.
   The introspection node shows `hasCode`, not the code.
 - `PrinterDetailModel`: `answer(problem, action)`, `confirmAnswer`, `cancelAnswer`.
-- `PrinterProblem` gets `answers`, `job` and `fullCode`. The answer needs a full code of 8 or 16 hexadecimal digits.
+- `PrinterProblem` gets `answers`, `job` and `hasFullCode`. The answer needs a full code of 8 or 16 hexadecimal digits.
 
 ## Screens
 

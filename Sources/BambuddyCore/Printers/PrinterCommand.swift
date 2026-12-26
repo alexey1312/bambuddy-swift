@@ -71,6 +71,7 @@ public enum PrinterCommand: Codable, Equatable, Sendable {
     case move(PrinterMove)
     case clearPlate
     case clearProblems
+    case answer(ProblemReply)
 
     /// A person must not wait for the answer to a different command to pause or stop a print.
     func replaces(_ current: PrinterCommand) -> Bool {
@@ -90,6 +91,7 @@ public enum PrinterCommand: Codable, Equatable, Sendable {
     var hasNoResult: Bool {
         switch self {
         case .skip, .move: true
+        case let .answer(reply): reply.answer.hasNoResult
         default: false
         }
     }
@@ -98,6 +100,7 @@ public enum PrinterCommand: Codable, Equatable, Sendable {
     var confirmationSeconds: Int {
         switch self {
         case .load, .unload, .dry, .stopDrying: 40
+        case let .answer(reply) where reply.answer.movesFilament: 40
         default: 10
         }
     }
@@ -120,6 +123,7 @@ public enum PrinterCommand: Codable, Equatable, Sendable {
         case .skip, .move: false
         case .clearPlate: !status.needsClearPlate
         case .clearProblems: status.problems.isEmpty
+        case let .answer(reply): reply.isDone(status)
         }
     }
 
@@ -145,6 +149,7 @@ public enum PrinterCommand: Codable, Equatable, Sendable {
         case .move: status.canHeat && !status.isChangingFilament
         case .clearPlate: true
         case .clearProblems: !status.problems.isEmpty
+        case let .answer(reply): reply.isOpen(in: status)
         }
     }
 
@@ -166,6 +171,8 @@ public enum PrinterCommand: Codable, Equatable, Sendable {
         case let .move(move): try await move.perform(client, printer: printer)
         case .clearPlate: try await client.clearPlate(printer)
         case .clearProblems: try await client.clearProblems(printer)
+        case let .answer(reply):
+            try await client.answer(reply.answer, code: reply.code, job: reply.job, printer: printer)
         }
     }
 

@@ -7,10 +7,10 @@
 
 ## 2. Answers to a problem (separate pull request, works with an API key)
 
-- [ ] 2.1 `answers`, `job` and `fullCode` in `PrinterProblem`; check: API tests with the field names of the server
-- [ ] 2.2 Command, questions and the answer 502; check: a behavior test for each scenario, introspection actions
-- [ ] 2.3 Problems with answers in the demo server
-- [ ] 2.4 Buttons on the page of a printer; check: `ScreenTests` in light and dark, in three languages
+- [x] 2.1 `answers`, `job` and `hasFullCode` in `PrinterProblem`; check: API tests with the field names of the server
+- [x] 2.2 Command, questions and the answer 502; check: a behavior test for each scenario, introspection actions
+- [x] 2.3 Problems with answers in the demo server
+- [x] 2.4 Buttons on the page of a printer; check: `ScreenTests` in light and dark, in three languages
 
 ## 3. New printer
 
