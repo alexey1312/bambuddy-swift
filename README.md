@@ -16,11 +16,15 @@ See and control your Bambu Lab printers on the iPhone, iPad, Mac, Android, Apple
 
 - **Printers:** camera, progress, temperatures, filament and problems. Pause, stop, light, speed and heat.
 - **Queue and models:** your files, slicing, the virtual printer, and models from MakerWorld.
+  A print starts with its plate, filament, copies and time. A list shows what the queue needs from you.
 - **Projects:** the prints of one thing, its progress, and the parts that you must get.
   Templates, files of the library, export and import are in the same place.
 - **Filament:** all spools, the slot of each spool, what ends soon, and the shopping list.
+  Scan the QR code or the NFC tag of a spool.
 - **History and statistics:** search with words, such as "blue PETG under 2 hours".
-- **Outside the app:** messages about prints. On Apple devices also widgets, Live Activities and Siri.
+- **Several servers:** change between them with one tap.
+- **Outside the app:** messages about prints with a picture of the camera and buttons, and widgets.
+  On Apple devices also Live Activities, Siri and the menu bar of the Mac.
 - **Tailscale inside:** reach your server while the VPN is off (iPhone, iPad, Mac and Android). Headscale works too.
 - **Demo:** three simulated printers, without a server.
 
