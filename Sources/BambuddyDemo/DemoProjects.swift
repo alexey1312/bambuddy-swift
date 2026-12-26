@@ -7,6 +7,8 @@ struct DemoProjects {
     var parts: [Int: [DemoServer.JSON]]
     /// The project of each print.
     var prints: [Int: Int] = [:]
+    /// The project of each item in the queue.
+    var queue: [Int: Int] = [15: 1, 14: 2]
     /// The account may not change these prints.
     var lockedPrints: Set<Int> = []
     /// The account may not see these prints.
@@ -126,6 +128,10 @@ extension DemoServer {
         case ("PATCH", ""):
             for (key, value) in entry.json ?? [:] {
                 // The server ignores an empty value for these fields.
+                if key == "parent_id" {
+                    projects.items[index][key] = value as? Int == 0 ? NSNull() : value
+                    continue
+                }
                 let stays = ["name", "color", "description", "notes", "target_count", "target_parts_count"]
                 if !(value is NSNull && stays.contains(key)) {
                     projects.items[index][key] = value
@@ -145,6 +151,16 @@ extension DemoServer {
                 projects.prints[print] = parts[2] == "add-archives" ? id : nil
             }
             return Self.json(["message": "ok", "count": prints.count])
+        // The rows of the database: they have no name.
+        case ("GET", "queue"):
+            return Self.json(queue.filter { projects.queue[$0.id] == id }.map { ["id": $0.id, "project_id": id] })
+        case ("POST", "add-queue"):
+            let items = entry.json?["queue_item_ids"] as? [Int] ?? []
+            for item in items {
+                projects.queue[item] = id
+            }
+            return Self.json(["message": "ok", "count": items.count])
+        case ("GET", "timeline"): return Self.json(timeline(id))
         case (_, "bom"): return partRoute(entry, parts, project: id)
         default: return Self.error(404, "Not found")
         }
@@ -195,9 +211,15 @@ extension DemoServer {
         var project = item
         if isFull {
             project["stats"] = [
-                "total_archives": own.count, "completed_prints": done, "failed_prints": own.count - done,
-                "queued_prints": 0, "in_progress_prints": 0,
+                "total_archives": own.count,
+                "completed_prints": done,
+                "failed_prints": own.count - done,
             ]
+            .merging(costs([id])) { $1 }
+            let children = below(id)
+            if !children.isEmpty {
+                project["rollup_stats"] = costs([id] + children)
+            }
         } else {
             // The list has no notes.
             project["notes"] = nil
@@ -208,6 +230,40 @@ extension DemoServer {
             project["archives"] = own.prefix(6).map(\.json)
         }
         return project
+    }
+
+    private func below(_ id: Int) -> [Int] {
+        let children = projects.items.filter { $0["parent_id"] as? Int == id }.compactMap { $0["id"] as? Int }
+        return children + children.flatMap(below)
+    }
+
+    private func costs(_ ids: [Int]) -> JSON {
+        let own = archive.filter { projects.prints[$0.id].map(ids.contains) == true }
+        let parts = ids.flatMap { projects.parts[$0] ?? [] }.reduce(0.0) {
+            $0 + ($1["unit_price"] as? Double ?? 0) * Double($1["quantity_needed"] as? Int ?? 0)
+        }
+        return [
+            "estimated_cost": own.reduce(0) { $0 + $1.cost }, "total_wear_cost": 0.0, "bom_cost": parts,
+            "total_energy_cost": own.reduce(0) { $0 + Double($1.job.minutes) * 0.0004 },
+        ]
+    }
+
+    private func timeline(_ id: Int) -> [JSON] {
+        let prints = archive.filter { projects.prints[$0.id] == id }.sorted { $0.completedAt > $1.completedAt }
+        let past: [JSON] = prints.prefix(50).map {
+            let isDone = $0.status == "completed"
+            return [
+                "event_type": isDone ? "print_completed" : "print_failed", "title": "Print completed",
+                "description": $0.job.name, "timestamp": $0.completedAt.formatted(.iso8601),
+            ]
+        }
+        let next: [JSON] = queue.filter { projects.queue[$0.id] == id }.map {
+            [
+                "event_type": "queued", "title": "Added to queue", "description": $0.job.name,
+                "timestamp": now().addingTimeInterval(-3600).formatted(.iso8601),
+            ]
+        }
+        return next + past
     }
 
     /// The history shows the project of a print.

@@ -70,6 +70,29 @@
         }
       }
     },
+    "%1 above the budget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 above the budget"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджеттен %1 артық"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На %1 больше бюджета"
+          }
+        }
+      }
+    },
     "%1 cannot do this now.": {
       "extractionState": "manual",
       "localizations": {
@@ -1335,6 +1358,29 @@
         }
       }
     },
+    "Added to the queue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added to the queue"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кезекке қосылды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавлено в очередь"
+          }
+        }
+      }
+    },
     "Address of the control server": {
       "extractionState": "manual",
       "localizations": {
@@ -1929,6 +1975,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Бюджет"
+          }
+        }
+      }
+    },
+    "Budget: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджет: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджет: %1"
           }
         }
       }
@@ -3175,6 +3244,29 @@
         }
       }
     },
+    "Costs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costs"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шығындар"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расходы"
+          }
+        }
+      }
+    },
     "Date": {
       "extractionState": "manual",
       "localizations": {
@@ -3677,6 +3769,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Изменить"
+          }
+        }
+      }
+    },
+    "Electricity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Electricity"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Электр қуаты"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Электричество"
           }
         }
       }
@@ -7499,6 +7614,29 @@
         }
       }
     },
+    "No project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No project"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоқ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет"
+          }
+        }
+      }
+    },
     "No projects": {
       "extractionState": "manual",
       "localizations": {
@@ -8576,6 +8714,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обдув детали"
+          }
+        }
+      }
+    },
+    "Part of": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Part of"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоба бөлігі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часть проекта"
+          }
+        }
+      }
+    },
+    "Part of “%1”": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Part of “%1”"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» жобасының бөлігі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часть проекта «%1»"
           }
         }
       }
@@ -11869,6 +12053,29 @@
         }
       }
     },
+    "Sub-projects": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sub-projects"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ішкі жобалар"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подпроекты"
+          }
+        }
+      }
+    },
     "Switch off": {
       "extractionState": "manual",
       "localizations": {
@@ -13456,6 +13663,29 @@
         }
       }
     },
+    "The print failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The print failed"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару сәтсіз болды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печать не удалась"
+          }
+        }
+      }
+    },
     "The print goes to the end of the queue. Clear the plate before it starts.": {
       "extractionState": "manual",
       "localizations": {
@@ -13475,6 +13705,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Печать встанет в конец очереди. Освободите стол до её начала."
+          }
+        }
+      }
+    },
+    "The print is complete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The print is complete"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару дайын"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печать готова"
           }
         }
       }
@@ -13544,6 +13797,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сейчас печать в проекте «%1». Перенести?"
+          }
+        }
+      }
+    },
+    "The print started": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The print started"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару басталды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печать началась"
           }
         }
       }
@@ -14027,6 +14303,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "По одной из этих целей считается готовность проекта."
+          }
+        }
+      }
+    },
+    "The project is new": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project is new"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоба құрылды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проект создан"
           }
         }
       }
@@ -16055,6 +16354,29 @@
         }
       }
     },
+    "Wear of the printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wear of the printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтердің тозуы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Износ принтера"
+          }
+        }
+      }
+    },
     "Week": {
       "extractionState": "manual",
       "localizations": {
@@ -16101,6 +16423,29 @@
         }
       }
     },
+    "What happened": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What happened"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не болды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что происходило"
+          }
+        }
+      }
+    },
     "What is Bambuddy?": {
       "extractionState": "manual",
       "localizations": {
@@ -16143,6 +16488,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Белый"
+          }
+        }
+      }
+    },
+    "With the sub-projects.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With the sub-projects."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ішкі жобалармен бірге."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вместе с подпроектами."
           }
         }
       }
@@ -16695,6 +17063,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "дом, подарок"
+          }
+        }
+      }
+    },
+    "in “%1”": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in “%1”"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» жобасында"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "в проекте «%1»"
           }
         }
       }

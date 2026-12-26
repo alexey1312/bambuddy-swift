@@ -21,6 +21,8 @@ extension ProjectsModel: IntrospectionProviding {
                 IntrospectionAction("setStatus", "status", Project.Status.self) { self.send(.setStatus($0)) },
                 IntrospectionAction("showMorePrints") { self.send(.showMorePrints) },
                 IntrospectionAction("openPrint", "id", Int.self) { self.send(.openPrint($0)) },
+                IntrospectionAction("openQueue") { self.send(.openQueue) },
+                IntrospectionAction("showAllEvents") { self.send(.showAllEvents) },
                 IntrospectionAction("changePart", "step", PartStep.self) { self.send(.changePart($0.id, by: $0.by)) },
                 IntrospectionAction("completePart", "id", Int.self) { self.send(.completePart($0)) },
                 IntrospectionAction("addPart") { self.send(.addPart) },
@@ -70,6 +72,15 @@ extension PrintProjectModel: IntrospectionProviding {
                 IntrospectionAction("closeProjectChoice") { self.send(.close) },
             ],
         )
+    }
+
+    /// The queue lends this action.
+    func chooseQueuedAction(_ queue: QueueModel) -> IntrospectionAction {
+        IntrospectionAction("chooseProjectForItem", "id", Int.self) { id in
+            if let item = queue.state.items.first(where: { $0.id == id }) {
+                self.send(.chooseQueued(item))
+            }
+        }
     }
 
     /// The history lends this action for its opened print.

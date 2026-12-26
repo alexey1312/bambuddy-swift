@@ -12,7 +12,8 @@ This is stage 3 of 4. It needs `account-rights` from `add-printer-and-answers`, 
   A project has a name, a color, a picture, notes, tags, a link, a date, a priority, a budget and goals.
 - A project shows its prints, its queue, its files, its costs, its sub-projects and its events.
 - A person makes, changes and deletes parts to get, and counts the parts that they have.
-- A person adds an old print, an item of the queue or a folder of the library to a project, and removes it.
+- A person adds an old print or a folder of the library to a project, and removes it.
+- A person adds an item of the queue to a project. The server has no request that removes the item.
 - A person makes a template from a project and a project from a template.
 - A person exports a project to a file and imports one.
 

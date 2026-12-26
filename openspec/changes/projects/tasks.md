@@ -8,8 +8,8 @@
 
 ## 2. Planning
 
-- [ ] 2.1 Goals, budget, costs, sub-projects, queue and events; check: behavior tests
-- [ ] 2.2 Screens; check: `ScreenTests`
+- [x] 2.1 Goals, budget, costs, sub-projects, queue and events; check: behavior tests
+- [x] 2.2 Screens; check: `ScreenTests`
 
 ## 3. Templates and files
 
@@ -19,6 +19,6 @@
 
 ## 4. End of each pull request
 
-- [ ] 4.1 Contract test: make, change and delete a project, a part and a template
+- [ ] 4.1 Contract test: make, change and delete a project, a part (both done) and a template
 - [ ] 4.2 Texts, `PRIVACY.md`, site and documents; check: `mise run lint`, `mise run site:check`
 - [ ] 4.3 Android on an emulator with a release build

@@ -97,6 +97,9 @@ public struct ProjectsState: Codable, Equatable, Sendable {
     public var isLoadingPrints = false
     /// nil before the first answer.
     public var parts: [ProjectPart]?
+    public var plan = ProjectPlan()
+    /// The list of events has all lines, not only the newest ones.
+    public var showsAllEvents = false
     /// The numbers that the server does not have yet.
     public var unsent: [Int: Int] = [:]
 

@@ -183,13 +183,16 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     private func connectProjects() {
         projects.onEdit = { [weak self] project in
             guard let self else { return }
-            projectForm.receive(.open(project, canDelete: projects.state.rights.deletes))
+            projectForm.receive(.open(
+                project, parents: projects.state.parents(for: project), canDelete: projects.state.rights.deletes,
+            ))
         }
         projects.onPrint = { [weak self] print in
             self?.archive.receive(.show(print))
             self?.send(.selectHistoryPage(.prints))
             self?.send(.selectSection(.history))
         }
+        projects.onQueue = { [weak self] in self?.send(.selectSection(.queue)) }
         projectForm.onSaved = { [weak self] in self?.projects.receive(.saved($0)) }
         projectForm.onDeleted = { [weak self] in self?.projects.receive(.deleted($0)) }
         printProject.onMoved = { [weak self] in self?.archive.receive(.project(print: $0, $1)) }
@@ -340,6 +343,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         switch event {
         case .queueChanged:
             queue.receive(.changed)
+            projects.receive(.changed)
             virtualPrinters.receive(.changed)
         case .libraryChanged:
             library.receive(.changed)

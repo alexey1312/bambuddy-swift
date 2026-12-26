@@ -8,11 +8,13 @@
         let main: MainModel
         let store: QueueStore
         let mainStore: MainStore
+        let project: PrintProjectStore
 
         init(main: MainModel) {
             self.main = main
             store = Store.of(main.queue)
             mainStore = Store.of(main)
+            project = Store.of(main.printProject)
         }
 
         var state: QueueState {
@@ -70,6 +72,11 @@
                 Button(L("Cancel"), role: .cancel) { store.send(.cancelStart) }
             } message: {
                 Text(startAdvice)
+            }
+            .sheet(isPresented: Binding(
+                get: { project.state.item != nil }, set: { if !$0 { project.send(.close) } },
+            )) {
+                PrintProjectSheet(store: project)
             }
         }
 
@@ -131,11 +138,8 @@
 
         /// A print that did not start from the history or the library has only the cover of its printer.
         func picture(of item: QueueItem) -> ImageLibrary.Picture? {
-            if let id = item.archiveID {
-                return .archive(id)
-            }
-            if let id = item.fileID {
-                return .file(id)
+            if let source = item.source {
+                return source
             }
             return item.status == .printing ? item.printerID.map { .cover(printer: $0, job: item.name) } : nil
         }
@@ -149,6 +153,7 @@
                 if place < state.waiting.count - 1 {
                     Button(L("Move down")) { store.send(.move(id: item.id, to: place + 1)) }
                 }
+                Button(L("Add to a project")) { project.send(.chooseQueued(item)) }
                 Button(L("Remove"), role: .destructive) { store.send(.requestRemoval(item.id)) }
             } label: {
                 IconView(.more).role(.label, .muted).frame(width: Target.height, height: Target.height)

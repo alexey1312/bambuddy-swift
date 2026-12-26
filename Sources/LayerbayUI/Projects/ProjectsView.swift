@@ -67,12 +67,13 @@
     /// How much of a project is ready.
     struct ProjectBar: View {
         let part: Double
+        var isOver = false
 
         var body: some View {
             GeometryReader { area in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.app(.well))
-                    Capsule().fill(Color.app(.accent))
+                    Capsule().fill(Color.app(isOver ? .warning : .accent))
                         .frame(width: part > 0 ? max(area.size.width * part, 8) : 0)
                 }
             }
@@ -178,7 +179,8 @@
                     VStack(alignment: .leading, spacing: Space.tiny) {
                         Text(project.name).role(.label).lines(2).multilineTextAlignment(.leading)
                         Text(Words.list(
-                            project.progressText, project.status == .active ? nil : project.status.word,
+                            project.progressText, state.parent(of: project).map { L("in “%1”", $0.name) },
+                            project.status == .active ? nil : project.status.word,
                             project.status == .active
                                 ? ProjectDay.date(project.dueDay).map { L("until %1", Words.day($0)) } : nil,
                         ))

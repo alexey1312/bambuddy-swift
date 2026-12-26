@@ -4,6 +4,10 @@
 A project SHALL show the files of its folders and its items in the queue.
 A person SHALL connect a folder of the library with a project and remove the connection.
 
+#### Scenario: Item of the queue
+- **WHEN** the person selects a project for an item of the queue
+- **THEN** the project shows this item with its name
+
 #### Scenario: Print a file
 - **WHEN** the person opens a sliced file of a project
 - **THEN** the file has the same functions as in the library
