@@ -1,6 +1,9 @@
 import BambuddyAPI
 import Foundation
 import Testing
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
 
 /// The parts of a project that are files. Each test removes what it makes.
 extension ContractTests {
