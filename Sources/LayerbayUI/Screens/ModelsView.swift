@@ -32,6 +32,7 @@
 
         @State var shape: WindowShape?
         @State var places = ScrollPlaces()
+        @State var picksProject = false
 
         var isWide: Bool {
             shape?.isWide ?? startsWide
@@ -79,8 +80,11 @@
                 .toolbar {
                     if showsProjects, projects.state.rights.creates {
                         ToolbarItem(placement: .primaryAction) {
-                            Button { projects.send(.newProject) } label: { Icon.plus.bar }
-                                .accessibilityLabel(Text(L("New project")))
+                            Menu {
+                                Button(L("New project")) { projects.send(.newProject) }
+                                Button(L("Import from a file")) { picksProject = true }
+                            } label: { Icon.plus.bar }
+                                .accessibilityLabel(Text(L("Add a project")))
                         }
                     }
                 }
@@ -111,6 +115,7 @@
                 )) {
                     ProjectForm(store: projectForm)
                 }
+                .modifier(ProjectTransfers(main: main, picks: $picksProject))
         }
 
         var showsProjects: Bool {

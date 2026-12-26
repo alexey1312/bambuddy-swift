@@ -133,11 +133,18 @@ public extension BambuddyClient {
     func upload(
         _ body: UploadBody, folder: Int?, progress: @escaping @Sendable (Double) -> Void,
     ) async throws -> UploadedFile {
+        let query = folder.map { ["folder_id": String($0)] } ?? [:]
+        return try await decode(UploadedFile.self, from: send(body, to: "library/files", query, progress: progress))
+    }
+
+    internal func send(
+        _ body: UploadBody, to path: String, _ query: [String: String] = [:],
+        progress: @escaping @Sendable (Double) -> Void = { _ in },
+    ) async throws -> Data {
         defer { body.remove() }
-        var request = try request("POST", "library/files", folder.map { ["folder_id": String($0)] } ?? [:])
+        var request = try request("POST", path, query)
         request.headers["Content-Type"] = "multipart/form-data; boundary=\(body.boundary)"
-        let answer = try await exchange(request) { try await $0.upload($1, from: body.file, progress: progress) }
-        return try decode(UploadedFile.self, from: answer.body)
+        return try await exchange(request) { try await $0.upload($1, from: body.file, progress: progress) }.body
     }
 }
 

@@ -32,6 +32,13 @@ You select a file, and the app sends it only to your Bambuddy server.
 For the transfer, the app makes a temporary copy.
 It deletes this copy after the transfer, and at its next start when the transfer had no end.
 
+For the picture of a project, you select one photo, and the app gets only this photo.
+It sends a new JPEG picture without the place and the time of the photo.
+
+When you export a project, the app loads the file from your server to the device.
+You decide where this file goes.
+The app deletes its own copy when you close the dialog.
+
 ## Messages on Android
 
 The Android app asks your server itself, and the phone makes the message.

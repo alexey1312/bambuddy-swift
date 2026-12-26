@@ -19,6 +19,8 @@ public struct ProjectDraft: Codable, Equatable, Sendable {
     public var budget = ""
     public var printGoal = ""
     public var partGoal = ""
+    /// How many good prints each file needs.
+    public var setGoal = ""
     /// The project above this one.
     public var parentID: Int?
 
@@ -36,6 +38,7 @@ public struct ProjectDraft: Codable, Equatable, Sendable {
         budget = Amount.text(project.budget)
         printGoal = project.printGoal.map(String.init) ?? ""
         partGoal = project.partGoal.map(String.init) ?? ""
+        setGoal = project.setGoal.map(String.init) ?? ""
         parentID = project.parentID
     }
 
@@ -48,7 +51,7 @@ public struct ProjectDraft: Codable, Equatable, Sendable {
     }
 
     public var hasWrongGoal: Bool {
-        [printGoal, partGoal].contains { !$0.trimmed.isEmpty && Self.goal($0) == nil }
+        [printGoal, partGoal, setGoal].contains { !$0.trimmed.isEmpty && Self.goal($0) == nil }
     }
 
     public var isComplete: Bool {
@@ -79,6 +82,7 @@ public struct ProjectDraft: Codable, Equatable, Sendable {
         if budget.trimmed != old.budget { change.budget = Amount.value(budget).map { .set($0) } ?? .clear }
         if printGoal.trimmed != old.printGoal { change.printGoal = Self.goal(printGoal) }
         if partGoal.trimmed != old.partGoal { change.partGoal = Self.goal(partGoal) }
+        if setGoal.trimmed != old.setGoal { change.setGoal = Self.goal(setGoal).map { .set($0) } ?? .clear }
         if parentID != old.parentID { change.parent = parentID.map { .set($0) } ?? .clear }
         return change
     }

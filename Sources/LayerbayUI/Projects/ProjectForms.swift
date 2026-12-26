@@ -64,6 +64,7 @@
                 if state.keepsPrintGoal {
                     kept
                 }
+                InputField(L("Copies of each file"), text: draft.setGoal, kind: .number) { change(\.setGoal, $0) }
                 if draft.hasWrongGoal {
                     Text(L("Write a complete number above zero.")).role(.detail, .danger)
                 } else {

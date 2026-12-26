@@ -737,6 +737,29 @@
         }
       }
     },
+    "A project is a ZIP or a JSON file from the export of Bambuddy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A project is a ZIP or a JSON file from the export of Bambuddy."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоба — Bambuddy экспортынан алынған ZIP немесе JSON файлы."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проект — это файл ZIP или JSON из экспорта Bambuddy."
+          }
+        }
+      }
+    },
     "A project keeps the prints and the parts of one thing together.": {
       "extractionState": "manual",
       "localizations": {
@@ -1197,6 +1220,29 @@
         }
       }
     },
+    "Add a picture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a picture"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сурет қосу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить картинку"
+          }
+        }
+      }
+    },
     "Add a printer": {
       "extractionState": "manual",
       "localizations": {
@@ -1239,6 +1285,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Добавьте принтер в Bambuddy, и он появится здесь."
+          }
+        }
+      }
+    },
+    "Add a project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a project"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоба қосу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить проект"
           }
         }
       }
@@ -2232,6 +2301,29 @@
         }
       }
     },
+    "Change the picture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change the picture"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Суретті ауыстыру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сменить картинку"
+          }
+        }
+      }
+    },
     "Check again": {
       "extractionState": "manual",
       "localizations": {
@@ -2899,6 +2991,29 @@
         }
       }
     },
+    "Connect a folder of the library, and its files are here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect a folder of the library, and its files are here."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кітапхана қалтасын қосыңыз, оның файлдары осында шығады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключите папку библиотеки, и её файлы появятся здесь."
+          }
+        }
+      }
+    },
     "Connect my server": {
       "extractionState": "manual",
       "localizations": {
@@ -3221,6 +3336,75 @@
         }
       }
     },
+    "Copies of each file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copies of each file"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Әр файлдың көшірмелері"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копий каждого файла"
+          }
+        }
+      }
+    },
+    "Copies: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copies: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көшірме: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копий: %1"
+          }
+        }
+      }
+    },
+    "Copies: %1 of %2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copies: %1 of %2"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көшірме: %1 / %2"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копии: %1 из %2"
+          }
+        }
+      }
+    },
     "Cost": {
       "extractionState": "manual",
       "localizations": {
@@ -3332,6 +3516,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Удалить проект"
+          }
+        }
+      }
+    },
+    "Delete the template": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the template"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үлгіні жою"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить шаблон"
           }
         }
       }
@@ -4210,6 +4417,52 @@
         }
       }
     },
+    "Export": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экспорттау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экспорт"
+          }
+        }
+      }
+    },
+    "Export the project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export the project"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жобаны экспорттау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экспорт проекта"
+          }
+        }
+      }
+    },
     "External": {
       "extractionState": "manual",
       "localizations": {
@@ -4486,6 +4739,29 @@
         }
       }
     },
+    "Files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлдар"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлы"
+          }
+        }
+      }
+    },
     "Files: %1": {
       "extractionState": "manual",
       "localizations": {
@@ -4643,6 +4919,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Папка"
+          }
+        }
+      }
+    },
+    "Folders of the project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folders of the project"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоба қалталары"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Папки проекта"
+          }
+        }
+      }
+    },
+    "Folders: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folders: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қалталар: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Папки: %1"
           }
         }
       }
@@ -5222,6 +5544,98 @@
         }
       }
     },
+    "Import": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импорттау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортировать"
+          }
+        }
+      }
+    },
+    "Import a project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import a project"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жобаны импорттау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импорт проекта"
+          }
+        }
+      }
+    },
+    "Import again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import again"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қайта импорттау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортировать ещё раз"
+          }
+        }
+      }
+    },
+    "Import from a file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import from a file"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлдан импорттау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импорт из файла"
+          }
+        }
+      }
+    },
     "In %1 h, at %2": {
       "extractionState": "manual",
       "localizations": {
@@ -5425,6 +5839,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Готово: «%1»?"
+          }
+        }
+      }
+    },
+    "It leaves the project “%1”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It leaves the project “%1”."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ол «%1» жобасынан шығады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Она уйдёт из проекта «%1»."
           }
         }
       }
@@ -6349,6 +6786,29 @@
         }
       }
     },
+    "Make a template": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make a template"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үлгі жасау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сделать шаблон"
+          }
+        }
+      }
+    },
     "Make sure that the printer is on.": {
       "extractionState": "manual",
       "localizations": {
@@ -6740,6 +7200,29 @@
         }
       }
     },
+    "More actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More actions"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басқа әрекеттер"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другие действия"
+          }
+        }
+      }
+    },
     "Move": {
       "extractionState": "manual",
       "localizations": {
@@ -6782,6 +7265,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ниже"
+          }
+        }
+      }
+    },
+    "Move the folder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the folder"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қалтаны көшіру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенести папку"
+          }
+        }
+      }
+    },
+    "Move the folder “%1” to this project?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the folder “%1” to this project?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» қалтасын осы жобаға көшіру керек пе?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенести папку «%1» в этот проект?"
           }
         }
       }
@@ -7219,6 +7748,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Новый проект"
+          }
+        }
+      }
+    },
+    "New project from the template": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New project from the template"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үлгі бойынша жаңа жоба"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый проект по шаблону"
           }
         }
       }
@@ -10236,6 +10788,29 @@
         }
       }
     },
+    "Remove the picture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the picture"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Суретті алып тастау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать картинку"
+          }
+        }
+      }
+    },
     "Remove the print. The next print in the queue can start after your confirmation.": {
       "extractionState": "manual",
       "localizations": {
@@ -10462,6 +11037,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сохраните модель с MakerWorld или добавьте файл кнопкой «плюс»."
+          }
+        }
+      }
+    },
+    "Save the file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save the file"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлды сақтау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить файл"
           }
         }
       }
@@ -10765,6 +11363,29 @@
         }
       }
     },
+    "Select folders": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select folders"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қалталарды таңдау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать папки"
+          }
+        }
+      }
+    },
     "Send": {
       "extractionState": "manual",
       "localizations": {
@@ -10968,6 +11589,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Настройки"
+          }
+        }
+      }
+    },
+    "Share the file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the file"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлмен бөлісу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поделиться файлом"
           }
         }
       }
@@ -12352,6 +12996,29 @@
         }
       }
     },
+    "Templates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Templates"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үлгілер"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаблоны"
+          }
+        }
+      }
+    },
     "The AMS is busy now. Try again later.": {
       "extractionState": "manual",
       "localizations": {
@@ -12601,6 +13268,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось прочитать файл. Выберите его ещё раз и проверьте свободное место."
+          }
+        }
+      }
+    },
+    "The app cannot read this picture. Select a different one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app cannot read this picture. Select a different one."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданба бұл суретті оқи алмайды. Басқасын таңдаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение не может прочитать эту картинку. Выберите другую."
           }
         }
       }
@@ -12881,6 +13571,29 @@
         }
       }
     },
+    "The connection ended. Look in the list of projects: the project can be there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection ended. Look in the list of projects: the project can be there."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Байланыс үзілді. Жобалар тізімін қараңыз: жоба сонда болуы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Связь прервалась. Посмотрите в список проектов: проект уже может быть там."
+          }
+        }
+      }
+    },
     "The connection ended. The app looks for the file on the server.": {
       "extractionState": "manual",
       "localizations": {
@@ -13134,6 +13847,29 @@
         }
       }
     },
+    "The file has the goals, the notes and the parts of the project, but no prints.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file has the goals, the notes and the parts of the project, but no prints."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлда жобаның мақсаттары, жазбалары мен бөлшектері болады, бірақ басып шығарулар болмайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В файле будут цели, заметки и детали проекта, но не печати."
+          }
+        }
+      }
+    },
     "The file is damaged: a 3MF file must be a ZIP file. Export it again.": {
       "extractionState": "manual",
       "localizations": {
@@ -13222,6 +13958,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Файл в библиотеке"
+          }
+        }
+      }
+    },
+    "The file is ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is ready"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл дайын"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл готов"
           }
         }
       }
@@ -13364,6 +14123,29 @@
         }
       }
     },
+    "The library has no folders.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The library has no folders."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кітапханада қалта жоқ."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В библиотеке нет папок."
+          }
+        }
+      }
+    },
     "The library is empty": {
       "extractionState": "manual",
       "localizations": {
@@ -13475,6 +14257,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Предел — %1°C."
+          }
+        }
+      }
+    },
+    "The new project gets the goals and the parts, but no prints.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The new project gets the goals and the parts, but no prints."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңа жоба мақсаттар мен бөлшектерді алады, бірақ басып шығаруларды алмайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый проект получит цели и детали, но не печати."
           }
         }
       }
@@ -14882,6 +15687,52 @@
         }
       }
     },
+    "The server makes a new project from this file. Each import makes one more project.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server makes a new project from this file. Each import makes one more project."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер осы файлдан жаңа жоба жасайды. Әр импорт тағы бір жоба жасайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер создаст из этого файла новый проект. Каждый импорт создаёт ещё один проект."
+          }
+        }
+      }
+    },
+    "The server makes the file. Large models need some time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server makes the file. Large models need some time."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер файлды дайындап жатыр. Үлкен модельдерге уақыт керек."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер готовит файл. Большим моделям нужно время."
+          }
+        }
+      }
+    },
     "The server reads the file.": {
       "extractionState": "manual",
       "localizations": {
@@ -15273,6 +16124,29 @@
         }
       }
     },
+    "The template is at the end of the list of projects.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The template is at the end of the list of projects."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үлгі жобалар тізімінің соңында."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаблон — в конце списка проектов."
+          }
+        }
+      }
+    },
     "The tray is empty. Send a file from the slicer to this printer.": {
       "extractionState": "manual",
       "localizations": {
@@ -15545,6 +16419,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "В файле нет данных для печати. Нарежьте его в Bambu Studio или настройте слайсер в Bambuddy."
+          }
+        }
+      }
+    },
+    "This file has no project.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file has no project."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл файлда жоба жоқ."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В этом файле нет проекта."
           }
         }
       }
@@ -16492,6 +17389,29 @@
         }
       }
     },
+    "With the models": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With the models"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельдермен"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С моделями"
+          }
+        }
+      }
+    },
     "With the sub-projects.": {
       "extractionState": "manual",
       "localizations": {
@@ -16557,6 +17477,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Без входа"
+          }
+        }
+      }
+    },
+    "Without the models": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without the models"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельдерсіз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без моделей"
           }
         }
       }

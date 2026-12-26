@@ -11,26 +11,28 @@
         let main: MainModel
         let store: ProjectsStore
         var places: ScrollPlaces?
+        @State var picksPhoto = false
 
         var state: ProjectsState {
             store.state
         }
 
+        var transfer: ProjectTransferStore {
+            Store.of(main.projectTransfer)
+        }
+
         var body: some View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: Space.large) {
-                    head
-                    if let error = state.error {
-                        Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
+                    // On Android, each empty view of a lazy stack takes one distance.
+                    VStack(alignment: .leading, spacing: Space.large) {
+                        head
+                        notices
+                        printed
+                        children
+                        queue
                     }
-                    if state.project != nil, !state.rights.changes {
-                        Banner(text: L(
-                            "This sign-in cannot change projects. An API key needs the permission “Manage Projects”.",
-                        ))
-                    }
-                    printed
-                    children
-                    queue
+                    ProjectFiles(project: project, store: store, images: main.images)
                     parts
                     costs
                     if let notes = project.notes {
@@ -53,12 +55,61 @@
                             Button(L("Edit")) { store.send(.editProject) }
                         }
                     }
+                    if state.project != nil {
+                        ToolbarItem(placement: .primaryAction) { more }
+                    }
                 }
                 .sheet(isPresented: Binding(
                     get: { state.part != nil }, set: { if !$0 { store.send(.closePart) } },
                 )) {
                     PartForm(store: store)
                 }
+                .sheet(isPresented: Binding(
+                    get: { state.isChoosingFolder }, set: { if !$0 { store.send(.closeFolders) } },
+                )) {
+                    FolderChoice(store: store)
+                }
+                .modifier(ProjectPhotoPicker(project: project.id, store: transfer, picks: $picksPhoto))
+        }
+
+        var more: some View {
+            Menu {
+                if state.rights.changes {
+                    Button(project.image == nil ? L("Add a picture") : L("Change the picture")) { picksPhoto = true }
+                    if project.image != nil {
+                        Button(L("Remove the picture")) { transfer.send(.removePicture(project: project.id)) }
+                    }
+                }
+                if state.rights.creates {
+                    Button(L("Make a template")) { store.send(.makeTemplate) }
+                }
+                Button(L("Export")) { transfer.send(.requestExport(project)) }
+            } label: { Icon.more.bar }
+                .accessibilityLabel(Text(L("More actions")))
+        }
+
+        @ViewBuilder var notices: some View {
+            if let error = state.error {
+                Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
+            }
+            if state.project != nil, !state.rights.changes {
+                Banner(text: L(
+                    "This sign-in cannot change projects. An API key needs the permission “Manage Projects”.",
+                ))
+            }
+            if transfer.state.isSendingPicture || state.isCopying {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+            if transfer.state.isPictureUnreadable {
+                Banner(text: L("The app cannot read this picture. Select a different one."), tone: .danger) {
+                    transfer.send(.dismissPictureError)
+                }
+            } else if let error = transfer.state.pictureError {
+                Banner(text: error.message, tone: .danger) { transfer.send(.dismissPictureError) }
+            }
+            if state.hasNewTemplate {
+                Banner(text: L("The template is at the end of the list of projects."), tone: .active)
+            }
         }
 
         var head: some View {

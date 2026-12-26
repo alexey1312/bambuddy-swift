@@ -13,12 +13,12 @@
 
 ## 3. Templates and files
 
-- [ ] 3.1 Templates and folders of the library; check: behavior tests
-- [ ] 3.2 Picture, export and import with the upload of stage 2; check: behavior tests, a photo without its place
-- [ ] 3.3 Screens; check: `ScreenTests`
+- [x] 3.1 Templates and folders of the library; check: behavior tests
+- [x] 3.2 Picture, export and import with the upload of stage 2; check: behavior tests, a photo without its place
+- [x] 3.3 Screens; check: `ScreenTests`
 
 ## 4. End of each pull request
 
-- [ ] 4.1 Contract test: make, change and delete a project, a part (both done) and a template
-- [ ] 4.2 Texts, `PRIVACY.md`, site and documents; check: `mise run lint`, `mise run site:check`
+- [x] 4.1 Contract test: make, change and delete a project, a part and a template
+- [x] 4.2 Texts, `PRIVACY.md`, site and documents; check: `mise run lint`, `mise run site:check`
 - [ ] 4.3 Android on an emulator with a release build

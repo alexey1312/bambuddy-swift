@@ -115,6 +115,8 @@ extension MainModel: IntrospectionProviding {
                     upload.introspectionNode
                 } else if projectForm.state.draft != nil {
                     projectForm.introspectionNode
+                } else if projectTransfer.isOpen {
+                    projectTransfer.introspectionNode
                 } else if state.modelsPage == .projects {
                     projects.introspectionNode
                 } else if state.modelsPage == .library {
@@ -147,7 +149,7 @@ extension MainModel: IntrospectionProviding {
                 IntrospectionAction("keepOnList", "id", Int.self) { self.stock.send(.setBought($0, false)) },
                 IntrospectionAction("removeItem", "id", Int.self) { self.stock.send(.removeItem($0)) },
                 IntrospectionAction("dismissStockError") { self.stock.send(.dismissStockError) },
-            ] + (slots.state.choice == nil ? slots.actions : []),
+            ] + projectTransfer.lentActions(projects) + (slots.state.choice == nil ? slots.actions : []),
             child: child,
         )
     }

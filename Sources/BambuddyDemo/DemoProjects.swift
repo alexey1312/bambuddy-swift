@@ -24,6 +24,7 @@ struct DemoProjects {
             ]),
             Self.project(2, "Balcony garden", "6CBF4B", [:]),
             Self.project(3, "Gift for Anna", "E88BB5", ["target_count": 1, "status": "completed"]),
+            Self.project(5, "Birthday box (Template)", "7A5AC8", ["target_count": 2, "is_template": true]),
             Self.project(4, "Lamp shade", "F3CA45", ["target_count": 2, "parent_id": 1]),
         ]
         parts = [
@@ -33,6 +34,7 @@ struct DemoProjects {
                     .merging(["sourcing_url": "https://example.com/led"]) { $1 },
                 Self.part(3, "USB-C cable", needed: 1, acquired: 0, price: 4),
             ],
+            5: [Self.part(5, "Magnet", needed: 8, acquired: 0, price: 0.2)],
             2: [Self.part(4, "Hook", needed: 4, acquired: 0, price: nil)],
         ]
         for print in archive {
@@ -119,6 +121,9 @@ extension DemoServer {
                 at: 0,
             )
             return Self.json(projectJSON(projects.items[0], isFull: true))
+        }
+        if let answer = copyRoute(entry, parts) {
+            return answer
         }
         guard parts.count >= 2, let id = Int(parts[1]),
               let index = projects.items.firstIndex(where: { $0["id"] as? Int == id })
@@ -223,6 +228,7 @@ extension DemoServer {
         } else {
             // The list has no notes.
             project["notes"] = nil
+            project["is_template"] = nil
             project["archive_count"] = own.count
             project["completed_count"] = done
             project["failed_count"] = own.count - done

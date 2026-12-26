@@ -201,6 +201,7 @@ struct ContractTests {
         }
         #expect(try await client.prints(ofProject: new.id).isEmpty)
         try await checkPlan(client, new.id)
+        try await checkCopies(client, new.id)
         try await client.deleteProject(new.id)
         await #expect(throws: APIError.self) { _ = try await client.project(new.id) }
     }
