@@ -35,6 +35,7 @@
                 )) {
                     SettingsView(
                         store: Store.of(main.settings), tailnet: main.settings.tailnet, account: main.setup.account,
+                        main: store,
                     ) {
                         store.send(.closeSettings)
                     }
@@ -103,6 +104,11 @@
                         }
                     }
                     .navigationTitle(Product.name)
+                    .safeAreaInset(edge: .top) {
+                        if store.state.hasServerMenu {
+                            ServerMenu(store: store, isWide: true).padding(.horizontal, Space.regular)
+                        }
+                    }
                     .navigationSplitViewColumnWidth(min: 180, ideal: textSize.isAccessibilitySize ? 340 : 210)
                     .safeAreaInset(edge: .bottom) {
                         Button { store.send(.openSettings) } label: {
@@ -206,7 +212,16 @@
             #if !os(Android)
                 if hasSidebar { return section.word }
             #endif
-            return section == .printers ? store.state.heading ?? section.word : section.word
+            guard section == .printers else { return section.word }
+            return store.state.hasServerMenu && !store.state.isDemo
+                ? store.state.serverName : store.state.heading ?? section.word
+        }
+
+        var hasMenu: Bool {
+            #if !os(Android)
+                if hasSidebar { return false }
+            #endif
+            return section == .printers && store.state.hasServerMenu
         }
 
         func body(content: Content) -> some View {
@@ -214,6 +229,9 @@
                 .background(Color.app(.group))
                 .navigationTitle(title)
                 .toolbar {
+                    if hasMenu {
+                        ToolbarItem(placement: .navigation) { ServerMenu(store: store) }
+                    }
                     ToolbarItem(placement: .primaryAction) {
                         Button { store.send(.openSettings) } label: { Icon.gear.bar }
                             .accessibilityLabel(Text(L("Settings")))

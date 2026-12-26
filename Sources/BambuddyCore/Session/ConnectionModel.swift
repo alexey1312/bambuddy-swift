@@ -18,6 +18,8 @@ public enum ConnectionAction: Sendable {
     case showCode(Bool)
     /// The page with the address on the Apple TV. The other devices show the address first.
     case showForm(Bool)
+    /// A server with a sign-in, by its address.
+    case openServer(String)
 }
 
 public enum ConnectionMessage: Sendable {
@@ -58,6 +60,8 @@ public struct ConnectionState: Equatable, Sendable {
     /// The reason why the last sign-in from a phone did not pass.
     public var pairingAnswer: PairingAnswer?
     public var isFormOpen = false
+    /// The servers that still have a sign-in.
+    public var servers: [ServerEntry] = []
     var isListening = false
     var server: ServerAddress?
     var challenge: CodeChallenge?
@@ -100,17 +104,18 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
     public let tailnet: TailnetModel?
     private let services: AppServices
     private let onSignIn: @MainActor (SavedSession) -> Void
+    var onOpen: (@MainActor (String) -> Void)?
 
     init(
-        services: AppServices, address: String, name: String?, sessionEnded: Bool,
+        services: AppServices, address: String, name: String?, sessionEnded: Bool, servers: [ServerEntry] = [],
         onSignIn: @escaping @MainActor (SavedSession) -> Void,
     ) {
         self.services = services
         self.onSignIn = onSignIn
         tailnet = services.tailnet.map { TailnetModel(access: $0, open: services.open) }
-        super.init(initialState: ConnectionState(
-            address: address, name: name ?? "", sessionEnded: sessionEnded,
-        ))
+        var state = ConnectionState(address: address, name: name ?? "", sessionEnded: sessionEnded)
+        state.servers = servers
+        super.init(initialState: state)
         tailnet?.onJoin = { [weak self] in self?.send(.connect) }
     }
 
@@ -143,6 +148,7 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
         case .signIn: return signIn(&state)
         case .verifyCode: return verifyCode(&state)
         case let .showForm(isOpen): state.isFormOpen = isOpen
+        case let .openServer(address): return .run { [weak self] _ in self?.onOpen?(address) }
         case .back where state.step == .address:
             state.isFormOpen = false
             state.isBusy = false

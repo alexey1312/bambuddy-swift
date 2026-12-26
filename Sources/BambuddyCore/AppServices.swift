@@ -71,6 +71,9 @@ public protocol SessionStore: Sendable {
     /// The account next to an API key. It is not a part of the session, so a watch and an Apple TV never get it.
     func loadAccount() -> SavedAccount?
     func saveAccount(_ account: SavedAccount?)
+    /// All servers of this device, with the open one.
+    func loadServers() -> [SavedServer]
+    func saveServers(_ servers: [SavedServer])
 }
 
 /// Storage for the CLI, the tests and the previews.
@@ -78,6 +81,7 @@ public final class MemorySessionStore: SessionStore, @unchecked Sendable {
     private let lock = NSLock()
     private var session: SavedSession?
     private var account: SavedAccount?
+    private var servers: [SavedServer] = []
 
     public init(_ session: SavedSession? = nil) {
         self.session = session
@@ -97,6 +101,14 @@ public final class MemorySessionStore: SessionStore, @unchecked Sendable {
 
     public func saveAccount(_ account: SavedAccount?) {
         lock.withLock { self.account = account }
+    }
+
+    public func loadServers() -> [SavedServer] {
+        lock.withLock { servers }
+    }
+
+    public func saveServers(_ servers: [SavedServer]) {
+        lock.withLock { self.servers = servers }
     }
 }
 

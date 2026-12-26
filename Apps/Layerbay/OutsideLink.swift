@@ -342,6 +342,8 @@
             phases = [:]
             UserDefaults.standard.removeObject(forKey: Self.startedKey)
             UserDefaults.standard.removeObject(forKey: Self.memoryKey)
+            // A button of an old message has only the number of a printer. The next server uses the same numbers.
+            UNUserNotificationCenter.current().removeAllDeliveredNotifications()
             Task {
                 for activity in Activity<PrintAttributes>.activities {
                     await activity.end(nil, dismissalPolicy: .immediate)

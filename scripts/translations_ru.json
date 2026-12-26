@@ -581,7 +581,6 @@
   "The app needs your own Bambuddy server. It is a free program for a computer or a NAS.": "Приложению нужен ваш сервер Bambuddy. Это бесплатная программа для компьютера или NAS.",
   "The app remembers the account, but not the password.": "Приложение запомнит учётную запись, но не пароль.",
   "The app sends the access code to your server and does not keep it.": "Приложение передаёт код доступа вашему серверу и не хранит его.",
-  "The app then needs the address and the sign-in again. The prints continue.": "Потом придётся снова подключаться и входить. Печать продолжится.",
   "The author made them for the printer of the profile.": "Автор задал их для принтера из профиля.",
   "The bar shows how much of the time to the next service is over.": "Полоса показывает, какая часть срока до обслуживания прошла.",
   "The camera of this printer does not answer. Its picture can be missing.": "Камера этого принтера не отвечает. Изображения может не быть.",
@@ -973,5 +972,16 @@
   "The spool has too little for the print.": "На катушке не хватит филамента.",
   "%1 has %2, and the print needs %3.": "%1: осталось %2, а нужно %3.",
   "The spool": "Катушка",
-  "Not in stock": "Нет в наличии"
+  "Not in stock": "Нет в наличии",
+  "Servers": "Серверы",
+  "Remove %1": "Удалить %1",
+  "The widgets, the watch and the messages use the open server.": "Виджеты, часы и сообщения работают с открытым сервером.",
+  "Add a server": "Добавить сервер",
+  "Or add a server": "Или добавьте сервер",
+  "The app forgets this server and its sign-in. The prints continue.": "Приложение забудет этот сервер и вход на него. Печать продолжится.",
+  "Sign-in needed": "Нужен вход",
+  "%1: sign-in needed": "%1: нужен вход",
+  "Manage the servers": "Настроить серверы",
+  "Server: %1": "Сервер: %1",
+  "Remove the server %1?": "Удалить сервер %1?"
 }

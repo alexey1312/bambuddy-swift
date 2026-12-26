@@ -72,6 +72,19 @@
                             .focused($focus, equals: .form)
                     }
                     .focusSection()
+                    if !state.servers.isEmpty {
+                        ScrollView(.horizontal) {
+                            HStack(spacing: Space.section) {
+                                ForEach(state.servers) { server in
+                                    TVButton(title: server.title, icon: .server, isWide: false) {
+                                        store.send(.openServer(server.id))
+                                    }
+                                }
+                            }
+                        }
+                        .scrollClipDisabled()
+                        .focusSection()
+                    }
                 }
                 .frame(width: TVSize.form)
             }
