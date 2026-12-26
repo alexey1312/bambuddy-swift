@@ -45,6 +45,11 @@ It SHALL explain where the display of the printer shows the serial number and th
 - **WHEN** the server gives a serial number that starts with `unknown-`
 - **THEN** the field for the serial number is empty
 
+#### Scenario: Only the code is missing
+- **WHEN** the search gave the name, the address and the serial number
+- **THEN** the app shows them as one card and asks only for the code
+- **AND** the person can open all fields
+
 #### Scenario: Serial number in small letters
 - **WHEN** the person enters the serial number with small letters or spaces at the ends
 - **THEN** the app sends capital letters without these spaces
@@ -59,12 +64,18 @@ It SHALL name the first cause and the next step in the language of the app.
 
 #### Scenario: Printer does not answer
 - **WHEN** the control port of the printer is closed
-- **THEN** the app tells the person to check the address, the power and the network of the printer
+- **THEN** the app shows a page that tells the person to check the power and the address of the printer
+- **AND** the page offers a new check with the same data
 - **AND** it creates no printer
 
 #### Scenario: Incorrect code
 - **WHEN** the printer refuses the access code
-- **THEN** the app marks the field of the code and keeps the other fields
+- **THEN** the app empties and marks the field of the code and keeps the other fields
+
+#### Scenario: Stop
+- **WHEN** the person stops the check
+- **THEN** the form comes back with its data, and the app creates no printer
+- **AND** the app offers no stop after the creation started
 
 #### Scenario: No clear cause
 - **WHEN** the control port is open, but the connection fails without a reason

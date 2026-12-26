@@ -292,7 +292,9 @@ public struct AppServices: Sendable {
         self.notifier = notifier
         self.push = push
         self.makeDemo = makeDemo ?? {
-            DemoServer(now: { clock.now() }, sleep: { try await clock.sleep($0) })
+            DemoServer(
+                now: { clock.now() }, sleep: { try await clock.sleep($0) }, network: DemoNetwork(checkSeconds: 2),
+            )
         }
     }
 

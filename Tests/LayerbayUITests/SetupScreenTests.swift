@@ -8,7 +8,7 @@
     import Testing
 
     extension ScreenTests {
-        private static let form = CGSize(width: 440, height: 1000)
+        private static let form = CGSize(width: 440, height: 760)
 
         /// The parts of "Add a printer": search, form, sign-in, missing right, result.
         @Test func printerSetup() async throws {
@@ -24,11 +24,31 @@
             try await draw("setup-form", Self.form, PrinterSetupView(setup))
             setup.receive(.result(.problem(.wrongCode)))
             try await draw("setup-code", Self.form, PrinterSetupView(setup))
-            setup.receive(.result(.problem(.unclear)))
+            setup.send(.setCode("12345678"))
+            setup.receive(.result(.problem(.noAnswer)))
+            try await draw("setup-no-answer", Self.form, PrinterSetupView(setup))
+            setup.send(.submit)
+            setup.receive(.second(8))
+            try await draw("setup-check", Self.form, PrinterSetupView(setup))
+            app.close()
+        }
+
+        /// The form with large text and by hand, the result and the missing right.
+        @Test func printerSetupResult() async throws {
+            let app = try await demo()
+            let setup = try #require(app.main?.setup)
+            setup.send(.open)
+            try await wait { setup.state.found.contains { !$0.isAdded } }
+            try setup.send(.select(#require(setup.state.found.first { !$0.isAdded }).id))
+            setup.send(.setCode("12345678"))
             try await draw(
-                "setup-large", CGSize(width: 393, height: 1900),
+                "setup-large", CGSize(width: 393, height: 852),
                 PrinterSetupView(setup).environment(\.dynamicTypeSize, .accessibility2),
             )
+            setup.send(.editDetails)
+            try await draw("setup-by-hand", Self.form, PrinterSetupView(setup))
+            setup.receive(.result(.added(id: 4, warnings: [])))
+            try await draw("setup-done", Self.form, PrinterSetupView(setup))
             setup.receive(.result(.added(id: 4, warnings: [.files, .camera])))
             try await draw("setup-added", Self.form, PrinterSetupView(setup))
             setup.receive(.account(.noRight))
@@ -70,7 +90,7 @@
             account.receive(.expired)
             try await draw(
                 "setup-sign-in", CGSize(width: 393, height: 560),
-                AccountForm(store: Store.of(account), onPage: {}).padding(24),
+                AccountForm(store: Store.of(account), server: "192.168.1.20:8000").padding(24),
             )
             account.close()
         }

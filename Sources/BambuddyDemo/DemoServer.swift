@@ -54,7 +54,9 @@ public actor DemoServer: BambuddyTransport {
     public init(
         now: @escaping @Sendable () -> Date = { Date() },
         sleep: @escaping @Sendable (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) },
+        network: DemoNetwork = DemoNetwork(),
     ) {
+        self.network = network
         self.now = now
         self.sleep = sleep
         let content = DemoContent(start: now())
@@ -155,6 +157,9 @@ public actor DemoServer: BambuddyTransport {
         }
         if let refusal = refusal(entry) {
             return refusal
+        }
+        if network.checkSeconds > 0, network.isWork(entry.method, entry.path) {
+            try await sleep(network.checkSeconds)
         }
         advance()
         return answer(entry)

@@ -4,14 +4,21 @@ import ReflexKit
 
 /// Adds a printer to the server: search, form, check, creation.
 public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetupAction, PrinterSetupMessage> {
-    static let listeningSeconds = 10
+    public static let listeningSeconds = 10
+    /// The longest check of the server.
+    public static let checkSeconds = 20
     static let codeLifetime = 300.0
     private static let searching = "search"
     private static let work = "work"
+    private static let seconds = "seconds"
 
     /// The sign-in next to the API key.
     public let account: AccountModel
     private let client: BambuddyClient
+    public var serverName: String {
+        client.address.displayName
+    }
+
     private let clock: any AppClock
     private let openPage: OpenURL
     /// The client with the right: the one of the app, or the one of the account.
@@ -50,7 +57,7 @@ public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetu
 
     private func act(_ state: inout PrinterSetupState, _ action: PrinterSetupAction) -> Effect<PrinterSetupMessage> {
         switch action {
-        case .open where !state.isOpen, .retry where state.step == .preparing: return prepare(&state)
+        case .open where !state.isOpen, .retry where [.preparing, .noRight].contains(state.step): return prepare(&state)
         case .open, .retry: break
         case .close where state.isOpen: return close(&state)
         case .close: break
@@ -63,10 +70,11 @@ public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetu
             guard state.step == .search, let printer = state.found.first(where: { $0.id == id }), !printer.isAdded
             else { return .none }
             clearForm(&state)
-            state.name = printer.name
+            state.name = printer.hasName ? printer.name : ""
             state.address = printer.address
             state.serial = printer.serial ?? ""
             state.model = printer.model
+            state.showsDetails = state.name.isEmpty || state.serial.isEmpty
             state.step = .form
             return stopSearch(&state)
         case .enterByHand:
@@ -78,16 +86,27 @@ public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetu
         case let .setAddress(text): edit(&state) { $0.address = text }
         case let .setSerial(text): edit(&state) { $0.serial = text }
         case let .setCode(text): edit(&state) { $0.code = Secret(text) }
+        case .editDetails: edit(&state) { $0.showsDetails = true }
         case .submit: return submit(&state)
+        case .stopCheck:
+            guard state.isBusy, !state.isCreating else { return .none }
+            state.isBusy = false
+            // This check did not ask for a printer. An earlier lost answer stays.
+            state.uncertainSerial = state.lostSerial
+            return .merge(.cancel(Self.work), .cancel(Self.seconds))
         case .back:
-            guard state.step == .form, state.canSearch, !state.isBusy else { return .none }
+            guard state.canGoBack else { return .none }
+            guard state.page == .form else {
+                state.problem = nil
+                return .none
+            }
             clearForm(&state)
             state.step = .search
         case .openServerPage:
             guard let page = URL(string: client.address.text) else { return .none }
             return .run { [openPage] _ in openPage(page) }
         case .finish:
-            guard state.step == .added else { return .none }
+            guard state.step == .added || state.problem == .sameSerial else { return .none }
             let printer = state.added
             return .merge(close(&state), .run { [weak self] _ in
                 if let printer { self?.onFinish?(printer) }
@@ -98,7 +117,10 @@ public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetu
 
     private func edit(_ state: inout PrinterSetupState, _ change: (inout PrinterSetupState) -> Void) {
         guard state.step == .form, !state.isBusy else { return }
+        let old = state
         change(&state)
+        // A field that gets the focus can send its value again. This is no change.
+        guard state != old || state.page == .problem else { return }
         state.problem = nil
         state.error = nil
     }
@@ -109,6 +131,7 @@ public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetu
         state.serial = ""
         state.code = Secret()
         state.model = nil
+        state.showsDetails = true
         state.problem = nil
         state.error = nil
     }
@@ -118,7 +141,13 @@ public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetu
         state = PrinterSetupState(isExposed: state.isExposed)
         worker = client
         usesAccount = false
-        return .merge(stop, .cancel(Self.work), .cancel("code"), .run { [account] _ in account.receive(.release) })
+        return .merge(
+            stop,
+            .cancel(Self.work),
+            .cancel(Self.seconds),
+            .cancel("code"),
+            .run { [account] _ in account.receive(.release) },
+        )
     }
 
     // MARK: Rights
@@ -158,9 +187,11 @@ public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetu
             state.hasSearched = error == nil
             if let error { return fail(&state, error) }
             return .cancel(Self.searching)
+        case let .second(second): state.seconds = second
+        case .creating: state.isCreating = true
         case let .result(result): return finish(&state, result)
         case let .setActive(isActive): return setActive(&state, isActive)
-        case .forgetCode: state.code = Secret()
+        case .forgetCode: forgetCode(&state)
         }
         return .none
     }
@@ -243,6 +274,7 @@ public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetu
         state.isSearching = true
         state.hasSearched = false
         state.progress = nil
+        state.seconds = 0
         state.found = []
         state.error = nil
         let isContainer = state.isContainer
@@ -263,8 +295,9 @@ public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetu
                     try await Self.watchScan(worker, clock, send, read)
                 } else {
                     try await worker.startListening(seconds: Self.listeningSeconds)
-                    for _ in 0 ... Self.listeningSeconds {
+                    for second in 0 ... Self.listeningSeconds {
                         try await clock.sleep(1)
+                        send(.second(min(second + 1, Self.listeningSeconds)))
                         try await read()
                     }
                 }
@@ -314,83 +347,32 @@ public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetu
         let address = state.address.trimmed
         guard Self.isHost(address) else {
             state.problem = .address
+            state.showsDetails = true
             return .none
         }
         state.isBusy = true
+        state.isCreating = false
+        state.seconds = 0
         let printer = NewPrinter(
             name: state.name.trimmed, address: address, serial: state.serial.trimmed.uppercased(),
             code: Secret(state.code.value.trimmed), model: state.model,
         )
         let isUncertain = state.uncertainSerial == printer.serial
+        state.lostSerial = state.uncertainSerial
         state.uncertainSerial = printer.serial
-        return .run(id: Self.work) { [worker] send in
-            await send(.result(Self.add(printer, worker, isUncertain: isUncertain)))
-        }
-    }
-
-    private static func isHost(_ text: String) -> Bool {
-        let parts = text.split(separator: ".", omittingEmptySubsequences: false)
-        let isName = parts.allSatisfy { part in
-            !part.isEmpty && part.first != "-" && part.last != "-"
-                && part.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
-        }
-        // A text with digits only must be a complete address.
-        let isNumber = text.allSatisfy { $0.isNumber || $0 == "." }
-        return isName && (!isNumber || parts.count == 4 && parts.allSatisfy { UInt8($0) != nil })
-    }
-
-    private static func add(
-        _ printer: NewPrinter, _ worker: BambuddyClient, isUncertain: Bool,
-    ) async -> PrinterSetupResult {
-        do {
-            if let known = try await find(printer, worker) {
-                return isUncertain ? .added(id: known.id, warnings: []) : .problem(.sameSerial)
+        return .merge(.run(id: Self.work) { [worker] send in
+            await send(.result(Self.add(printer, worker, isUncertain: isUncertain) { send(.creating) }))
+        }, .run(id: Self.seconds) { [clock] send in
+            for second in 1 ... Self.checkSeconds {
+                guard await (try? clock.sleep(1)) != nil else { return }
+                send(.second(second))
             }
-            let check = try await worker.check(printer)
-            switch check.problem {
-            case .noAnswer: return .problem(.noAnswer)
-            case .wrongCode: return .problem(.wrongCode)
-            case .unclear: return .problem(.unclear)
-            case nil: return await create(printer, worker, check.warnings)
-            }
-        } catch APIError.rejected(400 ..< 500, _) {
-            return .problem(.refused)
-        } catch {
-            return .failed(APIError(error))
-        }
-    }
-
-    private static func create(
-        _ printer: NewPrinter, _ worker: BambuddyClient, _ warnings: [PrinterCheck.Warning],
-    ) async -> PrinterSetupResult {
-        do {
-            return try await .added(id: worker.create(printer), warnings: warnings)
-        } catch APIError.rejected(400, _) {
-            // A second person can add the same printer at the same time.
-            return await (try? find(printer, worker)) == nil ? .problem(.unclear) : .problem(.sameSerial)
-        } catch APIError.rejected(401 ..< 500, _) {
-            return .problem(.refused)
-        } catch APIError.unauthorized {
-            return .failed(.unauthorized)
-        } catch APIError.forbidden {
-            return .failed(.forbidden)
-        } catch {
-            // The answer is lost, so only the list of the server tells if the printer is there.
-            do {
-                return try await find(printer, worker).map { .added(id: $0.id, warnings: warnings) }
-                    ?? .problem(.uncertain)
-            } catch {
-                return .problem(.uncertain)
-            }
-        }
-    }
-
-    private static func find(_ printer: NewPrinter, _ worker: BambuddyClient) async throws -> KnownPrinter? {
-        try await worker.knownPrinters().first { $0.serial == printer.serial }
+        })
     }
 
     private func finish(_ state: inout PrinterSetupState, _ result: PrinterSetupResult) -> Effect<PrinterSetupMessage> {
         state.isBusy = false
+        state.isCreating = false
         if case .problem(.uncertain) = result {} else {
             state.uncertainSerial = nil
         }
@@ -400,11 +382,19 @@ public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetu
             state.added = id
             state.warnings = warnings
             state.step = .added
-            return .run { [weak self] _ in self?.onAdded?() }
-        case let .problem(problem): state.problem = problem
-        case let .failed(error): return fail(&state, error)
+            return .merge(.cancel(Self.seconds), .run { [weak self] _ in self?.onAdded?() })
+        case let .known(id):
+            state.added = id
+            state.problem = .sameSerial
+        case let .problem(problem):
+            state.problem = problem
+            if problem == .wrongCode {
+                state.code = Secret()
+            }
+            state.showsDetails = state.showsDetails || problem == .refused
+        case let .failed(error): return .merge(.cancel(Self.seconds), fail(&state, error))
         }
-        return .none
+        return .cancel(Self.seconds)
     }
 
     // MARK: Code
@@ -419,10 +409,18 @@ public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetu
             }
         }
         if let leftAt = state.leftAt, clock.now().timeIntervalSince(leftAt) >= Self.codeLifetime {
-            state.code = Secret()
+            forgetCode(&state)
         }
         state.leftAt = nil
         return .cancel("code")
+    }
+
+    /// A page of a problem can only check again with a code, so the form comes back.
+    private func forgetCode(_ state: inout PrinterSetupState) {
+        state.code = Secret()
+        if state.page == .problem {
+            state.problem = nil
+        }
     }
 
     override public func close() {

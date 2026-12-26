@@ -41,6 +41,9 @@ extension PrinterSetupModel: IntrospectionProviding {
         }
 
         let step: PrinterSetupState.Step
+        let page: PrinterSetupState.Page
+        let seconds: Int
+        let showsDetails, isCreating: Bool
         let isContainer, isSubnetWrong, isSearching, hasSearched, isBusy, isExposed, canSubmit, hasCode: Bool
         let subnet, name, address, serial: String
         let model: String?
@@ -55,7 +58,8 @@ extension PrinterSetupModel: IntrospectionProviding {
         IntrospectionNode(
             name: "setup",
             state: Shown(
-                step: state.step, isContainer: state.isContainer, isSubnetWrong: state.isSubnetWrong,
+                step: state.step, page: state.page, seconds: state.seconds, showsDetails: state.showsDetails,
+                isCreating: state.isCreating, isContainer: state.isContainer, isSubnetWrong: state.isSubnetWrong,
                 isSearching: state.isSearching, hasSearched: state.hasSearched, isBusy: state.isBusy,
                 isExposed: state.isExposed, canSubmit: state.canSubmit, hasCode: !state.code.isEmpty,
                 subnet: state.subnet, name: state.name, address: state.address, serial: state.serial,
@@ -76,7 +80,9 @@ extension PrinterSetupModel: IntrospectionProviding {
                 IntrospectionAction("setAddress", "text", String.self) { self.send(.setAddress($0)) },
                 IntrospectionAction("setSerial", "text", String.self) { self.send(.setSerial($0)) },
                 IntrospectionAction("setCode", "text", String.self) { self.send(.setCode($0)) },
+                IntrospectionAction("editDetails") { self.send(.editDetails) },
                 IntrospectionAction("submit") { self.send(.submit) },
+                IntrospectionAction("stopCheck") { self.send(.stopCheck) },
                 IntrospectionAction("back") { self.send(.back) },
                 IntrospectionAction("finish") { self.send(.finish) },
             ],

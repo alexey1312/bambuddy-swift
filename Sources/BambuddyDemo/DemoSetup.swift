@@ -40,7 +40,17 @@ public struct DemoNetwork: Sendable {
     public var answer = Answer.works
     /// The server saves the printer, but its answer does not arrive.
     public var losesAnswer = false
+    /// The time for a check and for a new printer. The demo in the app shows this work.
+    public var checkSeconds = 0.0
     var searchStart: Date?
+
+    public init(checkSeconds: Double = 0) {
+        self.checkSeconds = checkSeconds
+    }
+
+    func isWork(_ method: String, _ path: String) -> Bool {
+        method == "POST" && ["printers/", "printers/diagnostic"].contains(path)
+    }
 
     static let speed = 64.0
     static let total = 254
@@ -164,7 +174,8 @@ extension DemoServer {
         case "discovery/scan", "discovery/start": network.searchStart = time
         case "discovery/scan/stop", "discovery/stop": network.searchStart = nil
         case "discovery/printers":
-            let count = network.scanned(at: time) == nil ? 0 : network.devices.count
+            // One more printer answers in each second.
+            let count = Int(network.searchStart.map { time.timeIntervalSince($0) } ?? 0)
             return Self.json(network.devices.prefix(count).map {
                 [
                     "name": $0.name, "ip_address": $0.address, "serial": $0.serial,

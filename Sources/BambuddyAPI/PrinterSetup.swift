@@ -98,6 +98,11 @@ public struct FoundPrinter: Equatable, Sendable, Identifiable {
     public var id: String {
         address
     }
+
+    /// The server writes the address into the name of a printer that did not tell its own.
+    public var hasName: Bool {
+        !name.isEmpty && !name.contains(address)
+    }
 }
 
 /// A printer of the server, only to find a printer that it already has.

@@ -153,10 +153,9 @@ extension BehaviorTests {
             let setup = try #require(app.app.main?.setup)
             app.perform("addPrinter")
             await app.until("the page is visible") { setup.state.step == .noRight }
-            app.perform("closeSetup")
             // The administrator gives the right, and the function works without a new sign-in.
             await app.server.setAccount { $0.isAdministrator = true }
-            app.perform("addPrinter")
+            app.perform("retry")
             await app.until("the search is open") { setup.state.step == .search }
         }
 
@@ -246,18 +245,22 @@ extension BehaviorTests {
             await app.until("the search runs") { setup.state.isSearching }
             await app.clock.advance(12)
             await app.until("the search is complete") { setup.state.hasSearched }
+            #expect(setup.state.seconds == PrinterSetupModel.listeningSeconds)
             #expect(await app.requests("discovery/scan").isEmpty)
             #expect(setup.state.found.map(\.name) == ["Garage", "Printer at 192.168.1.58", "Workshop"])
             #expect(setup.state.found.map(\.isAdded) == [false, false, true])
             app.perform("select", text: "192.168.1.31")
             #expect(setup.state.step == .search)
             app.perform("select", text: "192.168.1.58")
-            #expect(setup.state.serial.isEmpty)
+            #expect(setup.state.serial.isEmpty && setup.state.name.isEmpty && setup.state.showsDetails)
             app.perform("back")
             app.perform("select", text: "192.168.1.40")
             #expect(setup.state.name == "Garage")
             #expect(setup.state.model == "H2S")
             #expect(setup.state.serial == "00M00A000000040")
+            #expect(!setup.state.showsDetails)
+            app.perform("editDetails")
+            #expect(setup.state.showsDetails)
         }
 
         @Test("A server in a container scans the subnet that the person sees, also when the scan starts late")
@@ -319,6 +322,13 @@ extension BehaviorTests {
             await app.until("the problem is visible") { setup.state.problem == problem }
             #expect(setup.state.name == "New one")
             #expect(await created(app).isEmpty)
+            // Only a rejected code goes away. Each other problem has a page with a new check.
+            #expect(setup.state.code.isEmpty == (problem == .wrongCode))
+            #expect(setup.state.page == (problem == .wrongCode ? .form : .problem))
+            if problem == .wrongCode {
+                app.perform("setCode", text: "")
+                #expect(setup.state.problem == .wrongCode)
+            }
             app.perform("setCode", text: "11111111")
             #expect(setup.state.problem == nil)
         }
@@ -339,6 +349,42 @@ extension BehaviorTests {
             app.perform("submit")
             await app.until("the problem is visible") { setup.state.problem == .sameSerial }
             #expect(await created(app).isEmpty)
+            app.perform("finish")
+            await app.until("the printer is open") { app.app.main?.printers.detail != nil }
+            #expect(!setup.state.isOpen)
+        }
+
+        @Test("A stop ends the check and keeps the form. The creation has no stop")
+        func stopCheck() async throws {
+            let (app, setup) = try await openServer()
+            await openForm(app, setup)
+            app.perform("submit")
+            #expect(setup.state.page == .checking)
+            app.perform("stopCheck")
+            #expect(setup.state.page == .form && setup.state.canSubmit)
+            await app.clock.advance(3)
+            #expect(await created(app).isEmpty)
+            #expect(setup.state.seconds == 0)
+            app.perform("submit")
+            setup.receive(.creating)
+            app.perform("stopCheck")
+            #expect(setup.state.page == .checking)
+            await app.until("the printer is added") { setup.state.step == .added }
+            #expect(await created(app).count == 1)
+        }
+
+        @Test("The page of a problem goes back to the form, and also when the app forgets the code")
+        func problemPage() async throws {
+            let (app, setup) = try await openServer { await $0.setNetwork { $0.answer = .closed } }
+            await openForm(app, setup)
+            app.perform("submit")
+            await app.until("the problem is visible") { setup.state.page == .problem }
+            app.perform("back")
+            #expect(setup.state.page == .form && setup.state.address == "192.168.1.77")
+            app.perform("submit")
+            await app.until("the problem is visible again") { setup.state.page == .problem }
+            setup.receive(.forgetCode)
+            #expect(setup.state.page == .form && setup.state.code.isEmpty)
         }
 
         @Test("A text that is not an address sends nothing", arguments: ["192.168.1", "http://a", "a b", "1.2.3.999"])

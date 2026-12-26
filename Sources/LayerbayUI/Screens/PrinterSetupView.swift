@@ -4,14 +4,19 @@
     import LayerbayDesign
     import SwiftUI
 
-    /// Adds a printer to the server: search, form, result.
+    /// Adds a printer to the server: search, form, check, result.
+    ///
+    /// The bar and the main action stay in their places. Only the part between them scrolls.
     struct PrinterSetupView: View {
         let store: PrinterSetupStore
         let account: AccountStore
+        let server: String
+        @Environment(\.accessibilityReduceMotion) var reduceMotion
 
         init(_ model: PrinterSetupModel) {
             store = Store.of(model)
             account = Store.of(model.account)
+            server = model.serverName
         }
 
         var state: PrinterSetupState {
@@ -19,289 +24,266 @@
         }
 
         var body: some View {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.large) {
-                    Text(title).role(.screen).accessibilityAddTraits(.isHeader)
-                    if let error = state.error {
-                        Banner(text: error.message, tone: .danger)
+            VStack(spacing: 0) {
+                bar
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Space.large) {
+                        if let error = state.error {
+                            Banner(text: error.message, tone: .danger)
+                        }
+                        content
                     }
-                    switch state.step {
-                    case .closed: EmptyView()
-                    case .preparing: preparing
-                    case .signIn: AccountForm(store: account, onPage: openPage)
-                    case .noRight: noRight
-                    case .search: search
-                    case .form: form
-                    case .added: added
+                    .padding(.horizontal, Space.huge)
+                    .padding(.vertical, Space.small)
+                    .readable(480)
+                }
+                VStack(spacing: Space.small) { actions }
+                    .padding(.horizontal, Space.huge)
+                    .padding(.vertical, Space.medium)
+                    .readable(480)
+            }
+            .animation(reduceMotion ? nil : .smooth(duration: Motion.roll), value: state.page)
+            .animation(reduceMotion ? nil : .smooth(duration: Motion.roll), value: state.found)
+            .background(Color.app(.base))
+            #if !os(Android)
+                .onChange(of: announcement) { _, text in
+                    if !text.isEmpty {
+                        AccessibilityNotification.Announcement(text).post()
                     }
                 }
-                .padding(Space.huge)
-                .readable(480)
-            }
-            .background(Color.app(.base))
-            #if os(macOS)
-                .frame(width: 440, height: 680)
             #endif
-                .presentationDetents([.large])
-                // A swipe must not remove what the person wrote.
-                .interactiveDismissDisabled(state.step == .form)
+            #if os(macOS)
+            .frame(width: 440, height: 680)
+            #endif
+            .presentationDetents([.large])
+            // A swipe must not remove what the person wrote.
+            .interactiveDismissDisabled(state.step == .form)
         }
 
-        var title: String {
-            state.step == .added ? L("The printer is added") : L("Add a printer")
+        /// What a screen reader says when a step changes without a touch.
+        var announcement: String {
+            switch state.page {
+            case .checking where state.isCreating: L("The server adds the printer")
+            case .checking: L("The server checks the printer")
+            case .added: L("The printer is added")
+            case .problem, .form: state.problem?.message ?? ""
+            default: ""
+            }
         }
 
-        func openPage() {
-            store.send(.openServerPage)
+        @ViewBuilder var content: some View {
+            switch state.page {
+            case .closed: EmptyView()
+            case .preparing: preparing
+            case .signIn: AccountForm(store: account, server: server)
+            case .noRight: noRight
+            case .search: search
+            case .nothing: nothing
+            case .form: SetupForm(store: store)
+            case .checking: SetupCheck(state: state)
+            case .problem: SetupProblem(state: state)
+            case .added: SetupResult(state: state)
+            }
         }
 
-        var cancel: some View {
-            PillButton(title: L("Cancel"), kind: .normal) { store.send(.close) }
+        @ViewBuilder var actions: some View {
+            switch state.page {
+            case .closed: EmptyView()
+            case .preparing:
+                if state.error != nil {
+                    PillButton(title: L("Try again")) { store.send(.retry) }
+                }
+            case .signIn: AccountActions(store: account) { store.send(.openServerPage) }
+            case .noRight:
+                PillButton(title: L("Check again")) { store.send(.retry) }
+                QuietButton(L("Open Bambuddy")) { store.send(.openServerPage) }
+            case .search:
+                if !state.isSearching {
+                    PillButton(
+                        title: state.hasSearched ? L("Search again") : L("Search"),
+                        kind: state.hasSearched ? .normal : .primary,
+                    ) { store.send(.search) }
+                }
+            case .nothing:
+                PillButton(title: L("Enter the data")) { store.send(.enterByHand) }
+                QuietButton(L("Search again")) { store.send(.search) }
+            case .form, .checking, .problem, .added: SetupActions(store: store)
+            }
         }
+
+        // MARK: Bar
+
+        var bar: some View {
+            HStack(spacing: Space.small) {
+                if state.canGoBack {
+                    RoundButton(.back, L("Back")) { store.send(.back) }
+                } else {
+                    Color.clear.frame(width: Target.height, height: Target.height)
+                }
+                Text(L("Add a printer")).role(.label).multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityAddTraits(.isHeader)
+                if state.isCreating {
+                    // The server can already have the printer, so the person waits for the answer.
+                    Color.clear.frame(width: Target.height, height: Target.height)
+                } else {
+                    RoundButton(.close, L("Close")) { store.send(.close) }
+                }
+            }
+            .padding(.horizontal, Space.medium)
+            .padding(.top, Space.medium)
+        }
+
+        // MARK: Start
 
         @ViewBuilder var preparing: some View {
             if state.error == nil {
                 ProgressView().frame(maxWidth: .infinity).padding(Space.section)
-            } else {
-                PillButton(title: L("Try again")) { store.send(.retry) }
             }
-            cancel
         }
 
         var noRight: some View {
-            VStack(alignment: .leading, spacing: Space.regular) {
-                Text(L("This account cannot add printers. The administrator of the server can give it this right."))
-                    .role(.body, .muted)
-                PillButton(title: L("Open Bambuddy"), icon: .outside, kind: .normal, action: openPage)
-                PillButton(title: L("Close"), kind: .normal) { store.send(.close) }
-            }
+            SetupMessage(
+                title: L("No permission to add printers"),
+                text: L("Ask the administrator of the server for this permission. Then check again."),
+            ) { SignCircle(icon: .lock, tone: .warning) }
         }
 
         // MARK: Search
 
-        var search: some View {
-            VStack(alignment: .leading, spacing: Space.regular) {
-                Text(L("Your server searches for printers in its network. Switch the printer on first."))
-                    .role(.body, .muted)
-                if state.isContainer {
-                    InputField(L("Network of the printer"), text: state.subnet, prompt: "192.168.1.0/24", kind: .url) {
-                        store.send(.setSubnet($0))
-                    }
-                    .disabled(state.isSearching)
+        @ViewBuilder var search: some View {
+            VStack(spacing: Space.small) {
+                PrinterArt(sign: .network(isActive: state.isSearching))
+                Text(L("Switch the printer on. Your server finds it in its network."))
+                    .role(.detail, .muted).multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
+            if state.isContainer {
+                subnet
+            }
+            if state.isSearching {
+                SearchLine(state: state) { store.send(.stopSearch) }
+            }
+            if !state.found.isEmpty {
+                VStack(spacing: Space.small) {
+                    ForEach(state.found) { FoundRow(printer: $0) { store.send(.select($0)) } }
+                }
+            }
+            QuietButton(L("Enter the data by hand")) { store.send(.enterByHand) }
+        }
+
+        var subnet: some View {
+            VStack(alignment: .leading, spacing: Space.tiny) {
+                if state.isSearching {
+                    FactRow(name: L("Network of the printer"), value: state.subnet)
+                } else {
+                    InputField(
+                        L("Network of the printer"), text: state.subnet, prompt: "192.168.1.0/24", kind: .url,
+                        isWrong: state.isSubnetWrong,
+                    ) { store.send(.setSubnet($0)) }
                     if state.isSubnetWrong {
                         Text(L("Enter an IPv4 network with at most 1024 addresses, for example 192.168.1.0/24."))
                             .role(.small, .danger)
                     } else {
-                        Text(L("These are the first numbers of the address of the printer.")).role(.small, .muted)
-                    }
-                }
-                ForEach(state.found) { printer in
-                    found(printer)
-                }
-                if state.isSearching {
-                    HStack(spacing: Space.small) {
-                        ProgressView()
-                        Text(progress).role(.detail, .muted).steadyDigits()
-                    }
-                    .frame(minHeight: Target.height)
-                    .spokenAsOne()
-                } else if state.hasSearched, state.found.isEmpty {
-                    nothing
-                }
-                if state.isSearching {
-                    PillButton(title: L("Stop the search"), kind: .normal) { store.send(.stopSearch) }
-                } else {
-                    PillButton(title: state.hasSearched ? L("Search again") : L("Search")) { store.send(.search) }
-                }
-                PillButton(title: L("Enter the address"), kind: .normal) { store.send(.enterByHand) }
-                cancel
-            }
-        }
-
-        var progress: String {
-            if let progress = state.progress, progress.total > 0 {
-                L("%1 of %2 addresses", String(progress.scanned), String(progress.total))
-            } else {
-                L("The server searches…")
-            }
-        }
-
-        var nothing: some View {
-            VStack(alignment: .leading, spacing: Space.tiny) {
-                Text(state.isContainer ? L("No printer in %1", state.subnet) : L("The server found no printer"))
-                    .role(.label)
-                Text(L("Check that the printer is on and in the same network. You can also enter its address."))
-                    .role(.small, .muted)
-            }
-            .spokenAsOne()
-        }
-
-        func found(_ printer: FoundPrinter) -> some View {
-            Button { store.send(.select(printer.id)) } label: {
-                HStack(spacing: Space.medium) {
-                    IconView(.printers).role(.heading, .muted)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(printer.name).role(.label).multilineTextAlignment(.leading)
-                        Text([printer.model, printer.address].compactMap(\.self).joined(separator: " · "))
+                        Text(L("If the address of the printer is 192.168.1.40, the network is 192.168.1.0/24."))
                             .role(.small, .muted)
                     }
-                    Spacer(minLength: 0)
-                    if printer.isAdded {
-                        Text(L("Added")).role(.small, .muted)
-                    } else {
-                        IconView(.chevron).role(.detail, .muted)
-                    }
                 }
-                .padding(Space.medium)
-                .frame(minHeight: Target.height)
-                .background(Color.app(.group))
-                .clipShape(RoundedRectangle(cornerRadius: Radius.medium))
-            }
-            .pressable()
-            .disabled(printer.isAdded)
-        }
-
-        // MARK: Form
-
-        var form: some View {
-            VStack(alignment: .leading, spacing: Space.regular) {
-                if state.isExposed {
-                    Banner(text: L(
-                        "This address has no encryption. Other people can read the access code on the way.",
-                    ))
-                }
-                if let problem = state.problem, problem != .address, problem != .wrongCode {
-                    Banner(text: problem.message, tone: .danger)
-                }
-                field(L("Name"), state.name, prompt: L("Workshop"), .text) { .setName($0) }
-                field(L("Address of the printer"), state.address, prompt: "192.168.1.40", .url) { .setAddress($0) }
-                fieldProblem(.address)
-                field(L("Serial number"), state.serial, .serial) { .setSerial($0) }
-                field(L("Access code"), state.code.value, .hidden) { .setCode($0) }
-                fieldProblem(.wrongCode)
-                VStack(alignment: .leading, spacing: Space.tiny) {
-                    Text(L("The display of the printer shows the serial number in the information about the device."))
-                    Text(L("The access code is in the network settings, near the LAN mode."))
-                    Text(L("The app sends the access code to your server and does not keep it."))
-                }
-                .role(.small, .muted)
-                PillButton(title: L("Check and add"), isBusy: state.isBusy, action: submit)
-                    .disabled(!state.canSubmit)
-                if state.isBusy {
-                    Text(L("The server tries to connect to the printer. This can take 20 seconds."))
-                        .role(.small, .muted)
-                }
-                if state.canSearch {
-                    PillButton(title: L("Back"), kind: .normal) { store.send(.back) }.disabled(state.isBusy)
-                }
-                cancel
             }
         }
 
-        @ViewBuilder func fieldProblem(_ problem: PrinterSetupProblem) -> some View {
-            if state.problem == problem {
-                Text(problem.message).role(.small, .danger)
-            }
-        }
-
-        func field(
-            _ name: String, _ text: String, prompt: String = "", _ kind: InputField.Kind,
-            _ action: @escaping (String) -> PrinterSetupAction,
-        ) -> some View {
-            InputField(name, text: text, prompt: prompt, kind: kind, onSubmit: submit) { store.send(action($0)) }
-        }
-
-        func submit() {
-            store.send(.submit)
-        }
-
-        var added: some View {
-            VStack(alignment: .leading, spacing: Space.regular) {
-                Text(L("%1 is on your server now.", state.name)).role(.body, .muted)
-                ForEach(state.warnings, id: \.self) { warning in
-                    Banner(text: warning.message)
-                }
-                PillButton(title: L("Open the printer")) { store.send(.finish) }
-                PillButton(title: L("Close"), kind: .normal) { store.send(.close) }
+        @ViewBuilder var nothing: some View {
+            SetupMessage(
+                title: state.isContainer ? L("No printer in %1", state.subnet) : L("The server found no printer"),
+                text: L("You can also enter the data of the printer by hand."),
+            ) { PrinterArt(sign: .none, isEmpty: true) }
+            HintList([
+                (.power, L("Make sure that the printer is on.")),
+                (.wifi, L("Make sure that the server and the printer are in the same network.")),
+            ])
+            if state.isContainer {
+                subnet
             }
         }
     }
 
-    /// The sign-in for what an API key cannot do.
-    struct AccountForm: View {
-        let store: AccountStore
-        let onPage: () -> Void
-
-        var state: AccountState {
-            store.state
-        }
+    /// The progress of the search and its stop.
+    struct SearchLine: View {
+        let state: PrinterSetupState
+        let onStop: () -> Void
 
         var body: some View {
-            VStack(alignment: .leading, spacing: Space.regular) {
-                Text(explanation).role(.body, .muted)
-                if let error = state.error {
-                    Banner(text: error.message, tone: .danger)
-                }
-                if state.step == .code {
-                    InputField(L("Code"), text: state.code.value, prompt: "123456", kind: .code, onSubmit: submit) {
-                        store.send(.setAuthenticatorCode($0))
+            VStack(spacing: Space.tiny) {
+                AdaptiveRow(spacing: Space.small) {
+                    Text(text).role(.label).steadyDigits().frame(maxWidth: .infinity, alignment: .leading)
+                    Button(action: onStop) {
+                        Text(L("Stop")).role(.label, .accent).frame(minHeight: Target.height)
                     }
-                } else {
-                    InputField(L("User name"), text: state.username, kind: .name) { store.send(.setUsername($0)) }
-                    InputField(L("Password"), text: state.password.value, kind: .secret, onSubmit: submit) {
-                        store.send(.setPassword($0))
-                    }
-                    Text(L("The app remembers the account, but not the password.")).role(.small, .muted)
+                    .pressable()
+                    .accessibilityLabel(Text(L("Stop the search")))
                 }
-                PillButton(
-                    title: state.step == .code ? L("Continue") : L("Sign in"), isBusy: state.isBusy, action: submit,
-                )
-                .disabled(!state.canContinue)
-                PillButton(title: L("Open Bambuddy"), icon: .outside, kind: .normal, action: onPage)
-                PillButton(title: L("Cancel"), kind: .normal) { store.send(.cancel) }
+                ProgressView(value: part).tint(Color.app(.accent)).accessibilityHidden(true)
             }
         }
 
-        var explanation: String {
-            if state.step == .code {
-                L("Enter the code of your authenticator app or a backup code.")
-            } else if state.isExpired {
-                L("The session of this account ended. Enter the password again.")
+        var text: String {
+            if let progress = state.progress, progress.total > 0 {
+                L("%1 of %2 addresses", String(progress.scanned), String(progress.total))
+            } else if state.isContainer {
+                L("The server searches…")
             } else {
-                L("The server does not permit this with an API key. Sign in with an account one time.")
+                L("Search: %1 of %2 s", String(state.seconds), String(PrinterSetupModel.listeningSeconds))
             }
         }
 
-        func submit() {
-            store.send(state.step == .code ? .verify : .signIn)
+        var part: Double {
+            if let progress = state.progress, progress.total > 0 {
+                min(Double(progress.scanned) / Double(progress.total), 1)
+            } else {
+                state.isContainer ? 0 : Double(state.seconds) / Double(PrinterSetupModel.listeningSeconds)
+            }
         }
     }
 
-    /// The account next to the API key, in the settings.
-    struct AccountSection: View {
-        let store: AccountStore
+    struct FoundRow: View {
+        let printer: FoundPrinter
+        let onSelect: (FoundPrinter.ID) -> Void
 
         var body: some View {
-            if let name = store.state.account {
-                VStack(alignment: .leading, spacing: Space.small) {
-                    Text(L("Account for adding printers")).role(.label).accessibilityAddTraits(.isHeader)
-                    FactRow(name: L("User name"), value: name)
-                    if store.state.canLock || store.state.isLocked {
-                        HStack {
-                            Text(L("Ask for Face ID or the device code")).role(.label)
-                            Spacer()
-                            Toggle(
-                                L("Ask for Face ID or the device code"),
-                                isOn: Binding(get: { store.state.isLocked }, set: { store.send(.setLock($0)) }),
-                            )
-                            .labelsHidden()
+            if printer.isAdded {
+                row.spokenAsOne()
+            } else {
+                Button { onSelect(printer.id) } label: { row }.pressable()
+            }
+        }
+
+        var row: some View {
+            HStack(spacing: Space.medium) {
+                Image("PrinterClosed", bundle: .module).resizable().scaledToFit().frame(width: 44, height: 42)
+                    .opacity(printer.isAdded ? 0.45 : 1)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Space.hair) {
+                    Text(printer.hasName ? printer.name : L("Printer without a name")).role(.label)
+                    Text([printer.model, printer.address].compactMap(\.self).joined(separator: " · "))
+                        .role(.small, .muted)
+                    if printer.isAdded {
+                        HStack(spacing: Space.tiny) {
+                            IconView(.check)
+                            Text(L("Already on the server"))
                         }
-                        .frame(minHeight: Target.height)
+                        .role(.small, .accent)
                     }
-                    PillButton(title: L("Forget this account"), kind: .normal) { store.send(.forget) }
-                    Text(L("The connection with the API key stays.")).role(.small, .muted)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if !printer.isAdded {
+                    IconView(.chevron).role(.detail, .muted)
                 }
             }
+            .padding(Space.medium)
+            .frame(minHeight: Target.height)
+            .background(Color.app(.group))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.large))
         }
     }
 #endif

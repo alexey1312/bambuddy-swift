@@ -123,10 +123,13 @@
                             ProgressView().padding(Space.section)
                         }
                     } else if store.state.printers.isEmpty {
-                        EmptyNote(
-                            icon: .printers, title: L("No printers"),
-                            text: L("Your server has no printer yet."), button: L("Add a printer"),
-                        ) { main.setup.send(.open) }
+                        SetupMessage(
+                            title: L("No printers"),
+                            text: L("Add the first printer. Then you see here what it prints and when it is ready."),
+                        ) { PrinterArt(sign: .none, isEmpty: true) }
+                            .padding(.top, Space.section)
+                        PillButton(title: L("Add a printer"), icon: .plus) { main.setup.send(.open) }
+                            .frame(maxWidth: 320)
                     }
                     // A list with much space has two columns.
                     cellGrid(
