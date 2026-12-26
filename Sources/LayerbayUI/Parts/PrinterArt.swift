@@ -49,7 +49,7 @@
                     SignWave()
                 }
                 Circle().fill(Color.app(.tint)).frame(width: Self.size, height: Self.size)
-                IconView(.wifi).role(.screen, .accent)
+                IconView(.wifi).role(.screen, .accent).steadyIcon()
             }
             .frame(width: Self.size, height: Self.size)
             .padding(Space.small)
@@ -75,7 +75,7 @@
         @State var isVisible = false
 
         var body: some View {
-            IconView(.check).role(.screen, .onPrimary)
+            IconView(.check).role(.screen, .onPrimary).steadyIcon()
                 .frame(width: NetworkSign.size, height: NetworkSign.size)
                 .background(Color.app(.accent))
                 .clipShape(Circle())

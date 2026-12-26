@@ -26,12 +26,12 @@
         var body: some View {
             VStack(spacing: 0) {
                 bar
-                ScrollView {
+                FieldScroll(field: SetupForm.codeField) { showCode in
                     VStack(alignment: .leading, spacing: Space.large) {
                         if let error = state.error {
                             Banner(text: error.message, tone: .danger)
                         }
-                        content
+                        content(showCode)
                     }
                     .padding(.horizontal, Space.huge)
                     .padding(.vertical, Space.small)
@@ -71,7 +71,7 @@
             }
         }
 
-        @ViewBuilder var content: some View {
+        @ViewBuilder func content(_ showCode: @escaping () -> Void) -> some View {
             switch state.page {
             case .closed: EmptyView()
             case .preparing: preparing
@@ -79,7 +79,7 @@
             case .noRight: noRight
             case .search: search
             case .nothing: nothing
-            case .form: SetupForm(store: store)
+            case .form: SetupForm(store: store, onCodeFocus: showCode)
             case .checking: SetupCheck(state: state)
             case .problem: SetupProblem(state: state)
             case .added: SetupResult(state: state)
@@ -98,11 +98,8 @@
                 PillButton(title: L("Check again")) { store.send(.retry) }
                 QuietButton(L("Open Bambuddy")) { store.send(.openServerPage) }
             case .search:
-                if !state.isSearching {
-                    PillButton(
-                        title: state.hasSearched ? L("Search again") : L("Search"),
-                        kind: state.hasSearched ? .normal : .primary,
-                    ) { store.send(.search) }
+                if !state.isSearching, state.found.isEmpty {
+                    PillButton(title: L("Search")) { store.send(.search) }
                 }
             case .nothing:
                 PillButton(title: L("Enter the data")) { store.send(.enterByHand) }
@@ -161,8 +158,9 @@
             if state.isContainer {
                 subnet
             }
-            if state.isSearching {
-                SearchLine(state: state) { store.send(.stopSearch) }
+            // The line stays after the search, so the rows below it do not move.
+            if state.isSearching || !state.found.isEmpty {
+                SearchLine(state: state) { store.send(state.isSearching ? .stopSearch : .search) }
             }
             if !state.found.isEmpty {
                 VStack(spacing: Space.small) {
@@ -210,24 +208,27 @@
     /// The progress of the search and its stop.
     struct SearchLine: View {
         let state: PrinterSetupState
-        let onStop: () -> Void
+        let action: () -> Void
 
         var body: some View {
             VStack(spacing: Space.tiny) {
                 AdaptiveRow(spacing: Space.small) {
                     Text(text).role(.label).steadyDigits().frame(maxWidth: .infinity, alignment: .leading)
-                    Button(action: onStop) {
-                        Text(L("Stop")).role(.label, .accent).frame(minHeight: Target.height)
+                    Button(action: action) {
+                        Text(state.isSearching ? L("Stop") : L("Search again")).role(.label, .accent)
+                            .frame(minHeight: Target.height).wholeArea()
                     }
                     .pressable()
-                    .accessibilityLabel(Text(L("Stop the search")))
+                    .accessibilityLabel(Text(state.isSearching ? L("Stop the search") : L("Search again")))
                 }
                 ProgressView(value: part).tint(Color.app(.accent)).accessibilityHidden(true)
             }
         }
 
         var text: String {
-            if let progress = state.progress, progress.total > 0 {
+            if !state.isSearching {
+                L("Found: %1", String(state.found.count))
+            } else if let progress = state.progress, progress.total > 0 {
                 L("%1 of %2 addresses", String(progress.scanned), String(progress.total))
             } else if state.isContainer {
                 L("The server searches…")
@@ -237,7 +238,9 @@
         }
 
         var part: Double {
-            if let progress = state.progress, progress.total > 0 {
+            if !state.isSearching {
+                1
+            } else if let progress = state.progress, progress.total > 0 {
                 min(Double(progress.scanned) / Double(progress.total), 1)
             } else {
                 state.isContainer ? 0 : Double(state.seconds) / Double(PrinterSetupModel.listeningSeconds)

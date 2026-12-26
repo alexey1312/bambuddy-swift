@@ -288,7 +288,8 @@ public final class PrinterSetupModel: ScreenModel<PrinterSetupState, PrinterSetu
                         printer.isAdded = known.contains(printer.address)
                         return printer
                     }
-                    send(.found(printers.sorted { ($0.isAdded ? 1 : 0, $0.name) < ($1.isAdded ? 1 : 0, $1.name) }))
+                    // The order of the server stays, so a new row does not move the row below the finger.
+                    send(.found(printers.filter { !$0.isAdded } + printers.filter(\.isAdded)))
                 }
                 if let subnet, isContainer {
                     try await worker.startScan(subnet)

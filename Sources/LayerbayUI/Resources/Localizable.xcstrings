@@ -4026,6 +4026,29 @@
         }
       }
     },
+    "Found: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Found: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Табылды: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найдено: %1"
+          }
+        }
+      }
+    },
     "From": {
       "extractionState": "manual",
       "localizations": {

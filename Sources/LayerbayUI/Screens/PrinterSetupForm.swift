@@ -6,7 +6,11 @@
 
     /// The data of the new printer. After a search only the access code is missing.
     struct SetupForm: View {
+        static let codeField = "code"
+
         let store: PrinterSetupStore
+        /// The keyboard must not cover the field of the code.
+        let onCodeFocus: () -> Void
 
         var state: PrinterSetupState {
             store.state
@@ -56,12 +60,14 @@
                 field(
                     L("Access code"), state.code.value, prompt: L("Usually 8 characters"), .hidden,
                     note: state.code.isEmpty ? "" : String(state.code.value.count),
-                    isWrong: state.problem == .wrongCode,
+                    isWrong: state.problem == .wrongCode, onFocus: onCodeFocus,
                 ) { .setCode($0) }
                 if state.problem == .wrongCode {
                     Text(PrinterSetupProblem.wrongCode.message).role(.small, .danger)
                 }
+                Text(L("The app sends the access code to your server and does not keep it.")).role(.small, .muted)
             }
+            .id(Self.codeField)
         }
 
         var help: some View {
@@ -78,11 +84,12 @@
 
         func field(
             _ name: String, _ text: String, prompt: String = "", _ kind: InputField.Kind, note: String = "",
-            isWrong: Bool = false, _ action: @escaping (String) -> PrinterSetupAction,
+            isWrong: Bool = false, onFocus: @escaping () -> Void = {},
+            _ action: @escaping (String) -> PrinterSetupAction,
         ) -> some View {
             InputField(
                 name, text: text, prompt: prompt, kind: kind, note: note, isWrong: isWrong,
-                onSubmit: { store.send(.submit) },
+                onSubmit: { store.send(.submit) }, onFocus: onFocus,
                 onChange: { store.send(action($0)) },
             )
         }
@@ -99,8 +106,6 @@
         var body: some View {
             switch state.page {
             case .form:
-                Text(L("The app sends the access code to your server and does not keep it."))
-                    .role(.small, .muted).multilineTextAlignment(.center)
                 PillButton(title: L("Check and add")) { store.send(.submit) }.disabled(!state.canSubmit)
             case .checking:
                 if state.isCreating {
@@ -142,7 +147,7 @@
                 .spokenAsOne()
                 if let onChange {
                     Button(action: onChange) {
-                        Text(L("Change")).role(.label, .accent).frame(minHeight: Target.height)
+                        Text(L("Change")).role(.label, .accent).frame(minHeight: Target.height).wholeArea()
                     }
                     .pressable()
                 }

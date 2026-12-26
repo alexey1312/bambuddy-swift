@@ -4,6 +4,17 @@
     import LayerbayDesign
     import SwiftUI
 
+    extension View {
+        /// An icon in a circle of a fixed size. It grows with the text, but not over the edge of the circle.
+        func steadyIcon() -> some View {
+            #if os(Android)
+                self
+            #else
+                dynamicTypeSize(...DynamicTypeSize.xLarge)
+            #endif
+        }
+    }
+
     /// A picture, a title and a text in the center of a step.
     struct SetupMessage<Picture: View>: View {
         let title: String
@@ -21,12 +32,45 @@
         }
     }
 
+    /// A scroll view that can move one field to its center, so the keyboard does not cover it.
+    ///
+    /// Skip has no reader for a scroll view, and Android shows the field that has the focus by itself.
+    struct FieldScroll<Content: View>: View {
+        let field: String
+        @ViewBuilder let content: (@escaping () -> Void) -> Content
+        #if !os(Android)
+            @Environment(\.accessibilityReduceMotion) var reduceMotion
+        #endif
+
+        var body: some View {
+            #if os(Android)
+                ScrollView { content {} }
+            #else
+                ScrollViewReader { proxy in
+                    ScrollView { content { show(proxy) } }
+                }
+            #endif
+        }
+
+        #if !os(Android)
+            /// The keyboard needs its place first.
+            func show(_ proxy: ScrollViewProxy) {
+                Task {
+                    try? await Task.sleep(for: .seconds(Motion.roll))
+                    withAnimation(reduceMotion ? nil : .smooth(duration: Motion.change)) {
+                        proxy.scrollTo(field, anchor: .center)
+                    }
+                }
+            }
+        #endif
+    }
+
     struct SignCircle: View {
         let icon: Icon
         let tone: PrinterStatus.Tone
 
         var body: some View {
-            IconView(icon).role(.screen, tone.color)
+            IconView(icon).role(.screen, tone.color).steadyIcon()
                 .frame(width: 88, height: 88)
                 .background(Color.app(tone.tint))
                 .clipShape(Circle())
@@ -94,7 +138,7 @@
 
         var body: some View {
             Button(action: action) {
-                IconView(icon).role(.detail)
+                IconView(icon).role(.detail).steadyIcon()
                     .frame(width: 36, height: 36)
                     .background(Color.app(.well))
                     .clipShape(Circle())

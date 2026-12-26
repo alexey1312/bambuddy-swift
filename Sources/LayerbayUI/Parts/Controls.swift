@@ -337,13 +337,14 @@ struct FactRow: View {
         /// The value has an error: the outline is red, and the person can write at once.
         let isWrong: Bool
         let onSubmit: () -> Void
+        let onFocus: () -> Void
         let onChange: (String) -> Void
         @FocusState var isFocused: Bool
 
         init(
             _ name: String, text: String, prompt: String = "", kind: Kind, note: String = "", isWrong: Bool = false,
             onSubmit: @escaping () -> Void = {},
-            onChange: @escaping (String) -> Void,
+            onFocus: @escaping () -> Void = {}, onChange: @escaping (String) -> Void,
         ) {
             self.name = name
             self.text = text
@@ -352,6 +353,7 @@ struct FactRow: View {
             self.note = note
             self.isWrong = isWrong
             self.onSubmit = onSubmit
+            self.onFocus = onFocus
             self.onChange = onChange
         }
 
@@ -392,6 +394,11 @@ struct FactRow: View {
                 #endif
                     .role(.body)
                     .focused($isFocused)
+                    .onChange(of: isFocused) { _, isFocused in
+                        if isFocused {
+                            onFocus()
+                        }
+                    }
                     .onSubmit(onSubmit)
                     .accessibilityLabel(Text(name))
                     .onAppear {
