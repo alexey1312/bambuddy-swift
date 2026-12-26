@@ -19,6 +19,11 @@ public enum AppAction: Sendable {
     /// The camera read the code of an Apple TV.
     case openPairing(PairingOffer)
     case closePairing
+    /// A server of the list, by its address.
+    case openServer(String)
+    /// The connection screen for one more server. The open one stays in use until the sign-in.
+    case addServer
+    case removeServer(String)
 }
 
 public enum AppMessage: Sendable {
@@ -29,6 +34,7 @@ public enum AppMessage: Sendable {
     /// The user gave the server a different name.
     case renamed(String?)
     case tourEnded(startsDemo: Bool)
+    case server(AppAction)
 }
 
 public struct AppState: Equatable, Sendable {
@@ -55,6 +61,9 @@ public struct AppState: Equatable, Sendable {
     public var pairing: PairingOffer?
     /// Counts the sign-ins of the user.
     public var successes = 0
+    public var servers: [ServerEntry] = []
+    /// The connection screen is for one more server, so the widgets and the watch keep the open one.
+    public var isAdding = false
 }
 
 /// The root: it decides between the connection screen and the main screen.
@@ -69,25 +78,17 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
     public var onPrinters: (@MainActor ([PrinterSnapshot]?) -> Void)?
 
     private let services: AppServices
+    private let book: ServerBook
 
     public init(services: AppServices) {
         self.services = services
+        book = ServerBook(services: services)
         super.init(initialState: AppState(language: services.preferences.loadLanguage()))
     }
 
     override public func update(_ state: inout AppState, _ event: Event) -> Effect<AppMessage> {
         switch event {
-        case .action(.start):
-            guard state.route == .starting else { return .none }
-            let saved = services.store.load()
-            if let saved, saved.credential != nil {
-                state.route = .main(saved)
-            } else {
-                state.route = .connection(address: saved?.address.text ?? "", name: saved?.name, sessionEnded: false)
-                // A saved address means that the person knows the app.
-                state.isTourOpen = saved == nil && !services.preferences.loadTour()
-            }
-            return deliver(&state)
+        case .action(.start): return start(&state)
         case .action(.enterForeground):
             state.isActive = true
         case .action(.enterBackground):
@@ -113,15 +114,19 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         case let .action(.askStop(id)): return link(&state, id, asksStop: true)
         case let .action(.adopt(session)):
             guard state.route != .main(session) else { return .none }
-            keep(session)
+            // The list belongs to the device that sent the session.
+            book.use(session)
             state.route = .main(session)
+            state.isAdding = false
             state.isTourOpen = false
             return deliver(&state)
         case let .message(.signedIn(session)):
             state.successes += 1
-            keep(session)
-            state.route = .main(session)
+            book.note(session)
+            enter(&state, session)
             return deliver(&state)
+        case .action(.openServer), .action(.addServer), .action(.removeServer): return changeServer(&state, event)
+        case let .message(.server(action)): return .run { [weak self] _ in self?.send(action) }
         case let .message(.language(language)):
             services.preferences.saveLanguage(language)
             state.language = language
@@ -129,6 +134,8 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             guard case var .main(session) = state.route, !session.isDemo, session.name != name else { return .none }
             session.name = name
             services.store.save(session)
+            book.note(session)
+            state.servers = book.entries
             state.route = .main(session)
         case .message(.signedOut):
             leave(&state, sessionEnded: false)
@@ -138,32 +145,91 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         return .none
     }
 
-    private func keep(_ session: SavedSession) {
-        services.store.save(session)
-        forgetAccount(unless: session.address)
+    private func start(_ state: inout AppState) -> Effect<AppMessage> {
+        guard state.route == .starting else { return .none }
+        let saved = services.store.load()
+        if saved?.credential != nil {
+            book.adoptFirst(saved)
+        }
+        state.servers = book.entries
+        if let saved, saved.credential != nil {
+            state.route = .main(saved)
+        } else {
+            state.route = .connection(address: saved?.address.text ?? "", name: saved?.name, sessionEnded: false)
+            // A saved address means that the person knows the app.
+            state.isTourOpen = saved == nil && !services.preferences.loadTour()
+        }
+        return deliver(&state)
     }
 
-    /// An account belongs to one server.
-    private func forgetAccount(unless address: ServerAddress?) {
-        guard let account = services.store.loadAccount(), account.address != address else { return }
-        services.store.saveAccount(nil)
-        if let token = account.token {
-            AccountModel.end(BambuddyClient(
-                address: account.address, credential: .token(token), transport: services.transport,
-            ))
+    private func changeServer(_ state: inout AppState, _ event: Event) -> Effect<AppMessage> {
+        switch event {
+        case let .action(.openServer(address)): return open(&state, address)
+        case .action(.addServer):
+            guard case .main = state.route else { return .none }
+            state.isAdding = true
+            state.route = .connection(address: "", name: nil, sessionEnded: false)
+        case let .action(.removeServer(address)):
+            if case let .main(open) = state.route, open.address.text == address { return .none }
+            book.remove(address)
+            state.servers = book.entries
+        default: break
+        }
+        return .none
+    }
+
+    private func enter(_ state: inout AppState, _ session: SavedSession) {
+        let old = services.preferences.loadPush().flatMap { book.session($0.server) }
+        book.use(session)
+        state.servers = book.entries
+        state.isAdding = false
+        state.route = .main(session)
+        moveMessages(from: old, to: session)
+    }
+
+    private func open(_ state: inout AppState, _ address: String) -> Effect<AppMessage> {
+        guard let session = book.session(address) else { return .none }
+        if case let .main(open) = state.route, open.address == session.address { return .none }
+        guard session.credential != nil else {
+            state.isAdding = true
+            state.route = .connection(address: address, name: session.name, sessionEnded: true)
+            return .none
+        }
+        enter(&state, session)
+        return deliver(&state)
+    }
+
+    /// Bambuddy sends the messages, so the new server needs the address of the push service.
+    private func moveMessages(from old: SavedSession?, to session: SavedSession) {
+        guard !session.isDemo, let instant = InstantMessages(services),
+              let registration = instant.release(unless: session.address)
+        else { return }
+        let services = services
+        Task { [weak self] in
+            await instant.end(registration, old.map { services.client(for: $0) })
+            guard services.preferences.loadMessages() else { return }
+            let result = await attempt {
+                try await instant.enable(services.client(for: session), sendsTest: false)
+                return true
+            }
+            self?.main?.settings.receive(.instant(result))
         }
     }
 
     private func leave(_ state: inout AppState, sessionEnded: Bool) {
         guard case let .main(session) = state.route else { return }
-        if !sessionEnded {
-            forgetAccount(unless: nil)
-        }
         if session.isDemo {
             services.store.save(nil)
             state.route = .connection(address: "", name: nil, sessionEnded: false)
         } else {
-            services.store.save(SavedSession(address: session.address, credential: nil, name: session.name))
+            let ended = SavedSession(address: session.address, credential: nil, name: session.name)
+            services.store.save(ended)
+            if sessionEnded {
+                book.note(ended)
+            } else {
+                book.forgetOpen(session.address)
+            }
+            state.servers = book.entries
             state.route = .connection(
                 address: session.address.text, name: session.name, sessionEnded: sessionEnded,
             )
@@ -229,6 +295,9 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
                 }
             }
         }
+        if old.servers != new.servers {
+            main?.receive(.servers(new.servers))
+        }
         if old.pairing != new.pairing {
             openPairing(new)
         }
@@ -239,36 +308,50 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             onSession?(now)
             main?.receive(.renamed(now))
         } else if old.route != new.route {
-            connection?.close()
-            connection = nil
-            main?.close()
-            main = nil
-            switch new.route {
-            case .starting:
-                break
-            case let .connection(address, name, sessionEnded):
-                onSession?(nil)
-                onPrinters?(nil)
-                connection = ConnectionModel(
-                    services: services, address: address, name: name, sessionEnded: sessionEnded,
-                ) { [weak self] in self?.receive(.signedIn($0)) }
-            case let .main(session):
-                onSession?(session)
-                let main = MainModel(session: session, services: services) { [weak self] message in
-                    self?.receive(message)
-                }
-                self.main = main
-                main.settings.onTour = { [weak self, weak main] in
-                    main?.send(.closeSettings)
-                    self?.send(.openTour)
-                }
-                main.onPrinters = { [weak self] in self?.onPrinters?($0) }
-                if new.isActive {
-                    main.receive(.activate)
-                }
-            }
+            follow(from: old, to: new)
         } else if old.isActive != new.isActive {
             main?.receive(new.isActive ? .activate : .deactivate)
+        }
+    }
+
+    /// The models of the old route end, and the new route gets its own.
+    private func follow(from old: AppState, to new: AppState) {
+        if case let .main(before) = old.route, case let .main(now) = new.route, before.address != now.address {
+            // The same number is a different printer now.
+            onPrinters?(nil)
+        }
+        connection?.close()
+        connection = nil
+        main?.close()
+        main = nil
+        switch new.route {
+        case .starting:
+            break
+        case let .connection(address, name, sessionEnded):
+            if !new.isAdding {
+                onSession?(nil)
+                onPrinters?(nil)
+            }
+            connection = ConnectionModel(
+                services: services, address: address, name: name, sessionEnded: sessionEnded,
+                servers: new.servers.filter(\.hasSession),
+            ) { [weak self] in self?.receive(.signedIn($0)) }
+            connection?.onOpen = { [weak self] in self?.send(.openServer($0)) }
+        case let .main(session):
+            onSession?(session)
+            let main = MainModel(session: session, services: services) { [weak self] message in
+                self?.receive(message)
+            }
+            self.main = main
+            main.receive(.servers(new.servers))
+            main.settings.onTour = { [weak self, weak main] in
+                main?.send(.closeSettings)
+                self?.send(.openTour)
+            }
+            main.onPrinters = { [weak self] in self?.onPrinters?($0) }
+            if new.isActive {
+                main.receive(.activate)
+            }
         }
     }
 

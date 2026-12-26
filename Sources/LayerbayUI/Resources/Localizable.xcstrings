@@ -668,6 +668,29 @@
         }
       }
     },
+    "%1: sign-in needed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1: sign-in needed"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1: кіру қажет"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1: нужен вход"
+          }
+        }
+      }
+    },
     "%1: the API key stays active": {
       "extractionState": "manual",
       "localizations": {
@@ -1423,6 +1446,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Добавить проект"
+          }
+        }
+      }
+    },
+    "Add a server": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер қосу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить сервер"
           }
         }
       }
@@ -8189,6 +8235,29 @@
         }
       }
     },
+    "Manage the servers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage the servers"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверлерді баптау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроить серверы"
+          }
+        }
+      }
+    },
     "Mark": {
       "extractionState": "manual",
       "localizations": {
@@ -10972,6 +11041,29 @@
         }
       }
     },
+    "Or add a server": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or add a server"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немесе сервер қосыңыз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Или добавьте сервер"
+          }
+        }
+      }
+    },
     "Orange": {
       "extractionState": "manual",
       "localizations": {
@@ -12766,6 +12858,29 @@
         }
       }
     },
+    "Remove %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 жою"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить %1"
+          }
+        }
+      }
+    },
     "Remove %1 from the shopping list": {
       "extractionState": "manual",
       "localizations": {
@@ -12946,6 +13061,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Снимите готовую модель. Следующая печать из очереди начнётся после вашего подтверждения."
+          }
+        }
+      }
+    },
+    "Remove the server %1?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the server %1?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 серверін жою керек пе?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить сервер %1?"
           }
         }
       }
@@ -13824,6 +13962,52 @@
         }
       }
     },
+    "Server: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер: %1"
+          }
+        }
+      }
+    },
+    "Servers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servers"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверлер"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверы"
+          }
+        }
+      }
+    },
     "Set the speed": {
       "extractionState": "manual",
       "localizations": {
@@ -14188,6 +14372,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Войти с iPhone"
+          }
+        }
+      }
+    },
+    "Sign-in needed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in needed"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кіру қажет"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нужен вход"
           }
         }
       }
@@ -15802,6 +16009,29 @@
         }
       }
     },
+    "The app forgets this server and its sign-in. The prints continue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app forgets this server and its sign-in. The prints continue."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданба бұл серверді және оған кіруді ұмытады. Басып шығару жалғасады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение забудет этот сервер и вход на него. Печать продолжится."
+          }
+        }
+      }
+    },
     "The app is a device in your Tailscale network.": {
       "extractionState": "manual",
       "localizations": {
@@ -15913,29 +16143,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Приложение передаёт код доступа вашему серверу и не хранит его."
-          }
-        }
-      }
-    },
-    "The app then needs the address and the sign-in again. The prints continue.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The app then needs the address and the sign-in again. The prints continue."
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Кейін қайта қосылып, кіру керек болады. Басып шығару жалғаса береді."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Потом придётся снова подключаться и входить. Печать продолжится."
           }
         }
       }
@@ -19823,6 +20030,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Лоток пуст. Отправьте файл из слайсера на этот принтер."
+          }
+        }
+      }
+    },
+    "The widgets, the watch and the messages use the open server.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The widgets, the watch and the messages use the open server."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виджеттер, сағат және хабарламалар ашық сервермен жұмыс істейді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виджеты, часы и сообщения работают с открытым сервером."
           }
         }
       }
