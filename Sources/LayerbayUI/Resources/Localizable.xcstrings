@@ -691,6 +691,29 @@
         }
       }
     },
+    "A new firmware can change how other programs reach the printer. Read the notes first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new firmware can change how other programs reach the printer. Read the notes first."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңа микробағдарлама басқа бағдарламалардың принтерге қолжетімділігін өзгертуі мүмкін. Алдымен сипаттаманы оқыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новая прошивка может изменить доступ других программ к принтеру. Сначала прочитайте описание."
+          }
+        }
+      }
+    },
     "A print uses one of these slots now. The change can disturb the print.": {
       "extractionState": "manual",
       "localizations": {
@@ -5015,6 +5038,52 @@
         }
       }
     },
+    "Firmware": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmware"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Микробағдарлама"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прошивка"
+          }
+        }
+      }
+    },
+    "Firmware %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmware %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Микробағдарлама %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прошивка %1"
+          }
+        }
+      }
+    },
     "First layer": {
       "extractionState": "manual",
       "localizations": {
@@ -5958,6 +6027,29 @@
         }
       }
     },
+    "Install it on the display of the printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install it on the display of the printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оны принтердің экранында орнатыңыз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установите её на экране принтера"
+          }
+        }
+      }
+    },
     "Is the plate clear?": {
       "extractionState": "manual",
       "localizations": {
@@ -6828,6 +6920,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Загляните в историю"
+          }
+        }
+      }
+    },
+    "Looking for a newer version…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for a newer version…"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңа нұсқа ізделуде…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ищем новую версию…"
           }
         }
       }
@@ -8143,6 +8258,29 @@
         }
       }
     },
+    "Newest version": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Newest version"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соңғы нұсқа"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последняя версия"
+          }
+        }
+      }
+    },
     "Next": {
       "extractionState": "manual",
       "localizations": {
@@ -8787,6 +8925,29 @@
         }
       }
     },
+    "Notes of version %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes of version %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 нұсқасының сипаттамасы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Описание версии %1"
+          }
+        }
+      }
+    },
     "Nothing matches this filter.": {
       "extractionState": "manual",
       "localizations": {
@@ -9036,6 +9197,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Данные устарели"
+          }
+        }
+      }
+    },
+    "On the printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтерде"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На принтере"
           }
         }
       }
@@ -9496,6 +9680,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вернуть проект в работу"
+          }
+        }
+      }
+    },
+    "Open the settings on the display and find the firmware. The app cannot install it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the settings on the display and find the firmware. The app cannot install it."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экрандағы баптауларды ашып, микробағдарламаны табыңыз. Қолданба оны орната алмайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте настройки на экране и найдите прошивку. Приложение не может её установить."
           }
         }
       }
@@ -16561,6 +16768,29 @@
         }
       }
     },
+    "The server does not know the newest version": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server does not know the newest version"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер соңғы нұсқаны білмейді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не знает последнюю версию"
+          }
+        }
+      }
+    },
     "The server does not know the objects of this print.": {
       "extractionState": "manual",
       "localizations": {
@@ -16580,6 +16810,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер не знает деталей этой печати."
+          }
+        }
+      }
+    },
+    "The server does not look for a newer version": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server does not look for a newer version"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер жаңа нұсқаны іздемейді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не ищет новую версию"
           }
         }
       }
@@ -16653,6 +16906,29 @@
         }
       }
     },
+    "The server has no notes of this version.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server has no notes of this version."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверде бұл нұсқаның сипаттамасы жоқ."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На сервере нет описания этой версии."
+          }
+        }
+      }
+    },
     "The server keeps a goal. Set a new number.": {
       "extractionState": "manual",
       "localizations": {
@@ -16695,6 +16971,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер хранит катушки в Spoolman. Layerbay не может их назначать."
+          }
+        }
+      }
+    },
+    "The server knows no newer version": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server knows no newer version"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер жаңарақ нұсқаны білмейді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не знает более новой версии"
           }
         }
       }
@@ -17665,6 +17964,29 @@
         }
       }
     },
+    "This text comes from Bambu Lab in English.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This text comes from Bambu Lab in English."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл мәтінді Bambu Lab ағылшын тілінде жариялайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот текст Bambu Lab публикует на английском."
+          }
+        }
+      }
+    },
     "Time": {
       "extractionState": "manual",
       "localizations": {
@@ -18121,6 +18443,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обычно 8 знаков"
+          }
+        }
+      }
+    },
+    "Version %1 is available": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %1 is available"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 нұсқасы бар"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Есть версия %1"
           }
         }
       }

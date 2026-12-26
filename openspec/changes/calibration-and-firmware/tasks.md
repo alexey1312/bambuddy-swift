@@ -13,12 +13,12 @@
 
 ## 3. Firmware
 
-- [ ] 3.1 Versions and notes in the API; check: API tests with the slow session
-- [ ] 3.2 `FirmwareModel` with its node; check: a behavior test for each scenario
-- [ ] 3.3 Row, notes and next step; check: `ScreenTests`
+- [x] 3.1 Versions and notes in the API; check: API tests with the slow session
+- [x] 3.2 `FirmwareModel` with its node; check: a behavior test for each scenario
+- [x] 3.3 Row, notes and next step; check: `ScreenTests`
 
 ## 4. End
 
-- [ ] 4.1 Texts, site and documents; check: `mise run lint`, `mise run site:check`
+- [x] 4.1 Texts, site and documents; check: `mise run lint`, `mise run site:check`
 - [ ] 4.2 Android on an emulator with a release build
 - [ ] 4.3 Real printer, with the permission of its owner: each check on and off, then one calibration

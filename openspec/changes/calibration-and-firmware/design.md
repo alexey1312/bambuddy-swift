@@ -73,7 +73,8 @@ Alternative: copy the file to the card. A new firmware can end the access of oth
 
 - `CalibrationModel`: `toggle(part)`, `request`, `confirm`, `cancel`. State: parts of the model, selection, step.
 - `PrinterDetailModel`: `setCheck(check, on, sensitivity)` as a `PrinterCommand`.
-- `FirmwareModel`: `refresh`, `openNotes`, `closeNotes`. It reads the version when the page of the printer opens.
+- `FirmwareModel`: `refresh`. It reads the version when the page of the printer opens.
+  The notes are on a panel of the printer, which also opens for an offline printer.
 
 ## Screens
 

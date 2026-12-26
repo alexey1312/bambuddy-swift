@@ -55,6 +55,7 @@ public enum PrinterPanel: Codable, Equatable, Sendable {
     /// The checks that the printer does itself.
     case checks
     case calibration
+    case firmware
 }
 
 /// The values of the dryer before the start.
@@ -150,6 +151,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
     /// The maintenance and the plug of this printer.
     public let care: PrinterCareModel
     public let calibration: CalibrationModel
+    public let firmware: FirmwareModel
 
     let client: BambuddyClient
     let clock: any AppClock
@@ -164,6 +166,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         self.onStatus = onStatus
         care = PrinterCareModel(printer: snapshot.id, status: snapshot.status, client: client, clock: clock)
         calibration = CalibrationModel(snapshot: snapshot, client: client, clock: clock, onStatus: onStatus)
+        firmware = FirmwareModel(snapshot: snapshot, client: client)
         super.init(initialState: PrinterDetailState(snapshot: snapshot))
     }
 
@@ -270,7 +273,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
     // MARK: Panels
 
     func open(_ state: inout PrinterDetailState, _ panel: PrinterPanel) -> Effect<PrinterDetailMessage> {
-        guard state.status.phase != .offline else { return .none }
+        guard state.status.phase != .offline || panel == .firmware else { return .none }
         close(&state)
         state.error = nil
         state.panel = panel
@@ -302,7 +305,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         let isPossible = switch state.panel {
         case .movement: state.status.canHeat
         case .objects: state.status.phase == .printing || state.status.phase == .paused
-        case nil: true
+        case nil, .firmware: true
         default: state.status.phase != .offline
         }
         if !isPossible {
@@ -461,6 +464,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         if old.snapshot.status != new.snapshot.status {
             care.receive(.status(new.snapshot.status))
             calibration.receive(.status(new.snapshot.status))
+            firmware.receive(.status(new.snapshot.status))
         }
     }
 
@@ -468,5 +472,6 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         super.close()
         care.close()
         calibration.close()
+        firmware.close()
     }
 }
