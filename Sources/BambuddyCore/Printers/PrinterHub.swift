@@ -17,7 +17,7 @@ public struct PrinterSnapshot: Codable, Equatable, Sendable, Identifiable {
     }
 
     /// Printers that need the user, then printers with a print, then the others.
-    static func comesBefore(_ left: PrinterSnapshot, _ right: PrinterSnapshot) -> Bool {
+    public static func comesBefore(_ left: PrinterSnapshot, _ right: PrinterSnapshot) -> Bool {
         func rank(_ snapshot: PrinterSnapshot) -> Int {
             snapshot.status.needsUser ? 0 : snapshot.status.phase.hasPrint ? 1 : 2
         }

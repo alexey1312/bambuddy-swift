@@ -261,7 +261,6 @@
   "Larger": "Үлкейту",
   "Last days: %1": "Соңғы күндер: %1",
   "Last saved": "Соңғы сақталғандар",
-  "Last update: %1": "Жаңартылған уақыты: %1",
   "Late by %1": "%1 кешікті",
   "Layer %1": "%1-қабат",
   "Layer %1 of %2": "Қабат: %1 / %2",
@@ -908,5 +907,8 @@
   "Use the settings of the server": "Сервер баптауларын қайтару",
   "Waits in the queue until you tap “Start”": "Сіз «Бастау» түймесін басқанша кезекте күтеді",
   "You can print without them. The time, the weight and the colors are unknown.": "Оларсыз да басып шығаруға болады. Уақыты, салмағы және түстері белгісіз.",
-  "You select them: %1 of %2": "Өзіңіз таңдайсыз: %2 ішінен %1"
+  "You select them: %1 of %2": "Өзіңіз таңдайсыз: %2 ішінен %1",
+  "Progress of a print": "Басып шығару барысы",
+  "It was at %1": "%1 кезінде осылай болды",
+  "Last update: %1": "Жаңартылған уақыты: %1"
 }

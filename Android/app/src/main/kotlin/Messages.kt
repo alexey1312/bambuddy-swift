@@ -35,7 +35,10 @@ internal object Messages {
     fun leave(context: Context) {
         val app = context.applicationContext
         CoroutineScope(Dispatchers.Default).launch {
-            plan(app, JSONObject(LayerbayUIAppDelegate.shared.onLeave()))
+            val answer = JSONObject(LayerbayUIAppDelegate.shared.onLeave())
+            plan(app, answer)
+            Progress.show(app, answer, canStart = true)
+            PrintersWidget.show(app, answer)
         }
     }
 
@@ -44,18 +47,34 @@ internal object Messages {
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 // Android stops an app that keeps a broadcast for too long.
-                val text = if (isVisible) null else withTimeoutOrNull(25_000) { LayerbayUIAppDelegate.shared.onCheck() }
-                if (text != null) {
-                    val answer = JSONObject(text)
-                    show(app, answer)
-                    plan(app, answer)
-                }
+                if (!isVisible) withTimeoutOrNull(25_000) { read(app) }
             } catch (error: Exception) {
                 logger.error("The check failed: ${error.javaClass.simpleName}")
             } finally {
                 onEnd()
             }
         }
+    }
+
+    /// Asks the printers one time and shows the answer everywhere outside the app.
+    suspend fun read(app: Context): JSONObject {
+        val answer = JSONObject(LayerbayUIAppDelegate.shared.onCheck(PrintersWidget.isUsed(app)))
+        removeOld(app, answer)
+        if (!isVisible) show(app, answer)
+        plan(app, answer)
+        Progress.show(app, answer, canStart = false)
+        PrintersWidget.show(app, answer)
+        return answer
+    }
+
+    /// Opens the page of a printer, or only the app without a number.
+    fun open(context: Context, printer: Int = 0): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        if (printer != 0) intent.putExtra(PRINTER, printer)
+        return PendingIntent.getActivity(
+            context, printer, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     /// An alarm has no network while the phone sleeps. An urgent job has it, but only since Android 12.
@@ -76,7 +95,7 @@ internal object Messages {
             context, 0, Intent(context, CheckReceiver::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        if (!answer.optBoolean("isOn")) {
+        if (!answer.optBoolean("isOn") && !PrintersWidget.isUsed(context)) {
             jobs.cancel(JOB)
             jobs.cancel(URGENT_JOB)
             alarms.cancel(alarm)
@@ -99,6 +118,16 @@ internal object Messages {
         }
     }
 
+    /// A message about a pause is wrong after the print continues.
+    private fun removeOld(context: Context, answer: JSONObject) {
+        val printers = answer.optJSONArray("printers") ?: return
+        val manager = context.getSystemService(NotificationManager::class.java)
+        for (index in 0 until printers.length()) {
+            val printer = printers.getJSONObject(index)
+            if (printer.optBoolean("isPrinting")) manager.cancel("printer", printer.getInt("printer"))
+        }
+    }
+
     private fun show(context: Context, answer: JSONObject) {
         val messages = answer.optJSONArray("messages") ?: return
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -111,9 +140,6 @@ internal object Messages {
         for (index in 0 until messages.length()) {
             val message = messages.getJSONObject(index)
             val printer = message.getInt("printer")
-            val intent = Intent(context, MainActivity::class.java)
-                .putExtra(PRINTER, printer)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             val text = message.getString("text")
             val notification = NotificationCompat.Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_message)
@@ -122,11 +148,7 @@ internal object Messages {
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setCategory(NotificationCompat.CATEGORY_STATUS)
                 .setAutoCancel(true)
-                .setContentIntent(
-                    PendingIntent.getActivity(
-                        context, printer, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                    ),
-                )
+                .setContentIntent(open(context, printer))
                 .build()
             // A new message about the same printer replaces the old one.
             manager.notify("printer", printer, notification)

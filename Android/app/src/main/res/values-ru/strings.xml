@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Принтеры</string>
+    <string name="widget_text">Состояние принтеров и ход печати.</string>
+    <string name="widget_empty">Откройте Layerbay один раз.</string>
+    <string name="widget_sample">Спиральная ваза</string>
+</resources>

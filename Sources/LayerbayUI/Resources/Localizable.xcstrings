@@ -6533,6 +6533,29 @@
         }
       }
     },
+    "It was at %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It was at %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 кезінде осылай болды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Было в %1"
+          }
+        }
+      }
+    },
     "Know your filament": {
       "extractionState": "manual",
       "localizations": {
@@ -11405,6 +11428,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Профиль %1"
+          }
+        }
+      }
+    },
+    "Progress of a print": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress of a print"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару барысы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ход печати"
           }
         }
       }

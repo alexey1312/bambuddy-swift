@@ -10,6 +10,10 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- The progress of a print. A service that follows a device in the network needs all three. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
 
     <!-- A home server often has only an HTTP address. No backup: the app saves the session of the server. -->
     <application
@@ -42,5 +46,21 @@
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver android:name=".CheckReceiver" android:exported="false" />
+        <service
+            android:name=".ProgressService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+        <!-- The system sends the updates of a widget from a different process. -->
+        <receiver
+            android:name=".PrintersWidget"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/printers_widget" />
+        </receiver>
     </application>
 </manifest>
