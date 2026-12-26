@@ -107,13 +107,13 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             return deliver(&state)
         case let .action(.adopt(session)):
             guard state.route != .main(session) else { return .none }
-            services.store.save(session)
+            keep(session)
             state.route = .main(session)
             state.isTourOpen = false
             return deliver(&state)
         case let .message(.signedIn(session)):
             state.successes += 1
-            services.store.save(session)
+            keep(session)
             state.route = .main(session)
             return deliver(&state)
         case let .message(.language(language)):
@@ -132,8 +132,27 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         return .none
     }
 
+    private func keep(_ session: SavedSession) {
+        services.store.save(session)
+        forgetAccount(unless: session.address)
+    }
+
+    /// An account belongs to one server.
+    private func forgetAccount(unless address: ServerAddress?) {
+        guard let account = services.store.loadAccount(), account.address != address else { return }
+        services.store.saveAccount(nil)
+        if let token = account.token {
+            AccountModel.end(BambuddyClient(
+                address: account.address, credential: .token(token), transport: services.transport,
+            ))
+        }
+    }
+
     private func leave(_ state: inout AppState, sessionEnded: Bool) {
         guard case let .main(session) = state.route else { return }
+        if !sessionEnded {
+            forgetAccount(unless: nil)
+        }
         if session.isDemo {
             services.store.save(nil)
             state.route = .connection(address: "", name: nil, sessionEnded: false)

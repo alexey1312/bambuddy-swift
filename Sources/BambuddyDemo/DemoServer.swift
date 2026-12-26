@@ -27,10 +27,12 @@ public actor DemoServer: BambuddyTransport {
     let now: @Sendable () -> Date
     let sleep: @Sendable (Double) async throws -> Void
 
-    private var access: Access = .open
-    private var tokens: Set<String> = []
+    var access: Access = .open
+    var tokens: Set<String> = []
     private var cameraTokens: Set<String> = []
-    private var serial = 0
+    var serial = 0
+    var account = DemoAccount()
+    var network = DemoNetwork()
     private var failures: [String: (status: Int, body: String)] = [:]
     private var isOffline = false
     private var hasSocket = true
@@ -179,48 +181,14 @@ public actor DemoServer: BambuddyTransport {
             return cameraTokens.contains(token) ? nil : Self.error(401, "Valid camera stream token required")
         }
         if case let .apiKey(key) = access, entry.headers["X-API-Key"] == key {
-            return nil
+            return adminRefusal(entry, hasRight: false)
         }
         if entry.path.contains("/camera/"), !entry.path.hasSuffix("stream-token") {
             return Self.error(401, "Valid camera stream token required")
         }
         let token = entry.headers["Authorization"]?.dropFirst("Bearer ".count).description ?? ""
-        return tokens.contains(token) ? nil : Self.error(401, "Could not validate credentials")
-    }
-
-    private func newToken(_ kind: String) -> String {
-        serial += 1
-        return "\(kind)-\(serial)"
-    }
-
-    private func login(_ entry: Entry) -> HTTPResponse {
-        guard case let .password(username, password, code) = access,
-              let body = entry.json, body["username"] as? String == username, body["password"] as? String == password
-        else { return Self.error(401, "Incorrect username or password") }
-        guard code == nil else {
-            var response = Self.json([
-                "access_token": NSNull(), "requires_2fa": true, "pre_auth_token": "ticket",
-                "two_fa_methods": ["totp", "backup"],
-            ])
-            response.cookie = "2fa_challenge=challenge; HttpOnly; Path=/api/v1/auth/2fa"
-            return response
-        }
-        return session()
-    }
-
-    private func verify(_ entry: Entry) -> HTTPResponse {
-        guard case let .password(_, _, code?) = access, let body = entry.json,
-              body["pre_auth_token"] as? String == "ticket",
-              entry.headers["Cookie"] == "2fa_challenge=challenge",
-              body["code"] as? String == code
-        else { return Self.error(401, "Invalid code") }
-        return session()
-    }
-
-    private func session() -> HTTPResponse {
-        let token = newToken("session")
-        tokens.insert(token)
-        return Self.json(["access_token": token, "token_type": "bearer", "requires_2fa": false])
+        guard tokens.contains(token) else { return Self.error(401, "Could not validate credentials") }
+        return adminRefusal(entry, hasRight: account.isAdministrator)
     }
 
     // MARK: Routes
@@ -231,7 +199,9 @@ public actor DemoServer: BambuddyTransport {
         case ("GET", "auth") where parts.last == "status":
             return Self.json(["auth_enabled": access != .open, "requires_setup": false])
         case ("POST", "auth"): return auth(entry, parts)
-        case ("GET", "auth"): return Self.json(["id": 1, "username": "maker"])
+        case ("GET", "auth"): return me(entry)
+        case (_, "discovery"): return discoveryRoute(entry)
+        case ("POST", "printers") where parts.count == 2: return newPrinterRoute(entry)
         case ("GET", "updates"): return Self.json(["version": "1.4.1"])
         case ("GET", "settings"): return Self.json([
                 "low_stock_threshold": 20.0, "use_slicer_api": maker.hasSlicer, "currency": "EUR",
@@ -264,19 +234,6 @@ public actor DemoServer: BambuddyTransport {
         case ("POST", 3) where parts[2] == "test": return Self.json(["success": true])
         case ("PATCH", 2): return Self.json(["id": Int(parts[1]) ?? 0])
         case ("DELETE", 2): return Self.json(["message": "ok"])
-        default: return Self.error(404, "Not found")
-        }
-    }
-
-    private func auth(_ entry: Entry, _ parts: [String]) -> HTTPResponse {
-        switch parts.last {
-        case "login": return login(entry)
-        case "verify": return verify(entry)
-        case "ws-token": return Self.json(["token": newToken("ws")])
-        case "media-token": return Self.json(["token": newToken("media")])
-        case "logout":
-            tokens = []
-            return Self.json(["message": "ok"])
         default: return Self.error(404, "Not found")
         }
     }

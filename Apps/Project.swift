@@ -56,6 +56,7 @@ let project = Project(
             deploymentTargets: .multiplatform(iOS: "18.0", macOS: "15.0"),
             infoPlist: info([
                 "UILaunchScreen": [:],
+                "NSFaceIDUsageDescription": "Layerbay asks for Face ID before it uses your Bambuddy account.",
                 "UIApplicationSceneManifest": ["UIApplicationSupportsMultipleScenes": false],
                 "UISupportedInterfaceOrientations": [
                     "UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown",

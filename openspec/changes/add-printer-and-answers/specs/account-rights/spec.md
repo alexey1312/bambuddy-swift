@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Rights of the credential
-The app SHALL read the rights of the account or the API key after the connection and when it opens a function that needs a right.
+The app SHALL read the rights of the account or the API key when it opens a function that needs a right.
 A server without a sign-in permits each function.
 The app SHALL NOT store the rights on the device.
 

@@ -10,6 +10,10 @@ One page is different: "MakerWorld" in the section "Models" shows the site maker
 - MakerWorld gives files only with a sign-in to Bambu Cloud.
   The app sends your password to your server one time and does not save it.
 
+Your server searches for a new printer, not the app.
+The access code of a printer goes only to your server, and the app does not save it.
+An account next to an API key is only for adding a printer. All other requests use the key.
+
 The widgets ask only your Bambuddy server.
 A message about a print has two ways, and both are off until you switch them on:
 

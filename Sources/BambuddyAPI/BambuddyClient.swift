@@ -363,7 +363,7 @@ public struct BambuddyClient: Sendable {
         return url
     }
 
-    private func request(
+    func request(
         _ method: String, _ path: String, _ query: [String: String] = [:], body: (any Encodable & Sendable)? = nil,
     ) throws -> HTTPRequest {
         var request = try HTTPRequest(method: method, url: url(path, query), headers: ["Accept": "application/json"])
@@ -385,7 +385,7 @@ public struct BambuddyClient: Sendable {
         try await exchange(request(method, path, query, body: body)).body
     }
 
-    private func exchange(_ request: HTTPRequest, endsSession: Bool = true) async throws -> HTTPResponse {
+    func exchange(_ request: HTTPRequest, endsSession: Bool = true) async throws -> HTTPResponse {
         let response: HTTPResponse
         do {
             response = try await transport.send(request)

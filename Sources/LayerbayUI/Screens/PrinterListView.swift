@@ -82,6 +82,12 @@
                     }
                 }
                 .section(.printers, mainStore)
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { main.setup.send(.open) } label: { Icon.plus.bar }
+                            .accessibilityLabel(Text(L("Add a printer")))
+                    }
+                }
                 .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
             }
             .task(id: isWide && !store.state.printers.isEmpty) {
@@ -119,8 +125,8 @@
                     } else if store.state.printers.isEmpty {
                         EmptyNote(
                             icon: .printers, title: L("No printers"),
-                            text: L("Add a printer in Bambuddy. It then appears here."),
-                        )
+                            text: L("Your server has no printer yet."), button: L("Add a printer"),
+                        ) { main.setup.send(.open) }
                     }
                     // A list with much space has two columns.
                     cellGrid(

@@ -231,6 +231,29 @@
         }
       }
     },
+    "%1 is on your server now.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 is on your server now."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» принтері енді серверіңізде бар."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер «%1» теперь есть на вашем сервере."
+          }
+        }
+      }
+    },
     "%1 kg": {
       "extractionState": "manual",
       "localizations": {
@@ -365,6 +388,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1 мм"
+          }
+        }
+      }
+    },
+    "%1 of %2 addresses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 of %2 addresses"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2 мекенжайдың %1-і"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 из %2 адресов"
           }
         }
       }
@@ -760,6 +806,29 @@
         }
       }
     },
+    "Access code": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access code"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қатынау коды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код доступа"
+          }
+        }
+      }
+    },
     "Account": {
       "extractionState": "manual",
       "localizations": {
@@ -779,6 +848,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Учётная запись"
+          }
+        }
+      }
+    },
+    "Account for adding printers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account for adding printers"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер қосуға арналған тіркелгі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Учётная запись для добавления принтеров"
           }
         }
       }
@@ -825,6 +917,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Добавить %1 в список покупок"
+          }
+        }
+      }
+    },
+    "Add a printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер қосу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить принтер"
           }
         }
       }
@@ -921,6 +1036,29 @@
         }
       }
     },
+    "Added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қосылған"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавлен"
+          }
+        }
+      }
+    },
     "Address of the control server": {
       "extractionState": "manual",
       "localizations": {
@@ -940,6 +1078,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Адрес сервера управления"
+          }
+        }
+      }
+    },
+    "Address of the printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Address of the printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтердің мекенжайы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адрес принтера"
           }
         }
       }
@@ -1009,6 +1170,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ответьте на экране принтера."
+          }
+        }
+      }
+    },
+    "Ask for Face ID or the device code": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for Face ID or the device code"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID немесе құрылғы кодын сұрау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спрашивать Face ID или код устройства"
           }
         }
       }
@@ -1542,6 +1726,29 @@
         }
       }
     },
+    "Check and add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check and add"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тексеру және қосу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить и добавить"
+          }
+        }
+      }
+    },
     "Check and start": {
       "extractionState": "manual",
       "localizations": {
@@ -1561,6 +1768,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проверить и начать"
+          }
+        }
+      }
+    },
+    "Check that the printer is on and in the same network. You can also enter its address.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that the printer is on and in the same network. You can also enter its address."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтердің қосулы және сол желіде екенін тексеріңіз. Мекенжайын да енгізуге болады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте, что принтер включён и находится в той же сети. Можно ввести и его адрес."
           }
         }
       }
@@ -3014,6 +3244,52 @@
         }
       }
     },
+    "Enter an IPv4 network with at most 1024 addresses, for example 192.168.1.0/24.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter an IPv4 network with at most 1024 addresses, for example 192.168.1.0/24."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPv4 желісін енгізіңіз, 1024 мекенжайдан аспасын, мысалы 192.168.1.0/24."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите сеть IPv4, не больше 1024 адресов, например 192.168.1.0/24."
+          }
+        }
+      }
+    },
+    "Enter the address": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the address"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мекенжайды енгізу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ввести адрес"
+          }
+        }
+      }
+    },
     "Enter the address of your Bambuddy server. You find it in the browser.": {
       "extractionState": "manual",
       "localizations": {
@@ -3493,6 +3769,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выполните шаги на странице вашего сервера управления, затем вернитесь в приложение."
+          }
+        }
+      }
+    },
+    "Forget this account": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget this account"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл тіркелгіні ұмыту"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забыть эту учётную запись"
           }
         }
       }
@@ -5429,6 +5728,29 @@
         }
       }
     },
+    "Name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Атауы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название"
+          }
+        }
+      }
+    },
     "Name (optional)": {
       "extractionState": "manual",
       "localizations": {
@@ -5517,6 +5839,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Назовите принтер для этого файла."
+          }
+        }
+      }
+    },
+    "Network of the printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network of the printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтердің желісі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сеть принтера"
           }
         }
       }
@@ -5724,6 +6069,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нет принтера с таким именем."
+          }
+        }
+      }
+    },
+    "No printer in %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No printer in %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 желісінде принтер жоқ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В сети %1 нет принтеров"
           }
         }
       }
@@ -6234,6 +6602,29 @@
         }
       }
     },
+    "Open Bambuddy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Bambuddy"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambuddy ашу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть Bambuddy"
+          }
+        }
+      }
+    },
     "Open Layerbay and connect to your server first.": {
       "extractionState": "manual",
       "localizations": {
@@ -6460,6 +6851,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Развести сопло и стол"
+          }
+        }
+      }
+    },
+    "Open the printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтерді ашу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть принтер"
           }
         }
       }
@@ -7913,6 +8327,52 @@
         }
       }
     },
+    "Search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Іздеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Искать"
+          }
+        }
+      }
+    },
+    "Search again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search again"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қайта іздеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Искать снова"
+          }
+        }
+      }
+    },
     "Search spools": {
       "extractionState": "manual",
       "localizations": {
@@ -8001,6 +8461,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выберите неудавшуюся деталь. Остальные принтер допечатает."
+          }
+        }
+      }
+    },
+    "Serial number": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serial number"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сериялық нөмір"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серийный номер"
           }
         }
       }
@@ -8971,6 +9454,29 @@
         }
       }
     },
+    "Stop the search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop the search"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Іздеуді тоқтату"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановить поиск"
+          }
+        }
+      }
+    },
     "Stop this print?": {
       "extractionState": "manual",
       "localizations": {
@@ -9408,6 +9914,29 @@
         }
       }
     },
+    "The access code is in the network settings, near the LAN mode.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The access code is in the network settings, near the LAN mode."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қатынау коды: принтердің желі баптауларында, LAN режимінің жанында."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код доступа: в настройках сети принтера, рядом с режимом LAN."
+          }
+        }
+      }
+    },
     "The answer is not from a Bambuddy server.": {
       "extractionState": "manual",
       "localizations": {
@@ -9427,6 +9956,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Это ответ не от сервера Bambuddy."
+          }
+        }
+      }
+    },
+    "The answer of the server did not arrive. Try again: the app looks for the printer on the server first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The answer of the server did not arrive. Try again: the app looks for the printer on the server first."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервердің жауабы келмеді. Қайталап көріңіз: қолданба алдымен принтерді серверден іздейді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ответ сервера не пришёл. Повторите: приложение сначала поищет принтер на сервере."
           }
         }
       }
@@ -9523,6 +10075,52 @@
         }
       }
     },
+    "The app remembers the account, but not the password.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app remembers the account, but not the password."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданба тіркелгіні есте сақтайды, құпиясөзді сақтамайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение запомнит учётную запись, но не пароль."
+          }
+        }
+      }
+    },
+    "The app sends the access code to your server and does not keep it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app sends the access code to your server and does not keep it."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданба қатынау кодын серверіңізге жібереді және сақтамайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение передаёт код доступа вашему серверу и не хранит его."
+          }
+        }
+      }
+    },
     "The app then needs the address and the sign-in again. The prints continue.": {
       "extractionState": "manual",
       "localizations": {
@@ -9592,6 +10190,29 @@
         }
       }
     },
+    "The camera of this printer does not answer. Its picture can be missing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The camera of this printer does not answer. Its picture can be missing."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл принтердің камерасы жауап бермейді. Кескін болмауы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камера этого принтера не отвечает. Изображения может не быть."
+          }
+        }
+      }
+    },
     "The color of this spool": {
       "extractionState": "manual",
       "localizations": {
@@ -9611,6 +10232,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цвет этой катушки"
+          }
+        }
+      }
+    },
+    "The connection with the API key stays.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection with the API key stays."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API кілтімен қосылым сақталады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключение с ключом API останется."
           }
         }
       }
@@ -9680,6 +10324,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Демо показывает три принтера. Сервер и сеть не нужны."
+          }
+        }
+      }
+    },
+    "The display of the printer shows the serial number in the information about the device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display of the printer shows the serial number in the information about the device."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сериялық нөмір: принтер экранында, құрылғы туралы мәліметте."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серийный номер: на экране принтера, в сведениях об устройстве."
           }
         }
       }
@@ -10328,6 +10995,29 @@
         }
       }
     },
+    "The printer did not accept the access code. Read it on the display again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer did not accept the access code. Read it on the display again."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер қатынау кодын қабылдамады. Оны принтер экранынан қайта қараңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер не принял код доступа. Посмотрите его на экране принтера ещё раз."
+          }
+        }
+      }
+    },
     "The printer did not confirm the command. Look at the printer.": {
       "extractionState": "manual",
       "localizations": {
@@ -10347,6 +11037,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Принтер не подтвердил команду. Проверьте принтер."
+          }
+        }
+      }
+    },
+    "The printer does not answer. Check the address, the power and the network of the printer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer does not answer. Check the address, the power and the network of the printer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер жауап бермейді. Принтердің мекенжайын, қуатын және желісін тексеріңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер не отвечает. Проверьте адрес, питание и сеть принтера."
           }
         }
       }
@@ -10416,6 +11129,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Принтер не на связи с сервером. Показано его последнее состояние."
+          }
+        }
+      }
+    },
+    "The printer is added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer is added"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер қосылды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер добавлен"
           }
         }
       }
@@ -10512,6 +11248,52 @@
         }
       }
     },
+    "The server already has a printer with this serial number.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server already has a printer with this serial number."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверде осы сериялық нөмірі бар принтер бұрыннан бар."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На сервере уже есть принтер с этим серийным номером."
+          }
+        }
+      }
+    },
+    "The server cannot connect to the printer. Check the serial number, the access code and the LAN mode.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server cannot connect to the printer. Check the serial number, the access code and the LAN mode."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер принтерге қосыла алмайды. Сериялық нөмірді, қатынау кодын және LAN режимін тексеріңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не может подключиться к принтеру. Проверьте серийный номер, код доступа и режим LAN."
+          }
+        }
+      }
+    },
     "The server cannot get this model.": {
       "extractionState": "manual",
       "localizations": {
@@ -10558,6 +11340,29 @@
         }
       }
     },
+    "The server cannot send files to this printer now. The start of a print can fail.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server cannot send files to this printer now. The start of a print can fail."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер қазір бұл принтерге файл жібере алмайды. Басып шығару басталмауы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер сейчас не может отправлять файлы на этот принтер. Печать может не запуститься."
+          }
+        }
+      }
+    },
     "The server deletes this file. You can send it again from the slicer.": {
       "extractionState": "manual",
       "localizations": {
@@ -10577,6 +11382,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер удалит этот файл. Его можно снова отправить из слайсера."
+          }
+        }
+      }
+    },
+    "The server did not accept the values. Check each field.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server did not accept the values. Check each field."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер деректерді қабылдамады. Әр өрісті тексеріңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не принял данные. Проверьте каждое поле."
           }
         }
       }
@@ -10742,6 +11570,52 @@
         }
       }
     },
+    "The server does not permit this with an API key. Sign in with an account one time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server does not permit this with an API key. Sign in with an account one time."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API кілтімен сервер бұған рұқсат бермейді. Тіркелгімен бір рет кіріңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С ключом API сервер этого не разрешает. Войдите один раз под учётной записью."
+          }
+        }
+      }
+    },
+    "The server found no printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server found no printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер принтер таппады"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не нашёл принтеров"
+          }
+        }
+      }
+    },
     "The server recommends %1°C at most. More heat can make these spools soft.": {
       "extractionState": "manual",
       "localizations": {
@@ -10811,6 +11685,29 @@
         }
       }
     },
+    "The server searches…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server searches…"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер іздеп жатыр…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер ищет…"
+          }
+        }
+      }
+    },
     "The server slices the model…": {
       "extractionState": "manual",
       "localizations": {
@@ -10830,6 +11727,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер нарезает модель…"
+          }
+        }
+      }
+    },
+    "The server tries to connect to the printer. This can take 20 seconds.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server tries to connect to the printer. This can take 20 seconds."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер принтерге қосылып жатыр. Бұл 20 секунд алуы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер подключается к принтеру. Это может занять 20 секунд."
           }
         }
       }
@@ -10876,6 +11796,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сеанс завершён. Войдите снова."
+          }
+        }
+      }
+    },
+    "The session of this account ended. Enter the password again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session of this account ended. Enter the password again."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл тіркелгінің сеансы аяқталды. Құпиясөзді қайта енгізіңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сеанс этой учётной записи закончился. Введите пароль ещё раз."
           }
         }
       }
@@ -11037,6 +11980,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Лоток пуст. Отправьте файл из слайсера на этот принтер."
+          }
+        }
+      }
+    },
+    "These are the first numbers of the address of the printer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These are the first numbers of the address of the printer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл принтер мекенжайының алғашқы сандары."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это первые числа адреса принтера."
+          }
+        }
+      }
+    },
+    "This account cannot add printers. The administrator of the server can give it this right.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account cannot add printers. The administrator of the server can give it this right."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл тіркелгі принтер қоса алмайды. Бұл құқықты сервер әкімшісі бере алады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта учётная запись не может добавлять принтеры. Право может выдать администратор сервера."
+          }
+        }
+      }
+    },
+    "This address has no encryption. Other people can read the access code on the way.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This address has no encryption. Other people can read the access code on the way."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл мекенжайда шифрлау жоқ. Қатынау кодын жолда басқа адамдар оқи алады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У этого адреса нет шифрования. Код доступа могут прочитать по пути."
           }
         }
       }
@@ -11221,6 +12233,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Это не адрес сервера."
+          }
+        }
+      }
+    },
+    "This is not an address of a printer. Example: 192.168.1.40": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is not an address of a printer. Example: 192.168.1.40"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл принтердің мекенжайы емес. Мысалы: 192.168.1.40"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это не адрес принтера. Пример: 192.168.1.40"
           }
         }
       }
@@ -11662,6 +12697,29 @@
         }
       }
     },
+    "Use your Bambuddy account": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use your Bambuddy account"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bambuddy тіркелгісін пайдалану"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать учётную запись Bambuddy"
+          }
+        }
+      }
+    },
     "User name": {
       "extractionState": "manual",
       "localizations": {
@@ -11957,6 +13015,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Без печатей, которые вы остановили"
+          }
+        }
+      }
+    },
+    "Workshop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workshop"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шеберхана"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мастерская"
           }
         }
       }
@@ -12260,6 +13341,29 @@
         }
       }
     },
+    "Your server has no printer yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your server has no printer yet."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверде әзірге принтер жоқ."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На сервере пока нет принтеров."
+          }
+        }
+      }
+    },
     "Your server needs a sign-in to Bambu Cloud.": {
       "extractionState": "manual",
       "localizations": {
@@ -12302,6 +13406,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер читает модель…"
+          }
+        }
+      }
+    },
+    "Your server searches for printers in its network. Switch the printer on first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your server searches for printers in its network. Switch the printer on first."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер принтерлерді өз желісінен іздейді. Алдымен принтерді қосыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер ищет принтеры в своей сети. Сначала включите принтер."
           }
         }
       }

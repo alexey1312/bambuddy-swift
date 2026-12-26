@@ -6,11 +6,17 @@
     public struct SettingsView: View {
         let store: SettingsStore
         let tailnet: TailnetModel?
+        /// The account next to an API key.
+        let account: AccountModel?
         let onClose: () -> Void
         @State var hasRemovedSite = false
 
-        public init(store: SettingsStore, tailnet: TailnetModel? = nil, onClose: @escaping () -> Void) {
+        public init(
+            store: SettingsStore, tailnet: TailnetModel? = nil, account: AccountModel? = nil,
+            onClose: @escaping () -> Void,
+        ) {
             self.store = store
+            self.account = account
             self.tailnet = tailnet
             self.onClose = onClose
         }
@@ -40,6 +46,11 @@
                             store.send(.setName($0))
                         }
                     }
+                    #if os(iOS) || os(macOS) || os(Android)
+                        if let account {
+                            AccountSection(store: Store.of(account))
+                        }
+                    #endif
                     if let hasMessages = state.hasMessages {
                         messages(hasMessages)
                     }

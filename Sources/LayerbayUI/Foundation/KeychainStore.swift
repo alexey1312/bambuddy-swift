@@ -50,9 +50,11 @@
     /// Keeps the session in the keychain of this device.
     public struct KeychainSessionStore: SessionStore {
         private let item: KeychainItem
+        private let account: KeychainItem
 
         public init(service: String = "session") {
             item = KeychainItem(service: service)
+            account = KeychainItem(service: service + "-account")
         }
 
         public func load() -> SavedSession? {
@@ -61,6 +63,14 @@
 
         public func save(_ session: SavedSession?) {
             item.save(session)
+        }
+
+        public func loadAccount() -> SavedAccount? {
+            account.load(SavedAccount.self)
+        }
+
+        public func saveAccount(_ account: SavedAccount?) {
+            self.account.save(account)
         }
     }
 

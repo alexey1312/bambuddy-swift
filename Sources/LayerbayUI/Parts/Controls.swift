@@ -323,6 +323,9 @@ struct FactRow: View {
     struct InputField: View {
         enum Kind {
             case url, name, email, secret, code, text, number
+            /// A secret that the system must not offer to save.
+            case hidden
+            case serial
         }
 
         let name: String
@@ -349,7 +352,7 @@ struct FactRow: View {
             VStack(alignment: .leading, spacing: Space.tiny) {
                 Text(name).role(.small, .muted).accessibilityHidden(true)
                 Group {
-                    if kind == .secret {
+                    if kind == .secret || kind == .hidden {
                         SecureField(prompt, text: binding)
                     } else {
                         TextField(prompt, text: binding)
@@ -358,16 +361,17 @@ struct FactRow: View {
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
                 #if os(iOS) || os(tvOS) || os(Android)
-                    .textInputAutocapitalization(kind == .text ? .sentences : .never)
+                    .textInputAutocapitalization(kind == .text ? .sentences : kind == .serial ? .characters : .never)
                     .keyboardType(
                         kind == .url ? .URL : kind == .email ? .emailAddress : kind == .number ? .decimalPad :
                             .default,
                     )
                     .textContentType(
-                        kind == .text || kind == .number ? nil : kind == .name || kind == .email ? .username : kind ==
+                        kind == .text || kind == .number || kind == .serial ? nil : kind == .name || kind == .email ?
+                            .username : kind ==
                             .secret ?
                             .password :
-                            kind == .code ?
+                            kind == .code || kind == .hidden ?
                             .oneTimeCode : .URL,
                     )
                 #endif
