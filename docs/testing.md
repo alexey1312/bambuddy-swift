@@ -9,6 +9,7 @@
 | No introspection in a Release build | `scripts/check_release.sh` | Nothing |
 | Contract with a real server | See below | Bambuddy on this machine |
 | Apple apps in simulators | `scripts/apple_smoke.sh phone pad tv watch` | The built apps |
+| Focus of the Apple TV with the remote | `scripts/tv_remote.sh` | Xcode project; it makes its own simulator |
 | Accessibility audit of Apple | `scripts/apple_audit.sh` | Xcode project; it makes its own simulator |
 | Pictures of the App Store | `scripts/store_pictures.sh` | The built iPhone app |
 | Pictures of the App Store, iPhone Duo | `scripts/duo_pictures.sh UDID` | The built iPhone app, a booted simulator, `hinge` |

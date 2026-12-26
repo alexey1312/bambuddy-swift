@@ -156,6 +156,15 @@ let project = Project(
             settings: .settings(base: ["ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon"]),
         ),
         .target(
+            name: "LayerbayTVRemote",
+            destinations: [.appleTv],
+            product: .uiTests,
+            bundleId: identifier + ".remote",
+            deploymentTargets: .tvOS("18.0"),
+            sources: ["LayerbayTVRemote/**/*.swift"],
+            dependencies: [.target(name: "LayerbayTVApp")],
+        ),
+        .target(
             name: "LayerbayWatchApp",
             destinations: [.appleWatch],
             product: .app,
@@ -184,6 +193,10 @@ let project = Project(
         .scheme(
             name: "LayerbayAudit", shared: true, buildAction: .buildAction(targets: ["Layerbay"]),
             testAction: .targets(["LayerbayAudit"], configuration: .debug),
+        ),
+        .scheme(
+            name: "LayerbayTVRemote", shared: true, buildAction: .buildAction(targets: ["LayerbayTVApp"]),
+            testAction: .targets(["LayerbayTVRemote"], configuration: .debug),
         ),
     ],
 )

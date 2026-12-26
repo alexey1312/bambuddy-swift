@@ -65,10 +65,17 @@ public enum PairingAnswer: String, Codable, Sendable {
     case refused
     /// The Apple TV gave no answer to the phone.
     case noAnswer
+    /// The phone has no permission for the local network. Only the phone itself says this.
+    case notAllowed
 }
 
 public enum PairingEvent: Equatable, Sendable {
     case offer(PairingOffer)
+    /// The Apple TV has no address in a home network now.
+    case noNetwork
+    /// A phone sent its sign-in, and the Apple TV asks the server.
+    case checking
+    case failed(PairingAnswer)
     case signedIn(SavedSession)
 }
 

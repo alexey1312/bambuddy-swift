@@ -16,6 +16,8 @@ public enum ConnectionAction: Sendable {
     case startDemo
     /// The Apple TV shows its code while the screen is visible.
     case showCode(Bool)
+    /// The page with the address on the Apple TV. The other devices show the address first.
+    case showForm(Bool)
 }
 
 public enum ConnectionMessage: Sendable {
@@ -49,6 +51,14 @@ public struct ConnectionState: Equatable, Sendable {
     public var sessionEnded: Bool
     /// The code for the camera of a phone.
     public var offer: PairingOffer?
+    /// The Apple TV has an address in a home network.
+    public var hasNetwork = true
+    /// A phone sent its sign-in, and the Apple TV asks the server.
+    public var isChecking = false
+    /// The reason why the last sign-in from a phone did not pass.
+    public var pairingAnswer: PairingAnswer?
+    public var isFormOpen = false
+    var isListening = false
     var server: ServerAddress?
     var challenge: CodeChallenge?
 
@@ -132,6 +142,12 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
         case .connect: return connect(&state)
         case .signIn: return signIn(&state)
         case .verifyCode: return verifyCode(&state)
+        case let .showForm(isOpen): state.isFormOpen = isOpen
+        case .back where state.step == .address:
+            state.isFormOpen = false
+            state.isBusy = false
+            state.error = nil
+            return .cancel(Self.request)
         case .back:
             state.step = state.step == .code ? .credentials : .address
             state.isBusy = false
@@ -141,11 +157,16 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
             state.challenge = nil
             return .cancel(Self.request)
         case let .showCode(isVisible):
-            state.offer = nil
-            guard isVisible, let host = services.pairingHost else { return .cancel(Self.pairing) }
-            let transport = services.transport
+            guard isVisible, let host = services.pairingHost else {
+                state.isListening = false
+                state.isChecking = false
+                return .cancel(Self.pairing)
+            }
+            guard !state.isListening else { return .none }
+            state.isListening = true
+            let (transport, clock) = (services.transport, services.clock)
             return .run(id: Self.pairing) { send in
-                for await event in host.listen(check: { await Self.check($0, transport) }) {
+                for await event in host.listen(check: { await Self.check($0, transport, clock) }) {
                     send(.pairing(event))
                 }
                 send(.pairing(nil))
@@ -213,12 +234,7 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
 
     private func handle(_ state: inout ConnectionState, _ message: ConnectionMessage) -> Effect<ConnectionMessage> {
         if case let .pairing(event) = message {
-            switch event {
-            case let .offer(offer): state.offer = offer
-            case let .signedIn(session): return .run { [onSignIn] _ in onSignIn(session) }
-            case nil: state.offer = nil
-            }
-            return .none
+            return handle(&state, event)
         }
         state.isBusy = false
         guard let server = state.server else { return .none }
@@ -248,17 +264,67 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
         return .none
     }
 
+    private func handle(_ state: inout ConnectionState, _ event: PairingEvent?) -> Effect<ConnectionMessage> {
+        switch event {
+        case let .offer(offer):
+            state.offer = offer
+            state.hasNetwork = true
+        case .noNetwork:
+            state.offer = nil
+            state.hasNetwork = false
+        case .checking:
+            state.isChecking = true
+            state.pairingAnswer = nil
+        case let .failed(answer):
+            state.isChecking = false
+            state.pairingAnswer = answer
+        case let .signedIn(session): return .run { [onSignIn] _ in onSignIn(session) }
+        case nil:
+            state.offer = nil
+            state.isListening = false
+            state.isChecking = false
+        }
+        return .none
+    }
+
+    /// The pauses in seconds before each try. A tunnel that sleeps often loses its first connection.
+    /// The sum with the limits is less than the 30 seconds that a phone waits for the answer.
+    private static let pauses = [0.0, 1, 2]
+    private static let tryLimit = 7.0
+
     /// The Apple TV asks the server itself, because the address of a phone can be useless for it.
-    private static func check(_ session: SavedSession, _ transport: any BambuddyTransport) async -> PairingAnswer {
+    private static func check(
+        _ session: SavedSession, _ transport: any BambuddyTransport, _ clock: any AppClock,
+    ) async -> PairingAnswer {
         guard let credential = session.credential, !session.isDemo else { return .refused }
         let client = BambuddyClient(address: session.address, credential: credential, transport: transport)
-        do {
-            _ = try await client.printers()
-            return .accepted
-        } catch APIError.unauthorized, APIError.forbidden {
-            return .refused
-        } catch {
-            return .unreachable
+        for pause in pauses {
+            do {
+                if pause > 0 {
+                    try await clock.sleep(pause)
+                }
+                try await askPrinters(client, clock)
+                return .accepted
+            } catch APIError.unauthorized, APIError.forbidden {
+                return .refused
+            } catch APIError.unreachable {
+                continue
+            } catch {
+                return .unreachable
+            }
+        }
+        return .unreachable
+    }
+
+    private static func askPrinters(_ client: BambuddyClient, _ clock: any AppClock) async throws {
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask { _ = try await client.printers() }
+            group.addTask {
+                try await clock.sleep(tryLimit)
+                throw APIError.unreachable
+            }
+            defer { group.cancelAll() }
+            try await group.next()
         }
     }
 

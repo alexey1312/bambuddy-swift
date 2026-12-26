@@ -1,4 +1,4 @@
-#if os(iOS) || os(macOS) || os(tvOS) || os(Android)
+#if os(iOS) || os(macOS) || os(Android)
     import BambuddyCore
     import LayerbayDesign
     import SwiftUI
@@ -6,9 +6,6 @@
     public struct ConnectionView: View {
         let store: ConnectionStore
         let tailnet: TailnetModel?
-        #if os(tvOS)
-            @Environment(\.scenePhase) private var phase
-        #endif
 
         public init(store: ConnectionStore, tailnet: TailnetModel? = nil) {
             self.store = store
@@ -20,29 +17,7 @@
         }
 
         public var body: some View {
-            content
-                .background(Color.app(.base))
-            #if os(tvOS)
-                .onChange(of: phase, initial: true) { _, phase in store.send(.showCode(phase == .active)) }
-            #endif
-        }
-
-        @ViewBuilder var content: some View {
-            #if os(tvOS) || os(macOS)
-                // Only an Apple TV has a code. The tests draw this screen on a Mac.
-                if state.step == .address, let offer = state.offer {
-                    HStack(spacing: Space.huge * 2) {
-                        PairingCode(offer: offer).frame(width: 620)
-                        form.defaultScrollAnchor(.center, for: .alignment)
-                    }
-                    .frame(maxWidth: 1500, maxHeight: .infinity)
-                    .frame(maxWidth: .infinity)
-                } else {
-                    form
-                }
-            #else
-                form
-            #endif
+            form.background(Color.app(.base))
         }
 
         var form: some View {
@@ -62,17 +37,14 @@
                     }
                 }
                 .padding(Space.huge)
-                .readable(state.offer == nil ? 480 : 720)
+                .readable(480)
             }
         }
 
         var header: some View {
             VStack(alignment: .leading, spacing: Space.medium) {
                 if state.step == .address {
-                    // The code of an Apple TV is the picture of its screen.
-                    if state.offer == nil {
-                        PrintingVase(height: 230).padding(.bottom, Space.huge)
-                    }
+                    PrintingVase(height: 230).padding(.bottom, Space.huge)
                 } else {
                     Image("Mark", bundle: .module).resizable().scaledToFit().frame(width: 72, height: 72)
                         .accessibilityHidden(true)

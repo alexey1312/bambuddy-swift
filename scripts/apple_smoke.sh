@@ -20,10 +20,20 @@ run() { # NAME TYPE RUNTIME APP BUNDLE PORT
   xcrun simctl install "$device" "$4"
   export REFLEX_PORT=$6
   SIMCTL_CHILD_REFLEX_PORT=$6 xcrun simctl launch "$device" "$5"
+  if [[ $1 == tv ]]; then
+    # The first seconds of the app: a wrong screen must not flash.
+    for frame in $(seq 10 25); do xcrun simctl io "$device" screenshot "$out/$1-0-start-$frame.png" >/dev/null 2>&1; done
+  fi
   for _ in $(seq 1 60); do "$reflex" ls >/dev/null 2>&1 && break; sleep 1; done
   sleep 4
   shot() { sleep 3; xcrun simctl io "$device" screenshot "$out/$1.png" >/dev/null 2>&1; }
   shot "$1-1-connection"
+  # The tour of the first start has no screen on the TV, but its actions hide the actions of the connection.
+  if [[ $1 == tv ]]; then "$reflex" do close >/dev/null; fi
+  if [[ $1 == tv ]] && "$reflex" do showForm '{"isOpen":true}' >/dev/null 2>&1; then
+    shot "$1-1-form"
+    "$reflex" do showForm '{"isOpen":false}' >/dev/null
+  fi
   local video=""
   if [[ $1 == phone ]]; then
     xcrun simctl io "$device" recordVideo --codec h264 --force "$out/phone.mp4" 2>/dev/null &
@@ -81,6 +91,24 @@ run() { # NAME TYPE RUNTIME APP BUNDLE PORT
     "$reflex" do close >/dev/null
     "$reflex" do selectSection '{"section":"printers"}' >/dev/null
     shot "$1-4-saved"
+    "$reflex" do openSettings >/dev/null
+    shot "$1-5-settings"
+    "$reflex" do closeSettings >/dev/null
+    for language in ru kk; do
+      SIMCTL_CHILD_REFLEX_PORT=$6 xcrun simctl launch --terminate-running-process "$device" "$5" \
+        -AppleLanguages "($language)" -AppleLocale "${language}_KZ"
+      sleep 6
+      # A build without a signature keeps no session, so each start shows the connection screen.
+      shot "$1-6-$language-connection"
+      "$reflex" do startDemo >/dev/null
+      sleep 2
+      shot "$1-6-$language-printers"
+      "$reflex" do openPrinter '{"id":1}' >/dev/null
+      shot "$1-6-$language-printer"
+      "$reflex" do closePrinter >/dev/null
+      "$reflex" do openSettings >/dev/null
+      shot "$1-6-$language-settings"
+    done
   fi
   echo "$1 is complete"
 }
