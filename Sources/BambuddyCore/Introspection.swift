@@ -210,7 +210,8 @@ extension PrinterDetailModel: IntrospectionProviding {
                 IntrospectionAction("cancelAnswer") { self.send(.cancelAnswer) },
                 IntrospectionAction("dismissError") { self.send(.dismissError) },
             ] + panels,
-            child: care.state.isOpen ? care.introspectionNode : nil,
+            child: care.state.isOpen
+                ? care.introspectionNode : state.panel == .calibration ? calibration.introspectionNode : nil,
         )
     }
 
@@ -409,22 +410,6 @@ extension StatisticsModel: IntrospectionProviding {
                 IntrospectionAction("refresh") { self.send(.refresh) },
                 IntrospectionAction("selectPeriod", "period", StatisticsPeriod.self) { self.send(.selectPeriod($0)) },
                 IntrospectionAction("selectBar", "id", Int.self) { self.send(.selectBar($0)) },
-            ],
-        )
-    }
-}
-
-extension PrinterCareModel: IntrospectionProviding {
-    public var introspectionNode: IntrospectionNode {
-        IntrospectionNode(
-            name: "care",
-            state: state,
-            actions: [
-                IntrospectionAction("closeTasks") { self.send(.closeTasks) },
-                IntrospectionAction("requestDone", "id", Int.self) { self.send(.requestDone($0)) },
-                IntrospectionAction("confirmDone") { self.send(.confirmDone) },
-                IntrospectionAction("cancelDone") { self.send(.cancelDone) },
-                IntrospectionAction("dismissCareError") { self.send(.dismissError) },
             ],
         )
     }

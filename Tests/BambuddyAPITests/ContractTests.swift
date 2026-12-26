@@ -129,6 +129,7 @@ struct ContractTests {
         try await client.unassign(second)
         #expect(try await client.slotAssignments().isEmpty)
         try await checkPrintChecks(client, printer)
+        try await checkCalibration(client, printer)
     }
 
     /// Each test sends a different content. The test removes its files.

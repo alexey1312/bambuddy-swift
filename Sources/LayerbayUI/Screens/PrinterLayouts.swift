@@ -129,18 +129,12 @@
     struct PrinterDialogs: ViewModifier {
         let main: MainModel
         let store: PrinterDetailStore
-        let watchStore: WatchStore
-        let slotStore: SlotStore
+        let detail: PrinterDetailModel
 
         init(main: MainModel, detail: PrinterDetailModel) {
-            self.init(main: main, store: Store.of(detail))
-        }
-
-        init(main: MainModel, store: PrinterDetailStore) {
             self.main = main
-            self.store = store
-            watchStore = Store.of(main.watch)
-            slotStore = Store.of(main.slots)
+            store = Store.of(detail)
+            self.detail = detail
         }
 
         var state: PrinterDetailState {
@@ -161,7 +155,7 @@
                 .sheet(isPresented: Binding(
                     get: { state.panel != nil && state.panel != .camera }, set: { if !$0 { store.send(.closePanel) } },
                 )) {
-                    PrinterPanelView(store: store, watch: watchStore, slots: slotStore)
+                    PrinterPanelView(main: main, detail: detail)
                 }
             #if os(macOS)
                 .sheet(isPresented: showsCamera) { fullCamera.frame(width: 960, height: 600) }

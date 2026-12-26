@@ -6,10 +6,10 @@
 
 ## 2. Calibration
 
-- [ ] 2.1 Table of the models with the source of each line; check: a test for each known model and an unknown one
-- [ ] 2.2 `CalibrationModel` with its node; check: a behavior test for each scenario
-- [ ] 2.3 Calibration with steps in the demo server
-- [ ] 2.4 Page and progress; check: `ScreenTests`, `scripts/check_sources.py`
+- [x] 2.1 Table of the models with the source of each line; check: a test for each known model and an unknown one
+- [x] 2.2 `CalibrationModel` with its node; check: a behavior test for each scenario
+- [x] 2.3 Calibration with steps in the demo server
+- [x] 2.4 Page and progress; check: `ScreenTests`, `scripts/check_sources.py`
 
 ## 3. Firmware
 

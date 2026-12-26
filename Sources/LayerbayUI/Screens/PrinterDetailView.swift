@@ -6,6 +6,7 @@
 
     struct PrinterDetailView: View {
         let main: MainModel
+        let detail: PrinterDetailModel
         let store: PrinterDetailStore
         let careStore: PrinterCareStore
         let watchStore: WatchStore
@@ -23,6 +24,7 @@
         init(main: MainModel, detail: PrinterDetailModel, places: ScrollPlaces? = nil) {
             self.main = main
             self.places = places
+            self.detail = detail
             store = Store.of(detail)
             careStore = Store.of(detail.care)
             watchStore = Store.of(main.watch)
@@ -63,7 +65,7 @@
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #elseif os(Android)
-                .modifier(PrinterDialogs(main: main, store: store))
+                .modifier(PrinterDialogs(main: main, detail: detail))
             #endif
         }
 
@@ -134,6 +136,7 @@
             if status.needsClearPlate {
                 clearPlate
             }
+            CalibrationCard(store: store)
             ProblemList(store: store)
             WatchSection(printer: store, store: watchStore)
         }
@@ -326,6 +329,9 @@
             if status.canHeat {
                 PillButton(title: L("Move the printer"), icon: .move, kind: .normal) {
                     store.send(.openPanel(.movement))
+                }
+                PillButton(title: L("Calibrate the printer"), icon: .care, kind: .normal) {
+                    store.send(.openPanel(.calibration))
                 }
             }
         }

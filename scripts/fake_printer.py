@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """A simulated Bambu Lab printer for the contract test: MQTT over TLS on 127.0.0.1:8883.
 
-It accepts only the access code 12345678. It answers the commands that Layerbay uses: pause, resume, stop, speed, light, nozzle, bed
-and the checks of the print.
+It accepts only the access code 12345678. It answers the commands that Layerbay uses: pause, resume, stop, speed, light, nozzle, bed,
+the checks of the print and the calibration.
 It has no camera and no file server. Usage: fake_printer.py SERIAL
 """
 
@@ -55,6 +55,15 @@ def report():
         writer.write(message)
 
 
+def answer(message):
+    """Without an answer to this command, the server ends the connection."""
+    command = message.get("print", {})
+    if command.get("command") == "ams_filament_setting":
+        reply = publish(f"device/{SERIAL}/report", {"print": {**command, "result": "success", "reason": ""}})
+        for writer in clients:
+            writer.write(reply)
+
+
 def handle(message):
     command = message.get("print", {})
     match command.get("command"):
@@ -70,6 +79,12 @@ def handle(message):
             for code, key in (("M104", "nozzle"), ("M140", "bed")):
                 if found := re.search(code + r"\D*?S(\d+)", command["param"]):
                     status[key + "_target_temper"] = int(found[1])
+        case "calibration":
+            # Bit 1 is the bed level. The printer reports its calibration as a print. After 4 seconds, the vase is back.
+            before = {key: status.get(key, 0) for key in ("gcode_state", "stg_cur", "subtask_name", "gcode_file")}
+            status.update(gcode_state="RUNNING", stg_cur=1 if command["option"] == 0b10 else 25,
+                          subtask_name="auto_cali_for_user", gcode_file="/usr/etc/print/auto_cali_for_user.gcode")
+            asyncio.get_running_loop().call_later(4, status.update, before)
         case "set_bed_temp":
             status["bed_target_temper"] = int(command["temp"])
         case "set_nozzle_temp":
@@ -115,6 +130,7 @@ async def serve(reader, writer):
                     message = json.loads(body[end:])
                     print("command", json.dumps(message)[:160], flush=True)
                     handle(message)
+                    answer(message)
                     report()
                 case 8:
                     writer.write(b"\x90\x03" + body[:2] + b"\x00")

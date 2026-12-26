@@ -71,4 +71,25 @@ extension ContractTests {
         let free = try await client.folders().first { $0.id == folder.id }
         #expect(free?.projectID == nil)
     }
+
+    /// The simulated printer calibrates for 4 seconds and then continues its print.
+    func checkCalibration(_ client: BambuddyClient, _ printer: Int) async throws {
+        func wait(_ condition: (PrinterStatus) -> Bool) async throws -> PrinterStatus? {
+            for _ in 0 ..< 60 {
+                let status = try await client.status(of: printer)
+                if condition(status) {
+                    return status
+                }
+                try await Task.sleep(for: .milliseconds(200))
+            }
+            return nil
+        }
+        await #expect(throws: APIError.self) { try await client.calibrate([], printer: printer) }
+        try await client.calibrate([.bedLevel], printer: printer)
+        let status = try #require(try await wait(\.isCalibrating))
+        #expect(status.calibrationStep == .bedLevel)
+        #expect(status.phase == .busy && status.jobName == nil)
+        // The server counts the layers again after a new job.
+        #expect(try await wait { $0.jobName == "Contract vase" && $0.layer == 142 && $0.totalLayers == 310 } != nil)
+    }
 }

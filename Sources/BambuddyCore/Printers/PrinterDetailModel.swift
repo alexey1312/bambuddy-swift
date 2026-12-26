@@ -54,6 +54,7 @@ public enum PrinterPanel: Codable, Equatable, Sendable {
     case watch
     /// The checks that the printer does itself.
     case checks
+    case calibration
 }
 
 /// The values of the dryer before the start.
@@ -148,6 +149,7 @@ public struct PrinterDetailState: Codable, Equatable, Sendable {
 public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDetailAction, PrinterDetailMessage> {
     /// The maintenance and the plug of this printer.
     public let care: PrinterCareModel
+    public let calibration: CalibrationModel
 
     let client: BambuddyClient
     let clock: any AppClock
@@ -161,6 +163,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         self.clock = clock
         self.onStatus = onStatus
         care = PrinterCareModel(printer: snapshot.id, status: snapshot.status, client: client, clock: clock)
+        calibration = CalibrationModel(snapshot: snapshot, client: client, clock: clock, onStatus: onStatus)
         super.init(initialState: PrinterDetailState(snapshot: snapshot))
     }
 
@@ -457,11 +460,13 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
     override public func stateDidChange(from old: PrinterDetailState, to new: PrinterDetailState) {
         if old.snapshot.status != new.snapshot.status {
             care.receive(.status(new.snapshot.status))
+            calibration.receive(.status(new.snapshot.status))
         }
     }
 
     override public func close() {
         super.close()
         care.close()
+        calibration.close()
     }
 }

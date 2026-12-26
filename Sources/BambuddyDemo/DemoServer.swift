@@ -130,10 +130,15 @@ public actor DemoServer: BambuddyTransport {
     }
 
     /// Changes a printer and sends the message of the WebSocket.
-    public func change(printer id: Int, _ change: @Sendable (inout DemoPrinter) -> Void) {
+    /// After a silent change, the app gets no message.
+    public func change(
+        printer id: Int, isSilent: Bool = false, _ change: @Sendable (inout DemoPrinter) -> Void,
+    ) {
         guard let index = printers.firstIndex(where: { $0.id == id }) else { return }
         change(&printers[index])
-        broadcast(printer: printers[index])
+        if !isSilent {
+            broadcast(printer: printers[index])
+        }
     }
 
     public func broadcast(_ text: String) {
