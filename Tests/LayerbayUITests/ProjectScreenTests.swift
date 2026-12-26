@@ -19,10 +19,11 @@
             try await draw("projects", CGSize(width: 393, height: 852), models)
             projects.send(.open(1))
             try await wait { projects.state.hasPrints && projects.state.parts != nil && projects.state.project != nil }
+            try await wait { projects.state.plan.events != nil }
             let project = try #require(projects.state.openedProject)
             let page = ProjectDetailView(project: project, main: main, store: Store.of(projects))
-            try await draw("project", CGSize(width: 393, height: 1180), page)
-            try await draw("project-large", CGSize(width: 393, height: 1900), page.dynamicTypeSize(.accessibility2))
+            try await draw("project", CGSize(width: 393, height: 2300), page)
+            try await draw("project-large", CGSize(width: 393, height: 3000), page.dynamicTypeSize(.accessibility2))
             try await draw("projects-wide", CGSize(width: 1100, height: 760), ModelsView(main: main, isWide: true))
             projects.send(.editPart(1))
             try await draw("project-part", CGSize(width: 440, height: 700), PartForm(store: Store.of(projects)))

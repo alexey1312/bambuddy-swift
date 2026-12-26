@@ -19,6 +19,8 @@ public struct ProjectDraft: Codable, Equatable, Sendable {
     public var budget = ""
     public var printGoal = ""
     public var partGoal = ""
+    /// The project above this one.
+    public var parentID: Int?
 
     public init() {}
 
@@ -34,6 +36,7 @@ public struct ProjectDraft: Codable, Equatable, Sendable {
         budget = Amount.text(project.budget)
         printGoal = project.printGoal.map(String.init) ?? ""
         partGoal = project.partGoal.map(String.init) ?? ""
+        parentID = project.parentID
     }
 
     public var hasWrongLink: Bool {
@@ -76,6 +79,7 @@ public struct ProjectDraft: Codable, Equatable, Sendable {
         if budget.trimmed != old.budget { change.budget = Amount.value(budget).map { .set($0) } ?? .clear }
         if printGoal.trimmed != old.printGoal { change.printGoal = Self.goal(printGoal) }
         if partGoal.trimmed != old.partGoal { change.partGoal = Self.goal(partGoal) }
+        if parentID != old.parentID { change.parent = parentID.map { .set($0) } ?? .clear }
         return change
     }
 }
@@ -92,7 +96,7 @@ public enum ProjectFormAction: Sendable {
 }
 
 public enum ProjectFormMessage: Sendable {
-    case open(Project?, canDelete: Bool)
+    case open(Project?, parents: [Project], canDelete: Bool)
     case saved(Result<Project, APIError>)
     case deleted(Int, APIError?)
 }
@@ -103,6 +107,8 @@ public struct ProjectFormState: Codable, Equatable, Sendable {
     public var original: ProjectDraft?
     public var status = Project.Status.active
     public var canDelete = false
+    /// The projects that can be above this one.
+    public var parents: [Project] = []
     public var isSaving = false
     public var asksDelete = false
     public var asksDiscard = false
@@ -143,13 +149,14 @@ public final class ProjectFormModel: ScreenModel<ProjectFormState, ProjectFormAc
     override public func update(_ state: inout ProjectFormState, _ event: Event) -> Effect<ProjectFormMessage> {
         switch event {
         case let .action(action): return act(&state, action)
-        case let .message(.open(project, canDelete)):
+        case let .message(.open(project, parents, canDelete)):
             guard !state.isSaving else { return .none }
             self.project = project
             state = ProjectFormState()
             state.draft = project.map(ProjectDraft.init) ?? ProjectDraft()
             state.original = state.draft
             state.status = project?.status ?? .active
+            state.parents = parents
             state.canDelete = canDelete && project != nil
         case let .message(.saved(.success(project))):
             state = ProjectFormState()

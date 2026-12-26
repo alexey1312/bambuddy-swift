@@ -10,6 +10,8 @@ public enum ProjectsAction: Sendable {
     case setStatus(Project.Status)
     case showMorePrints
     case openPrint(Int)
+    case openQueue
+    case showAllEvents
     /// Adds this number to the pieces that are there.
     case changePart(Int, by: Int)
     /// All pieces are there.
@@ -27,6 +29,7 @@ public enum ProjectsMessage: Sendable {
     case project(Int, Result<Project, APIError>)
     case prints(Int, Result<[ArchivedPrint], APIError>, offset: Int)
     case parts(Int, Result<[ProjectPart], APIError>)
+    case plan(Int, ProjectPlan)
     case counted(Int, sent: Int, Result<ProjectPart, APIError>)
     case savedPart(Result<ProjectPart, APIError>)
     case deletedPart(Int, APIError?)
@@ -42,8 +45,9 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
 
     var onEdit: (@MainActor (Project?) -> Void)?
     var onPrint: (@MainActor (ArchivedPrint) -> Void)?
+    var onQueue: (@MainActor () -> Void)?
 
-    private let client: BambuddyClient
+    let client: BambuddyClient
     private let clock: any AppClock
 
     init(client: BambuddyClient, clock: any AppClock) {
@@ -86,6 +90,8 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
         case let .openPrint(id):
             guard let print = state.prints.first(where: { $0.id == id }) else { return .none }
             return .run { [weak self] _ in self?.onPrint?(print) }
+        case .openQueue: return .run { [weak self] _ in self?.onQueue?() }
+        case .showAllEvents: state.showsAllEvents = true
         case let .changePart(id, step):
             guard let part = state.parts?.first(where: { $0.id == id }) else { return .none }
             return count(&state, part, max(part.acquired + step, 0))
@@ -213,6 +219,7 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
             }
         case let .parts(id, .failure(error)) where id == state.opened: state.error = UserError(error)
         case .parts: break
+        case let .plan(id, plan): if id == state.opened { state.plan = plan }
         case let .counted(id, sent, result): return counted(&state, id, sent, result)
         case .savedPart, .deletedPart: return closePart(&state, message)
         case let .statusSet(.success(project)):
@@ -332,6 +339,9 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
         state.hasMorePrints = false
         state.isLoadingPrints = false
         state.parts = nil
+        // The currency is the same for all projects.
+        (state.plan.queue, state.plan.events) = (nil, nil)
+        state.showsAllEvents = false
         state.unsent = [:]
         state.error = nil
         openPart(&state, nil)
@@ -358,7 +368,7 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
             .run(id: "project") { [client] send in
                 await send(.project(id, attempt { try await client.project(id) }))
             },
-            loadPrints(id, offset: 0), loadParts(id),
+            loadPrints(id, offset: 0), loadParts(id), loadPlan(id, state.plan),
         )
     }
 

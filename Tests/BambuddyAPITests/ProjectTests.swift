@@ -66,4 +66,30 @@ struct ProjectTests {
     func link(text: String, isPage: Bool) {
         #expect((WebLink.url(text) != nil) == isPage)
     }
+
+    @Test("An event keeps its name, and an unknown one keeps the title of the server")
+    func events() throws {
+        let new = try decode(ProjectEvent.self, """
+        {"event_type": "project_created", "timestamp": "2026-12-01T10:00:00", "title": "Project created",
+         "description": "Project 'Lamp' was created"}
+        """)
+        #expect(new.kind == .created && new.name == nil)
+        let other = try decode(ProjectEvent.self, """
+        {"event_type": "note_added", "timestamp": "2026-12-01T10:00:00.123", "title": "Note", "description": "Base"}
+        """)
+        #expect(other.kind == nil && other.title == "Note" && other.name == "Base")
+        #expect(throws: DecodingError.self) { try decode(ProjectEvent.self, #"{"title": "Note"}"#) }
+    }
+
+    @Test("The costs of a project with sub-projects are the sum of all")
+    func costs() throws {
+        let project = try decode(Project.self, """
+        {"id": 1, "stats": {"estimated_cost": 2, "bom_cost": 3, "total_energy_cost": 1, "total_wear_cost": 1},
+         "rollup_stats": {"estimated_cost": 5, "bom_cost": 3, "total_energy_cost": 1, "total_wear_cost": 1}}
+        """)
+        #expect(project.costs?.total == 10)
+        var change = ProjectChange()
+        change.parent = .clear
+        #expect(try body(change) == #"{"parent_id":0}"#)
+    }
 }

@@ -102,8 +102,9 @@ extension MainModel: IntrospectionProviding {
             case .printers:
                 virtualPrinters.state.opened == nil
                     ? printers.introspectionNode : virtualPrinters.introspectionNode
+            case .queue where printProject.state.isOpen,
+                 .history where printProject.state.isOpen: printProject.introspectionNode
             case .queue: queue.introspectionNode
-            case .history where printProject.state.print != nil: printProject.introspectionNode
             case .history:
                 state.historyPage == .statistics ? statistics.introspectionNode : archive.introspectionNode
             case .filament: filament.introspectionNode
@@ -137,6 +138,7 @@ extension MainModel: IntrospectionProviding {
                 IntrospectionAction("forgetAccount") { self.setup.account.send(.forget) },
                 upload.selectAction,
                 printProject.chooseAction(archive),
+                printProject.chooseQueuedAction(queue),
                 IntrospectionAction("openSettings") { self.send(.openSettings) },
                 IntrospectionAction("closeSettings") { self.send(.closeSettings) },
                 IntrospectionAction("ratingShown") { self.send(.ratingShown) },

@@ -29,11 +29,15 @@
                         ))
                     }
                     printed
+                    children
+                    queue
                     parts
+                    costs
                     if let notes = project.notes {
                         block(L("Notes")) { Text(notes).role(.body) }
                     }
                     prints
+                    events
                 }
                 .column()
             }
@@ -65,6 +69,7 @@
                     if !facts.isEmpty {
                         Text(facts).role(.detail, ProjectDay.isLate(project) ? .danger : .muted)
                     }
+                    parentLink
                     if !project.tags.isEmpty {
                         Text(project.tags.map { "#" + $0 }.joined(separator: " ")).role(.detail, .muted)
                     }

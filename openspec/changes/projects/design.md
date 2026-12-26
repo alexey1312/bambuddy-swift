@@ -11,6 +11,11 @@ These facts come from the behavior of the API of Bambuddy 1.4.1.
 - `PATCH /projects/{id}/bom/{item}` takes the complete new number, not a difference.
 - `add-archives` ignores a print that the account may not change, and it gives the number of changed prints.
 - A print belongs to one project at most. A new project replaces the old one.
+- The items of `GET /projects/{id}/queue` have no names, and the items of `GET /queue/` have no project.
+  The app joins the two answers. It cannot show the project of an item in the queue.
+- An item of the queue can go into a project, but the server has no request that removes it.
+- `PATCH` removes the parent with zero. It ignores `null`.
+- The costs of a project with sub-projects have a second set of numbers that contains all of them.
 - The server sends no event when a project changes.
 - A project has a status (active, completed, archived) and a priority. A sub-project has a parent.
   The server refuses a circle of parents.

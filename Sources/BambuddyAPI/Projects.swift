@@ -36,6 +36,8 @@ public struct Project: Codable, Equatable, Sendable, Identifiable {
     public var failed = 0
     public var queued = 0
     public var parentID: Int?
+    /// The costs with the sub-projects. Only the answer for one project has them.
+    public var costs: ProjectCosts?
     public var hasImage = false
     /// The newest prints with a picture.
     public var previews: [Int] = []
@@ -99,6 +101,7 @@ public extension Project {
         prints = stats?.prints ?? source.int("archive_count") ?? 0
         completed = stats?.completed ?? source.int("completed_count") ?? 0
         failed = stats?.failed ?? source.int("failed_count") ?? 0
+        costs = source.value("rollup_stats", ProjectCosts.self) ?? source.value("stats", ProjectCosts.self)
         queued = stats?.queued ?? source.int("queue_count") ?? 0
     }
 
@@ -179,6 +182,7 @@ public struct ProjectChange: Encodable, Equatable, Sendable {
     public var dueDay: FieldChange<String>?
     public var budget: FieldChange<Double>?
     public var link: FieldChange<String>?
+    public var parent: FieldChange<Int>?
 
     public init() {}
 
@@ -207,6 +211,12 @@ public struct ProjectChange: Encodable, Equatable, Sendable {
         try put(tags, "tags")
         try put(budget, "budget")
         try put(link, "url")
+        switch parent {
+        case let .set(id): try fields.encode(id, forKey: AnyKey("parent_id"))
+        // The server ignores null here. Zero removes the parent.
+        case .clear: try fields.encode(0, forKey: AnyKey("parent_id"))
+        case nil: break
+        }
         switch dueDay {
         case let .set(day): try fields.encode(day + "T00:00:00", forKey: AnyKey("due_date"))
         case .clear: try fields.encodeNil(forKey: AnyKey("due_date"))
@@ -242,7 +252,7 @@ public struct PartChange: Encodable, Equatable, Sendable {
     }
 }
 
-private struct ChangedPayload: Decodable {
+struct ChangedPayload: Decodable {
     let isChanged: Bool
 
     init(from decoder: any Decoder) throws {

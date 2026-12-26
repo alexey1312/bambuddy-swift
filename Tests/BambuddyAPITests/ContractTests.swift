@@ -137,6 +137,32 @@ struct ContractTests {
         #expect(try await !client.files().contains { $0.filename.hasPrefix("a") })
     }
 
+    /// A project above this one, its queue and its events.
+    private func checkPlan(_ client: BambuddyClient, _ id: Int) async throws {
+        var change = ProjectChange()
+        change.name = "Contract above"
+        let above = try await client.addProject(change)
+        change = ProjectChange()
+        change.parent = .set(above.id)
+        #expect(try await client.changeProject(id, change).parentID == above.id)
+        change.parent = .set(id)
+        let circle = change
+        await #expect(throws: APIError.self) { _ = try await client.changeProject(above.id, circle) }
+        #expect(try await client.project(above.id).costs != nil)
+        change.parent = .clear
+        #expect(try await client.changeProject(id, change).parentID == nil)
+        if let item = try await client.queue().first(where: { $0.status == .pending }) {
+            #expect(try await client.addQueueItem(item.id, toProject: above.id))
+            let own = try await client.queue(ofProject: above.id)
+            #expect(own.map(\.id) == [item.id])
+            let events = try await client.events(ofProject: above.id)
+            #expect(events.contains { $0.kind == .queued })
+        }
+        let events = try await client.events(ofProject: id)
+        #expect(events.contains { $0.kind == .created })
+        try await client.deleteProject(above.id)
+    }
+
     /// The test removes its projects.
     private func checkProjects(_ client: BambuddyClient) async throws {
         var change = ProjectChange()
@@ -174,6 +200,7 @@ struct ContractTests {
             #expect(try await client.removePrint(print.id, fromProject: new.id))
         }
         #expect(try await client.prints(ofProject: new.id).isEmpty)
+        try await checkPlan(client, new.id)
         try await client.deleteProject(new.id)
         await #expect(throws: APIError.self) { _ = try await client.project(new.id) }
     }

@@ -27,6 +27,7 @@
                         goals(draft)
                         day(draft)
                         priority(draft)
+                        parent(draft)
                         InputField(L("Notes"), text: draft.notes, kind: .text) { change(\.notes, $0) }
                         InputField(L("Tags"), text: draft.tags, prompt: L("home, gift"), kind: .text) {
                             change(\.tags, $0)
@@ -108,6 +109,26 @@
                 .labelsHidden()
             }
             .frame(minHeight: Target.height)
+        }
+
+        @ViewBuilder func parent(_ draft: ProjectDraft) -> some View {
+            if !state.parents.isEmpty {
+                AdaptiveRow(spacing: Space.medium) {
+                    Text(L("Part of")).role(.label)
+                    Spacer(minLength: 0)
+                    Picker(L("Part of"), selection: Binding(
+                        get: { draft.parentID ?? 0 }, set: { change(\.parentID, $0 == 0 ? nil : $0) },
+                    )) {
+                        Text(L("No project")).tag(0)
+                        ForEach(state.parents) { project in
+                            Text(project.name).tag(project.id)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
+                }
+                .frame(minHeight: Target.height)
+            }
         }
 
         func buttons(_ draft: ProjectDraft) -> some View {
@@ -244,7 +265,7 @@
         var body: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.regular) {
-                    Text(L("Project of “%1”", state.print?.name ?? "")).role(.heading)
+                    Text(L("Project of “%1”", state.name)).role(.heading)
                         .accessibilityAddTraits(.isHeader)
                     if let error = state.error {
                         Banner(text: error.message, tone: .danger)
