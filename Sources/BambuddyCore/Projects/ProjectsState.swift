@@ -6,6 +6,7 @@ public struct ProjectRights: Codable, Equatable, Sendable {
     public var creates = true
     public var changes = true
     public var deletes = true
+    public var connectsFolders = true
 
     public init() {}
 
@@ -13,6 +14,7 @@ public struct ProjectRights: Codable, Equatable, Sendable {
         creates = rights.allows(.createProject)
         changes = rights.allows(.changeProject)
         deletes = rights.allows(.deleteProject)
+        connectsFolders = rights.allows(.changeLibrary)
     }
 }
 
@@ -77,6 +79,15 @@ enum Amount {
 
 public struct ProjectsState: Codable, Equatable, Sendable {
     public var projects: [Project] = []
+    public var templates: [Project] = []
+    /// The person selected this template, and the app asks what to do.
+    public var template: Int?
+    /// A copy from or to a template is in progress.
+    public var isCopying = false
+    /// The opened project is the source of a new template.
+    public var hasNewTemplate = false
+    /// An error of a template or of a folder.
+    public var shelfError: UserError?
     public var hasLoaded = false
     public var isVisible = false
     /// The list also has the complete and the archived projects.
@@ -98,6 +109,11 @@ public struct ProjectsState: Codable, Equatable, Sendable {
     /// nil before the first answer.
     public var parts: [ProjectPart]?
     public var plan = ProjectPlan()
+    public var isChoosingFolder = false
+    /// All folders of the library; nil before the answer.
+    public var folderChoice: [LibraryFolder]?
+    public var folderToMove: Int?
+    public var busyFolder: Int?
     /// The list of events has all lines, not only the newest ones.
     public var showsAllEvents = false
     /// The numbers that the server does not have yet.

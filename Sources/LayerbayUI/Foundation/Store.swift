@@ -60,6 +60,9 @@ public typealias StockStore = Store<StockState, StockAction, StockMessage>
 public typealias ProjectsStore = Store<ProjectsState, ProjectsAction, ProjectsMessage>
 public typealias ProjectFormStore = Store<ProjectFormState, ProjectFormAction, ProjectFormMessage>
 public typealias PrintProjectStore = Store<PrintProjectState, PrintProjectAction, PrintProjectMessage>
+public typealias ProjectTransferStore = Store<
+    ProjectTransferState, ProjectTransferAction, ProjectTransferMessage
+>
 public typealias UploadStore = Store<UploadState, UploadAction, UploadMessage>
 public typealias SlotStore = Store<SlotState, SlotAction, SlotMessage>
 public typealias FilamentStore = Store<FilamentState, FilamentAction, FilamentMessage>

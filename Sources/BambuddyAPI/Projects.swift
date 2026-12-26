@@ -38,7 +38,8 @@ public struct Project: Codable, Equatable, Sendable, Identifiable {
     public var parentID: Int?
     /// The costs with the sub-projects. Only the answer for one project has them.
     public var costs: ProjectCosts?
-    public var hasImage = false
+    /// The name of the picture. A new picture has a new name.
+    public var image: String?
     /// The newest prints with a picture.
     public var previews: [Int] = []
     public var isTemplate = false
@@ -93,7 +94,7 @@ public extension Project {
         partGoal = source.int("target_parts_count")
         setGoal = source.int("target_sets")
         parentID = source.int("parent_id")
-        hasImage = source.string("cover_image_filename") != nil
+        image = source.string("cover_image_filename")
         isTemplate = source.bool("is_template") ?? false
         previews = source.list("archives", ArchivedPrint.self).filter(\.hasImage).map(\.id)
         // The list and the page of one project give the same numbers with different names.
@@ -264,8 +265,15 @@ struct ChangedPayload: Decodable {
 public extension BambuddyClient {
     static let projectPage = 100
 
+    /// The templates are in the same list, and only a second list tells which ones they are.
     func projects() async throws -> [Project] {
-        try await list("projects/")
+        async let all = list("projects/", as: Project.self)
+        let templates = try await Set(list("projects/templates", as: Project.self).map(\.id))
+        return try await all.map { project in
+            var project = project
+            project.isTemplate = templates.contains(project.id)
+            return project
+        }
     }
 
     func project(_ id: Int) async throws -> Project {

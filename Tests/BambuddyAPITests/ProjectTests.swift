@@ -30,7 +30,8 @@ struct ProjectTests {
                    "in_progress_prints": 1}}
         """)
         #expect(short.color == "22B69E" && short.tags == ["home", "light"] && short.dueDay == "2026-12-31")
-        #expect(short.priority == .urgent && short.status == .completed && short.previews == [9] && short.hasImage)
+        #expect(short.priority == .urgent && short.status == .completed && short.previews == [9] && short
+            .image == "cover.png")
         #expect(full.notes == "Dry the filament")
         for project in [short, full] {
             #expect(project.prints == 5 && project.completed == 4 && project.failed == 1 && project.queued == 2)

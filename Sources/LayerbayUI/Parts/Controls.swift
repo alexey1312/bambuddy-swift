@@ -152,23 +152,26 @@ public struct PillButton: View {
     }
 
     public var body: some View {
-        Button(action: action) {
-            HStack(spacing: Space.small) {
-                if isBusy {
-                    ProgressView().tint(Color.app(ink))
-                } else if let icon {
-                    IconView(icon)
-                }
-                Text(title).lineLimit(2).multilineTextAlignment(.center)
+        Button(action: action) { face }
+            .pressable()
+    }
+
+    /// The look alone, for a control of the system with its own action.
+    var face: some View {
+        HStack(spacing: Space.small) {
+            if isBusy {
+                ProgressView().tint(Color.app(ink))
+            } else if let icon {
+                IconView(icon)
             }
-            .role(.label, ink)
-            .padding(.horizontal, Space.regular)
-            .padding(.vertical, Space.small)
-            .frame(maxWidth: .infinity, minHeight: Target.height)
-            .background(Color.app(fill))
-            .clipShape(Capsule())
+            Text(title).lineLimit(2).multilineTextAlignment(.center)
         }
-        .pressable()
+        .role(.label, ink)
+        .padding(.horizontal, Space.regular)
+        .padding(.vertical, Space.small)
+        .frame(maxWidth: .infinity, minHeight: Target.height)
+        .background(Color.app(fill))
+        .clipShape(Capsule())
     }
 
     var ink: ColorToken {

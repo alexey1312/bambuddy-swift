@@ -89,7 +89,7 @@
         let size: Double
 
         var picture: ImageLibrary.Picture? {
-            project.hasImage ? .project(project.id) : project.previews.first.map { .archive($0) }
+            project.image.map { .project(project.id, name: $0) } ?? project.previews.first.map { .archive($0) }
         }
 
         var body: some View {
@@ -154,6 +154,7 @@
                             row(project)
                         }
                     }
+                    ProjectTemplates(store: store, images: main.images)
                 }
                 .column()
             }

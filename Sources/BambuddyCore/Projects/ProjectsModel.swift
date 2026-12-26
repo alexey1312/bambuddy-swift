@@ -19,6 +19,17 @@ public enum ProjectsAction: Sendable {
     case addPart, editPart(Int), changePartForm(PartDraft), savePart, closePart
     case requestDeletePart, confirmDeletePart, cancelDeletePart
     case dismissError
+    case makeTemplate
+    /// A template asks what to do with it.
+    case chooseTemplate(Int), useTemplate, deleteTemplate, cancelTemplate
+    case openFile(Int)
+    /// Opens the list of all folders.
+    case chooseFolder, closeFolders
+    /// Connects a folder, or ends its connection with this project.
+    case selectFolder(Int)
+    /// The folder leaves a different project.
+    case confirmFolder, cancelFolder
+    case dismissShelfError
 }
 
 public enum ProjectsMessage: Sendable {
@@ -37,6 +48,11 @@ public enum ProjectsMessage: Sendable {
     /// The form saved this project.
     case saved(Project)
     case deleted(Int)
+    case templateMade(Result<Project, APIError>)
+    case templateUsed(Result<Project, APIError>)
+    case templateDeleted(Int, Result<Void, APIError>)
+    case folders(Result<[LibraryFolder], APIError>)
+    case folderConnected(Result<Void, APIError>)
 }
 
 public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, ProjectsMessage> {
@@ -45,6 +61,7 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
 
     var onEdit: (@MainActor (Project?) -> Void)?
     var onPrint: (@MainActor (ArchivedPrint) -> Void)?
+    var onFile: (@MainActor (StoredFile) -> Void)?
     var onQueue: (@MainActor () -> Void)?
 
     let client: BambuddyClient
@@ -101,6 +118,7 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
         case .dismissError: state.error = nil
         case .addPart, .editPart, .changePartForm, .savePart, .closePart,
              .requestDeletePart, .confirmDeletePart, .cancelDeletePart: return form(&state, action)
+        default: return shelf(&state, action)
         }
         return .none
     }
@@ -205,6 +223,7 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
         case let .rights(rights): state.rights = rights
         case let .loaded(.success(projects)):
             state.projects = projects.filter { !$0.isTemplate }
+            state.templates = projects.filter(\.isTemplate)
             state.hasLoaded = true
             state.listError = nil
         case let .loaded(.failure(error)): state.listError = UserError(error)
@@ -234,6 +253,7 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
             state.successes += 1
             state.projects.removeAll { $0.id == id }
             return .merge(load(), state.opened == id ? close(&state) : .none)
+        default: return handleShelf(&state, message)
         }
         return .none
     }
@@ -340,7 +360,13 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
         state.isLoadingPrints = false
         state.parts = nil
         // The currency is the same for all projects.
-        (state.plan.queue, state.plan.events) = (nil, nil)
+        let currency = state.plan.currency
+        state.plan = ProjectPlan()
+        state.plan.currency = currency
+        state.hasNewTemplate = false
+        state.isChoosingFolder = false
+        state.folderChoice = nil
+        state.folderToMove = nil
         state.showsAllEvents = false
         state.unsent = [:]
         state.error = nil

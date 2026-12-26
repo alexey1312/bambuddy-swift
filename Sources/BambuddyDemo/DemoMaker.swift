@@ -85,12 +85,16 @@ public struct DemoMaker: Sendable {
         ]
     }
 
+    /// The project of each folder.
+    var projects: [Int: Int] = [2: 1]
+
     func tree(_ parent: Int?) -> [DemoServer.JSON] {
         Self.folders.filter { $0.parent == parent }.map { folder in
             [
                 "id": folder.id, "name": folder.name, "parent_id": folder.parent ?? NSNull(),
                 "is_external": readOnly.contains(folder.id), "external_readonly": readOnly.contains(folder.id),
                 "file_count": files.count { $0.folder == folder.id }, "children": tree(folder.id),
+                "project_id": projects[folder.id] ?? NSNull(),
             ]
         }
     }
@@ -272,6 +276,14 @@ extension DemoServer {
         }
         if entry.path == "library/folders" {
             return Self.json(maker.tree(nil))
+        }
+        if entry.method == "PUT", let folder = Int(parts.last ?? "") {
+            let project = entry.json?["project_id"] as? Int ?? 0
+            maker.projects[folder] = project == 0 ? nil : project
+            return Self.json(["id": folder])
+        }
+        if entry.path == "library/files", let project = entry.query["project_id"].flatMap(Int.init) {
+            return Self.json(maker.files.filter { maker.projects[$0.folder ?? 0] == project }.map(\.json))
         }
         if entry.path == "library/files", entry.method == "POST" {
             return receiveFile(entry)

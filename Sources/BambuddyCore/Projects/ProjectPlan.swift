@@ -6,6 +6,11 @@ import ReflexKit
 public struct ProjectPlan: Codable, Equatable, Sendable {
     public var queue: [QueueItem]?
     public var events: [ProjectEvent]?
+    public var folders: [LibraryFolder]?
+    /// The files in these folders.
+    public var files: [StoredFile]?
+    /// The good prints of each file.
+    public var counts: [Int: Int] = [:]
     /// The currency of the costs, for example `EUR`.
     public var currency: String?
 
@@ -46,11 +51,17 @@ extension ProjectsModel {
             // Each of these answers can need its own right. The page works without them.
             async let queue = try? client.queue(ofProject: id)
             async let events = try? client.events(ofProject: id)
+            async let folders = try? client.folders().filter { $0.projectID == id }
+            async let files = try? client.files(ofProject: id)
+            async let counts = try? client.printCounts(ofProject: id)
             if plan.currency == nil {
                 plan.currency = try? await client.currency()
             }
             plan.queue = await queue ?? plan.queue
             plan.events = await events ?? plan.events
+            plan.folders = await folders ?? plan.folders
+            plan.files = await files ?? plan.files
+            plan.counts = await counts ?? plan.counts
             guard !Task.isCancelled else { return }
             send(.plan(id, plan))
         }

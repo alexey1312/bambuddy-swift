@@ -36,6 +36,17 @@ public struct URLSessionTransport: BambuddyTransport {
         )
     }
 
+    public func download(_ request: HTTPRequest, to file: URL) async throws -> HTTPResponse {
+        let (source, response) = try await slow.download(for: URLRequest(request))
+        defer { try? FileManager.default.removeItem(at: source) }
+        guard let http = response as? HTTPURLResponse else { throw APIError.badAnswer }
+        guard http.statusCode == 200 else {
+            return try HTTPResponse(status: http.statusCode, body: Data(contentsOf: source))
+        }
+        try FileManager.default.moveItem(at: source, to: file)
+        return HTTPResponse(status: http.statusCode)
+    }
+
     public func webSocket(_ url: URL) -> AsyncThrowingStream<String, any Error> {
         AsyncThrowingStream { continuation in
             let socket = streams.webSocketTask(with: url)

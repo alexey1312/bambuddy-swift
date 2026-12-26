@@ -1,4 +1,5 @@
 import BambuddyAPI
+import Foundation
 import ReflexKit
 
 struct PartStep: Decodable, Sendable {
@@ -34,8 +35,72 @@ extension ProjectsModel: IntrospectionProviding {
                 IntrospectionAction("confirmDeletePart") { self.send(.confirmDeletePart) },
                 IntrospectionAction("cancelDeletePart") { self.send(.cancelDeletePart) },
                 IntrospectionAction("dismissError") { self.send(.dismissError) },
+            ] + shelfActions,
+        )
+    }
+}
+
+extension ProjectsModel {
+    private var shelfActions: [IntrospectionAction] {
+        [
+            IntrospectionAction("makeTemplate") { self.send(.makeTemplate) },
+            IntrospectionAction("chooseTemplate", "id", Int.self) { self.send(.chooseTemplate($0)) },
+            IntrospectionAction("useTemplate") { self.send(.useTemplate) },
+            IntrospectionAction("deleteTemplate") { self.send(.deleteTemplate) },
+            IntrospectionAction("cancelTemplate") { self.send(.cancelTemplate) },
+            IntrospectionAction("openProjectFile", "id", Int.self) { self.send(.openFile($0)) },
+            IntrospectionAction("chooseFolder") { self.send(.chooseFolder) },
+            IntrospectionAction("closeFolders") { self.send(.closeFolders) },
+            IntrospectionAction("selectFolder", "id", Int.self) { self.send(.selectFolder($0)) },
+            IntrospectionAction("confirmFolder") { self.send(.confirmFolder) },
+            IntrospectionAction("cancelFolder") { self.send(.cancelFolder) },
+            IntrospectionAction("dismissShelfError") { self.send(.dismissShelfError) },
+        ]
+    }
+}
+
+extension ProjectTransferModel: IntrospectionProviding {
+    public var introspectionNode: IntrospectionNode {
+        IntrospectionNode(
+            name: "projectTransfer",
+            state: state,
+            actions: [
+                IntrospectionAction("exportProject", "withFiles", Bool.self) { self.send(.export(withFiles: $0)) },
+                IntrospectionAction("cancelExport") { self.send(.cancelExport) },
+                IntrospectionAction("closeExport") { self.send(.closeExport) },
+                IntrospectionAction("confirmImport") { self.send(.confirmImport) },
+                IntrospectionAction("closeImport") { self.send(.closeImport) },
+                IntrospectionAction("dismissPictureError") { self.send(.dismissPictureError) },
             ],
         )
+    }
+
+    var isOpen: Bool {
+        state.isExportOpen || state.phase != nil
+    }
+
+    /// The page of the projects lends these actions. The path goes in, but no node gives it back.
+    func lentActions(_ projects: ProjectsModel) -> [IntrospectionAction] {
+        [
+            IntrospectionAction("requestExport") {
+                if let project = projects.state.openedProject {
+                    self.send(.requestExport(project))
+                }
+            },
+            IntrospectionAction("selectImport", "path", String.self) {
+                self.send(.selectImport(PickedFile(url: URL(fileURLWithPath: $0))))
+            },
+            IntrospectionAction("setPicture", "path", String.self) {
+                if let id = projects.state.opened {
+                    self.send(.setPicture(URL(fileURLWithPath: $0), project: id))
+                }
+            },
+            IntrospectionAction("removePicture") {
+                if let id = projects.state.opened {
+                    self.send(.removePicture(project: id))
+                }
+            },
+        ]
     }
 }
 

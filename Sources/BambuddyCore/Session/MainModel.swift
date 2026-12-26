@@ -86,6 +86,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let upload: UploadModel
     public let projects: ProjectsModel
     public let projectForm: ProjectFormModel
+    public let projectTransfer: ProjectTransferModel
     /// The project of an old print.
     public let printProject: PrintProjectModel
     public let archive: ArchiveModel
@@ -128,6 +129,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         upload = UploadModel(client: client, clock: services.clock)
         projects = ProjectsModel(client: client, clock: services.clock)
         projectForm = ProjectFormModel(client: client)
+        projectTransfer = ProjectTransferModel(client: client)
         printProject = PrintProjectModel(client: client)
         archive = ArchiveModel(client: client, clock: services.clock, reader: services.searchReader)
         statistics = StatisticsModel(client: client, clock: services.clock)
@@ -192,6 +194,12 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             self?.send(.selectHistoryPage(.prints))
             self?.send(.selectSection(.history))
         }
+        projects.onFile = { [weak self] file in
+            self?.library.receive(.showFile(file.id, folder: file.folderID))
+            self?.send(.selectModelsPage(.library))
+        }
+        projectTransfer.onImported = { [weak self] in self?.projects.receive(.saved($0)) }
+        projectTransfer.onChanged = { [weak self] in self?.projects.receive(.changed) }
         projects.onQueue = { [weak self] in self?.send(.selectSection(.queue)) }
         projectForm.onSaved = { [weak self] in self?.projects.receive(.saved($0)) }
         projectForm.onDeleted = { [weak self] in self?.projects.receive(.deleted($0)) }
@@ -374,6 +382,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         upload.close()
         projects.close()
         projectForm.close()
+        projectTransfer.close()
         printProject.close()
         archive.close()
         statistics.close()

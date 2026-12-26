@@ -8,6 +8,8 @@ public enum AccountRights: Equatable, Sendable {
         case createProject = "projects:create"
         case changeProject = "projects:update"
         case deleteProject = "projects:delete"
+        /// Also the connection of a folder with a project.
+        case changeLibrary = "library:update_all"
     }
 
     /// The server gave no list. Its answer to a request decides.
