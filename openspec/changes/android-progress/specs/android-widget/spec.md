@@ -8,8 +8,12 @@ The Android app SHALL have a widget with the state of the printers: the printer 
 - **THEN** the widget has its picture, its name, its progress and the time of the end
 
 #### Scenario: Size
-- **WHEN** the person makes the widget taller
-- **THEN** it shows more printers, up to four
+- **WHEN** the person changes the size of the widget
+- **THEN** it has one printer with a picture, one row, two rows, four short rows or four full rows
+
+#### Scenario: One printer
+- **WHEN** the app has one printer and the widget is two cells high
+- **THEN** the picture and the progress are large
 
 #### Scenario: Tap
 - **WHEN** the person taps a printer
@@ -21,7 +25,11 @@ The Android app SHALL have a widget with the state of the printers: the printer 
 
 #### Scenario: No answer
 - **WHEN** the server does not answer
-- **THEN** the widget keeps the last state with the time of the last read
+- **THEN** the widget keeps the last state
+
+#### Scenario: Old state
+- **WHEN** the server did not answer and the state is older than five minutes, or it is older than 45 minutes
+- **THEN** the widget shows the time of the state in place of the end, and the bar is gray
 
 ### Requirement: Widget without messages
 The widget SHALL work when the messages are off, and SHALL then show no message.

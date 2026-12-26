@@ -43,11 +43,14 @@
         /// A printer in the widget. One with a print also has a notification.
         struct Place: Encodable {
             var printer: Int
-            var title: String
+            var name: String
             /// The state or the time of the end.
             var text: String
-            /// The name of the printer when the title is the name of a print.
-            var detail: String
+            /// The name of the print. Empty without a print.
+            var job = ""
+            /// The closed notification shows only its title, so the title has the printer and its problem.
+            var noticeTitle = ""
+            var noticeText = ""
             /// From 0 to 100. -1 without a print.
             var progress = -1
             var isActive = false
@@ -74,7 +77,10 @@
         var printers: [Place]?
         /// The widget shows this text when it has no printers.
         var note: String?
+        /// The widget shows this in place of the end when the answer is old.
         var time = ""
+        /// Seconds since 1970.
+        var readAt = 0.0
 
         var text: String {
             (try? JSONEncoder().encode(self)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
@@ -142,7 +148,8 @@
             }
             plan.printers = places
             plan.note = places.isEmpty ? L("No printers") : nil
-            plan.time = L("Last update: %1", Words.time(Date()))
+            plan.time = L("It was at %1", Words.time(Date()))
+            plan.readAt = Date().timeIntervalSince1970
             return plan
         }
 
@@ -151,13 +158,17 @@
             let text = status.endText() ?? status.word
             guard let print = LivePrint(snapshot, now: Date()) else {
                 return .init(
-                    printer: snapshot.id, title: snapshot.printer.name, text: text, detail: "",
-                    needsUser: status.needsUser,
+                    printer: snapshot.id, name: snapshot.printer.name, text: text, needsUser: status.needsUser,
                 )
             }
+            let isPrinting = print.phase == .printing
+            let percent = "\(print.progress)%"
+            let problem = status.mainProblem?.message
             return await .init(
-                printer: snapshot.id, title: print.job, text: text, detail: snapshot.printer.name,
-                progress: print.progress, isActive: print.isActive, isPrinting: print.phase == .printing,
+                printer: snapshot.id, name: print.printerName, text: text, job: print.job,
+                noticeTitle: Words.list(print.printerName, problem ?? (isPrinting ? percent : text)),
+                noticeText: Words.list(problem == nil && !isPrinting ? percent : text, print.job),
+                progress: print.progress, isActive: print.isActive, isPrinting: isPrinting,
                 needsUser: status.needsUser,
                 end: print.end?.timeIntervalSince1970 ?? 0, color: print.color,
                 cover: cover(print, loads: loadsCover),

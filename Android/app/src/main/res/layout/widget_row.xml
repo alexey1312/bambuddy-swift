@@ -57,7 +57,18 @@
             android:layout_height="6dp"
             android:layout_marginVertical="4dp"
             android:progressBackgroundTint="@color/widget_muted"
-            android:progressTint="@color/widget_accent" />
+            android:progressTint="@color/widget_accent"
+            android:visibility="visible" />
+
+        <ProgressBar
+            android:id="@+id/row_progress_old"
+            style="@android:style/Widget.Material.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginVertical="4dp"
+            android:progressBackgroundTint="@color/widget_muted"
+            android:progressTint="@color/widget_muted"
+            android:visibility="gone" />
 
         <LinearLayout
             android:layout_width="match_parent"

@@ -261,7 +261,6 @@
   "Larger": "Увеличить",
   "Last days: %1": "Последние дни: %1",
   "Last saved": "Недавно сохранённые",
-  "Last update: %1": "Обновлено в %1",
   "Late by %1": "Просрочено на %1",
   "Layer %1": "Слой %1",
   "Layer %1 of %2": "Слой %1 из %2",
@@ -909,5 +908,7 @@
   "Waits in the queue until you tap “Start”": "Ждёт в очереди, пока вы не нажмёте «Начать»",
   "You can print without them. The time, the weight and the colors are unknown.": "Печатать можно и без них. Время, вес и цвета неизвестны.",
   "You select them: %1 of %2": "Вы выбираете сами: %1 из %2",
-  "Progress of a print": "Ход печати"
+  "Progress of a print": "Ход печати",
+  "It was at %1": "Было в %1",
+  "Last update: %1": "Обновлено в %1"
 }

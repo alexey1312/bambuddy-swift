@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
-import android.graphics.BitmapFactory
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
@@ -106,11 +105,13 @@ internal object Progress {
         val progress = print.getInt("progress")
         val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_message)
-            .setContentTitle("$progress% · ${print.getString("title")}")
-            .setContentText(print.getString("text"))
-            // The short form of the notification has no text, only this line.
-            .setSubText(print.getString("detail"))
-            .setColor(ContextCompat.getColor(context, R.color.widget_accent))
+            .setContentTitle(print.getString("noticeTitle"))
+            .setContentText(print.getString("noticeText"))
+            .setColor(
+                ContextCompat.getColor(
+                    context, if (print.optBoolean("needsUser")) R.color.widget_warning else R.color.widget_accent,
+                ),
+            )
             .setProgress(100, progress, false)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setOngoing(true)
@@ -118,8 +119,7 @@ internal object Progress {
             .setSilent(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(Messages.open(context, print.getInt("printer")))
-        print.optString("cover").takeIf { it.isNotEmpty() }?.let { BitmapFactory.decodeFile(it) }
-            ?.let { builder.setLargeIcon(it) }
+        PrintedCover.load(print, side = 256)?.let { builder.setLargeIcon(it) }
         val end = (print.optDouble("end", 0.0) * 1000).toLong()
         if (end > System.currentTimeMillis()) {
             // The system counts the time, so it is correct between two reads.

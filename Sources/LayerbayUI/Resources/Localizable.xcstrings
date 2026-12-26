@@ -6533,6 +6533,29 @@
         }
       }
     },
+    "It was at %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It was at %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 кезінде осылай болды"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Было в %1"
+          }
+        }
+      }
+    },
     "Know your filament": {
       "extractionState": "manual",
       "localizations": {

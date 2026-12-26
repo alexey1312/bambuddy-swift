@@ -2,7 +2,8 @@
 
 ### Requirement: Notification of a print that runs
 The Android app SHALL show one notification for each active print while the messages are on.
-The notification SHALL have the name, the printer, the progress and the time to the end.
+The title SHALL have the printer first, and then the progress or the problem.
+The notification SHALL also have the name of the print and the time to the end.
 
 #### Scenario: The person leaves the app
 - **WHEN** a print runs and the person leaves the app
@@ -10,7 +11,11 @@ The notification SHALL have the name, the printer, the progress and the time to 
 
 #### Scenario: Pause
 - **WHEN** the print is paused
-- **THEN** the notification says so and shows no time to the end
+- **THEN** the title has the printer and its problem, and there is no time to the end
+
+#### Scenario: Two prints
+- **WHEN** two printers print the same file
+- **THEN** the titles of the notifications are different
 
 #### Scenario: End
 - **WHEN** no print is active
