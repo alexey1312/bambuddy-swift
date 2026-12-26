@@ -23,6 +23,21 @@
         }
 
         public var body: some View {
+            Group {
+                if state.signIn == nil, state.step == .saved, let form = state.slice {
+                    SliceView(form: form, store: store, images: images)
+                } else {
+                    steps
+                }
+            }
+            .background(Color.app(.base))
+            #if os(macOS)
+                .frame(width: 480).frame(minHeight: 480, idealHeight: 680)
+            #endif
+                .modifier(ImportPrint(start: start, images: images))
+        }
+
+        var steps: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.large) {
                     if let form = state.signIn {
@@ -45,11 +60,6 @@
                 .readable(520)
                 .animation(reduceMotion ? nil : .snappy(duration: Motion.change), value: state.step)
             }
-            .background(Color.app(.base))
-            #if os(macOS)
-                .frame(width: 480).frame(minHeight: 480, idealHeight: 680)
-            #endif
-                .modifier(ImportPrint(start: start, images: images))
         }
 
         // MARK: Link
@@ -306,8 +316,6 @@
         @ViewBuilder var next: some View {
             if state.stopsWhenSaved {
                 Text(L("Open Layerbay to slice the model or to print it.")).role(.detail, .muted)
-            } else if let form = state.slice {
-                SliceView(form: form, store: store)
             } else if state.isInQueue {
                 Banner(text: L("Clear the plate before the print starts."), tone: .active)
             } else if state.isSlicing {
@@ -332,98 +340,6 @@
                         store.send(.openInStudio)
                     }
                 #endif
-            }
-        }
-    }
-
-    struct SliceView: View {
-        let form: SliceForm
-        let store: ImportStore
-
-        var body: some View {
-            if form.presets == nil {
-                ProgressView().frame(maxWidth: .infinity).padding(Space.large)
-            } else {
-                VStack(alignment: .leading, spacing: Space.medium) {
-                    if form.plates.count > 1 {
-                        plates
-                    }
-                    choice(L("Printer"), .printer, form.printer)
-                    choice(L("Process"), .process, form.process)
-                    if form.isReadingColors {
-                        HStack(spacing: Space.small) {
-                            ProgressView()
-                            Text(L("The server reads the colors of the file…")).role(.detail, .muted)
-                        }
-                    } else {
-                        ForEach(form.usedColors) { filament($0) }
-                    }
-                    Toggle(isOn: Binding(
-                        get: { form.usesFileSettings }, set: { store.send(.setFileSettings($0)) },
-                    )) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(L("Use the settings of the file")).role(.label)
-                            Text(L("The author made them for the printer of the profile.")).role(.small, .muted)
-                        }
-                    }
-                }
-                PillButton(title: L("Slice"), icon: .slice) { store.send(.confirmSlice) }.disabled(!form.canSlice)
-            }
-            PillButton(title: L("Back"), kind: .normal) { store.send(.cancelSlice) }
-        }
-
-        var plates: some View {
-            VStack(alignment: .leading, spacing: Space.tiny) {
-                Text(L("Plate")).role(.small, .muted)
-                Picker(L("Plate"), selection: Binding(
-                    get: { form.plate }, set: { store.send(.selectSlicePlate($0)) },
-                )) {
-                    ForEach(form.plates) { plate in
-                        Text(Words.list(String(plate.id), plate.name)).tag(plate.id)
-                    }
-                }
-                .pickerStyle(.menu)
-                .labelsHidden()
-            }
-        }
-
-        func filament(_ color: PlateFilament) -> some View {
-            VStack(alignment: .leading, spacing: Space.tiny) {
-                HStack(spacing: Space.small) {
-                    if color.color != nil {
-                        Swatch(color: color.color)
-                    }
-                    Text(Words.list(L("Filament"), color.material)).role(.small, .muted)
-                }
-                .spokenAsOne()
-                Picker(L("Filament"), selection: Binding(
-                    get: { form.filaments[color.id]?.id ?? "" },
-                    set: { store.send(.selectFilament(color: color.id, id: $0)) },
-                )) {
-                    if form.filaments[color.id] == nil {
-                        Text(L("Select a profile")).tag("")
-                    }
-                    ForEach(form.options(.filament), id: \.id) { preset in
-                        Text(preset.name).tag(preset.id)
-                    }
-                }
-                .pickerStyle(.menu)
-                .labelsHidden()
-            }
-        }
-
-        func choice(_ name: String, _ kind: ImportState.PresetKind, _ selected: SlicePreset?) -> some View {
-            VStack(alignment: .leading, spacing: Space.tiny) {
-                Text(name).role(.small, .muted)
-                Picker(name, selection: Binding(
-                    get: { selected?.id ?? "" }, set: { store.send(.selectPreset(kind, $0)) },
-                )) {
-                    ForEach(form.options(kind), id: \.id) { preset in
-                        Text(preset.name).tag(preset.id)
-                    }
-                }
-                .pickerStyle(.menu)
-                .labelsHidden()
             }
         }
     }

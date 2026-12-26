@@ -1335,6 +1335,29 @@
         }
       }
     },
+    "Add copies: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add copies: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көшірмелерді қосу: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить копии: %1"
+          }
+        }
+      }
+    },
     "Add the first printer. Then you see here what it prints and when it is ready.": {
       "extractionState": "manual",
       "localizations": {
@@ -1588,29 +1611,6 @@
         }
       }
     },
-    "An option that you do not change comes from the settings of Bambuddy.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "An option that you do not change comes from the settings of Bambuddy."
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Өзгертпеген параметр Bambuddy баптауларынан алынады."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Если параметр не менять, он берётся из настроек Bambuddy."
-          }
-        }
-      }
-    },
     "Answer on the display of the printer.": {
       "extractionState": "manual",
       "localizations": {
@@ -1630,6 +1630,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ответьте на экране принтера."
+          }
+        }
+      }
+    },
+    "As on the server": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As on the server"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервердегідей"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как на сервере"
           }
         }
       }
@@ -2554,6 +2577,29 @@
         }
       }
     },
+    "Changed: %1. The others are as on the server.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed: %1. The others are as on the server."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өзгертілді: %1. Қалғаны сервердегідей."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменено: %1. Остальное как на сервере."
+          }
+        }
+      }
+    },
     "Check again": {
       "extractionState": "manual",
       "localizations": {
@@ -3102,6 +3148,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цвет"
+          }
+        }
+      }
+    },
+    "Color %1 has no slot. Select one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color %1 has no slot. Select one."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1-түске слот керек. Оны таңдаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цвету %1 нужен слот. Выберите его."
           }
         }
       }
@@ -3930,29 +3999,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Демоданные. Настоящий принтер не подключён."
-          }
-        }
-      }
-    },
-    "Different material": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Different material"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Басқа материал"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Другой материал"
           }
         }
       }
@@ -6257,6 +6303,29 @@
         }
       }
     },
+    "In turn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In turn"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кезекпен"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По очереди"
+          }
+        }
+      }
+    },
     "Install Layerbay on the phone and connect it to your server.": {
       "extractionState": "manual",
       "localizations": {
@@ -8442,6 +8511,29 @@
         }
       }
     },
+    "New print": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New print"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңа басып шығару"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новая печать"
+          }
+        }
+      }
+    },
     "New printer on the server": {
       "extractionState": "manual",
       "localizations": {
@@ -8994,6 +9086,29 @@
         }
       }
     },
+    "No slot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No slot"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слот жоқ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет слота"
+          }
+        }
+      }
+    },
     "No spools": {
       "extractionState": "manual",
       "localizations": {
@@ -9541,7 +9656,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вкл."
+            "value": "Включено"
           }
         }
       }
@@ -9565,6 +9680,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "На принтере"
+          }
+        }
+      }
+    },
+    "On the server: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the server: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверде: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На сервере: %1"
           }
         }
       }
@@ -10880,29 +11018,6 @@
         }
       }
     },
-    "Print “%1”": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Print “%1”"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«%1» моделін басып шығару"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Напечатать «%1»"
-          }
-        }
-      }
-    },
     "Printed": {
       "extractionState": "manual",
       "localizations": {
@@ -11635,6 +11750,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Прочитать пластины ещё раз"
+          }
+        }
+      }
+    },
+    "Reading the plates…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the plates…"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пластиналар жүктелуде…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загружаем пластины…"
           }
         }
       }
@@ -12421,6 +12559,29 @@
         }
       }
     },
+    "Select a printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтерді таңдаңыз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите принтер"
+          }
+        }
+      }
+    },
     "Select a profile": {
       "extractionState": "manual",
       "localizations": {
@@ -12877,6 +13038,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показать модель"
+          }
+        }
+      }
+    },
+    "Shows all printers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows all printers"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барлық принтерді көрсетеді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывает все принтеры"
           }
         }
       }
@@ -13636,6 +13820,121 @@
           "stringUnit": {
             "state": "translated",
             "value": "Начнётся %1"
+          }
+        }
+      }
+    },
+    "Starts after the current print": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts after the current print"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ағымдағы басып шығарудан кейін басталады"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Старт после текущей печати"
+          }
+        }
+      }
+    },
+    "Starts after the current print, not before %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts after the current print, not before %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ағымдағы басып шығарудан кейін, %1 уақытынан ерте емес"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Старт после текущей печати, не раньше %1"
+          }
+        }
+      }
+    },
+    "Starts after you clear the plate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts after you clear the plate"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үстел тазаланғаннан кейін басталады"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Старт после очистки стола"
+          }
+        }
+      }
+    },
+    "Starts when it is first in the queue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts when it is first in the queue"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кезегі келгенде басталады"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Старт, когда подойдёт очередь"
+          }
+        }
+      }
+    },
+    "Starts when the printer is online": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts when the printer is online"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер желіге қосылғанда басталады"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Старт, когда принтер будет в сети"
           }
         }
       }
@@ -15526,6 +15825,29 @@
         }
       }
     },
+    "The model needs %1, and this slot has %2. Check the spool.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model needs %1, and this slot has %2. Check the spool."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 керек, ал слотта %2. Катушканы тексеріңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нужен %1, а в слоте %2. Проверьте катушку."
+          }
+        }
+      }
+    },
     "The motors become quieter.": {
       "extractionState": "manual",
       "localizations": {
@@ -15729,6 +16051,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пластина пустая, начать"
+          }
+        }
+      }
+    },
+    "The plates did not load": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The plates did not load"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пластиналар жүктелмеді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пластины не загрузились"
           }
         }
       }
@@ -17228,6 +17573,29 @@
         }
       }
     },
+    "The server did not answer. Look at the queue before you try again: the print can be there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server did not answer. Look at the queue before you try again: the print can be there."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер жауап бермеді. Қайталамас бұрын кезекті тексеріңіз: басып шығару қосылған болуы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не ответил. Проверьте очередь перед повтором: печать могла добавиться."
+          }
+        }
+      }
+    },
     "The server does not accept makerworld.com.cn. Use a link of makerworld.com.": {
       "extractionState": "manual",
       "localizations": {
@@ -18033,6 +18401,29 @@
         }
       }
     },
+    "The start time is over": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The start time is over"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бастау уақыты өтіп кетті"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Время старта уже прошло"
+          }
+        }
+      }
+    },
     "The system does not permit messages. Change this in the settings of the phone.": {
       "extractionState": "manual",
       "localizations": {
@@ -18608,25 +18999,25 @@
         }
       }
     },
-    "This time is over. Select a later one.": {
+    "This time is over. It is %1 now. Select a later one.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This time is over. Select a later one."
+            "value": "This time is over. It is %1 now. Select a later one."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бұл уақыт өтіп кетті. Кейінірек уақытты таңдаңыз."
+            "value": "Бұл уақыт өтіп кетті. Қазір %1. Кейінірек уақытты таңдаңыз."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Это время уже прошло. Выберите более позднее."
+            "value": "Это время уже прошло. Сейчас %1. Выберите время позже."
           }
         }
       }
@@ -18650,6 +19041,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Время"
+          }
+        }
+      }
+    },
+    "Time and weight unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time and weight unknown"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уақыты мен салмағы белгісіз"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Время и вес неизвестны"
           }
         }
       }
@@ -18838,6 +19252,52 @@
         }
       }
     },
+    "Today at %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today at %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бүгін %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня в %1"
+          }
+        }
+      }
+    },
+    "Tomorrow at %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomorrow at %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ертең %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завтра в %1"
+          }
+        }
+      }
+    },
     "Tour of the app": {
       "extractionState": "manual",
       "localizations": {
@@ -19018,6 +19478,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Настройки из файла"
+          }
+        }
+      }
+    },
+    "Use the settings of the server": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the settings of the server"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер баптауларын қайтару"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть настройки сервера"
           }
         }
       }
@@ -19252,6 +19735,29 @@
         }
       }
     },
+    "Waits in the queue until you tap “Start”": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waits in the queue until you tap “Start”"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сіз «Бастау» түймесін басқанша кезекте күтеді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ждёт в очереди, пока вы не нажмёте «Начать»"
+          }
+        }
+      }
+    },
     "Watch it print": {
       "extractionState": "manual",
       "localizations": {
@@ -19409,29 +19915,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Что такое Bambuddy?"
-          }
-        }
-      }
-    },
-    "When free": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "When free"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Бірден"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сразу"
           }
         }
       }
@@ -19735,6 +20218,29 @@
         }
       }
     },
+    "You can print without them. The time, the weight and the colors are unknown.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can print without them. The time, the weight and the colors are unknown."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оларсыз да басып шығаруға болады. Уақыты, салмағы және түстері белгісіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печатать можно и без них. Время, вес и цвета неизвестны."
+          }
+        }
+      }
+    },
     "You can restore the file in Bambuddy.": {
       "extractionState": "manual",
       "localizations": {
@@ -19846,6 +20352,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Такого филамента нет."
+          }
+        }
+      }
+    },
+    "You select them: %1 of %2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You select them: %1 of %2"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өзіңіз таңдайсыз: %2 ішінен %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы выбираете сами: %1 из %2"
           }
         }
       }

@@ -40,11 +40,15 @@ The server starts such a print at once, and nobody expects this at night.
 **One filament profile for each color, also for colors that the plate does not use.**
 The list of the slicer has places and not names. The app shows only the used colors and fills the others itself.
 
+**No answer is not a refusal.**
+After a timeout, the print can already be in the queue.
+The screen says this, so a person does not add the print a second time.
+
 ## State and actions
 
 `PrintStartState`: the job, the printers, the plates, the selected plate, the slots of the colors, copies, start, date, options.
 `PrintStartAction`: `selectPrinter`, `selectPlate`, `setOwnSlots`, `selectSlot`, `setCopies`, `setStart`, `setDate`, `setOptions`,
-`confirm`, `cancel`, `reload`, `dismissError`.
+`openColor`, `confirm`, `cancel`, `reload`, `dismissError`.
 `ImportAction` gets `selectSlicePlate` and `selectFilament`.
 
 ## Risks

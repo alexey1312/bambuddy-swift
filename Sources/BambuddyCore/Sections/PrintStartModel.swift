@@ -36,6 +36,8 @@ public enum PrintStartAction: Sendable {
     /// false lets the server select the slots.
     case setOwnSlots(Bool)
     case selectSlot(filament: Int, slot: Int)
+    /// Shows the slots for this color. The same color again hides them.
+    case openColor(Int)
     case setCopies(Int)
     case setStart(PrintStart)
     case setDate(Date)
@@ -71,6 +73,8 @@ public struct PrintStartState: Codable, Equatable, Sendable {
     public var hasOwnSlots = false
     /// The slot for each color of the plate.
     public var slots: [Int: Int] = [:]
+    /// The color whose slots are visible.
+    public var openColor: Int?
     public var copies = 1
     public var start = PrintStart.whenFree
     public var date: Date?
@@ -80,7 +84,12 @@ public struct PrintStartState: Codable, Equatable, Sendable {
     public var options = PrintOptions()
     public var defaults = PrintOptions()
     public var isSending = false
+    /// Why the plates are missing. The print is possible without them.
+    public var platesError: UserError?
+    /// Why the server did not take the print.
     public var error: UserError?
+    /// The server did not answer, so the print can be in the queue.
+    public var canBeInQueue = false
 
     public init() {}
 
@@ -95,6 +104,27 @@ public struct PrintStartState: Codable, Equatable, Sendable {
     /// The colors that need a slot.
     public var colors: [PlateFilament] {
         selectedPlate?.filaments.filter(\.isUsed) ?? []
+    }
+
+    /// The first color that stops the print.
+    public var colorWithoutSlot: PlateFilament? {
+        hasOwnSlots ? colors.first { slots[$0.id] == nil } : nil
+    }
+
+    /// The time of all copies.
+    public var totalSeconds: Int? {
+        selectedPlate?.seconds.map { $0 * copies }
+    }
+
+    public var totalGrams: Double? {
+        selectedPlate?.grams.map { $0 * Double(copies) }
+    }
+
+    /// The next evening and the next morning.
+    public static func quickDates(after now: Date, calendar: Calendar = .current) -> [Date] {
+        [23, 7].compactMap {
+            calendar.nextDate(after: now, matching: DateComponents(hour: $0, minute: 0), matchingPolicy: .nextTime)
+        }.sorted()
     }
 
     public var hasTwoNozzles: Bool {
@@ -118,7 +148,7 @@ public struct PrintStartState: Codable, Equatable, Sendable {
 
     public var canConfirm: Bool {
         printer != nil && !isSending && !isLoading
-            && (!hasOwnSlots || colors.allSatisfy { slots[$0.id] != nil })
+            && colorWithoutSlot == nil
     }
 
     /// nil when the file names no printer model.
@@ -129,12 +159,14 @@ public struct PrintStartState: Codable, Equatable, Sendable {
     /// Fills in the slots with the material and the nearest color. A color without this material stays open.
     mutating func matchSlots() {
         slots = [:]
+        openColor = nil
         guard hasOwnSlots else { return }
         for color in colors {
             slots[color.id] = choices(for: color)
                 .filter { Self.isSame($0.material, color.material) }
                 .min { Self.distance($0.color, color.color) < Self.distance($1.color, color.color) }?.id
         }
+        openColor = colorWithoutSlot?.id
     }
 
     /// "PLA Basic" and "PLA" are the same material, "PLA-CF" is a different one.
@@ -158,9 +190,6 @@ public struct PrintStartState: Codable, Equatable, Sendable {
 
 /// The screen before a print: printer, plate, slots, copies, time and options.
 public final class PrintStartModel: ScreenModel<PrintStartState, PrintStartAction, PrintStartMessage> {
-    /// The first time that the screen offers.
-    static let firstDelay = 3600.0
-
     /// The section that opened the screen shows the name of the printer.
     var onSent: (@MainActor (PrintJob, String) -> Void)?
 
@@ -200,12 +229,16 @@ public final class PrintStartModel: ScreenModel<PrintStartState, PrintStartActio
                   state.choices(for: color).contains(where: { $0.id == slot })
             else { return .none }
             state.slots[filament] = slot
+            state.openColor = state.colorWithoutSlot?.id ?? filament
+        case let .openColor(id):
+            guard state.hasOwnSlots, state.colors.contains(where: { $0.id == id }) else { return .none }
+            state.openColor = state.openColor == id ? nil : id
         case let .setCopies(count): state.copies = min(max(count, 1), PrintStartState.mostCopies)
         case let .setStart(start):
             state.start = start
             state.isDateOver = false
             if start == .atTime, state.date == nil {
-                state.date = clock.now().addingTimeInterval(Self.firstDelay)
+                state.date = PrintStartState.quickDates(after: clock.now()).first
             }
         case let .setDate(date):
             state.date = date
@@ -213,10 +246,10 @@ public final class PrintStartModel: ScreenModel<PrintStartState, PrintStartActio
         case let .setOptions(options): state.options = options
         case .confirm: return confirm(&state)
         case .cancel: return close(&state)
-        case .reload:
+        case .reload: return loadPlates(&state)
+        case .dismissError:
             state.error = nil
-            return loadPlates(&state)
-        case .dismissError: state.error = nil
+            state.canBeInQueue = false
         }
         return .none
     }
@@ -238,6 +271,7 @@ public final class PrintStartModel: ScreenModel<PrintStartState, PrintStartActio
         }
         state.isSending = true
         state.error = nil
+        state.canBeInQueue = false
         return .run(id: "send") { [client, order] send in
             switch await attempt({ try await client.startPrint(order) }) {
             case .success: send(.sent(printer: printer.printer.name, nil))
@@ -287,7 +321,7 @@ public final class PrintStartModel: ScreenModel<PrintStartState, PrintStartActio
         case .plates(.failure(.cancelled)): break
         case let .plates(.failure(error)):
             state.isLoading = false
-            state.error = UserError(error)
+            state.platesError = UserError(error)
         case let .colors(plate, colors):
             guard let index = state.plates?.firstIndex(where: { $0.id == plate }), !colors.isEmpty else { return .none }
             let old = state.colors
@@ -300,6 +334,7 @@ public final class PrintStartModel: ScreenModel<PrintStartState, PrintStartActio
             state.isSending = false
             guard error == nil, let job = state.job else {
                 state.error = error.map(UserError.init)
+                state.canBeInQueue = error == .unreachable
                 return .none
             }
             return .merge(close(&state), .run { [weak self] _ in self?.onSent?(job, printer) })
@@ -310,6 +345,7 @@ public final class PrintStartModel: ScreenModel<PrintStartState, PrintStartActio
     private func loadPlates(_ state: inout PrintStartState) -> Effect<PrintStartMessage> {
         guard let source = state.job?.source else { return .none }
         state.isLoading = true
+        state.platesError = nil
         return .run(id: "plates") { [client] send in
             await send(.plates(attempt { try await client.plates(of: source) }))
         }
@@ -344,6 +380,7 @@ extension PrintStartModel: IntrospectionProviding {
                 IntrospectionAction("selectSlot", "pick", Pick.self) {
                     self.send(.selectSlot(filament: $0.filament, slot: $0.slot))
                 },
+                IntrospectionAction("openColor", "id", Int.self) { self.send(.openColor($0)) },
                 IntrospectionAction("setCopies", "count", Int.self) { self.send(.setCopies($0)) },
                 IntrospectionAction("setStart", "start", PrintStart.self) { self.send(.setStart($0)) },
                 IntrospectionAction("setDelay", "minutes", Int.self) { [clock] in

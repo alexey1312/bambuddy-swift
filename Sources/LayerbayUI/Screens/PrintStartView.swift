@@ -15,124 +15,170 @@
         }
     }
 
+    /// Only the form scrolls. The result of the choices and the button stay visible.
     struct PrintStartView: View {
+        /// Two columns need this width.
+        static let wide = 760.0
+
         let store: PrintStartStore
         let images: ImageLibrary
-        @State var showsOptions = false
+        @State var width = 0.0
 
         var state: PrintStartState {
             store.state
         }
 
         var body: some View {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.large) {
-                    Text(L("Print “%1”", state.job?.name ?? "")).role(.heading).accessibilityAddTraits(.isHeader)
-                    printers
-                    if let error = state.error {
-                        Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
-                    }
-                    if state.isLoading {
-                        ProgressView().frame(maxWidth: .infinity)
-                    } else if state.plates == nil {
-                        QuietButton(L("Read the plates again")) { store.send(.reload) }
-                    }
-                    if let plates = state.plates, plates.count > 1 {
-                        self.plates(plates)
-                    }
-                    if !state.colors.isEmpty {
-                        PrintSlots(store: store)
-                    }
-                    copies
-                    PrintTime(store: store)
-                    options
-                    VStack(spacing: Space.small) {
-                        PillButton(title: L("Add to the queue"), icon: .queue, isBusy: state.isSending) {
-                            store.send(.confirm)
-                        }
-                        .disabled(!state.canConfirm)
-                        PillButton(title: L("Cancel"), kind: .normal) { store.send(.cancel) }
-                    }
+            VStack(spacing: 0) {
+                SheetBar(title: L("New print"), detail: state.job?.name, icon: .close, name: L("Cancel")) {
+                    store.send(.cancel)
                 }
-                .padding(Space.huge)
-                .readable(520)
+                ScrollView {
+                    form.padding(.horizontal, Space.regular).padding(.vertical, Space.small)
+                }
+                .disabled(state.isSending)
+                PrintStartBar(store: store)
             }
             .background(Color.app(.base))
+            .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { width = $0 }
             #if os(macOS)
-                .frame(width: 480).frame(minHeight: 480, idealHeight: 720)
+                .frame(minWidth: 480).frame(minHeight: 480, idealHeight: 720)
             #endif
         }
 
-        var printers: some View {
-            VStack(alignment: .leading, spacing: Space.small) {
-                Text(L("Printer")).role(.label).accessibilityAddTraits(.isHeader)
-                ForEach(state.printers) { snapshot in
-                    ChoiceRow(
-                        title: snapshot.printer.name,
-                        detail: Words.list(
-                            snapshot.printer.model, snapshot.status.word,
-                            state.fits(snapshot.printer) == false ? L("The file is for a different model") : nil,
-                        ),
-                        isSelected: state.printer == snapshot.id,
-                    ) { store.send(.selectPrinter(snapshot.id)) }
+        @ViewBuilder var form: some View {
+            if width >= Self.wide {
+                HStack(alignment: .top, spacing: Space.regular) {
+                    VStack(spacing: Space.medium) { what }
+                    VStack(spacing: Space.medium) { how }
                 }
+            } else {
+                VStack(spacing: Space.medium) {
+                    what
+                    how
+                }
+                .readable(520)
             }
         }
 
-        func plates(_ plates: [PrintPlate]) -> some View {
-            VStack(alignment: .leading, spacing: Space.small) {
-                Text(L("Plate")).role(.label).accessibilityAddTraits(.isHeader)
-                cellGrid(plates, minimum: 130, spacing: Space.medium, androidColumns: 2) { plate in
+        /// The model and its printer.
+        @ViewBuilder var what: some View {
+            PlateStage(state: state, images: images)
+            if let error = state.platesError {
+                VStack(alignment: .leading, spacing: Space.tiny) {
+                    Text(L("The plates did not load")).role(.label)
+                    Text(error.message).role(.small, .muted)
+                    Text(L("You can print without them. The time, the weight and the colors are unknown."))
+                        .role(.small, .muted)
+                    QuietButton(L("Read the plates again")) { store.send(.reload) }
+                }
+                .slotBox()
+            }
+            if let plates = state.plates, plates.count > 1 {
+                cellGrid(plates, minimum: 150, spacing: Space.small, androidColumns: 2) { plate in
                     PlateCard(
                         plate: plate, picture: state.job.map { .plate($0.source, plate.id) }, images: images,
                         isSelected: state.plate == plate.id,
                     ) { store.send(.selectPlate(plate.id)) }
                 }
             }
+            PrintPrinters(store: store)
         }
 
-        var copies: some View {
+        @ViewBuilder var how: some View {
+            if !state.colors.isEmpty {
+                PrintSlots(store: store)
+            }
+            VStack(alignment: .leading, spacing: Space.medium) {
+                PrintCopies(store: store)
+                Divider()
+                PrintTime(store: store)
+            }
+            .slotBox()
+            PrintOptionList(store: store)
+        }
+    }
+
+    /// The top of a sheet: the way out, the title and the name of the file.
+    struct SheetBar: View {
+        let title: String
+        let detail: String?
+        let icon: Icon
+        let name: String
+        let onLeave: () -> Void
+
+        init(title: String, detail: String?, icon: Icon, name: String, onLeave: @escaping () -> Void) {
+            self.title = title
+            self.detail = detail
+            self.icon = icon
+            self.name = name
+            self.onLeave = onLeave
+        }
+
+        var body: some View {
             HStack(spacing: Space.small) {
-                VStack(alignment: .leading, spacing: Space.hair) {
-                    Text(L("Copies")).role(.label)
-                    if state.copies > 1 {
-                        Text(L("Each copy is a separate print in the queue.")).role(.small, .muted)
+                RoundButton(icon, name, action: onLeave)
+                VStack(spacing: 0) {
+                    Text(title).role(.label).accessibilityAddTraits(.isHeader)
+                    if let detail {
+                        Text(detail).role(.small, .muted).lines(1)
                     }
                 }
-                Spacer(minLength: 0)
-                step(.minus, L("One copy less"), to: state.copies - 1).disabled(state.copies <= 1)
-                Text(String(state.copies)).role(.heading).steadyDigits().frame(minWidth: 36)
-                step(.plus, L("One copy more"), to: state.copies + 1)
-                    .disabled(state.copies >= PrintStartState.mostCopies)
+                .frame(maxWidth: .infinity)
+                // The title is in the middle of the sheet.
+                Color.clear.frame(width: Target.height, height: 1)
             }
-            .frame(minHeight: Target.height)
+            .padding(Space.small)
         }
+    }
 
-        func step(_ icon: Icon, _ name: String, to count: Int) -> some View {
-            Button { store.send(.setCopies(count)) } label: {
-                IconView(icon).role(.label)
-                    .frame(width: Target.height, height: Target.height)
-                    .background(Color.app(.well))
-                    .clipShape(Circle())
-            }
-            .pressable()
-            .accessibilityLabel(Text(name))
-        }
+    /// The model on the plate of a printer. A new plate grows from its first layer.
+    struct PlateStage: View {
+        static let height = 184.0
 
-        @ViewBuilder var options: some View {
-            Button { showsOptions.toggle() } label: {
-                HStack {
-                    Text(L("Print options")).role(.label)
-                    Spacer(minLength: 0)
-                    IconView(showsOptions ? .up : .down).role(.small, .muted)
+        let state: PrintStartState
+        let images: ImageLibrary
+
+        var body: some View {
+            ZStack(alignment: .bottom) {
+                BedShape().fill(Color(filament: "CDB58A")).frame(height: 72).padding(Space.medium)
+                if let job = state.job, let plate = state.selectedPlate, plate.hasImage {
+                    PrintPicture(.plate(job.source, plate.id), images: images, part: 1, size: 144)
+                        .padding(.bottom, Space.large)
+                        .id(plate.id)
                 }
-                .frame(minHeight: Target.height)
-                .wholeArea()
             }
-            .pressable()
-            if showsOptions {
-                PrintOptionList(store: store)
+            .frame(maxWidth: .infinity).frame(height: Self.height)
+            .background(Color(filament: "11161D"))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.large))
+            .overlay(alignment: .topLeading) {
+                if state.isLoading {
+                    CameraNote(icon: .layers, text: L("Reading the plates…")).padding(Space.small)
+                } else if let plate = state.selectedPlate, state.plates?.count ?? 0 > 1 || !plate.hasImage {
+                    CameraNote(icon: .plate, text: plate.title).padding(Space.small)
+                }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityHidden(true)
+        }
+    }
+
+    /// The plate from the front: the far edge is shorter.
+    struct BedShape: Shape {
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.move(to: CGPoint(x: rect.minX + rect.width * 0.18, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX - rect.width * 0.18, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.closeSubpath()
+            return path
+        }
+    }
+
+    extension PrintPlate {
+        var title: String {
+            name ?? L("Plate %1", String(id))
         }
     }
 
@@ -145,131 +191,45 @@
 
         var body: some View {
             Button(action: action) {
-                VStack(alignment: .leading, spacing: Space.small) {
-                    PrintPicture(plate.hasImage ? picture : nil, images: images, size: 96).frame(maxWidth: .infinity)
-                    Text(plate.name ?? L("Plate %1", String(plate.id))).role(.label).lines(1)
-                    Text(Words.list(
-                        plate.seconds.map { Words.duration(seconds: $0) }, plate.grams.map(Words.grams),
-                    ))
-                    .role(.small, .muted).lines(2)
-                }
-                .card(padding: Space.medium)
-                .overlay { RoundedRectangle(cornerRadius: Radius.card).selectionStroke(isSelected) }
-                .spokenAsOne()
-            }
-            .pressable()
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
-        }
-    }
-
-    /// The colors of the plate, and the slot for each one.
-    struct PrintSlots: View {
-        let store: PrintStartStore
-
-        var state: PrintStartState {
-            store.state
-        }
-
-        var body: some View {
-            VStack(alignment: .leading, spacing: Space.medium) {
-                Text(L("Filament")).role(.label).accessibilityAddTraits(.isHeader)
-                SwitchRow(
-                    name: L("The server selects the slots"),
-                    detail: L("It compares the material and the color when the print starts."),
-                    isOn: !state.hasOwnSlots,
-                ) { store.send(.setOwnSlots(!$0)) }
-                    .disabled(state.printer == nil)
-                ForEach(state.colors) { color in
-                    VStack(alignment: .leading, spacing: Space.small) {
-                        HStack(spacing: Space.medium) {
-                            Swatch(color: color.color)
-                            Text(Words.list(color.material ?? L("Filament"), color.grams.map(Words.grams)))
-                                .role(.detail)
-                            Spacer(minLength: 0)
-                            if state.hasOwnSlots {
-                                note(color)
-                            }
-                        }
-                        .spokenAsOne()
-                        if state.hasOwnSlots {
-                            slots(for: color)
-                        }
-                    }
-                }
-            }
-        }
-
-        @ViewBuilder func note(_ color: PlateFilament) -> some View {
-            if let slot = state.choices(for: color).first(where: { $0.id == state.slots[color.id] }) {
-                if !PrintStartState.isSame(slot.material, color.material) {
-                    StatusLabel(word: L("Different material"), tone: .warning, role: .small)
-                }
-            } else {
-                StatusLabel(word: L("Select a slot"), tone: .warning, role: .small)
-            }
-        }
-
-        @ViewBuilder func slots(for color: PlateFilament) -> some View {
-            let choices = state.choices(for: color)
-            if choices.isEmpty {
-                Text(L("No loaded slot can print this color.")).role(.small, .muted)
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Space.small) {
-                        ForEach(choices) { slot in
-                            SlotChip(
-                                slot: slot, name: state.selectedPrinter?.status.name(of: slot.id) ?? "",
-                                isSelected: state.slots[color.id] == slot.id,
-                            ) { store.send(.selectSlot(filament: color.id, slot: slot.id)) }
-                        }
-                    }
-                    .padding(Space.hair)
-                }
-            }
-        }
-    }
-
-    /// The color of a filament with an outline, so white and black stay visible.
-    struct Swatch: View {
-        let color: String?
-
-        var body: some View {
-            Circle().fill(Color(filament: color))
-                .frame(width: 24, height: 24)
-                .overlay { Circle().stroke(Color.app(.muted), lineWidth: 1) }
-                .accessibilityHidden(true)
-        }
-    }
-
-    struct SlotChip: View {
-        let slot: FilamentSlot
-        let name: String
-        let isSelected: Bool
-        let action: () -> Void
-
-        var body: some View {
-            Button(action: action) {
                 HStack(spacing: Space.small) {
-                    SpoolRing(color: slot.color, part: slot.remaining.map { Double($0) / 100 }, size: 32)
+                    PrintPicture(plate.hasImage ? picture : nil, images: images, size: 48)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(name).role(.label)
-                        Text(slot.material ?? "").role(.small, .muted)
+                        Text(plate.title).role(.label).lines(1)
+                        if let seconds = plate.seconds {
+                            Text(Words.duration(seconds: seconds)).role(.small, .muted)
+                        }
+                        if let grams = plate.grams {
+                            Text(Words.grams(grams)).role(.small, .muted)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    if isSelected {
+                        IconView(.check).role(.detail, .accent)
                     }
                 }
-                .padding(.horizontal, Space.medium)
-                .frame(minHeight: Target.height)
-                .background(Color.app(isSelected ? .tint : .group))
-                .clipShape(RoundedRectangle(cornerRadius: Radius.medium))
-                .overlay { RoundedRectangle(cornerRadius: Radius.medium).selectionStroke(isSelected) }
-                .spokenAsOne()
+                .padding(Space.small)
+                .frame(minHeight: 76)
+                .choiceSurface(isSelected)
             }
             .pressable()
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
     }
 
-    struct PrintTime: View {
+    extension View {
+        /// The selected item has a tint and an outline.
+        func choiceSurface(_ isSelected: Bool, _ surface: ColorToken = .group) -> some View {
+            background(Color.app(isSelected ? .tint : surface))
+                .clipShape(RoundedRectangle(cornerRadius: Radius.large))
+                .overlay { RoundedRectangle(cornerRadius: Radius.large).selectionStroke(isSelected) }
+                .spokenAsOne()
+        }
+    }
+
+    /// The selected printer in one row. A tap shows all printers in the same place.
+    struct PrintPrinters: View {
         let store: PrintStartStore
+        @State var isOpen = false
 
         var state: PrintStartState {
             store.state
@@ -277,49 +237,74 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: Space.small) {
-                Text(L("When to print")).role(.label).accessibilityAddTraits(.isHeader)
-                Picker(L("When to print"), selection: Binding(
-                    get: { state.start }, set: { store.send(.setStart($0)) },
-                )) {
-                    ForEach(PrintStart.allCases, id: \.self) { start in
-                        Text(start.word).tag(start)
+                Button { isOpen.toggle() } label: {
+                    HStack(spacing: Space.medium) {
+                        IconView(.printers).role(.heading, .muted)
+                        if let selected = state.selectedPrinter {
+                            PrinterLine(snapshot: selected, fits: state.fits(selected.printer))
+                        } else {
+                            Text(L("Select a printer")).role(.label, .warning)
+                        }
+                        Spacer(minLength: 0)
+                        IconView(isOpen ? .up : .down).role(.small, .muted)
                     }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                if state.start == .atTime, let date = state.date {
-                    DatePicker(L("Time"), selection: Binding(
-                        get: { date }, set: { store.send(.setDate($0)) },
-                    ))
                     .frame(minHeight: Target.height)
-                    if state.isDateOver {
-                        Banner(text: L("This time is over. Select a later one."))
+                    .wholeArea()
+                }
+                .pressable()
+                .spokenHint(L("Shows all printers"))
+                if isOpen || state.selectedPrinter == nil {
+                    ForEach(state.printers) { snapshot in
+                        let isSelected = snapshot.id == state.printer
+                        Button {
+                            store.send(.selectPrinter(snapshot.id))
+                            isOpen = false
+                        } label: {
+                            HStack(spacing: Space.small) {
+                                PrinterLine(snapshot: snapshot, fits: state.fits(snapshot.printer))
+                                Spacer(minLength: 0)
+                                if isSelected {
+                                    IconView(.check).role(.heading, .accent)
+                                }
+                            }
+                            .padding(Space.medium)
+                            .choiceSurface(isSelected, .base)
+                        }
+                        .pressable()
+                        .accessibilityAddTraits(isSelected ? .isSelected : [])
                     }
                 }
-                Text(state.start.advice).role(.small, .muted)
             }
+            .slotBox()
         }
     }
 
-    extension PrintStart {
-        var word: String {
-            switch self {
-            case .whenFree: L("When free")
-            case .atTime: L("At a time")
-            case .byHand: L("By hand")
-            }
-        }
+    struct PrinterLine: View {
+        let snapshot: PrinterSnapshot
+        let fits: Bool?
 
-        var advice: String {
-            switch self {
-            case .whenFree: L("The print starts when the printer is free. Clear the plate first.")
-            case .atTime: L("The printer must be free at this time, and its plate must be clear.")
-            case .byHand: L("The print waits in the queue until you tap “Start”.")
+        var body: some View {
+            VStack(alignment: .leading, spacing: Space.hair) {
+                Text(snapshot.printer.name).role(.label).lines(1)
+                HStack(spacing: Space.small) {
+                    if let model = snapshot.printer.model {
+                        Text(model).role(.small, .muted)
+                    }
+                    StatusLabel(
+                        word: snapshot.status.endText() ?? snapshot.status.word, tone: snapshot.status.tone,
+                        role: .small,
+                    )
+                }
+                if fits == false {
+                    StatusLabel(word: L("The file is for a different model"), tone: .warning, role: .small)
+                }
             }
+            .multilineTextAlignment(.leading)
         }
     }
 
-    struct PrintOptionList: View {
+    /// The result of all choices, the reason why it cannot start, and the button.
+    struct PrintStartBar: View {
         let store: PrintStartStore
 
         var state: PrintStartState {
@@ -327,89 +312,97 @@
         }
 
         var body: some View {
-            let options = state.shownOptions
-            VStack(alignment: .leading, spacing: Space.regular) {
-                SwitchRow(name: L("Record a timelapse"), isOn: options.hasTimelapse ?? false) { isOn in
-                    change { $0.hasTimelapse = isOn }
-                }
-                StepRow(name: L("Bed levelling"), step: options.bedLevelling ?? .auto) { step in
-                    change { $0.bedLevelling = step }
-                }
-                StepRow(name: L("Flow calibration"), step: options.flowCalibration ?? .auto) { step in
-                    change { $0.flowCalibration = step }
-                }
-                if state.hasTwoNozzles {
-                    StepRow(name: L("Calibration of the nozzle offset"), step: options.nozzleOffset ?? .auto) { step in
-                        change { $0.nozzleOffset = step }
+            VStack(spacing: 0) {
+                Divider()
+                VStack(alignment: .leading, spacing: Space.small) {
+                    if let error = state.error {
+                        Banner(text: message(error), tone: .danger) { store.send(.dismissError) }
+                    }
+                    if let color = state.colorWithoutSlot {
+                        Button {
+                            if state.openColor != color.id {
+                                store.send(.openColor(color.id))
+                            }
+                        } label: {
+                            Banner(text: L("Color %1 has no slot. Select one.", String(color.id)))
+                        }
+                        .pressable()
+                    }
+                    VStack(alignment: .leading, spacing: Space.hair) {
+                        AdaptiveRow(alignment: .firstTextBaseline, spacing: Space.small) {
+                            Text(what).role(.label).lines(1)
+                            Spacer(minLength: 0)
+                            Text(amount).role(.detail).steadyDigits()
+                        }
+                        if state.isDateOver {
+                            StatusLabel(word: L("The start time is over"), tone: .danger, role: .small)
+                        } else {
+                            HStack(spacing: Space.tiny) {
+                                IconView(.clock)
+                                Text(state.startText)
+                            }
+                            .role(.small, .muted)
+                        }
+                    }
+                    .spokenAsOne()
+                    HStack(spacing: Space.small) {
+                        #if os(macOS)
+                            PillButton(title: L("Cancel"), kind: .normal) { store.send(.cancel) }.frame(width: 120)
+                        #endif
+                        PillButton(
+                            title: state.copies > 1 ? L("Add copies: %1", String(state.copies)) : L("Add to the queue"),
+                            icon: .queue, isBusy: state.isSending,
+                        ) { store.send(.confirm) }
+                            .disabled(!state.canConfirm)
                     }
                 }
-                SwitchRow(name: L("Vibration calibration"), isOn: options.vibrationCalibration ?? true) { isOn in
-                    change { $0.vibrationCalibration = isOn }
-                }
-                SwitchRow(name: L("Check of the first layer"), isOn: options.checksFirstLayer ?? false) { isOn in
-                    change { $0.checksFirstLayer = isOn }
-                }
-                Text(L("An option that you do not change comes from the settings of Bambuddy.")).role(.small, .muted)
+                .padding(.horizontal, Space.regular)
+                .padding(.vertical, Space.medium)
+                .readable(520)
             }
+            .background(Color.app(.base))
         }
 
-        func change(_ edit: (inout PrintOptions) -> Void) {
-            var options = state.options
-            edit(&options)
-            store.send(.setOptions(options))
+        var what: String {
+            let plate = state.selectedPlate.map(\.title) ?? state.job?.name
+            return Words.list(plate, state.selectedPrinter?.printer.name)
+        }
+
+        var amount: String {
+            guard !state.isLoading else { return "" }
+            let text = Words.list(
+                state.totalSeconds.map { Words.duration(seconds: $0) }, state.totalGrams.map(Words.grams),
+            )
+            return text.isEmpty ? L("Time and weight unknown") : text
+        }
+
+        func message(_ error: UserError) -> String {
+            state.canBeInQueue
+                ? L("The server did not answer. Look at the queue before you try again: the print can be there.")
+                : error.message
         }
     }
 
-    /// A name with a switch at the end of the line.
-    struct SwitchRow: View {
-        let name: String
-        var detail: String?
-        let isOn: Bool
-        let onChange: (Bool) -> Void
-
-        var body: some View {
-            HStack(spacing: Space.medium) {
-                VStack(alignment: .leading, spacing: Space.hair) {
-                    Text(name).role(.detail)
-                    if let detail {
-                        Text(detail).role(.small, .muted)
-                    }
+    extension PrintStartState {
+        /// When the print starts, as far as the app knows. The queue can have other prints.
+        var startText: String {
+            switch start {
+            case .byHand: return L("Waits in the queue until you tap “Start”")
+            case .atTime: return date.map { L("Starts %1", Words.moment($0)) } ?? ""
+            case .whenFree:
+                guard let status = selectedPrinter?.status else { return L("Select a printer") }
+                if status.needsClearPlate {
+                    return L("Starts after you clear the plate")
                 }
-                .accessibilityHidden(true)
-                Spacer(minLength: 0)
-                Toggle(name, isOn: Binding(get: { isOn }, set: { onChange($0) }))
-                    .toggleStyle(.switch)
-                    .labelsHidden()
-            }
-            .frame(minHeight: Target.height)
-        }
-    }
-
-    struct StepRow: View {
-        let name: String
-        let step: PrintStep
-        let onChange: (PrintStep) -> Void
-
-        var body: some View {
-            VStack(alignment: .leading, spacing: Space.tiny) {
-                Text(name).role(.detail).accessibilityHidden(true)
-                Picker(name, selection: Binding(get: { step }, set: { onChange($0) })) {
-                    ForEach([PrintStep.auto, .on, .off], id: \.self) { step in
-                        Text(step.word).tag(step)
+                if status.phase.hasPrint {
+                    guard status.phase == .printing, let minutes = status.remainingMinutes else {
+                        return L("Starts after the current print")
                     }
+                    let end = Date().addingTimeInterval(Double(minutes) * 60)
+                    return L("Starts after the current print, not before %1", Words.time(end))
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-            }
-        }
-    }
-
-    extension PrintStep {
-        var word: String {
-            switch self {
-            case .auto: L("Automatic")
-            case .on: L("On")
-            case .off: L("Off")
+                return status.phase == .offline
+                    ? L("Starts when the printer is online") : L("Starts when it is first in the queue")
             }
         }
     }

@@ -6,6 +6,24 @@
     import SwiftUI
     import Testing
 
+    @MainActor
+    @Suite("Words for a color")
+    struct ColorWordTests {
+        @Test("Each color of the list has its own word")
+        func own() {
+            for color in ColorChoice.colors {
+                #expect(ColorChoice.nearest(color) == ColorChoice.word(color))
+            }
+        }
+
+        @Test("A color that is not in the list gets the nearest word")
+        func nearest() {
+            #expect(ColorChoice.nearest("2F5FA8") == L("Blue"))
+            #expect(ColorChoice.nearest("000000") == L("Black"))
+            #expect(ColorChoice.nearest(nil) == L("Filament"))
+        }
+    }
+
     extension ScreenTests {
         @Test func printStart() async throws {
             let main = try #require(try await demo().main)
@@ -22,18 +40,24 @@
             main.library.send(.requestQueue)
             try await settle { model.state.plates != nil }
             let view = PrintStartView(store: Store.of(model), images: main.images)
-            try await draw("print-start", CGSize(width: 480, height: 1040), view)
+            try await draw("print-start", CGSize(width: 480, height: 852), view)
             model.send(.setOwnSlots(true))
             model.send(.setStart(.atTime))
             model.send(.setCopies(3))
             try await draw("print-start-slots", CGSize(width: 480, height: 1220), view)
+            model.send(.openColor(3))
+            model.send(.selectSlot(filament: 3, slot: 1))
+            try await draw("print-start-wide", CGSize(width: 951, height: 669), view)
             model.send(.setDate(.distantPast))
-            model.send(.selectPrinter(2))
             model.send(.confirm)
+            model.send(.selectPrinter(2))
             try await draw("print-start-missing", CGSize(width: 480, height: 1220), view)
+            var options = PrintOptions()
+            options.hasTimelapse = true
+            model.send(.setOptions(options))
             try await draw(
-                "print-options", CGSize(width: 393, height: 560),
-                PrintOptionList(store: Store.of(model)).padding(Space.regular),
+                "print-options", CGSize(width: 393, height: 620),
+                PrintOptionList(store: Store.of(model), isOpen: true).padding(Space.regular),
             )
         }
 

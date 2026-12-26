@@ -49,6 +49,11 @@ Then each color of the plate SHALL have a slot before the app sends the print.
 - **WHEN** one color has no slot
 - **THEN** the app does not send the print
 
+#### Scenario: Slots of one color at a time
+
+- **WHEN** a person selects a slot, and a different color has no slot
+- **THEN** the screen shows the slots of that color next
+
 #### Scenario: Request
 
 - **WHEN** the plate uses the filaments 1 and 3, and the person selects the trays 0 and 1
@@ -79,11 +84,37 @@ The app SHALL offer three starts: when the printer is free, at a time, and after
 - **WHEN** the selected time is in the past at the confirmation
 - **THEN** the app sends nothing and asks for a later time
 
+#### Scenario: First time
+
+- **WHEN** a person selects the start at a time
+- **THEN** the screen offers the next 23:00 and the next 07:00, and the earlier one is selected
+
+### Requirement: Result before the confirmation
+
+The screen SHALL always show the main button.
+Next to the button, it SHALL show the plate, the printer, the time and the weight of all copies, and the start.
+
+#### Scenario: Three copies
+
+- **WHEN** a person sets three copies
+- **THEN** the time and the weight near the button are for three copies
+
+#### Scenario: Reason of a blocked print
+
+- **WHEN** a color has no slot
+- **THEN** the reason is near the button, and a tap on it shows the slots of this color
+
+#### Scenario: No answer of the server
+
+- **WHEN** the server does not answer after the confirmation
+- **THEN** the screen stays, and it asks the person to look at the queue before a second try
+
 ### Requirement: Print options
 
 The app SHALL show the timelapse, the bed levelling, the flow calibration, the vibration calibration and the check of the first layer.
 It SHALL show the calibration of the nozzle offset only for a printer with two nozzles.
 It SHALL send only the options that the person changed.
+Each option SHALL start with the value "As on the server", and the person SHALL be able to go back to it.
 
 #### Scenario: Unchanged options
 

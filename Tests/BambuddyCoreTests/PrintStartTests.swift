@@ -134,8 +134,59 @@ extension BehaviorTests {
         @Test("Without the plates the print still goes to the queue")
         func noPlates() async throws {
             let app = await open { await $0.fail("library/files/207/plates", status: 500) }
-            #expect(start(app).error != nil && start(app).plates == nil)
+            #expect(start(app).platesError != nil && start(app).plates == nil)
             #expect(try await send(app)["plate_id"] == nil)
+        }
+
+        @Test("The slots of one color are open, and a choice opens the next color without a slot")
+        func openColor() async {
+            let app = await open()
+            app.perform("openColor", id: 1)
+            #expect(start(app).openColor == nil)
+            app.perform("setOwnSlots", .object(["isOn": .bool(true)]))
+            #expect(start(app).openColor == nil && start(app).colorWithoutSlot == nil)
+            app.perform("openColor", id: 1)
+            #expect(start(app).openColor == 1)
+            app.perform("openColor", id: 1)
+            #expect(start(app).openColor == nil)
+            app.perform("selectPrinter", id: 2)
+            #expect(start(app).openColor == 3)
+        }
+
+        @Test("The first time is the next evening, and the short choices are in the future")
+        func dates() async throws {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
+            let noon = Date(timeIntervalSince1970: 1_800_014_400)
+            let night = noon.addingTimeInterval(11.5 * 3600)
+            func hours(_ now: Date) -> [Double] {
+                PrintStartState.quickDates(after: now, calendar: calendar).map { $0.timeIntervalSince(now) / 3600 }
+            }
+            #expect(hours(noon) == [11, 19])
+            #expect(hours(night) == [7.5, 23.5])
+            let app = await open()
+            app.perform("setStart", .object(["start": .string("atTime")]))
+            #expect(try #require(start(app).date) > app.clock.now())
+        }
+
+        @Test("The time and the weight are for all copies")
+        func totals() async throws {
+            let app = await open()
+            let plate = try #require(start(app).selectedPlate)
+            app.perform("setCopies", .object(["count": .number(3)]))
+            #expect(start(app).totalSeconds == plate.seconds.map { $0 * 3 })
+            #expect(start(app).totalGrams == plate.grams.map { $0 * 3 })
+        }
+
+        @Test("Without an answer, the print can be in the queue")
+        func noAnswer() async {
+            let app = await open()
+            await app.server.setOffline(true)
+            app.perform("confirm")
+            await app.until("the warning is visible") { start(app).canBeInQueue }
+            #expect(start(app).error?.kind == .unreachable)
+            app.perform("dismissError")
+            #expect(!start(app).canBeInQueue && start(app).error == nil)
         }
 
         @Test("The reason of a refused print is visible, and the screen stays")

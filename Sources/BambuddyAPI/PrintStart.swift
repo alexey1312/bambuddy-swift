@@ -101,6 +101,14 @@ public struct PrintOptions: Codable, Equatable, Sendable {
 
     public init() {}
 
+    /// The number of options that do not come from the settings of the server.
+    public var changes: Int {
+        [
+            hasTimelapse != nil, bedLevelling != nil, flowCalibration != nil, vibrationCalibration != nil,
+            checksFirstLayer != nil, nozzleOffset != nil,
+        ].count(where: \.self)
+    }
+
     /// These options, and the other ones where these have no value.
     public func filled(from other: PrintOptions) -> PrintOptions {
         var options = self
