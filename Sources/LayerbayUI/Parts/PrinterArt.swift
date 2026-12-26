@@ -19,16 +19,12 @@
         var body: some View {
             Image(isEmpty ? "SetupPrinterEmpty" : "SetupPrinter", bundle: .module)
                 .resizable().scaledToFit().frame(width: Self.size.width, height: Self.size.height)
+                // One place for each sign: the network sign becomes the check mark.
                 .overlay(alignment: .bottomTrailing) {
-                    if sign == .done {
-                        DoneSign()
-                    }
-                }
-                // The sign has its own place, so it never covers the printer.
-                .frame(width: Self.size.width + 2 * NetworkSign.size)
-                .overlay(alignment: .topTrailing) {
-                    if case let .network(isActive) = sign {
-                        NetworkSign(isActive: isActive)
+                    switch sign {
+                    case .none: EmptyView()
+                    case let .network(isActive): NetworkSign(isActive: isActive)
+                    case .done: DoneSign()
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -49,10 +45,10 @@
                     SignWave()
                 }
                 Circle().fill(Color.app(.tint)).frame(width: Self.size, height: Self.size)
+                    .overlay { Circle().stroke(Color.app(.base), lineWidth: 4) }
                 LargeIcon(icon: .wifi, color: .accent, size: 40)
             }
             .frame(width: Self.size, height: Self.size)
-            .padding(Space.small)
         }
     }
 

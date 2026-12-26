@@ -74,7 +74,7 @@ A ready job stays in the queue until the owner starts the job.
 | Maintenance | Task, used part of the interval, "Done" | Put a late task first. Ask before the counter starts again. |
 | Timelapse | Video from the server | Show the button only if the print has a video that the device plays. |
 | Connection | Server address, API key or sign-in fields, demo entry | Keep the form available after an error. Explain how to check the address and network. |
-| Add a printer | Drawing of a printer, network sign, search line, found printers, access code, two steps of the check | Put one main action at the bottom. Keep the network sign beside the drawing. Show the filled data as a card, so only the code is open. Clear only a rejected code. |
+| Add a printer | Drawing of a printer, network sign, search line, found printers, access code, two steps of the check | Put one main action at the bottom. Put the network sign on the lower right corner of the drawing. The check mark takes the same place. Show the filled data as a card, so only the code is open. Clear only a rejected code. |
 | Camera wall | Cameras, names, progress, status, focus outline | Fill the screen: three printers have one large camera and two small ones. Start the focus on the first printer. Select a camera to open its printer. |
 
 ## Filament color and contrast

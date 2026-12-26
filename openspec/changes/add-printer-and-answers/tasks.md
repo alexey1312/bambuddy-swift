@@ -23,5 +23,5 @@
 ## 4. End
 
 - [x] 4.1 Texts in Russian and Kazakh, `PRIVACY.md`, site and `docs/data.md`; check: `mise run lint`, `mise run site:check`
-- [ ] 4.2 Android: the screens on an emulator with a release build
+- [x] 4.2 Android: the screens on an emulator with a release build
 - [ ] 4.3 Real printer, with the permission of its owner: add a printer, and one answer of each group that occurs
