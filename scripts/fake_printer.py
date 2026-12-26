@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A simulated Bambu Lab printer for the contract test: MQTT over TLS on 127.0.0.1:8883.
 
-It answers the commands that Layerbay uses: pause, resume, stop, speed, light, nozzle and bed.
+It accepts only the access code 12345678. It answers the commands that Layerbay uses: pause, resume, stop, speed, light, nozzle and bed.
 It has no camera and no file server. Usage: fake_printer.py SERIAL
 """
 
@@ -15,6 +15,7 @@ import sys
 import tempfile
 
 SERIAL = sys.argv[1]
+CODE = b"12345678"
 status = {
     "gcode_state": "RUNNING", "subtask_name": "Contract vase", "gcode_file": "vase.gcode.3mf", "mc_percent": 46,
     "mc_remaining_time": 84, "layer_num": 142, "total_layer_num": 310, "nozzle_temper": 219.6,
@@ -90,7 +91,12 @@ async def serve(reader, writer):
             body = await reader.readexactly(size)
             match kind >> 4:
                 case 1:
-                    writer.write(b"\x20\x02\x00\x00")
+                    # The password is the last field. The answer 5 means "not permitted".
+                    is_correct = body.endswith(len(CODE).to_bytes(2, "big") + CODE)
+                    writer.write(b"\x20\x02\x00" + (b"\x00" if is_correct else b"\x05"))
+                    if not is_correct:
+                        await writer.drain()
+                        break
                 case 3:
                     end = 2 + int.from_bytes(body[:2], "big")
                     if kind & 6:

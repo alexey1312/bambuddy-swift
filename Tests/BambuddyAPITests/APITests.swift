@@ -267,6 +267,14 @@ struct DecodingTests {
         #expect(!status.problems[0].needsDisplay)
     }
 
+    @Test("The app suggests a home network and never a network of a container", arguments: [
+        ("192.168.7.20:8000", [], "192.168.7.0/24"), ("100.70.1.2", ["172.18.0.0/16", "10.0.5.0/24"], "10.0.5.0/24"),
+        ("bambuddy.example.com", ["172.18.0.0/16"], nil), ("nas.local", ["10.0.0.0/8"], nil),
+    ] as [(String, [String], String?)])
+    func subnets(address: String, networks: [String], subnet: String?) throws {
+        #expect(try Subnet.suggestion(for: #require(ServerAddress(address)), networks: networks)?.text == subnet)
+    }
+
     @Test("The slots have the tray number of the printer")
     func slots() throws {
         let status = try status("""

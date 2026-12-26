@@ -323,33 +323,53 @@ struct FactRow: View {
     struct InputField: View {
         enum Kind {
             case url, name, email, secret, code, text, number
+            /// A secret that the system must not offer to save.
+            case hidden
+            case serial
         }
 
         let name: String
         let text: String
         let prompt: String
         let kind: Kind
+        /// A short text at the end of the line with the name.
+        let note: String
+        /// The value has an error: the outline is red, and the person can write at once.
+        let isWrong: Bool
         let onSubmit: () -> Void
+        let onFocus: () -> Void
         let onChange: (String) -> Void
+        @FocusState var isFocused: Bool
 
         init(
-            _ name: String, text: String, prompt: String = "", kind: Kind, onSubmit: @escaping () -> Void = {},
-            onChange: @escaping (String) -> Void,
+            _ name: String, text: String, prompt: String = "", kind: Kind, note: String = "", isWrong: Bool = false,
+            onSubmit: @escaping () -> Void = {},
+            onFocus: @escaping () -> Void = {}, onChange: @escaping (String) -> Void,
         ) {
             self.name = name
             self.text = text
             self.prompt = prompt
             self.kind = kind
+            self.note = note
+            self.isWrong = isWrong
             self.onSubmit = onSubmit
+            self.onFocus = onFocus
             self.onChange = onChange
         }
 
         var body: some View {
             let binding = Binding(get: { text }, set: { onChange($0) })
             VStack(alignment: .leading, spacing: Space.tiny) {
-                Text(name).role(.small, .muted).accessibilityHidden(true)
+                HStack {
+                    Text(name).role(.small, .muted)
+                    Spacer(minLength: Space.small)
+                    if !note.isEmpty {
+                        Text(note).role(.small, .muted).steadyDigits()
+                    }
+                }
+                .accessibilityHidden(true)
                 Group {
-                    if kind == .secret {
+                    if kind == .secret || kind == .hidden {
                         SecureField(prompt, text: binding)
                     } else {
                         TextField(prompt, text: binding)
@@ -358,22 +378,34 @@ struct FactRow: View {
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
                 #if os(iOS) || os(tvOS) || os(Android)
-                    .textInputAutocapitalization(kind == .text ? .sentences : .never)
+                    .textInputAutocapitalization(kind == .text ? .sentences : kind == .serial ? .characters : .never)
                     .keyboardType(
                         kind == .url ? .URL : kind == .email ? .emailAddress : kind == .number ? .decimalPad :
                             .default,
                     )
                     .textContentType(
-                        kind == .text || kind == .number ? nil : kind == .name || kind == .email ? .username : kind ==
+                        kind == .text || kind == .number || kind == .serial ? nil : kind == .name || kind == .email ?
+                            .username : kind ==
                             .secret ?
                             .password :
-                            kind == .code ?
+                            kind == .code || kind == .hidden ?
                             .oneTimeCode : .URL,
                     )
                 #endif
                     .role(.body)
+                    .focused($isFocused)
+                    .onChange(of: isFocused) { _, isFocused in
+                        if isFocused {
+                            onFocus()
+                        }
+                    }
                     .onSubmit(onSubmit)
                     .accessibilityLabel(Text(name))
+                    .onAppear {
+                        if isWrong {
+                            isFocused = true
+                        }
+                    }
                 #if os(iOS) || os(macOS) || os(Android)
                     // The TV draws its own field.
                     .padding(.horizontal, Space.regular)
@@ -381,7 +413,8 @@ struct FactRow: View {
                     .background(Color.app(.group))
                     .clipShape(RoundedRectangle(cornerRadius: Radius.medium))
                     .overlay {
-                        RoundedRectangle(cornerRadius: Radius.medium).stroke(Color.app(.muted), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: Radius.medium)
+                            .stroke(Color.app(isWrong ? .danger : .muted), lineWidth: isWrong ? 2 : 1)
                     }
                 #endif
             }

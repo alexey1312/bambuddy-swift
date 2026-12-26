@@ -1,6 +1,6 @@
 # Privacy policy of Layerbay
 
-Date: 25 December 2026
+Date: 26 December 2026
 
 Layerbay is a client for a Bambuddy server that you or a person you trust operates.
 The app has no advertisements, no analytics and no tracking.
@@ -12,6 +12,14 @@ They stay in the keychain of the device.
 On the iPhone, the app also keeps the numbers of the prints that it already told you about.
 "Disconnect" in the settings removes the session.
 The app sends your password only to your server, and it does not save the password.
+
+An API key cannot add a printer. You can sign in with an account next to the key.
+The app then also keeps the name and the session of this account in the keychain, but not the password.
+"Forget this account" and "Disconnect" remove them. The watch and the Apple TV do not get them.
+When you switch on the question for Face ID, the system checks your face. The app gets only the result.
+
+When you add a printer, the app sends its access code to your server.
+The app does not save the code. It forgets the code when you close the form.
 
 ## Data on your server
 

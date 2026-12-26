@@ -53,6 +53,13 @@ public struct DemoPrinter: Sendable {
 
     static let firstObject = 501
 
+    /// The number that a person entered for a new printer.
+    var newSerial: String?
+
+    var serial: String {
+        newSerial ?? "00M00A00000000\(id)"
+    }
+
     func isChanging(at now: Date) -> Bool {
         changeEnd.map { $0 > now } ?? false
     }
@@ -177,7 +184,12 @@ public struct DemoPrinter: Sendable {
     }
 
     var settings: DemoServer.JSON {
-        ["id": id, "name": name, "model": model, "is_active": true, "camera_rotation": 0, "location": NSNull()]
+        [
+            "id": id, "name": name, "model": model, "is_active": true, "camera_rotation": 0, "location": NSNull(),
+            "ip_address": address, "serial_number": serial,
+            // The server gives the code to an administrator. The app must ignore it.
+            "access_code": "demo-secret",
+        ]
     }
 
     func status(at now: Date) -> DemoServer.JSON {

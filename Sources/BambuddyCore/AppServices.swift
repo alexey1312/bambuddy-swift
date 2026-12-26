@@ -68,12 +68,16 @@ public struct SavedSession: Codable, Equatable, Sendable {
 public protocol SessionStore: Sendable {
     func load() -> SavedSession?
     func save(_ session: SavedSession?)
+    /// The account next to an API key. It is not a part of the session, so a watch and an Apple TV never get it.
+    func loadAccount() -> SavedAccount?
+    func saveAccount(_ account: SavedAccount?)
 }
 
 /// Storage for the CLI, the tests and the previews.
 public final class MemorySessionStore: SessionStore, @unchecked Sendable {
     private let lock = NSLock()
     private var session: SavedSession?
+    private var account: SavedAccount?
 
     public init(_ session: SavedSession? = nil) {
         self.session = session
@@ -85,6 +89,14 @@ public final class MemorySessionStore: SessionStore, @unchecked Sendable {
 
     public func save(_ session: SavedSession?) {
         lock.withLock { self.session = session }
+    }
+
+    public func loadAccount() -> SavedAccount? {
+        lock.withLock { account }
+    }
+
+    public func saveAccount(_ account: SavedAccount?) {
+        lock.withLock { self.account = account }
     }
 }
 
@@ -254,6 +266,8 @@ public struct AppServices: Sendable {
     public var pairingSender: (any PairingSender)?
     /// The platform has a window for a rating.
     public var hasRating = false
+    /// nil when the platform cannot ask for Face ID, Touch ID or its code.
+    public var lock: (any DeviceLock)?
     /// nil when the platform has no language model.
     public var searchReader: (any SearchReader)?
     /// Makes the simulated server for the demo.
@@ -278,7 +292,9 @@ public struct AppServices: Sendable {
         self.notifier = notifier
         self.push = push
         self.makeDemo = makeDemo ?? {
-            DemoServer(now: { clock.now() }, sleep: { try await clock.sleep($0) })
+            DemoServer(
+                now: { clock.now() }, sleep: { try await clock.sleep($0) }, network: DemoNetwork(checkSeconds: 2),
+            )
         }
     }
 

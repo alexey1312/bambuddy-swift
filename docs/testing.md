@@ -73,5 +73,7 @@ The test refuses an address that is not on this machine.
 5. Turn on the sign-in: `python3 scripts/contract_seed.py http://127.0.0.1:8017 --with-sign-in`.
 6. Run the test again with the variables that step 5 prints.
 
+The simulated printer accepts only the access code `12345678`.
+The test adds more printers to the server, so remove the data after it.
 The simulated printer has no camera, no file server and no real print.
 A check with a real printer is still necessary.

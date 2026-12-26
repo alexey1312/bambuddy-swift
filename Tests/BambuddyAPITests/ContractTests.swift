@@ -1,4 +1,4 @@
-import BambuddyAPI
+@testable import BambuddyAPI
 import Foundation
 import Testing
 
@@ -15,8 +15,7 @@ struct ContractTests {
 
     /// Reads and changes each thing that the app uses.
     func checkEverything(_ client: BambuddyClient) async throws {
-        let printer = try #require(try await client.printers().first)
-        #expect(printer.name == "Contract printer")
+        let printer = try #require(try await client.printers().first { $0.name == "Contract printer" })
 
         func wait(_ condition: (PrinterStatus) -> Bool) async throws -> PrinterStatus {
             for _ in 0 ..< 60 {
@@ -95,6 +94,61 @@ struct ContractTests {
             #expect(try await client.files(folder: folder.id).allSatisfy { $0.folderID == folder.id })
         }
         #expect(Set(files.compactMap(\.folderID)).isSubset(of: Set(folders.map(\.id))))
+    }
+
+    /// The simulated printer accepts one code and each serial number.
+    private func checkSetup(_ client: BambuddyClient) async throws {
+        #expect(try await client.rights().allows(.createPrinter))
+        _ = try await client.searchPlace()
+        // A subnet with one address of this machine: no other device gets a request.
+        try await client.startScan(#require(Subnet("127.0.0.1/32")))
+        for _ in 0 ..< 40 where try await client.scanProgress().isRunning {
+            try await Task.sleep(for: .milliseconds(200))
+        }
+        try await client.stopSearch(isScan: true)
+        _ = try await client.foundPrinters()
+
+        let serial = "00M00A" + String(Int.random(in: 100_000_000 ... 999_999_999))
+        var printer = NewPrinter(
+            name: "New contract printer", address: "127.0.0.1", serial: serial, code: Secret("87654321"), model: "X1C",
+        )
+        #expect(try await client.check(printer).problem == .wrongCode)
+        await #expect(throws: APIError.self) { _ = try await client.create(printer) }
+        #expect(try await !client.knownPrinters().contains { $0.serial == serial })
+
+        printer.code = Secret("12345678")
+        let check = try await client.check(printer)
+        #expect(check.problem == nil)
+        // The simulated printer has no file server and no camera.
+        #expect(check.warnings == [.files, .camera])
+        let id = try await client.create(printer)
+        let known = try await client.knownPrinters().filter { $0.serial == serial }
+        #expect(known == [KnownPrinter(id: id, address: "127.0.0.1", serial: serial)])
+        await #expect(throws: APIError.self) { _ = try await client.create(printer) }
+
+        printer.address = "127.0.0.2"
+        #expect(try await client.check(printer).problem == .noAnswer)
+    }
+
+    @Test(.enabled(if: environment["CONTRACT_USER"] == nil))
+    func newPrinterOnOpenServer() async throws {
+        try await checkSetup(client())
+    }
+
+    @Test(.enabled(if: environment["CONTRACT_KEY"] != nil))
+    func newPrinterWithAccount() async throws {
+        let key = try client(.apiKey(environment["CONTRACT_KEY"] ?? ""))
+        #expect(try await !key.rights().allows(.createPrinter))
+        #expect(try await !key.rights().allows(.findPrinters))
+        await #expect(throws: APIError.forbidden) { _ = try await key.searchPlace() }
+        let answer = try await client().login(
+            username: environment["CONTRACT_USER"] ?? "", password: environment["CONTRACT_PASSWORD"] ?? "",
+        )
+        guard case let .signedIn(token) = answer else {
+            Issue.record("The server asks for a code")
+            return
+        }
+        try await checkSetup(client(.token(token)))
     }
 
     @Test(.enabled(if: environment["CONTRACT_USER"] == nil))

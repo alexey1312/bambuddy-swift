@@ -92,6 +92,7 @@ extension MainModel: IntrospectionProviding {
             settings.introspectionNode
         } else {
             switch state.section {
+            case .printers where setup.state.isOpen: setup.introspectionNode
             case .printers:
                 virtualPrinters.state.opened == nil
                     ? printers.introspectionNode : virtualPrinters.introspectionNode
@@ -118,6 +119,9 @@ extension MainModel: IntrospectionProviding {
                 },
                 IntrospectionAction("selectModelsPage", "page", ModelsPage.self) { self.send(.selectModelsPage($0)) },
                 IntrospectionAction("openVirtualPrinter", "id", Int.self) { self.virtualPrinters.send(.open($0)) },
+                IntrospectionAction("addPrinter") { self.setup.send(.open) },
+                IntrospectionAction("setAccountLock", "isOn", Bool.self) { self.setup.account.send(.setLock($0)) },
+                IntrospectionAction("forgetAccount") { self.setup.account.send(.forget) },
                 IntrospectionAction("openSettings") { self.send(.openSettings) },
                 IntrospectionAction("closeSettings") { self.send(.closeSettings) },
                 IntrospectionAction("ratingShown") { self.send(.ratingShown) },

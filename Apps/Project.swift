@@ -40,7 +40,7 @@ let project = Project(
     packages: [.package(path: "..")],
     settings: .settings(
         base: [
-            "MARKETING_VERSION": "0.16.0",
+            "MARKETING_VERSION": "0.17.0",
             "CURRENT_PROJECT_VERSION": "1",
             "SWIFT_VERSION": "6.0",
             "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
@@ -56,6 +56,7 @@ let project = Project(
             deploymentTargets: .multiplatform(iOS: "18.0", macOS: "15.0"),
             infoPlist: info([
                 "UILaunchScreen": [:],
+                "NSFaceIDUsageDescription": "Layerbay asks for Face ID before it uses your Bambuddy account.",
                 "UIApplicationSceneManifest": ["UIApplicationSupportsMultipleScenes": false],
                 "UISupportedInterfaceOrientations": [
                     "UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown",

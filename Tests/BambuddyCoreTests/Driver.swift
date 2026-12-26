@@ -128,6 +128,7 @@ final class Driver {
         signedIn: Bool = true, saved: SavedSession? = nil, forbidsNetwork: Bool = false,
         preferences: MemoryPreferenceStore = MemoryPreferenceStore(), notifier: (any PrintNotifier)? = nil,
         push: PushService? = nil, reader: (any SearchReader)? = nil,
+        account: SavedAccount? = nil, lock: (any DeviceLock)? = nil,
         prepare: (DemoServer) async -> Void = { _ in },
     ) async {
         self.preferences = preferences
@@ -137,6 +138,7 @@ final class Driver {
         let address = ServerAddress("bambuddy.local:8000")!
         let open = SavedSession(address: address, credential: Credential.none)
         store = MemorySessionStore(saved ?? (signedIn ? open : nil))
+        store.saveAccount(account)
         let opened = opened
         await prepare(server)
         var services = AppServices(
@@ -145,6 +147,7 @@ final class Driver {
             open: { opened.urls.append($0) },
         )
         services.searchReader = reader
+        services.lock = lock
         app = AppModel(services: services)
         session = IntrospectionSession(app)
         app.send(.start)

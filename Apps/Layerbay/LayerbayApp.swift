@@ -25,6 +25,7 @@ struct LayerbayApp: App {
             },
         )
         services.hasRating = true
+        services.lock = SystemLock()
         services.pairingSender = LocalPairingSender()
         #if DEBUG
             // A test build without the signature of the team cannot read the keychain: the system asks the user.

@@ -114,6 +114,8 @@ with sync_playwright() as p:
         "video": "M3 5h18v14H3ZM10 9l5 3-5 3Z",
         "skip": "M4 5h16v14H4ZM4 19 20 5",
         "move": "M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3",
+        "wifi": "M2.500 9a14 14 0 0 1 19 0M6 13a9 9 0 0 1 12 0M9.300 16.800a4 4 0 0 1 5.400 0M12 20.200h.01",
+        "lock": "M6 11h12v9H6ZM8.500 11V7.500a3.500 3.500 0 0 1 7 0V11M12 14.500v2",
         "slice": "M4 7h16M4 12h10M4 17h16M17 10l3 2-3 2",
     }
     for name, path in drawings.items():

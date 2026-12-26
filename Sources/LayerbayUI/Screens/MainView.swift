@@ -11,6 +11,7 @@
     struct MainView: View {
         let main: MainModel
         let store: MainStore
+        let setup: PrinterSetupStore
         #if os(iOS)
             @Environment(\.horizontalSizeClass) var sizeClass
         #endif
@@ -22,6 +23,7 @@
         init(_ main: MainModel) {
             self.main = main
             store = Store.of(main)
+            setup = Store.of(main.setup)
         }
 
         var body: some View {
@@ -31,9 +33,16 @@
                     get: { store.state.isSettingsOpen },
                     set: { if !$0 { store.send(.closeSettings) } },
                 )) {
-                    SettingsView(store: Store.of(main.settings), tailnet: main.settings.tailnet) {
+                    SettingsView(
+                        store: Store.of(main.settings), tailnet: main.settings.tailnet, account: main.setup.account,
+                    ) {
                         store.send(.closeSettings)
                     }
+                }
+                .sheet(isPresented: Binding(
+                    get: { setup.state.isOpen }, set: { if !$0 { setup.send(.close) } },
+                )) {
+                    PrinterSetupView(main.setup)
                 }
             #if os(iOS) || os(macOS)
                 .modifier(RatingQuestion(store: store))

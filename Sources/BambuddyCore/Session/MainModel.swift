@@ -87,6 +87,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let browse: BrowseModel
     public let importer: ImportModel
     public let settings: SettingsModel
+    /// Adds a printer. Its account is also in the settings.
+    public let setup: PrinterSetupModel
     public let images: ImageLibrary
     let hub: PrinterHub
     var onPrinters: (@MainActor ([PrinterSnapshot]) -> Void)?
@@ -119,6 +121,10 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         stock = StockModel(client: client, clock: services.clock)
         browse = BrowseModel(isDemo: session.isDemo, open: services.open)
         importer = ImportModel(client: client, clock: services.clock, open: services.open)
+        setup = PrinterSetupModel(
+            client: client, account: AccountModel(address: session.address, services: services),
+            clock: services.clock, open: services.open,
+        )
         settings = SettingsModel(
             session: session, client: client, services: services,
         ) { report(.signedOut) }
@@ -150,6 +156,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             self?.hub.send(.refresh)
             self?.virtualPrinters.send(.refresh)
         }
+        setup.onAdded = { [weak self] in self?.hub.send(.refresh) }
+        setup.onFinish = { [weak self] in self?.printers.receive(.open($0)) }
         printers.onStatus = { [weak self] in self?.hub.receive(.status(printerID: $0, $1)) }
     }
 
@@ -206,6 +214,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     override public func stateDidChange(from old: MainState, to new: MainState) {
         if old.isActive != new.isActive {
             hub.send(new.isActive ? .start : .stop)
+            setup.receive(.setActive(new.isActive))
             tellWatch(new.isActive, hub.state.printers)
             for camera in cameras.values {
                 camera.receive(.setActive(new.isActive))
@@ -307,6 +316,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         browse.close()
         importer.close()
         settings.close()
+        setup.close()
         for camera in cameras.values {
             camera.close()
         }

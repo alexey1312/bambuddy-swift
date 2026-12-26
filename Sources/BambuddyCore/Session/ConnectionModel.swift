@@ -223,8 +223,7 @@ public final class ConnectionModel: ScreenModel<ConnectionState, ConnectionActio
         state.error = nil
         state.isBusy = true
         let code = state.code.filter { !$0.isWhitespace }
-        // An authenticator code has six digits. Each other text is a backup code.
-        let method = code.count == 6 && code.allSatisfy(\.isNumber) ? "totp" : "backup"
+        let method = CodeChallenge.method(for: code)
         let client = client(server, .none)
         return .run(id: Self.request) { send in
             await send(.login(attempt {

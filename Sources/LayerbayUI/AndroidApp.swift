@@ -105,6 +105,19 @@
             }
             try? Keychain.shared.set(String(decoding: data, as: UTF8.self), forKey: Self.key)
         }
+
+        func loadAccount() -> SavedAccount? {
+            guard let text = try? Keychain.shared.string(forKey: "account") else { return nil }
+            return try? JSONDecoder().decode(SavedAccount.self, from: Data(text.utf8))
+        }
+
+        func saveAccount(_ account: SavedAccount?) {
+            guard let account, let data = try? JSONEncoder().encode(account) else {
+                try? Keychain.shared.removeValue(forKey: "account")
+                return
+            }
+            try? Keychain.shared.set(String(decoding: data, as: UTF8.self), forKey: "account")
+        }
     }
 
     struct AndroidPreferenceStore: PreferenceStore {
