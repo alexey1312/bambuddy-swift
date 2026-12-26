@@ -19,6 +19,9 @@ public enum PrinterDetailAction: Sendable {
     case requestSkip, confirmSkip, cancelSkip
     case move(PrinterMove)
     case clearPlate, clearProblems
+    /// The code of the problem and the answer to it.
+    case answer(String, ProblemAnswer)
+    case confirmAnswer, cancelAnswer
     case dismissError
 }
 
@@ -108,6 +111,8 @@ public struct PrinterDetailState: Codable, Equatable, Sendable {
     /// The command that is in progress. Only a pause or a stop can replace it.
     public var command: PrinterCommand?
     public var confirmsStop = false
+    /// The app asks before it sends this answer to a problem.
+    public var question: ProblemReply?
     public var error: UserError?
     public var panel: PrinterPanel?
     public var drying = DryingDraft()
@@ -138,7 +143,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
     /// The maintenance and the plug of this printer.
     public let care: PrinterCareModel
 
-    private let client: BambuddyClient
+    let client: BambuddyClient
     private let clock: any AppClock
     private let onStatus: @MainActor (PrinterStatus) -> Void
 
@@ -162,6 +167,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
             if state.confirmsStop, !snapshot.status.allows(.stop) {
                 state.confirmsStop = false
             }
+            closeOldQuestion(&state)
             closeOldPanel(&state)
             return finishIfDone(&state)
         case .message(.accepted(.success)):
@@ -169,10 +175,14 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
             guard command.hasNoResult else { return confirm(command, state.snapshot.id) }
             return complete(&state, command)
         case let .message(.accepted(.failure(error))):
+            if case .answer = state.command, case .rejected(502, _) = error {
+                return checkAfterSilence(state.snapshot.id)
+            }
             state.command = nil
             state.error = UserError(error)
         case let .message(.status(status)):
             state.snapshot.status = status
+            closeOldQuestion(&state)
             closeOldPanel(&state)
             // The list must show the same status.
             return .merge(finishIfDone(&state), .run { [onStatus] _ in onStatus(status) })
@@ -236,6 +246,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
             return start(&state, .move(move))
         case .clearPlate: return start(&state, .clearPlate)
         case .clearProblems: return start(&state, .clearProblems)
+        case .answer, .confirmAnswer, .cancelAnswer: return answer(&state, action)
         case .dismissError: state.error = nil
         }
         return .none
@@ -243,7 +254,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
 
     // MARK: Panels
 
-    private func open(_ state: inout PrinterDetailState, _ panel: PrinterPanel) -> Effect<PrinterDetailMessage> {
+    func open(_ state: inout PrinterDetailState, _ panel: PrinterPanel) -> Effect<PrinterDetailMessage> {
         guard state.status.phase != .offline else { return .none }
         close(&state)
         state.error = nil
@@ -390,7 +401,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         return start(&state, command)
     }
 
-    private func start(
+    func start(
         _ state: inout PrinterDetailState, _ command: PrinterCommand,
     ) -> Effect<PrinterDetailMessage> {
         guard state.canSend(command), !command.isDone(state.status) else { return .none }

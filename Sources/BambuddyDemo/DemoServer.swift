@@ -311,7 +311,7 @@ public actor DemoServer: BambuddyTransport {
             printers[index].skipped.formUnion(numbers)
         }
         if !ignoresCommands {
-            printers[index].perform(parts.dropFirst(2).joined(separator: "/"), entry.query, at: now())
+            printers[index].perform(parts.dropFirst(2), entry.query, entry.body, at: now())
             broadcast(printer: printers[index])
         }
         return Self.json(["success": true])

@@ -182,6 +182,9 @@ extension PrinterDetailModel: IntrospectionProviding {
                 IntrospectionAction("setSpeed", "speed", PrintSpeed.self) { self.send(.setSpeed($0)) },
                 IntrospectionAction("clearPlate") { self.send(.clearPlate) },
                 IntrospectionAction("clearProblems") { self.send(.clearProblems) },
+                IntrospectionAction("answer", "reply", Reply.self) { self.send(.answer($0.code, $0.answer)) },
+                IntrospectionAction("confirmAnswer") { self.send(.confirmAnswer) },
+                IntrospectionAction("cancelAnswer") { self.send(.cancelAnswer) },
                 IntrospectionAction("dismissError") { self.send(.dismissError) },
             ] + panels,
             child: care.state.isOpen ? care.introspectionNode : nil,
@@ -215,6 +218,11 @@ extension PrinterDetailModel: IntrospectionProviding {
             IntrospectionAction("cancelSkip") { self.send(.cancelSkip) },
             IntrospectionAction("move", "move", PrinterMove.self) { self.send(.move($0)) },
         ]
+    }
+
+    private struct Reply: Decodable {
+        let code: String
+        let answer: ProblemAnswer
     }
 
     private struct Heat: Decodable {
