@@ -1611,6 +1611,29 @@
         }
       }
     },
+    "Checking the server…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking the server…"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер тексерілуде…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверяем сервер…"
+          }
+        }
+      }
+    },
     "Choose a model": {
       "extractionState": "manual",
       "localizations": {
@@ -1952,6 +1975,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цвет"
+          }
+        }
+      }
+    },
+    "Compare the number and select “Sign in” on the phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare the number and select “Sign in” on the phone."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Санды салыстырып, телефонда «Кіру» түймесін басыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сверьте число и нажмите «Войти» на телефоне."
           }
         }
       }
@@ -2895,6 +2941,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Хватит на %1 дн."
+          }
+        }
+      }
+    },
+    "Enter the address": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the address"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мекенжайды енгізу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ввести адрес"
           }
         }
       }
@@ -3861,6 +3930,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "В это время сообщения приходят без звука и ждут в списке."
+          }
+        }
+      }
+    },
+    "Install Layerbay on the phone and connect it to your server.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install Layerbay on the phone and connect it to your server."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Телефонға Layerbay орнатып, оны серверіңізге қосыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установите Layerbay на телефон и подключите его к своему серверу."
           }
         }
       }
@@ -5475,6 +5567,29 @@
         }
       }
     },
+    "No network. Connect the Apple TV to your home network.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No network. Connect the Apple TV to your home network."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Желі жоқ. Apple TV құрылғысын үй желісіне қосыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет сети. Подключите Apple TV к домашней сети."
+          }
+        }
+      }
+    },
     "No printer can do this now, or several can. Name one printer.": {
       "extractionState": "manual",
       "localizations": {
@@ -6464,6 +6579,29 @@
         }
       }
     },
+    "Permit the local network for Layerbay in the settings of the phone. Then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permit the local network for Layerbay in the settings of the phone. Then try again."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Телефон баптауларында Layerbay үшін жергілікті желіге рұқсат беріп, қайталаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешите Layerbay доступ к локальной сети в настройках телефона и повторите."
+          }
+        }
+      }
+    },
     "Pink": {
       "extractionState": "manual",
       "localizations": {
@@ -6556,25 +6694,25 @@
         }
       }
     },
-    "Point the camera at the code. Layerbay must be on the phone.": {
+    "Point the camera of the phone at the code and open the link.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Point the camera at the code. Layerbay must be on the phone."
+            "value": "Point the camera of the phone at the code and open the link."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Камераны кодқа бағыттаңыз. Телефонда Layerbay орнатылған болуы керек."
+            "value": "Телефон камерасын кодқа бағыттап, сілтемені ашыңыз."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Наведите камеру на код. На телефоне должен быть установлен Layerbay."
+            "value": "Наведите камеру телефона на код и откройте ссылку."
           }
         }
       }
@@ -8994,6 +9132,29 @@
         }
       }
     },
+    "The Apple TV does not reach this address. Switch on Tailscale on it, or enter the home address.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Apple TV does not reach this address. Switch on Tailscale on it, or enter the home address."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV бұл мекенжайды аша алмады. Онда Tailscale қосыңыз немесе үйдегі мекенжайды енгізіңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV не может открыть этот адрес. Включите на нём Tailscale или введите домашний адрес."
+          }
+        }
+      }
+    },
     "The Apple TV gets the access of this phone to “%1”.": {
       "extractionState": "manual",
       "localizations": {
@@ -9013,29 +9174,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple TV получит доступ этого телефона к серверу «%1»."
-          }
-        }
-      }
-    },
-    "The Apple TV has no Tailscale in Layerbay. Enter the address of the server at home.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Apple TV has no Tailscale in Layerbay. Enter the address of the server at home."
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple TV құрылғысындағы Layerbay ішінде Tailscale жоқ. Сервердің үйдегі мекенжайын енгізіңіз."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В Layerbay на Apple TV нет Tailscale. Введите домашний адрес сервера."
           }
         }
       }
@@ -10623,6 +10761,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Лоток пуст. Отправьте файл из слайсера на этот принтер."
+          }
+        }
+      }
+    },
+    "This Apple TV does not reach the server. Continue on the phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Apple TV does not reach the server. Continue on the phone."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV серверге қосыла алмады. Телефонда жалғастырыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV не может связаться с сервером. Продолжите на телефоне."
           }
         }
       }

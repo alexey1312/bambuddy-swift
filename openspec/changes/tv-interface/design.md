@@ -51,7 +51,7 @@ and each change for the phone can break the TV.
 
 | Printers | Layout |
 | --- | --- |
-| 1 | One camera on the full width |
+| 1 | One camera, as large as the height permits |
 | 2 | Two cameras side by side |
 | 3 | One large camera and two small ones on its right |
 | 4 | Two rows of two |

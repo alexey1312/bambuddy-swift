@@ -16,13 +16,17 @@ public struct PairingState: Equatable, Sendable {
     public let number: String
     /// nil when the phone has no server to give.
     public let serverName: String?
-    /// The address for the Apple TV. The one of the phone can go through Tailscale.
+    /// The address for the Apple TV: first the one of the phone.
     public var address: String
     public var isBusy = false
     public var isAddressWrong = false
     public var answer: PairingAnswer?
 
-    public var needsHomeAddress: Bool {
+    /// The Apple TV did not reach the server, so the person can enter a different address.
+    public var asksAddress = false
+
+    /// The Apple TV reaches this address only with its own Tailscale.
+    public var isTailnet: Bool {
         ServerAddress(address)?.isTailnet ?? false
     }
 
@@ -75,6 +79,9 @@ public final class PairingModel: ScreenModel<PairingState, PairingAction, Pairin
         case let .message(.answer(answer)):
             state.isBusy = false
             state.answer = answer
+            if answer == .unreachable {
+                state.asksAddress = true
+            }
         case .action(.close):
             return .run { [onClose] _ in onClose() }
         }
