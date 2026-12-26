@@ -90,6 +90,8 @@ extension MainModel: IntrospectionProviding {
     public var introspectionNode: IntrospectionNode {
         let child = if state.isSettingsOpen {
             settings.introspectionNode
+        } else if slots.state.choice != nil {
+            slots.introspectionNode
         } else {
             switch state.section {
             case .printers where setup.state.isOpen: setup.introspectionNode
@@ -130,7 +132,7 @@ extension MainModel: IntrospectionProviding {
                 IntrospectionAction("keepOnList", "id", Int.self) { self.stock.send(.setBought($0, false)) },
                 IntrospectionAction("removeItem", "id", Int.self) { self.stock.send(.removeItem($0)) },
                 IntrospectionAction("dismissStockError") { self.stock.send(.dismissStockError) },
-            ],
+            ] + (slots.state.choice == nil ? slots.actions : []),
             child: child,
         )
     }

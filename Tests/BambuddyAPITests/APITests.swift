@@ -335,6 +335,32 @@ struct DecodingTests {
     }
 }
 
+@Suite("Slots of the inventory")
+struct SlotNumberTests {
+    @Test("Each place has the numbers that the server uses", arguments: [
+        (#""ams":[{"id":1,"ams_type":3,"tray":[{"id":0},{"id":2}]}]"#, 6, 1, 2),
+        (#""ams":[{"id":128,"is_ams_ht":true,"tray":[{"id":0}]}]"#, 128, 128, 0),
+        (#""ams":[{"id":6,"ams_type":5,"tray":[{"id":1}]}]"#, 25, 6, 1),
+        (#""ams":[{"id":32,"ams_type":6,"tray":[{"id":1}]}]"#, 29, 32, 1),
+        (#""vt_tray":[{"id":254},{"id":255}]"#, 254, 255, 0),
+        (#""vt_tray":[{"id":254},{"id":255}]"#, 255, 255, 1),
+        (#""vt_tray":[{"id":254},{"id":247}]"#, 247, 255, 2),
+    ])
+    func place(json: String, id: Int, unit: Int, slot: Int) throws {
+        let event = ServerEvent(
+            text: #"{"type":"printer_status","printer_id":4,"data":{"connected":true,\#(json)}}"#,
+        )
+        guard case let .status(printer, status) = event else {
+            Issue.record("Not a status")
+            return
+        }
+        let place = try #require(status.place(of: id, printer: printer))
+        #expect(place == SlotPlace(printer: 4, unit: unit, slot: slot))
+        #expect(status.slot(at: place)?.id == id)
+        #expect(status.place(of: 99, printer: printer) == nil)
+    }
+}
+
 @Suite("MJPEG")
 struct MJPEGTests {
     @Test("Images in parts, with headers between them")

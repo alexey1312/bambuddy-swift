@@ -102,6 +102,9 @@ extension DemoServer {
         if parts.count > 1, parts[1] == "shopping-list" {
             return shoppingRoute(entry, parts)
         }
+        if parts.count > 1, parts[1] == "assignments" {
+            return placeRoute(entry, parts)
+        }
         if entry.path == "inventory/usage" {
             return Self.json(plan.uses(now: now()))
         }

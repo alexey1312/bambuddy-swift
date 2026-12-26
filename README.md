@@ -16,7 +16,7 @@ See and control your Bambu Lab printers on the iPhone, iPad, Mac, Android, Apple
 
 - **Printers:** camera, progress, temperatures, filament and problems. Pause, stop, light, speed and heat.
 - **Queue and models:** your files, slicing, the virtual printer, and models from MakerWorld.
-- **Filament:** all spools, what ends soon, and the shopping list.
+- **Filament:** all spools, the slot of each spool, what ends soon, and the shopping list.
 - **History and statistics:** search with words, such as "blue PETG under 2 hours".
 - **Outside the app:** messages about prints. On Apple devices also widgets, Live Activities and Siri.
 - **Tailscale inside:** reach your server while the VPN is off (iPhone, iPad and Mac). Headscale works too.

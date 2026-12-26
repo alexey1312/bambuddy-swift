@@ -67,9 +67,11 @@ struct SettingsPayload: Decodable {
     let lowPercent: Double?
     let hasSlicer: Bool
     let currency: String?
+    let usesSpoolman: Bool
 
     init(from decoder: any Decoder) throws {
         let source = try LenientContainer(decoder)
+        usesSpoolman = source.bool("spoolman_enabled") ?? false
         lowPercent = source.double("low_stock_threshold")
         hasSlicer = source.bool("use_slicer_api") ?? false
         currency = source.string("currency")

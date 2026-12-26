@@ -72,6 +72,7 @@ struct ContractTests {
         #expect(spools.count == 2)
         #expect(spools.filter { $0.isLow(serverLimit: limit) }.map(\.colorName) == ["Tangerine"])
 
+        try await checkSlots(client, status, printer.id, spools)
         try await checkLibrary(client)
 
         var hasStatus = false
@@ -82,6 +83,28 @@ struct ContractTests {
             }
         }
         #expect(hasStatus)
+    }
+
+    /// The simulated printer has a filament in the first slot. The test leaves the slots without spools.
+    private func checkSlots(
+        _ client: BambuddyClient, _ status: PrinterStatus, _ printer: Int, _ spools: [Spool],
+    ) async throws {
+        let slots = try #require(status.units.first?.slots)
+        let first = try #require(status.place(of: slots[0].id, printer: printer))
+        let second = try #require(status.place(of: slots[1].id, printer: printer))
+        let spool = try #require(spools.first)
+        #expect(try await !client.usesSpoolman())
+        #expect(try await client.slotAssignments().isEmpty)
+        #expect(try await client.assign(spool: spool.id, to: first) == .sent)
+        #expect(try await client.slotAssignments().map(\.place) == [first])
+        // A spool is in one slot only.
+        _ = try await client.assign(spool: spool.id, to: second)
+        let assignments = try await client.slotAssignments()
+        #expect(assignments.map(\.place) == [second])
+        #expect(assignments.first?.spool.id == spool.id)
+        try await client.unassign(second)
+        try await client.unassign(second)
+        #expect(try await client.slotAssignments().isEmpty)
     }
 
     /// These requests change nothing.

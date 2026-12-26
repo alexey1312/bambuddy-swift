@@ -9,6 +9,7 @@
         let store: PrinterDetailStore
         let careStore: PrinterCareStore
         let watchStore: WatchStore
+        let slotStore: SlotStore
         let mainStore: MainStore
         /// The scroll positions of the section. nil for a page that no fold makes again.
         let places: ScrollPlaces?
@@ -25,6 +26,7 @@
             store = Store.of(detail)
             careStore = Store.of(detail.care)
             watchStore = Store.of(main.watch)
+            slotStore = Store.of(main.slots)
             mainStore = Store.of(main)
         }
 
@@ -344,7 +346,7 @@
             if !status.external.isEmpty {
                 VStack(alignment: .leading, spacing: Space.medium) {
                     Text(L("External spool")).role(.label)
-                    slots(status.external) { _ in L("External") }
+                    slots(status.external) { status.name(of: status.external[$0].id) }
                 }
             }
         }
@@ -384,6 +386,7 @@
                     SlotView(
                         slot: slot, name: name(slots.firstIndex(of: slot) ?? 0), isActive: slot.isLoaded,
                         isPrinting: status.phase == .printing && slot.id == status.activeSlot,
+                        spool: status.place(of: slot.id, printer: state.snapshot.id).flatMap(slotStore.state.spool),
                     )
                 }
                 .pressable()
@@ -436,18 +439,30 @@
         let name: String
         let isActive: Bool
         let isPrinting: Bool
+        /// The spool of the inventory in this slot.
+        var spool: Spool?
+
+        /// The tag of the spool knows it best. A spool without a tag has the value of the inventory.
+        var percent: Int? {
+            slot.isEmpty ? nil : slot.remaining ?? spool.map { Int($0.remainingPart * 100) }
+        }
+
+        var words: String {
+            let material = slot.isEmpty ? L("Empty") : slot.name ?? slot.material ?? ""
+            return Words.list(material, spool?.colorName)
+        }
 
         var body: some View {
             HStack(spacing: Space.small) {
                 SpoolRing(
                     color: slot.isEmpty ? nil : slot.color,
-                    part: slot.isEmpty ? 0 : slot.remaining.map { Double($0) / 100 },
+                    part: slot.isEmpty ? 0 : percent.map { Double($0) / 100 },
                     size: 36, isTurning: isActive && isPrinting,
                 )
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(Words.list(name, slot.remaining.flatMap { slot.isEmpty ? nil : "\($0)%" })).role(.label)
+                    Text(Words.list(name, percent.map { "\($0)%" })).role(.label)
                         .steadyDigits()
-                    Text(slot.isEmpty ? L("Empty") : slot.name ?? slot.material ?? "").role(.small, .muted).lines(2)
+                    Text(words).role(.small, .muted).lines(2)
                 }
                 Spacer(minLength: 0)
             }

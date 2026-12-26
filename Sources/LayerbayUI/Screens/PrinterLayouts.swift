@@ -130,6 +130,7 @@
         let main: MainModel
         let store: PrinterDetailStore
         let watchStore: WatchStore
+        let slotStore: SlotStore
 
         init(main: MainModel, detail: PrinterDetailModel) {
             self.init(main: main, store: Store.of(detail))
@@ -139,6 +140,7 @@
             self.main = main
             self.store = store
             watchStore = Store.of(main.watch)
+            slotStore = Store.of(main.slots)
         }
 
         var state: PrinterDetailState {
@@ -159,7 +161,7 @@
                 .sheet(isPresented: Binding(
                     get: { state.panel != nil && state.panel != .camera }, set: { if !$0 { store.send(.closePanel) } },
                 )) {
-                    PrinterPanelView(store: store, watch: watchStore)
+                    PrinterPanelView(store: store, watch: watchStore, slots: slotStore)
                 }
             #if os(macOS)
                 .sheet(isPresented: showsCamera) { fullCamera.frame(width: 960, height: 600) }

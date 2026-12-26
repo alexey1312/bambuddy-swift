@@ -622,6 +622,75 @@
         }
       }
     },
+    "A print uses one of these slots now. The change can disturb the print.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A print uses one of these slots now. The change can disturb the print."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қазір басып шығару осы слоттардың бірін пайдаланып тұр. Өзгеріс оған кедергі болуы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Из одного из этих слотов сейчас идёт печать. Замена может ей помешать."
+          }
+        }
+      }
+    },
+    "A print uses this slot now. The change can disturb the print.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A print uses this slot now. The change can disturb the print."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қазір басып шығару осы слотты пайдаланып тұр. Өзгеріс оған кедергі болуы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Из этого слота сейчас идёт печать. Замена может ей помешать."
+          }
+        }
+      }
+    },
+    "A slot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A slot"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слот"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слот"
+          }
+        }
+      }
+    },
     "AI does not see the print now": {
       "extractionState": "manual",
       "localizations": {
@@ -1289,6 +1358,52 @@
         }
       }
     },
+    "Assign": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assign"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тағайындау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назначить"
+          }
+        }
+      }
+    },
+    "Assign the spool to %1?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assign the spool to %1?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушканы %1 слотына тағайындау керек пе?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назначить катушку в слот %1?"
+          }
+        }
+      }
+    },
     "Back": {
       "extractionState": "manual",
       "localizations": {
@@ -1354,6 +1469,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Назад к модели"
+          }
+        }
+      }
+    },
+    "Back to the slot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the slot"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слотқа оралу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад к слоту"
           }
         }
       }
@@ -5958,6 +6096,29 @@
         }
       }
     },
+    "Move": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ауыстыру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переставить"
+          }
+        }
+      }
+    },
     "Move down": {
       "extractionState": "manual",
       "localizations": {
@@ -6000,6 +6161,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Движение осей"
+          }
+        }
+      }
+    },
+    "Move the spool from %1 to %2?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the spool from %1 to %2?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушканы ауыстыру керек пе: %1 → %2?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переставить катушку: %1 → %2?"
           }
         }
       }
@@ -8626,6 +8810,52 @@
         }
       }
     },
+    "Remove the spool": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the spool"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушканы алып тастау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать катушку"
+          }
+        }
+      }
+    },
+    "Remove the spool from %1?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the spool from %1?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 слотынан катушканы алып тастау керек пе?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать катушку из слота %1?"
+          }
+        }
+      }
+    },
     "Remove “%1” from the queue?": {
       "extractionState": "manual",
       "localizations": {
@@ -8990,6 +9220,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Второй боковой обдув"
+          }
+        }
+      }
+    },
+    "Select a slot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a slot"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слотты таңдау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать слот"
+          }
+        }
+      }
+    },
+    "Select a spool": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a spool"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушканы таңдау"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать катушку"
           }
         }
       }
@@ -9615,6 +9891,29 @@
         }
       }
     },
+    "Slot of a printer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slot of a printer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер слоты"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слот принтера"
+          }
+        }
+      }
+    },
     "Smaller": {
       "extractionState": "manual",
       "localizations": {
@@ -9680,6 +9979,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Катушка"
+          }
+        }
+      }
+    },
+    "Spool from the inventory": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spool from the inventory"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қоймадағы катушка"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушка со склада"
           }
         }
       }
@@ -11156,6 +11478,29 @@
         }
       }
     },
+    "The inventory has no other spool.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The inventory has no other spool."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қоймада басқа катушка жоқ."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На складе нет других катушек."
+          }
+        }
+      }
+    },
     "The library already had this file, so the server did not download it again.": {
       "extractionState": "manual",
       "localizations": {
@@ -11750,6 +12095,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Принтер их не допечатает. Отменить это будет нельзя."
+          }
+        }
+      }
+    },
+    "The printer gets the values when it is online again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer gets the values when it is online again."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер қайта желіге қосылғанда деректерді алады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер получит данные, когда снова будет в сети."
+          }
+        }
+      }
+    },
+    "The printer gets the values when you insert the spool.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer gets the values when you insert the spool."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушканы салғанда принтер деректерді алады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер получит данные, когда вы вставите катушку."
           }
         }
       }
@@ -12352,6 +12743,29 @@
         }
       }
     },
+    "The server keeps its spools in Spoolman. Layerbay cannot assign them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server keeps its spools in Spoolman. Layerbay cannot assign them."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер катушкаларды Spoolman-да сақтайды. Layerbay оларды тағайындай алмайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер хранит катушки в Spoolman. Layerbay не может их назначать."
+          }
+        }
+      }
+    },
     "The server recommends %1°C at most. More heat can make these spools soft.": {
       "extractionState": "manual",
       "localizations": {
@@ -12440,6 +12854,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер ищет…"
+          }
+        }
+      }
+    },
+    "The server sent the material and the color to the printer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server sent the material and the color to the printer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер принтерге материал мен түсті жіберді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер отправил принтеру материал и цвет."
           }
         }
       }
@@ -12647,6 +13084,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "На катушке не хватит филамента. Сначала замените её: сервер проверит ещё раз."
+          }
+        }
+      }
+    },
+    "The spool is saved, but the printer did not get its values.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The spool is saved, but the printer did not get its values."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушка сақталды, бірақ принтер оның деректерін алмады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушка сохранена, но принтер не получил её данные."
           }
         }
       }
@@ -13038,6 +13498,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Этот сервер требует входа."
+          }
+        }
+      }
+    },
+    "This sign-in cannot change the inventory. An API key needs the permission “Manage Inventory”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in cannot change the inventory. An API key needs the permission “Manage Inventory”."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл кірумен қойманы өзгертуге болмайды. API кілтіне «Manage Inventory» рұқсаты керек."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С этим входом нельзя менять склад. API-ключу нужно право «Manage Inventory»."
           }
         }
       }

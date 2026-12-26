@@ -32,8 +32,9 @@ The list for a slot starts with spools that have the material and a similar colo
 The assignment changes the filament values of the slot.
 For other slots a question is a needless step, and the person can undo the action.
 
-**4. The app shows the three results in different words.**
+**4. The app shows the results in different words.**
 "Sent to the printer", "The printer gets the values when you insert the spool" and "when it is online again".
+The answer can also have none of the three values. The app then says that the printer did not get the values.
 
 **5. The upload reads from the disk.**
 The app writes the multipart body to a temporary file and uses an upload task.
@@ -53,10 +54,10 @@ The share extension of today accepts only links; files in it are a later step, b
 
 ## State and actions
 
-- `SlotAssignment` in the API; `AssignmentHub` in `MainModel` shares the list with the printer page and "Filament".
+- `SlotAssignment` and `SlotPlace` in the API. `SlotModel` in `MainModel` has the assignments, the two ways
+  to the dialog and the question. The page of a printer and "Filament" share it.
   It reads the list again after `inventory_…` and `spool_…` events.
-- `PrinterDetailModel` and `FilamentModel`: `requestAssignment`, `selectSpool`, `selectSlot`, `confirmAssignment`,
-  `removeAssignment`, `cancelAssignment`.
+- Actions of `SlotModel`: `choose`, `selectSpool`, `selectSlot`, `remove`, `confirm`, `cancel`, `close`.
 - `LibraryModel`: `selectFile`, `upload`, `cancelUpload`, `openUploaded`. State: name, size, progress, folder, result.
   The introspection shows the name and never the path.
 

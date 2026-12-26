@@ -12,6 +12,7 @@
         ]
 
         let store: FilamentStore
+        let slots: SlotStore
         #if !os(Android)
             @Environment(\.dynamicTypeSize) var textSize
         #endif
@@ -39,6 +40,9 @@
                             Banner(text: error.message, tone: .danger)
                         }
                         preview(draft)
+                        if let id = draft.id {
+                            SpoolPlace(spool: id, store: slots)
+                        }
                         rest(draft)
                         materials(draft)
                         colors(draft)

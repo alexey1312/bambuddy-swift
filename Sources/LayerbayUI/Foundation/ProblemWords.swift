@@ -25,7 +25,10 @@ extension PrinterStatus {
                 return unit.slotName(index)
             }
         }
-        return L("External")
+        guard external.count > 1, let index = external.firstIndex(where: { $0.id == slot }) else {
+            return L("External")
+        }
+        return L("External") + " " + String(index + 1)
     }
 }
 
