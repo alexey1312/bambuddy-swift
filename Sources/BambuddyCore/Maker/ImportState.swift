@@ -19,6 +19,10 @@ public enum ImportAction: Sendable {
 
     case slice
     case selectPreset(ImportState.PresetKind, String)
+    /// The plate of a project that the slicer reads.
+    case selectSlicePlate(Int)
+    /// The profile for one color of the plate.
+    case selectFilament(color: Int, id: String)
     case setFileSettings(Bool)
     case confirmSlice
     case cancelSlice
@@ -42,8 +46,12 @@ public enum ImportMessage: Sendable {
     case slicer(Bool)
     case signedIn(Result<CloudSignIn, APIError>)
     case presets(Result<SlicePresets, APIError>)
+    case slicePlates([PrintPlate])
+    /// nil when the server did not give the colors.
+    case sliceColors([PlateFilament]?)
     case job(Result<SliceJob, APIError>)
-    case queued(APIError?)
+    /// The print is in the queue.
+    case queued
     case studio(Result<URL, APIError>)
 }
 
@@ -81,9 +89,24 @@ public struct SliceForm: Codable, Equatable, Sendable {
     public var presets: SlicePresets?
     public var printer: SlicePreset?
     public var process: SlicePreset?
-    public var filament: SlicePreset?
+    /// The plates of the project. The person selects one when there are more.
+    public var plates: [PrintPlate] = []
+    public var plate = 1
+    /// All filaments of the project in their order. A file without this data has one.
+    public var colors = [PlateFilament(id: 1)]
+    /// The server can need some time for the colors.
+    public var isReadingColors = true
+    /// The profile for each color.
+    public var filaments: [Int: SlicePreset] = [:]
     /// The settings of the author. They are correct only for the printer of the profile.
     public var usesFileSettings = true
+
+    public init() {}
+
+    /// The colors that the plate uses.
+    public var usedColors: [PlateFilament] {
+        colors.filter(\.isUsed)
+    }
 
     /// The presets for the selected printer. A preset that names no printer stays in the list.
     public func options(_ kind: ImportState.PresetKind) -> [SlicePreset] {
@@ -97,7 +120,37 @@ public struct SliceForm: Codable, Equatable, Sendable {
     }
 
     public var canSlice: Bool {
-        printer != nil && process != nil && filament != nil
+        printer != nil && process != nil && !isReadingColors && colors.allSatisfy { filaments[$0.id] != nil }
+    }
+}
+
+extension SliceForm {
+    /// The card of MakerWorld knows the colors when the server does not.
+    mutating func setColors(_ read: [PlateFilament], _ card: ModelPlate?) {
+        let known = (card?.filaments ?? []).enumerated().map {
+            PlateFilament(id: $0 + 1, material: $1.material, color: $1.color)
+        }
+        colors = [read, known, colors].first { !$0.isEmpty } ?? colors
+        fillFilaments(card)
+    }
+
+    /// Selects a profile with the material of each color.
+    mutating func fillFilaments(_ card: ModelPlate?) {
+        let options = options(.filament)
+        filaments = [:]
+        for color in colors {
+            let material = color.material ?? card?.filaments.first?.material
+            let fitting = material.flatMap { text in
+                options.first { $0.name.localizedCaseInsensitiveContains(text) }
+            }
+            // A profile for a different material can spoil the print, so the person selects it.
+            filaments[color.id] = material == nil ? options.first : fitting
+        }
+    }
+
+    /// The first preset with this text in its name, else the first one.
+    static func choose(_ presets: [SlicePreset], _ text: String?) -> SlicePreset? {
+        text.flatMap { text in presets.first { $0.name.localizedCaseInsensitiveContains(text) } } ?? presets.first
     }
 }
 
@@ -128,6 +181,8 @@ public struct ImportState: Codable, Equatable, Sendable {
     public var hasSlicer: Bool?
     public var slice: SliceForm?
     public var job: SliceJob?
+    /// The printer model of the last slice.
+    var slicedModel: String?
     /// The sliced file that can go to the queue.
     public var sliced: LibraryFile?
     public var isInQueue = false

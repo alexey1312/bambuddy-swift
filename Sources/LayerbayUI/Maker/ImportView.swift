@@ -8,11 +8,14 @@
     public struct ImportView: View {
         let store: ImportStore
         let images: ImageLibrary
+        /// nil in the share extension: it does not print.
+        let start: PrintStartStore?
         @Environment(\.accessibilityReduceMotion) var reduceMotion
 
-        public init(store: ImportStore, images: ImageLibrary) {
+        public init(store: ImportStore, images: ImageLibrary, start: PrintStartStore? = nil) {
             self.store = store
             self.images = images
+            self.start = start
         }
 
         var state: ImportState {
@@ -20,6 +23,21 @@
         }
 
         public var body: some View {
+            Group {
+                if state.signIn == nil, state.step == .saved, let form = state.slice {
+                    SliceView(form: form, store: store, images: images)
+                } else {
+                    steps
+                }
+            }
+            .background(Color.app(.base))
+            #if os(macOS)
+                .frame(width: 480).frame(minHeight: 480, idealHeight: 680)
+            #endif
+                .modifier(ImportPrint(start: start, images: images))
+        }
+
+        var steps: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.large) {
                     if let form = state.signIn {
@@ -42,10 +60,6 @@
                 .readable(520)
                 .animation(reduceMotion ? nil : .snappy(duration: Motion.change), value: state.step)
             }
-            .background(Color.app(.base))
-            #if os(macOS)
-                .frame(width: 480).frame(minHeight: 480, idealHeight: 680)
-            #endif
         }
 
         // MARK: Link
@@ -131,6 +145,20 @@
                         store.send(.openInBrowser)
                     }
                 }
+            }
+        }
+    }
+
+    /// The screen before a print, above the import.
+    struct ImportPrint: ViewModifier {
+        let start: PrintStartStore?
+        let images: ImageLibrary
+
+        func body(content: Content) -> some View {
+            if let start {
+                content.startsPrints(start, .importer, images: images)
+            } else {
+                content
             }
         }
     }
@@ -288,8 +316,6 @@
         @ViewBuilder var next: some View {
             if state.stopsWhenSaved {
                 Text(L("Open Layerbay to slice the model or to print it.")).role(.detail, .muted)
-            } else if let form = state.slice {
-                SliceView(form: form, store: store)
             } else if state.isInQueue {
                 Banner(text: L("Clear the plate before the print starts."), tone: .active)
             } else if state.isSlicing {
@@ -300,7 +326,7 @@
                 .frame(maxWidth: .infinity)
             } else {
                 if state.sliced != nil {
-                    PillButton(title: L("Add to the queue"), icon: .queue, isBusy: state.isBusy) {
+                    PillButton(title: L("Print"), icon: .play, isBusy: state.isBusy) {
                         store.send(.addToQueue)
                     }
                 } else if state.hasSlicer == true {
@@ -314,48 +340,6 @@
                         store.send(.openInStudio)
                     }
                 #endif
-            }
-        }
-    }
-
-    struct SliceView: View {
-        let form: SliceForm
-        let store: ImportStore
-
-        var body: some View {
-            if form.presets == nil {
-                ProgressView().frame(maxWidth: .infinity).padding(Space.large)
-            } else {
-                VStack(alignment: .leading, spacing: Space.medium) {
-                    choice(L("Printer"), .printer, form.printer)
-                    choice(L("Process"), .process, form.process)
-                    choice(L("Filament"), .filament, form.filament)
-                    Toggle(isOn: Binding(
-                        get: { form.usesFileSettings }, set: { store.send(.setFileSettings($0)) },
-                    )) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(L("Use the settings of the file")).role(.label)
-                            Text(L("The author made them for the printer of the profile.")).role(.small, .muted)
-                        }
-                    }
-                }
-                PillButton(title: L("Slice"), icon: .slice) { store.send(.confirmSlice) }.disabled(!form.canSlice)
-            }
-            PillButton(title: L("Back"), kind: .normal) { store.send(.cancelSlice) }
-        }
-
-        func choice(_ name: String, _ kind: ImportState.PresetKind, _ selected: SlicePreset?) -> some View {
-            VStack(alignment: .leading, spacing: Space.tiny) {
-                Text(name).role(.small, .muted)
-                Picker(name, selection: Binding(
-                    get: { selected?.id ?? "" }, set: { store.send(.selectPreset(kind, $0)) },
-                )) {
-                    ForEach(form.options(kind), id: \.id) { preset in
-                        Text(preset.name).tag(preset.id)
-                    }
-                }
-                .pickerStyle(.menu)
-                .labelsHidden()
             }
         }
     }

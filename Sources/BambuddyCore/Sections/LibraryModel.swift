@@ -12,10 +12,8 @@ public enum LibraryAction: Sendable {
     case openFile(Int)
     case closeFile
     case slice
+    /// Opens the screen that starts a print.
     case requestQueue
-    case selectPrinter(Int)
-    case confirmQueue
-    case cancelQueue
     case requestRemoval
     case confirmRemoval
     case cancelRemoval
@@ -31,20 +29,14 @@ public enum LibraryMessage: Sendable {
     /// Opens a file. A new file comes with the next answer of the server.
     case showFile(Int, folder: Int?)
     case loaded(Result<LibraryContent, APIError>)
-    case queued(printer: String, APIError?)
+    /// The print is in the queue of this printer.
+    case queued(printer: String)
     case removed(APIError?)
 }
 
 public struct LibraryContent: Codable, Equatable, Sendable {
     public var folders: [LibraryFolder] = []
     public var files: [StoredFile] = []
-}
-
-/// The dialog that selects a printer for a sliced file.
-public struct QueueOrder: Codable, Equatable, Sendable {
-    public var fileID: Int
-    public var printerID: Int?
-    public var isSending = false
 }
 
 public struct LibraryState: Codable, Equatable, Sendable {
@@ -63,7 +55,6 @@ public struct LibraryState: Codable, Equatable, Sendable {
     public var opened: Int?
     /// This file opens when it is in the list.
     public var waitsFor: Int?
-    public var order: QueueOrder?
     public var asksRemoval = false
     public var isRemoving = false
     /// The name of the printer that got the last file. The screen shows it as a confirmation.
@@ -109,16 +100,12 @@ public struct LibraryState: Codable, Equatable, Sendable {
         }
         return Array(content.files.lazy.filter { $0.hasImage && $0.folderID.map(ids.contains) == true }.prefix(3))
     }
-
-    /// nil when the file names no printer model.
-    public func fits(_ file: StoredFile, _ printer: Printer) -> Bool? {
-        file.fits(printer)
-    }
 }
 
 /// The files on the server: folders, search, and the way to the slicer or to the queue.
 public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, LibraryMessage> {
     var onSlice: (@MainActor (LibraryFile) -> Void)?
+    var onPrint: (@MainActor (PrintJob) -> Void)?
     var onFolders: (@MainActor ([LibraryFolder]) -> Void)?
 
     private let client: BambuddyClient
@@ -158,7 +145,12 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
         case .slice:
             guard let file = state.openedFile, file.canSlice else { return .none }
             return .run { [weak self] _ in self?.onSlice?(file.file) }
-        case .requestQueue, .selectPrinter, .confirmQueue, .cancelQueue: return order(&state, action)
+        case .requestQueue:
+            guard let file = state.openedFile, file.isSliced else { return .none }
+            state.sentTo = nil
+            state.error = nil
+            let job = PrintJob(origin: .library, source: .file(file.id), name: file.title, model: file.printerModel)
+            return .run { [weak self] _ in self?.onPrint?(job) }
         case .requestRemoval: state.asksRemoval = state.openedFile.map { !$0.isExternal } ?? false
         case .cancelRemoval: state.asksRemoval = false
         case .confirmRemoval:
@@ -186,38 +178,9 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
 
     private func closeFile(_ state: inout LibraryState) {
         state.opened = nil
-        state.order = nil
         state.asksRemoval = false
         state.sentTo = nil
         state.error = nil
-    }
-
-    private func order(_ state: inout LibraryState, _ action: LibraryAction) -> Effect<LibraryMessage> {
-        switch action {
-        case .requestQueue:
-            guard let file = state.openedFile, file.isSliced else { return .none }
-            state.sentTo = nil
-            state.error = nil
-            let fitting = state.printers.first { state.fits(file, $0) == true }
-            let only = state.printers.count == 1 ? state.printers.first : nil
-            state.order = QueueOrder(fileID: file.id, printerID: (fitting ?? only)?.id)
-        case let .selectPrinter(id):
-            guard state.printers.contains(where: { $0.id == id }) else { return .none }
-            state.order?.printerID = id
-        case .cancelQueue: state.order = nil
-        case .confirmQueue:
-            guard let order = state.order, !order.isSending, let printer = order.printerID else { return .none }
-            state.order?.isSending = true
-            let name = state.printers.first { $0.id == printer }?.name ?? "#\(printer)"
-            return .run(id: "queue") { [client] send in
-                switch await attempt({ try await client.addToQueue(file: order.fileID, printer: printer) }) {
-                case .success: send(.queued(printer: name, nil))
-                case let .failure(error): send(.queued(printer: name, error))
-                }
-            }
-        default: break
-        }
-        return .none
     }
 
     private func handle(_ state: inout LibraryState, _ message: LibraryMessage) -> Effect<LibraryMessage> {
@@ -253,16 +216,13 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
             }
             if state.openedFile == nil {
                 state.opened = nil
-                state.order = nil
                 state.asksRemoval = false
             }
         case .loaded(.failure(.cancelled)): break
         case let .loaded(.failure(error)): state.error = UserError(error)
-        case let .queued(printer, error):
-            state.order = nil
-            state.error = error.map(UserError.init)
-            state.sentTo = error == nil ? printer : nil
-            state.successes += error == nil ? 1 : 0
+        case let .queued(printer):
+            state.sentTo = printer
+            state.successes += 1
         case let .removed(error):
             state.isRemoving = false
             guard let error else {

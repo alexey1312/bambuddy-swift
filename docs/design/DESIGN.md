@@ -67,6 +67,7 @@ A ready job stays in the queue until the owner starts the job.
 | Library file | Picture, name, print time or file type | Offer the queue for a sliced file and the slicer for a different file. |
 | History item | Model, date, result, duration, weight | Search by name, printer, color, or material. Filter by result. Show the full record on selection. |
 | Print again | Previous job, target printer, queue action | Confirm the target before adding a copy to the queue. Keep the original record. |
+| New print | Model on the plate, plates, printer, color with its tube and spool, copies, start, options, result bar | Keep the main button and the result visible: only the form scrolls. Open the slots of one color at a time. Put the reason of a blocked print next to the button. |
 | Spool | Illustration, material, location, weight | Mark a spool below 100 g as low in the demo. Allow a weight change or a spool change. |
 | Spool form | Spool, slider, material, color swatches | Change the spool together with the fields. Send only the changed values. |
 | Statistics | Spool with weight and length, bars, results, materials | Use one color for the bars. A tap on a bar shows its date and numbers. |
@@ -137,6 +138,7 @@ The durations are in [tokens.json](tokens.json).
 | First screen | A vase prints layer by layer, three times. The last vase stays. |
 | Open a printer or an old print | The card grows into its screen on iPhone and iPad. |
 | Print picture appears | The color rises to the real progress one time. Then only a new layer moves it. |
+| A plate is selected | The model grows from its first layer one time. |
 | Printer prints | A warm point moves along the last layer, the active spool turns, the light of the filament breathes. |
 | Pause | The point stops with the other motion. The light stays. |
 | New value | The digits roll. Their width stays the same. |

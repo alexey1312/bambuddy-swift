@@ -102,12 +102,6 @@
             main.archive.send(.openPrint(print.id))
             let page = ArchiveView(main: main, isWide: false)
             try await draw("print", Self.phone, page.detail)
-            main.archive.send(.requestPrintAgain)
-            try await draw(
-                "print-again",
-                CGSize(width: 393, height: 500),
-                PrintAgainSheet(name: print.name, store: Store.of(main.archive)),
-            )
             try await draw("settings", Self.phone, SettingsView(store: Store.of(main.settings)) {})
             app.close()
         }
@@ -186,11 +180,6 @@
                 FileDetailView(file: file, store: Store.of(library), images: main.images),
             )
             try await draw("library-wide", Self.wide, ModelsView(main: main, isWide: true))
-            library.send(.requestQueue)
-            try await draw(
-                "file-queue", CGSize(width: 393, height: 600),
-                FileDialogs(file: file, store: Store.of(library)).order,
-            )
             app.close()
         }
 

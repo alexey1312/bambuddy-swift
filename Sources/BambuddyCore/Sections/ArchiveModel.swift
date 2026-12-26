@@ -13,10 +13,8 @@ public enum ArchiveAction: Sendable {
     /// A wide screen shows a print next to the list before the person selects one.
     case showPrint(Int)
     case closePrint
+    /// Opens the screen that starts a print.
     case requestPrintAgain
-    case selectPrinter(Int)
-    case confirmPrintAgain
-    case cancelPrintAgain
     case openTimelapse, closeTimelapse
     case dismissError
 }
@@ -31,19 +29,13 @@ public enum ArchiveMessage: Sendable {
     /// The language model understood this text.
     case understood(String, SearchFilter)
     case favorite(id: Int, previous: Bool, Result<ArchivedPrint, APIError>)
-    case sent(printer: String, APIError?)
+    /// The print is in the queue of this printer.
+    case queued(printer: String)
     case timelapse(print: Int, Result<URL, APIError>)
     case currency(String)
     /// A different section opens this print.
     case show(ArchivedPrint)
     case project(print: Int, Project?)
-}
-
-/// The dialog for a new print of an old one.
-public struct PrintAgain: Codable, Equatable, Sendable {
-    public var printID: Int
-    public var printerID: Int?
-    public var isSending = false
 }
 
 public struct ArchiveState: Codable, Equatable, Sendable {
@@ -70,7 +62,6 @@ public struct ArchiveState: Codable, Equatable, Sendable {
     public var opened: Int?
     /// The app selected the opened print, not the person. A narrow screen then shows the list.
     public var isPreselected = false
-    public var printAgain: PrintAgain?
     /// The name of the printer that got the last print. The screen shows it as a confirmation.
     public var sentTo: String?
     /// The address of the video with a token for one hour, or a copy of the video on this device.
@@ -103,6 +94,8 @@ public struct ArchiveState: Codable, Equatable, Sendable {
 public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, ArchiveMessage> {
     static let searchDelay = 0.3
     static let readDelay = 0.9
+
+    var onPrint: (@MainActor (PrintJob) -> Void)?
 
     private let client: BambuddyClient
     private let clock: any AppClock
@@ -157,26 +150,11 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
         case .requestPrintAgain:
             guard let print = state.openedPrint else { return .none }
             state.sentTo = nil
-            let isKnown = state.printers.contains { $0.id == print.printerID }
-            let printer = isKnown ? print.printerID : state.printers.count == 1 ? state.printers[0].id : nil
-            state.printAgain = PrintAgain(printID: print.id, printerID: printer)
-        case let .selectPrinter(id):
-            guard state.printers.contains(where: { $0.id == id }) else { return .none }
-            state.printAgain?.printerID = id
-        case .cancelPrintAgain:
-            state.printAgain = nil
-        case .confirmPrintAgain:
-            guard let request = state.printAgain, !request.isSending, let printer = request.printerID else {
-                return .none
-            }
-            state.printAgain?.isSending = true
-            let name = state.printerName(printer) ?? "#\(printer)"
-            return .run(id: "print") { [client] send in
-                switch await attempt({ try await client.printAgain(request.printID, printer: printer) }) {
-                case .success: send(.sent(printer: name, nil))
-                case let .failure(error): send(.sent(printer: name, error))
-                }
-            }
+            state.error = nil
+            let job = PrintJob(
+                origin: .history, source: .archive(print.id), name: print.name, printer: print.printerID,
+            )
+            return .run { [weak self] _ in self?.onPrint?(job) }
         case .openTimelapse: return openTimelapse(&state)
         case .closeTimelapse:
             state.timelapse = nil
@@ -202,7 +180,6 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
         case .closePrint:
             state.opened = nil
             state.isPreselected = false
-            state.printAgain = nil
             state.timelapse = nil
             state.isOpeningTimelapse = false
             return .cancel("timelapse")
@@ -280,11 +257,9 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
             }
         case let .timelapse(print, result):
             showTimelapse(&state, print, result)
-        case let .sent(printer, error):
-            state.printAgain = nil
-            state.error = error.map(UserError.init)
-            state.sentTo = error == nil ? printer : nil
-            state.successes += error == nil ? 1 : 0
+        case let .queued(printer):
+            state.sentTo = printer
+            state.successes += 1
         case let .currency(currency): state.currency = currency
         case let .show(print):
             if !state.prints.contains(where: { $0.id == print.id }) {

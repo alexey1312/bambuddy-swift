@@ -56,6 +56,7 @@ public typealias CalibrationStore = Store<CalibrationState, CalibrationAction, C
 public typealias FirmwareStore = Store<FirmwareState, FirmwareAction, FirmwareMessage>
 public typealias VirtualPrinterStore = Store<VirtualPrinterState, VirtualPrinterAction, VirtualPrinterMessage>
 public typealias LibraryStore = Store<LibraryState, LibraryAction, LibraryMessage>
+public typealias PrintStartStore = Store<PrintStartState, PrintStartAction, PrintStartMessage>
 public typealias QueueStore = Store<QueueState, QueueAction, QueueMessage>
 public typealias ArchiveStore = Store<ArchiveState, ArchiveAction, ArchiveMessage>
 public typealias StockStore = Store<StockState, StockAction, StockMessage>
