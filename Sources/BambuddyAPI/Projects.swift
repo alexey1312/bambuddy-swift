@@ -308,6 +308,6 @@ public extension BambuddyClient {
     }
 
     func projectImage(_ id: Int) async throws -> Data {
-        try await call("GET", "projects/\(id)/cover-image", mediaQuery())
+        try await call("GET", "projects/\(id)/cover-image")
     }
 }

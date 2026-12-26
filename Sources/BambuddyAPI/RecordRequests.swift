@@ -55,7 +55,7 @@ public extension BambuddyClient {
         try await url("archives/\(id)/timelapse", mediaQuery())
     }
 
-    /// A video or a picture of a project does not accept the header of the session.
+    /// The player of a video cannot send the header of the session.
     internal func mediaQuery() async throws -> [String: String] {
         guard credential != .none else { return [:] }
         return try await ["token": decode(TokenPayload.self, from: call("POST", "auth/media-token")).token]
