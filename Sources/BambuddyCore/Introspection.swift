@@ -103,6 +103,7 @@ extension MainModel: IntrospectionProviding {
                 virtualPrinters.state.opened == nil
                     ? printers.introspectionNode : virtualPrinters.introspectionNode
             case .queue: queue.introspectionNode
+            case .history where printProject.state.print != nil: printProject.introspectionNode
             case .history:
                 state.historyPage == .statistics ? statistics.introspectionNode : archive.introspectionNode
             case .filament: filament.introspectionNode
@@ -111,6 +112,10 @@ extension MainModel: IntrospectionProviding {
                     importer.introspectionNode
                 } else if upload.state.isOpen {
                     upload.introspectionNode
+                } else if projectForm.state.draft != nil {
+                    projectForm.introspectionNode
+                } else if state.modelsPage == .projects {
+                    projects.introspectionNode
                 } else if state.modelsPage == .library {
                     library.introspectionNode
                 } else {
@@ -131,6 +136,7 @@ extension MainModel: IntrospectionProviding {
                 IntrospectionAction("setAccountLock", "isOn", Bool.self) { self.setup.account.send(.setLock($0)) },
                 IntrospectionAction("forgetAccount") { self.setup.account.send(.forget) },
                 upload.selectAction,
+                printProject.chooseAction(archive),
                 IntrospectionAction("openSettings") { self.send(.openSettings) },
                 IntrospectionAction("closeSettings") { self.send(.closeSettings) },
                 IntrospectionAction("ratingShown") { self.send(.ratingShown) },

@@ -100,9 +100,8 @@
             try await draw("filament", Self.phone, FilamentView(main: main))
             let print = try #require(main.archive.state.prints.first)
             main.archive.send(.openPrint(print.id))
-            try await draw(
-                "print", Self.phone, PrintDetailView(print: print, store: Store.of(main.archive), images: main.images),
-            )
+            let page = ArchiveView(main: main, isWide: false)
+            try await draw("print", Self.phone, page.detail)
             main.archive.send(.requestPrintAgain)
             try await draw(
                 "print-again",

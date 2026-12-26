@@ -26,6 +26,9 @@ These facts come from the behavior of the API of Bambuddy 1.4.1.
 
 ## Decisions
 
+**0. A failed print is not progress.** The server counts each print for the goal of prints.
+The app subtracts the failed ones, because a person waits for a good print.
+
 **1. The page is in "Models".** A project is a thing to make, and "Models" has the things to make.
 Alternative: "History". A project also has prints that are not made yet.
 Alternative: a sixth section. A phone has space for five.
@@ -62,7 +65,7 @@ It deletes its copy after the share sheet closes.
   `openLink`, `makeTemplate`, `useTemplate`, `export`, `importFile`, `linkFolder`, `dismissError`.
 - `ProjectFormModel`: `edit`, `selectPicture`, `save`, `requestDelete`, `confirmDelete`, `closeForm`, `discardChanges`.
 - `PartForm` in `ProjectsModel`: `addPart`, `editPart`, `savePart`, `deletePart`.
-- `ArchiveModel`: `requestProject`, `selectProject`, `removeFromProject`.
+- `PrintProjectModel`: `choose`, `select`, `confirmMove`, `removeFromProject`. `ArchiveModel` only shows the result.
 - `ModelsPage` gets the case `projects`.
 
 ## Screens

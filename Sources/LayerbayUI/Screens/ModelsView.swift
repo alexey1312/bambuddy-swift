@@ -12,6 +12,8 @@
         let store: LibraryStore
         let importStore: ImportStore
         let mainStore: MainStore
+        let projects: ProjectsStore
+        let projectForm: ProjectFormStore
         #if os(Android)
             let zoom = ZoomSpace()
         #else
@@ -23,6 +25,8 @@
             startsWide = isWide
             store = Store.of(main.library)
             importStore = Store.of(main.importer)
+            projects = Store.of(main.projects)
+            projectForm = Store.of(main.projectForm)
             mainStore = Store.of(main)
         }
 
@@ -39,8 +43,8 @@
 
         var body: some View {
             NavigationStack(path: Binding(
-                get: { isWide ? [] : state.opened.map { [$0] } ?? [] },
-                set: { if $0.isEmpty, !isWide { store.send(.closeFile) } },
+                get: { isWide ? [] : opened.map { [$0] } ?? [] },
+                set: { if $0.isEmpty, !isWide { closeDetail() } },
             )) {
                 VStack(spacing: 0) {
                     pages
@@ -49,7 +53,7 @@
                     } else if shape?.sides != nil {
                         WindowReader { shape in
                             HStack(spacing: 0) {
-                                if state.opened != nil, let sides = shape.sides {
+                                if opened != nil, let sides = shape.sides {
                                     library.frame(width: sides.first)
                                     Color.app(.group).frame(width: sides.gap)
                                     detail.frame(maxWidth: .infinity)
@@ -61,7 +65,7 @@
                     } else if isWide {
                         HStack(spacing: 0) {
                             library
-                            if state.opened != nil {
+                            if opened != nil {
                                 Divider()
                                 detail.frame(width: 380)
                             }
@@ -72,13 +76,22 @@
                 }
                 .section(.models, mainStore)
                 .uploads(main, isShown: mainStore.state.modelsPage == .library)
+                .toolbar {
+                    if showsProjects, projects.state.rights.creates {
+                        ToolbarItem(placement: .primaryAction) {
+                            Button { projects.send(.newProject) } label: { Icon.plus.bar }
+                                .accessibilityLabel(Text(L("New project")))
+                        }
+                    }
+                }
                 #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
+                .navigationBarTitleDisplayMode(.inline)
                 #endif
-                    .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
+                .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
             }
             .readsWindow { shape = $0 }
             .onChange(of: state.opened) { places.offsets["file"] = nil }
+            .onChange(of: projects.state.opened) { places.offsets["project"] = nil }
             .onChange(of: state.folder) { places.offsets["library"] = nil }
             #if os(iOS) || os(macOS)
                 // A fold makes the page again and would close its dialogs.
@@ -93,6 +106,28 @@
                 )) {
                     ImportView(store: importStore, images: main.images)
                 }
+                .sheet(isPresented: Binding(
+                    get: { projectForm.state.draft != nil }, set: { if !$0 { projectForm.send(.closeForm) } },
+                )) {
+                    ProjectForm(store: projectForm)
+                }
+        }
+
+        var showsProjects: Bool {
+            mainStore.state.modelsPage == .projects
+        }
+
+        /// The file or the project that has its own page.
+        var opened: Int? {
+            showsProjects ? projects.state.opened : state.opened
+        }
+
+        func closeDetail() {
+            if showsProjects {
+                projects.send(.close)
+            } else {
+                store.send(.closeFile)
+            }
         }
 
         var pages: some View {
@@ -110,12 +145,22 @@
             .readable(480)
         }
 
-        var library: some View {
-            LibraryView(main: main, isWide: isWide, zoom: zoom, places: places)
+        @ViewBuilder var library: some View {
+            if showsProjects {
+                ProjectsView(main: main, isWide: isWide, zoom: zoom, places: places)
+            } else {
+                LibraryView(main: main, isWide: isWide, zoom: zoom, places: places)
+            }
         }
 
         @ViewBuilder var detail: some View {
-            if let file = state.openedFile {
+            if showsProjects {
+                if let project = projects.state.openedProject {
+                    ProjectDetailView(project: project, main: main, store: projects, places: places).id(project.id)
+                } else {
+                    Color.app(.base)
+                }
+            } else if let file = state.openedFile {
                 FileDetailView(file: file, store: store, images: main.images, places: places).id(file.id)
             } else {
                 Color.app(.base)

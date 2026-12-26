@@ -10,9 +10,9 @@ public enum Section: String, Codable, Sendable, CaseIterable, Identifiable {
     }
 }
 
-/// The two places of a model: the library of the server and the site.
+/// The places of a model: the library of the server, the site and the projects.
 public enum ModelsPage: String, Codable, Sendable, CaseIterable, Identifiable {
-    case library, makerWorld
+    case library, makerWorld, projects
 
     public var id: String {
         rawValue
@@ -84,6 +84,10 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let library: LibraryModel
     /// Sends a file of the device to the library.
     public let upload: UploadModel
+    public let projects: ProjectsModel
+    public let projectForm: ProjectFormModel
+    /// The project of an old print.
+    public let printProject: PrintProjectModel
     public let archive: ArchiveModel
     public let statistics: StatisticsModel
     public let filament: FilamentModel
@@ -122,6 +126,9 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         virtualPrinters = VirtualPrinterModel(client: client, clock: services.clock)
         library = LibraryModel(client: client)
         upload = UploadModel(client: client, clock: services.clock)
+        projects = ProjectsModel(client: client, clock: services.clock)
+        projectForm = ProjectFormModel(client: client)
+        printProject = PrintProjectModel(client: client)
         archive = ArchiveModel(client: client, clock: services.clock, reader: services.searchReader)
         statistics = StatisticsModel(client: client, clock: services.clock)
         filament = FilamentModel(client: client)
@@ -139,15 +146,9 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         super.init(initialState: MainState(
             isDemo: session.isDemo, serverName: session.title, heading: session.isDemo ? nil : session.heading,
         ))
-        hub.onChange = { [weak self] in
-            guard let self else { return }
-            receive(.hub(hub.state))
-            if hub.state.hasLoaded {
-                onPrinters?(hub.state.printers)
-            }
-        }
-        hub.onEvent = { [weak self] in self?.forward($0) }
+        connectHub()
         connectLibrary()
+        connectProjects()
         browse.onImport = { [weak self] in self?.importer.receive(.open($0)) }
         settings.onName = { report(.renamed($0)) }
         settings.onLanguage = { report(.language($0)) }
@@ -166,6 +167,32 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         setup.onAdded = { [weak self] in self?.hub.send(.refresh) }
         setup.onFinish = { [weak self] in self?.printers.receive(.open($0)) }
         printers.onStatus = { [weak self] in self?.hub.receive(.status(printerID: $0, $1)) }
+    }
+
+    private func connectHub() {
+        hub.onChange = { [weak self] in
+            guard let self else { return }
+            receive(.hub(hub.state))
+            if hub.state.hasLoaded {
+                onPrinters?(hub.state.printers)
+            }
+        }
+        hub.onEvent = { [weak self] in self?.forward($0) }
+    }
+
+    private func connectProjects() {
+        projects.onEdit = { [weak self] project in
+            guard let self else { return }
+            projectForm.receive(.open(project, canDelete: projects.state.rights.deletes))
+        }
+        projects.onPrint = { [weak self] print in
+            self?.archive.receive(.show(print))
+            self?.send(.selectHistoryPage(.prints))
+            self?.send(.selectSection(.history))
+        }
+        projectForm.onSaved = { [weak self] in self?.projects.receive(.saved($0)) }
+        projectForm.onDeleted = { [weak self] in self?.projects.receive(.deleted($0)) }
+        printProject.onMoved = { [weak self] in self?.archive.receive(.project(print: $0, $1)) }
     }
 
     private func connectLibrary() {
@@ -253,6 +280,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             virtualPrinters.receive(.setVisible(isVisible(.printers)))
             queue.receive(.setVisible(isVisible(.queue)))
             library.receive(.setVisible(isVisible(.models) && new.modelsPage == .library))
+            projects.receive(.setVisible(isVisible(.models) && new.modelsPage == .projects))
             archive.receive(.setVisible(isVisible(.history) && new.historyPage == .prints))
             statistics.receive(.setVisible(isVisible(.history) && new.historyPage == .statistics))
             filament.receive(.setVisible(isVisible(.filament)))
@@ -301,6 +329,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             stock.receive(.load)
             slots.receive(.changed)
         case .models where state.modelsPage == .library: library.send(.refresh)
+        case .models where state.modelsPage == .projects: projects.send(.refresh)
         case .models:
             browse.send(.reload)
             importer.receive(.loadRecent)
@@ -318,6 +347,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         case .archiveChanged:
             queue.receive(.changed)
             archive.receive(.changed)
+            projects.receive(.changed)
             statistics.receive(.changed)
         case .inventoryChanged:
             filament.receive(.changed)
@@ -338,6 +368,9 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         queue.close()
         library.close()
         upload.close()
+        projects.close()
+        projectForm.close()
+        printProject.close()
         archive.close()
         statistics.close()
         filament.close()

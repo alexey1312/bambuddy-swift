@@ -5,6 +5,9 @@ public enum AccountRights: Equatable, Sendable {
     public enum Right: String, Sendable {
         case createPrinter = "printers:create"
         case findPrinters = "discovery:scan"
+        case createProject = "projects:create"
+        case changeProject = "projects:update"
+        case deleteProject = "projects:delete"
     }
 
     /// The server gave no list. Its answer to a request decides.

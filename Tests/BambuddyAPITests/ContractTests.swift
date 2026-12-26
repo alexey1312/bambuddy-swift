@@ -111,6 +111,7 @@ struct ContractTests {
 
     /// Each test sends a different content. The test removes its files.
     private func checkUpload(_ client: BambuddyClient) async throws {
+        try await checkProjects(client)
         let source = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: source) }
         try Data("solid \(UUID().uuidString)\nendsolid\n".utf8).write(to: source)
@@ -134,6 +135,47 @@ struct ContractTests {
             }
         }
         #expect(try await !client.files().contains { $0.filename.hasPrefix("a") })
+    }
+
+    /// The test removes its projects.
+    private func checkProjects(_ client: BambuddyClient) async throws {
+        var change = ProjectChange()
+        (change.name, change.color, change.notes, change.partGoal) = ("Contract", "22B69E", "Lamp", 4)
+        (change.tags, change.dueDay) = (.set("a, b"), .set("2026-12-31"))
+        (change.link, change.budget) = (.set("https://example.com"), .set(20.5))
+        let new = try await client.addProject(change)
+        #expect(new.tags == ["a", "b"] && new.dueDay == "2026-12-31" && new.budget == 20.5 && new.color == "22B69E")
+        #expect(try #require(new.progress) == (0, 4))
+        change = ProjectChange()
+        (change.tags, change.dueDay, change.link, change.budget) = (.clear, .clear, .clear, .clear)
+        (change.status, change.notes) = (.completed, "")
+        let old = try await client.changeProject(new.id, change)
+        #expect(old.tags.isEmpty && old.dueDay == nil && old.link == nil && old.budget == nil && old.notes == nil)
+        #expect(old.status == .completed && old.name == "Contract" && old.partGoal == 4)
+        #expect(try await client.projects().contains { $0.id == new.id && $0.status == .completed })
+
+        var part = PartChange()
+        (part.name, part.needed, part.price, part.link) = ("Screw", 12, 0.1, "https://example.com")
+        let screw = try await client.addPart(part, toProject: new.id)
+        #expect(screw.needed == 12 && screw.acquired == 0 && screw.price == 0.1)
+        part = PartChange()
+        (part.acquired, part.price, part.link) = (12, 0, "")
+        let full = try await client.changePart(screw.id, ofProject: new.id, part)
+        #expect(full.isComplete && full.price == nil && full.link == nil && full.name == "Screw")
+        #expect(try await client.parts(ofProject: new.id) == [full])
+        try await client.deletePart(screw.id, ofProject: new.id)
+        #expect(try await client.parts(ofProject: new.id).isEmpty)
+
+        // The server skips a print that it does not have, or that the account may not change.
+        #expect(try await !client.addPrint(999_999, toProject: new.id))
+        if let print = try await client.archive(limit: 1, offset: 0).first {
+            #expect(try await client.addPrint(print.id, toProject: new.id))
+            #expect(try await client.prints(ofProject: new.id).first?.projectID == new.id)
+            #expect(try await client.removePrint(print.id, fromProject: new.id))
+        }
+        #expect(try await client.prints(ofProject: new.id).isEmpty)
+        try await client.deleteProject(new.id)
+        await #expect(throws: APIError.self) { _ = try await client.project(new.id) }
     }
 
     /// These requests change nothing.
