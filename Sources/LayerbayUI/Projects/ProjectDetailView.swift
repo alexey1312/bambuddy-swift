@@ -236,7 +236,7 @@
             if canChange {
                 Button { store.send(.editPart(part.id)) } label: { label.wholeArea() }
                     .pressable()
-                    .accessibilityHint(Text(L("Opens the form of this part")))
+                    .spokenHint(L("Opens the form of this part"))
             } else {
                 label
             }
@@ -267,7 +267,7 @@
                     // A tap on the number means that all pieces are there.
                     Button { store.send(.completePart(part.id)) } label: { number }
                         .pressable()
-                        .accessibilityHint(Text(L("Marks all pieces as there")))
+                        .spokenHint(L("Marks all pieces as there"))
                 } else {
                     number
                 }

@@ -171,4 +171,13 @@ public extension View {
             accessibilityElement(children: .combine)
         #endif
     }
+
+    /// What a control does. Skip does not have this function.
+    internal func spokenHint(_ text: String) -> some View {
+        #if os(Android)
+            self
+        #else
+            accessibilityHint(Text(text))
+        #endif
+    }
 }
