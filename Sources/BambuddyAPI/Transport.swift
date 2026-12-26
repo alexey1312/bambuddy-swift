@@ -33,6 +33,11 @@ public struct HTTPResponse: Equatable, Sendable {
 public protocol BambuddyTransport: Sendable {
     func send(_ request: HTTPRequest) async throws -> HTTPResponse
 
+    /// Sends a body from the disk. `progress` gets values from 0 to 1.
+    func upload(
+        _ request: HTTPRequest, from file: URL, progress: @escaping @Sendable (Double) -> Void,
+    ) async throws -> HTTPResponse
+
     /// The text messages of a WebSocket. The stream ends with an error when the connection ends.
     func webSocket(_ url: URL) -> AsyncThrowingStream<String, any Error>
 

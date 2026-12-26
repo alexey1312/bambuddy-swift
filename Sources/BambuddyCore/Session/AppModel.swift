@@ -9,6 +9,8 @@ public enum AppAction: Sendable {
     case adopt(SavedSession)
     /// A person shares a text or a link with the app.
     case openShared(String)
+    /// A person opens a file of the device with the app.
+    case openFile(PickedFile)
     /// A tap on a widget, an activity or a message.
     case openPrinter(Int)
     case openTour
@@ -38,6 +40,8 @@ public struct AppState: Equatable, Sendable {
     public var isActive = true
     /// The shared text waits for a connection to a server.
     public var shared: String?
+    /// The file waits for a connection too.
+    public var file: PickedFile?
     /// The printer of a link waits for a connection too.
     public var linkedPrinter: Int?
     public var language = Language.system
@@ -99,12 +103,9 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             services.preferences.saveTour()
             guard startsDemo else { return .none }
             return .run { [weak self] _ in self?.connection?.send(.startDemo) }
-        case let .action(.openShared(text)):
-            state.shared = text
-            return deliver(&state)
-        case let .action(.openPrinter(id)):
-            state.linkedPrinter = id
-            return deliver(&state)
+        case let .action(.openShared(text)): return deliver(&state) { $0.shared = text }
+        case let .action(.openFile(file)): return deliver(&state) { $0.file = file }
+        case let .action(.openPrinter(id)): return deliver(&state) { $0.linkedPrinter = id }
         case let .action(.adopt(session)):
             guard state.route != .main(session) else { return .none }
             keep(session)
@@ -165,14 +166,21 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
     }
 
     /// Gives the shared text or the linked printer to the main screen when there is one.
-    private func deliver(_ state: inout AppState) -> Effect<AppMessage> {
+    private func deliver(
+        _ state: inout AppState, _ change: (inout AppState) -> Void = { _ in },
+    ) -> Effect<AppMessage> {
+        change(&state)
         guard case .main = state.route else { return .none }
-        let (text, printer) = (state.shared, state.linkedPrinter)
+        let (text, printer, file) = (state.shared, state.linkedPrinter, state.file)
         state.shared = nil
+        state.file = nil
         state.linkedPrinter = nil
         return .run { [weak self] _ in
             if let text {
                 self?.main?.receive(.shared(text))
+            }
+            if let file {
+                self?.main?.receive(.openFile(file))
             }
             if let printer {
                 self?.main?.receive(.openPrinter(printer))

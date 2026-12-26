@@ -52,6 +52,9 @@ public actor DemoServer: BambuddyTransport {
     var usesSpoolman = false
     var maker: DemoMaker
     var inbox: DemoInbox
+    var upload = DemoUpload()
+    /// The file of the upload that the server answers now.
+    var incoming: (name: String, content: DemoUpload.Content)?
 
     public init(
         now: @escaping @Sendable () -> Date = { Date() },

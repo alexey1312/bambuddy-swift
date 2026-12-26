@@ -1,4 +1,5 @@
 import BambuddyAPI
+import Foundation
 import ReflexKit
 
 // A node shows the state and passes actions to `send`. It has no logic and it shows no secret.
@@ -18,6 +19,9 @@ extension AppModel: IntrospectionProviding {
                 IntrospectionAction("enterForeground") { self.send(.enterForeground) },
                 IntrospectionAction("enterBackground") { self.send(.enterBackground) },
                 IntrospectionAction("openShared", "text", String.self) { self.send(.openShared($0)) },
+                IntrospectionAction("openWith", "path", String.self) {
+                    self.send(.openFile(PickedFile(url: URL(fileURLWithPath: $0))))
+                },
                 IntrospectionAction("openLink", "id", Int.self) { self.send(.openPrinter($0)) },
             ],
             child: tour?.introspectionNode ?? connection?.introspectionNode ?? main?.introspectionNode,
@@ -105,6 +109,8 @@ extension MainModel: IntrospectionProviding {
             case .models:
                 if importer.state.isOpen {
                     importer.introspectionNode
+                } else if upload.state.isOpen {
+                    upload.introspectionNode
                 } else if state.modelsPage == .library {
                     library.introspectionNode
                 } else {
@@ -124,6 +130,7 @@ extension MainModel: IntrospectionProviding {
                 IntrospectionAction("addPrinter") { self.setup.send(.open) },
                 IntrospectionAction("setAccountLock", "isOn", Bool.self) { self.setup.account.send(.setLock($0)) },
                 IntrospectionAction("forgetAccount") { self.setup.account.send(.forget) },
+                upload.selectAction,
                 IntrospectionAction("openSettings") { self.send(.openSettings) },
                 IntrospectionAction("closeSettings") { self.send(.closeSettings) },
                 IntrospectionAction("ratingShown") { self.send(.ratingShown) },

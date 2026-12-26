@@ -5,7 +5,7 @@ import Foundation
 
 public struct URLSessionTransport: BambuddyTransport {
     private let session: URLSession
-    private let slow: URLSession
+    let slow: URLSession
     private let streams: URLSession
 
     public init() {
@@ -99,7 +99,7 @@ public struct URLSessionTransport: BambuddyTransport {
     }
 }
 
-private extension URLRequest {
+extension URLRequest {
     init(_ request: HTTPRequest) {
         self.init(url: request.url)
         httpMethod = request.method

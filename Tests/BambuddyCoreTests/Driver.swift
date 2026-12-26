@@ -216,3 +216,15 @@ extension JSONValue {
         (arrayValue ?? []).compactMap { $0[key]?.stringValue }
     }
 }
+
+/// The simulated servers of the tests take an upload as a usual request.
+extension BambuddyTransport {
+    func upload(
+        _ request: HTTPRequest, from file: URL, progress: @escaping @Sendable (Double) -> Void,
+    ) async throws -> HTTPResponse {
+        var request = request
+        request.body = try Data(contentsOf: file)
+        progress(1)
+        return try await send(request)
+    }
+}

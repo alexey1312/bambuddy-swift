@@ -1,5 +1,5 @@
 {
-  "originHash" : "e4141020acd5b925f0cd66b63c05fb8cc2fe3525e43f81091f2bd52b8c5ade53",
+  "originHash" : "6e3a480d1618d65c723a562ff1e39869617655b2090eeac7ef1b30c9ae7ab7bd",
   "pins" : [
     {
       "identity" : "skip",
@@ -62,6 +62,15 @@
       "state" : {
         "revision" : "57ec073652c7d307217b4ceb11fce989f38afc66",
         "version" : "0.3.4"
+      }
+    },
+    {
+      "identity" : "skip-kit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/skiptools/skip-kit.git",
+      "state" : {
+        "revision" : "6035242c6544fa68ca7a463496e68013da2ffdd6",
+        "version" : "1.1.7"
       }
     },
     {

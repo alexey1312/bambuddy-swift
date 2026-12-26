@@ -49,6 +49,8 @@ public enum MainMessage: Sendable {
     case waitingFiles(Int)
     /// A text from the share sheet of the system.
     case shared(String)
+    /// A different app opened a file with this app.
+    case openFile(PickedFile)
     case openPrinter(Int)
 }
 
@@ -80,6 +82,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let virtualPrinters: VirtualPrinterModel
     public let queue: QueueModel
     public let library: LibraryModel
+    /// Sends a file of the device to the library.
+    public let upload: UploadModel
     public let archive: ArchiveModel
     public let statistics: StatisticsModel
     public let filament: FilamentModel
@@ -117,6 +121,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         queue = QueueModel(client: client, clock: services.clock)
         virtualPrinters = VirtualPrinterModel(client: client, clock: services.clock)
         library = LibraryModel(client: client)
+        upload = UploadModel(client: client, clock: services.clock)
         archive = ArchiveModel(client: client, clock: services.clock, reader: services.searchReader)
         statistics = StatisticsModel(client: client, clock: services.clock)
         filament = FilamentModel(client: client)
@@ -142,10 +147,10 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             }
         }
         hub.onEvent = { [weak self] in self?.forward($0) }
+        connectLibrary()
         browse.onImport = { [weak self] in self?.importer.receive(.open($0)) }
         settings.onName = { report(.renamed($0)) }
         settings.onLanguage = { report(.language($0)) }
-        library.onSlice = { [weak self] in self?.importer.receive(.openFile($0)) }
         virtualPrinters.onWaiting = { [weak self] in self?.receive(.waitingFiles($0)) }
         stock.onForecast = { [weak self] in self?.filament.receive(.forecast($0)) }
         virtualPrinters.onQueue = { [weak self] in self?.send(.selectSection(.queue)) }
@@ -154,7 +159,6 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             self?.send(.selectModelsPage(.library))
             self?.send(.selectSection(.models))
         }
-        importer.onClose = { [weak self] in self?.library.receive(.changed) }
         printers.onRefresh = { [weak self] in
             self?.hub.send(.refresh)
             self?.virtualPrinters.send(.refresh)
@@ -162,6 +166,15 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         setup.onAdded = { [weak self] in self?.hub.send(.refresh) }
         setup.onFinish = { [weak self] in self?.printers.receive(.open($0)) }
         printers.onStatus = { [weak self] in self?.hub.receive(.status(printerID: $0, $1)) }
+    }
+
+    private func connectLibrary() {
+        library.onSlice = { [weak self] in self?.importer.receive(.openFile($0)) }
+        importer.onClose = { [weak self] in self?.library.receive(.changed) }
+        library.onFolders = { [weak self] in self?.upload.receive(.folders($0)) }
+        upload.openFolder = { [weak self] in self?.library.state.folder }
+        upload.onDone = { [weak self] in self?.library.receive(.changed) }
+        upload.onOpen = { [weak self] in self?.library.receive(.showFile($0, folder: $1)) }
     }
 
     /// The camera of a printer. The list and the detail screen share it.
@@ -193,6 +206,12 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             state.section = .models
             state.isSettingsOpen = false
             importer.receive(.openText(text))
+        case let .message(.openFile(file)):
+            state.section = .models
+            state.modelsPage = .library
+            state.isSettingsOpen = false
+            importer.send(.close)
+            upload.receive(.open(file, folder: nil))
         case let .message(.openPrinter(id)):
             state.section = .printers
             state.isSettingsOpen = false
@@ -318,6 +337,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         virtualPrinters.close()
         queue.close()
         library.close()
+        upload.close()
         archive.close()
         statistics.close()
         filament.close()

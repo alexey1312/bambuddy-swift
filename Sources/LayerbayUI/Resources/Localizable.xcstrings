@@ -4164,6 +4164,29 @@
         }
       }
     },
+    "Folder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қалта"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Папка"
+          }
+        }
+      }
+    },
     "Follow one print": {
       "extractionState": "manual",
       "localizations": {
@@ -7499,6 +7522,52 @@
         }
       }
     },
+    "Open the file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the file"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлды ашу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть файл"
+          }
+        }
+      }
+    },
+    "Open the first file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the first file"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұрынғы файлды ашу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть прежний файл"
+          }
+        }
+      }
+    },
     "Open the gap between the nozzle and the bed": {
       "extractionState": "manual",
       "localizations": {
@@ -8994,25 +9063,25 @@
         }
       }
     },
-    "Save a model from MakerWorld, or add a file in Bambuddy.": {
+    "Save a model from MakerWorld, or add a file with the plus.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save a model from MakerWorld, or add a file in Bambuddy."
+            "value": "Save a model from MakerWorld, or add a file with the plus."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "MakerWorld-тан модель сақтаңыз немесе Bambuddy-ге файл қосыңыз."
+            "value": "MakerWorld сайтынан модель сақтаңыз немесе «плюс» түймесімен файл қосыңыз."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сохраните модель с MakerWorld или добавьте файл в Bambuddy."
+            "value": "Сохраните модель с MakerWorld или добавьте файл кнопкой «плюс»."
           }
         }
       }
@@ -9289,6 +9358,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выберите неудавшуюся деталь. Остальные принтер допечатает."
+          }
+        }
+      }
+    },
+    "Send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жіберу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить"
+          }
+        }
+      }
+    },
+    "Send a file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send a file"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл жіберу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить файл"
+          }
+        }
+      }
+    },
+    "Send again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send again"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қайта жіберу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить ещё раз"
+          }
+        }
+      }
+    },
+    "Sent: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жіберілді: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправлено: %1"
           }
         }
       }
@@ -10397,6 +10558,29 @@
         }
       }
     },
+    "Stop the upload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop the upload"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жіберуді тоқтату"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановить отправку"
+          }
+        }
+      }
+    },
     "Stop this print?": {
       "extractionState": "manual",
       "localizations": {
@@ -10926,6 +11110,29 @@
         }
       }
     },
+    "The app cannot read the file. Select it again, and check the free space.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app cannot read the file. Select it again, and check the free space."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлды оқу мүмкін болмады. Оны қайта таңдап, бос орынды тексеріңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать файл. Выберите его ещё раз и проверьте свободное место."
+          }
+        }
+      }
+    },
     "The app connects to your Tailscale network itself. The Tailscale VPN can stay off.": {
       "extractionState": "manual",
       "localizations": {
@@ -11202,6 +11409,75 @@
         }
       }
     },
+    "The connection ended, and the file is not in the library. Send it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection ended, and the file is not in the library. Send it again."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Байланыс үзілді, файл кітапханада жоқ. Оны қайта жіберіңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Связь прервалась, файла в библиотеке нет. Отправьте его ещё раз."
+          }
+        }
+      }
+    },
+    "The connection ended. The app looks for the file on the server.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection ended. The app looks for the file on the server."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Байланыс үзілді. Файлдың жеткенін тексеріп жатырмыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Связь прервалась. Проверяем, дошёл ли файл."
+          }
+        }
+      }
+    },
+    "The connection ended. The file can be in the library: look there before you send it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection ended. The file can be in the library: look there before you send it again."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Байланыс үзілді. Файл жеткен болуы мүмкін: қайта жібермес бұрын кітапхананы тексеріңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Связь прервалась. Файл мог дойти: проверьте библиотеку, прежде чем отправлять снова."
+          }
+        }
+      }
+    },
     "The connection with the API key stays.": {
       "extractionState": "manual",
       "localizations": {
@@ -11409,6 +11685,52 @@
         }
       }
     },
+    "The file is damaged: a 3MF file must be a ZIP file. Export it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is damaged: a 3MF file must be a ZIP file. Export it again."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл бүлінген: 3MF ішінде ZIP мұрағаты болуы керек. Оны қайта экспорттаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл повреждён: внутри 3MF должен быть архив ZIP. Экспортируйте его ещё раз."
+          }
+        }
+      }
+    },
+    "The file is empty.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is empty."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл бос."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл пустой."
+          }
+        }
+      }
+    },
     "The file is for a different model": {
       "extractionState": "manual",
       "localizations": {
@@ -11428,6 +11750,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Файл для другой модели принтера"
+          }
+        }
+      }
+    },
+    "The file is in the library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is in the library"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл кітапханада"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл в библиотеке"
+          }
+        }
+      }
+    },
+    "The file is too large for the server or for a proxy before it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is too large for the server or for a proxy before it."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл сервер немесе оның алдындағы прокси үшін тым үлкен."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл слишком большой для сервера или прокси перед ним."
           }
         }
       }
@@ -11501,6 +11869,29 @@
         }
       }
     },
+    "The library already had a file with the same content.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The library already had a file with the same content."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кітапханада мазмұны дәл осындай файл бұрыннан бар."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В библиотеке уже был файл с таким же содержимым."
+          }
+        }
+      }
+    },
     "The library already had this file, so the server did not download it again.": {
       "extractionState": "manual",
       "localizations": {
@@ -11543,6 +11934,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Библиотека пуста"
+          }
+        }
+      }
+    },
+    "The library takes 3MF, STL and STEP files.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The library takes 3MF, STL and STEP files."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кітапханаға 3MF, STL және STEP файлдарын жіберуге болады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В библиотеку можно отправить файлы 3MF, STL и STEP."
           }
         }
       }
@@ -12237,6 +12651,29 @@
         }
       }
     },
+    "The printer needs a sliced 3MF file. Export the plate from the slicer as “.gcode.3mf”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The printer needs a sliced 3MF file. Export the plate from the slicer as “.gcode.3mf”."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтерге кесілген 3MF файлы керек. Слайсерден тақтаны «.gcode.3mf» түрінде экспорттаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтеру нужен нарезанный файл 3MF. Экспортируйте пластину из слайсера как «.gcode.3mf»."
+          }
+        }
+      }
+    },
     "The printer stops the filament change. Then look at the printer.": {
       "extractionState": "manual",
       "localizations": {
@@ -12444,6 +12881,29 @@
         }
       }
     },
+    "The server cannot write in this folder. Select a different one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server cannot write in this folder. Select a different one."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер бұл қалтаға жаза алмайды. Басқасын таңдаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не может записывать в эту папку. Выберите другую."
+          }
+        }
+      }
+    },
     "The server checks the printer": {
       "extractionState": "manual",
       "localizations": {
@@ -12578,6 +13038,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер не принимает makerworld.com.cn. Нужна ссылка с makerworld.com."
+          }
+        }
+      }
+    },
+    "The server does not accept some characters. This is the corrected name.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server does not accept some characters. This is the corrected name."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер кейбір таңбаларды қабылдамайды, сондықтан атауы түзетілді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не принимает некоторые символы, поэтому имя исправлено."
           }
         }
       }
@@ -12762,6 +13245,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер хранит катушки в Spoolman. Layerbay не может их назначать."
+          }
+        }
+      }
+    },
+    "The server reads the file.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server reads the file."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер файлды өңдеп жатыр."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер обрабатывает файл."
           }
         }
       }

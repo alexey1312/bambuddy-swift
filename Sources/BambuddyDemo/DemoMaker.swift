@@ -23,6 +23,7 @@ public struct DemoMaker: Sendable {
         var folder: Int?
         var printerModel: String?
         var isExternal = false
+        var bytes: Int?
 
         var isSliced: Bool {
             FileName.isSliced(name)
@@ -31,7 +32,7 @@ public struct DemoMaker: Sendable {
         var json: DemoServer.JSON {
             [
                 "id": id, "folder_id": folder ?? NSNull(), "filename": name, "is_external": isExternal,
-                "file_type": isSliced ? "gcode.3mf" : "3mf", "file_size": Int(object.grams * 41000),
+                "file_type": isSliced ? "gcode.3mf" : "3mf", "file_size": bytes ?? Int(object.grams * 41000),
                 "thumbnail_path": "demo", "print_count": 0, "created_at": date.formatted(.iso8601),
                 "print_time_seconds": isSliced ? object.minutes * 60 : NSNull(),
                 "filament_used_grams": isSliced ? object.grams : NSNull(),
@@ -53,6 +54,8 @@ public struct DemoMaker: Sendable {
     var sliceFailure: String?
     var files: [File]
     var jobs: [Job] = []
+    /// These folders are on an external disk without write access.
+    var readOnly: Set<Int> = []
 
     /// The folders of the library: identifier, name and parent.
     static let folders: [(id: Int, name: String, parent: Int?)] = [
@@ -82,11 +85,12 @@ public struct DemoMaker: Sendable {
         ]
     }
 
-    static func tree(_ parent: Int?, _ files: [File]) -> [DemoServer.JSON] {
-        folders.filter { $0.parent == parent }.map { folder in
+    func tree(_ parent: Int?) -> [DemoServer.JSON] {
+        Self.folders.filter { $0.parent == parent }.map { folder in
             [
-                "id": folder.id, "name": folder.name, "parent_id": folder.parent ?? NSNull(), "is_external": false,
-                "file_count": files.count { $0.folder == folder.id }, "children": tree(folder.id, files),
+                "id": folder.id, "name": folder.name, "parent_id": folder.parent ?? NSNull(),
+                "is_external": readOnly.contains(folder.id), "external_readonly": readOnly.contains(folder.id),
+                "file_count": files.count { $0.folder == folder.id }, "children": tree(folder.id),
             ]
         }
     }
@@ -222,10 +226,12 @@ extension DemoServer {
         ])
     }
 
-    func addFile(_ name: String, _ object: DemoObject, link: ModelLink?, folder: Int? = nil) -> DemoMaker.File {
+    func addFile(
+        _ name: String, _ object: DemoObject, link: ModelLink?, folder: Int? = nil, bytes: Int? = nil,
+    ) -> DemoMaker.File {
         let file = DemoMaker.File(
             id: max(maker.files.map(\.id).max() ?? 0, 299) + 1, name: name, link: link, object: object, date: now(),
-            folder: link == nil ? folder : 1,
+            folder: link == nil ? folder : 1, bytes: bytes,
         )
         maker.files.append(file)
         broadcast(#"{"type":"library_files_changed","data":{}}"#)
@@ -265,7 +271,10 @@ extension DemoServer {
             return addFilesToQueue(entry)
         }
         if entry.path == "library/folders" {
-            return Self.json(DemoMaker.tree(nil, maker.files))
+            return Self.json(maker.tree(nil))
+        }
+        if entry.path == "library/files", entry.method == "POST" {
+            return receiveFile(entry)
         }
         if entry.path == "library/files" {
             let folder = Int(entry.query["folder_id"] ?? "")

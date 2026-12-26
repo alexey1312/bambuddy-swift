@@ -46,7 +46,9 @@
                     }
                 }
                 .onOpenURL { url in
-                    if let printer = PrinterLink.printer(in: url) {
+                    if url.isFileURL {
+                        store.send(.openFile(PickedFile(opened: url)))
+                    } else if let printer = PrinterLink.printer(in: url) {
                         store.send(.openPrinter(printer))
                     } else if let offer = PairingOffer(url) {
                         store.send(.openPairing(offer))
