@@ -32,6 +32,10 @@ jobs:
         env:
           DEVICES: ${{ inputs.devices }}
         run: |
+          if [[ $DEVICES == tv ]]; then
+            scripts/build_app.sh LayerbayTV 'generic/platform=tvOS Simulator'
+            exit 0
+          fi
           scripts/build_app.sh Layerbay 'generic/platform=iOS Simulator'
           case $DEVICES in *audit* | *store* | *large*) exit 0 ;; esac
           scripts/build_app.sh LayerbayTV 'generic/platform=tvOS Simulator'
