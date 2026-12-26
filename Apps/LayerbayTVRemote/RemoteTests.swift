@@ -40,7 +40,7 @@ final class RemoteTests: XCTestCase {
         press(.select)
         expectFocus("Server address", "form")
         press(.menu)
-        XCTAssertTrue(app.buttons["Enter the address"].waitForExistence(timeout: 5), "“Back” returns to the code")
+        expectFocus("Enter the address", "form-closed")
     }
 
     func testWallAndPrinter() {
@@ -65,13 +65,13 @@ final class RemoteTests: XCTestCase {
         expectFocus("Stop", "printer-right")
         press(.select)
         XCTAssertTrue(app.buttons["Continue printing"].waitForExistence(timeout: 5), "a stop has a question")
-        expectFocus("", "stop")
+        expectFocus("Continue printing", "stop")
         press(.menu)
         press(.up)
         expectFocus("Camera", "printer-up")
         press(.select)
         sleep(1)
-        expectFocus("", "camera-large")
+        expectFocus("Workshop", "camera-large")
         press(.menu)
         expectFocus("Camera", "camera-closed")
         press(.menu)

@@ -260,6 +260,8 @@
                 .textInputAutocapitalization(isSecret || isAddress ? .never : .sentences)
                 .keyboardType(isAddress ? .URL : .default)
                 .accessibilityLabel(Text(name))
+                // The field of the system is almost black, and the page is dark too.
+                .background(Color.app(.well), in: Capsule())
             }
         }
     }

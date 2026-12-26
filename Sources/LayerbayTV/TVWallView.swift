@@ -32,7 +32,7 @@
                 ScrollView {
                     VStack(spacing: Space.section) {
                         header
-                        if mainStore.state.isStale {
+                        if mainStore.state.isStale, !printers.isEmpty {
                             TVNote(text: L("The server does not answer. This data is old."))
                         }
                         Group {
@@ -170,6 +170,7 @@
     }
 
     /// The name, the state and the progress below a camera. A small camera has two lines.
+    /// The numbers keep their full width, so a long name becomes shorter.
     struct TVRibbon: View {
         let printer: PrinterSnapshot
         let isLarge: Bool
@@ -218,14 +219,14 @@
         @ViewBuilder var time: some View {
             if status.phase == .printing, let minutes = status.remainingMinutes {
                 Text(Words.duration(minutes: minutes)).tv(isLarge ? .body : .note, .muted).lineLimit(1)
-                    .rollingDigits(minutes)
+                    .rollingDigits(minutes).fixedSize()
             }
         }
 
         @ViewBuilder func progress(_ text: TVText) -> some View {
             if status.phase.hasPrint {
                 Text(status.progressText ?? "").tv(text, ink: .ink(filament: status.activeColor, in: .dark))
-                    .rollingDigits(status.progressText)
+                    .rollingDigits(status.progressText).fixedSize()
             }
         }
     }

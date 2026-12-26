@@ -79,7 +79,13 @@
         }
 
         var controls: some View {
+            // "Down" from the camera goes to the center. So "Stop" is at the end, and "Pause" is in the center.
             HStack(spacing: Space.section) {
+                if let isLightOn = status.isLightOn, status.phase != .offline {
+                    TVButton(title: isLightOn ? L("Light off") : L("Light on"), icon: .light) {
+                        store.send(.setLight(!isLightOn))
+                    }
+                }
                 if state.canSend(.resume) {
                     TVButton(title: L("Resume"), icon: .play) { store.send(.resume) }
                 } else if state.canSend(.pause) {
@@ -87,11 +93,6 @@
                 }
                 if state.canSend(.stop) {
                     TVButton(title: L("Stop"), icon: .stop, kind: .danger) { store.send(.requestStop) }
-                }
-                if let isLightOn = status.isLightOn, status.phase != .offline {
-                    TVButton(title: isLightOn ? L("Light off") : L("Light on"), icon: .light) {
-                        store.send(.setLight(!isLightOn))
-                    }
                 }
             }
             .frame(minHeight: TVSize.control)

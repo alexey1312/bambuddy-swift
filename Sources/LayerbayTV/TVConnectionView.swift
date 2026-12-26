@@ -9,6 +9,12 @@
     struct TVConnectionView: View {
         let store: ConnectionStore
         @Environment(\.scenePhase) private var phase
+        @FocusState private var focus: Place?
+
+        /// A page that goes away takes its focus with it. Without a focus, "Back" on the remote does nothing.
+        enum Place {
+            case form, field, password
+        }
 
         var state: ConnectionState {
             store.state
@@ -23,12 +29,23 @@
                 if isCodePage {
                     codePage
                 } else {
-                    form
+                    form.id(state.step).onAppear { focus = .field }
                 }
             }
             .tvPage()
             // The first page leaves the button to the system: it closes the app.
             .onExitCommand(perform: isCodePage ? nil : { store.send(.back) })
+            .onChange(of: isCodePage) { _, isCodePage in
+                if isCodePage {
+                    focus = .form
+                }
+            }
+            // An error clears the password or the code. Then the button is disabled, and the field is the next place.
+            .onChange(of: state.isBusy) { _, isBusy in
+                if !isBusy, state.error != nil, !state.canContinue {
+                    focus = state.step == .credentials ? .password : .field
+                }
+            }
             // A short interruption, for example by the control center, must not change the code.
             .onChange(of: phase, initial: true) { _, phase in store.send(.showCode(phase != .background)) }
         }
@@ -52,6 +69,7 @@
                     HStack(spacing: Space.section) {
                         TVButton(title: L("Try the demo"), icon: .play) { store.send(.startDemo) }
                         TVButton(title: L("Enter the address")) { store.send(.showForm(true)) }
+                            .focused($focus, equals: .form)
                     }
                     .focusSection()
                 }
@@ -94,6 +112,7 @@
                     TVField(name: L("Code"), text: state.code, prompt: "123456", isAddress: true) {
                         store.send(.setCode($0))
                     }
+                    .focused($focus, equals: .field)
                     buttons(L("Continue"), .verifyCode)
                 }
             }
@@ -112,6 +131,7 @@
             TVField(name: L("Server address"), text: state.address, prompt: "192.168.1.20:8000", isAddress: true) {
                 store.send(.setAddress($0))
             }
+            .focused($focus, equals: .field)
             TVField(name: L("Name (optional)"), text: state.name, prompt: L("Home")) { store.send(.setName($0)) }
             if state.isExposed {
                 TVNote(text: L("This address has no encryption. Other people can read your password on the way."))
@@ -130,7 +150,9 @@
             .labelsHidden()
             if state.method == .password {
                 TVField(name: L("User name"), text: state.username, isAddress: true) { store.send(.setUsername($0)) }
+                    .focused($focus, equals: .field)
                 TVField(name: L("Password"), text: state.password, isSecret: true) { store.send(.setPassword($0)) }
+                    .focused($focus, equals: .password)
             } else {
                 TVField(name: L("API key"), text: state.key, isSecret: true) { store.send(.setKey($0)) }
                 Text(L("Make a key in the settings of Bambuddy. The key decides what this app can do."))
@@ -141,7 +163,9 @@
 
         func buttons(_ title: String, _ action: ConnectionAction) -> some View {
             HStack(spacing: Space.section) {
-                TVButton(title: title, isBusy: state.isBusy) { store.send(action) }.disabled(!state.canContinue)
+                TVButton(title: title, isBusy: state.isBusy) { store.send(action) }
+                    // A disabled button loses the focus, so the button stays enabled during the request.
+                    .disabled(!state.canContinue && !state.isBusy)
                 TVButton(title: L("Back")) { store.send(.back) }
             }
             .focusSection()

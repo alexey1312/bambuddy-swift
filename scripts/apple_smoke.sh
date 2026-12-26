@@ -28,6 +28,8 @@ run() { # NAME TYPE RUNTIME APP BUNDLE PORT
   sleep 4
   shot() { sleep 3; xcrun simctl io "$device" screenshot "$out/$1.png" >/dev/null 2>&1; }
   shot "$1-1-connection"
+  # The tour of the first start has no screen on the TV, but its actions hide the actions of the connection.
+  if [[ $1 == tv ]]; then "$reflex" do close >/dev/null; fi
   if [[ $1 == tv ]] && "$reflex" do showForm '{"isOpen":true}' >/dev/null 2>&1; then
     shot "$1-1-form"
     "$reflex" do showForm '{"isOpen":false}' >/dev/null
