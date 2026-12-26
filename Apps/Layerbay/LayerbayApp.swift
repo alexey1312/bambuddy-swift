@@ -41,7 +41,7 @@ struct LayerbayApp: App {
             }
         #endif
         #if canImport(CTailscale)
-            services.transport = TailnetTransport()
+            services.transport = TailnetTransport(.shared)
             services.tailnet = TailnetNode.shared
         #endif
         services.searchReader = ModelReader()
