@@ -85,7 +85,13 @@ let project = Project(
                     "UTTypeTagSpecification": ["public.filename-extension": ["3mf"], "public.mime-type": ["model/3mf"]],
                 ]],
             ]),
-            sources: ["Layerbay/**/*.swift", "Shared/**/*.swift", "Intents/**/*.swift", "Tailnet/**/*.swift"],
+            sources: [
+                "Layerbay/**/*.swift",
+                "Shared/**/*.swift",
+                "Intents/**/*.swift",
+                "Tailnet/**/*.swift",
+                "Notice/**/*.swift",
+            ],
             resources: [
                 "Layerbay/Assets.xcassets", "Layerbay/PrivacyInfo.xcprivacy", "Layerbay/AppShortcuts.xcstrings",
                 "Intents/Localizable.xcstrings",
@@ -96,6 +102,7 @@ let project = Project(
                 .target(name: "LayerbayWatchApp", condition: .when([.ios])),
                 .target(name: "LayerbayShare"),
                 .target(name: "LayerbayWidgets"),
+                .target(name: "LayerbayNotice", condition: .when([.ios])),
                 .package(product: "LayerbayWidget", condition: .when([.ios])),
             ] + tailnet,
             settings: .settings(base: [
@@ -133,6 +140,23 @@ let project = Project(
             ]),
             sources: ["LayerbayShare/**/*.swift"],
             entitlements: .file(path: "LayerbayShare/LayerbayShare.entitlements"),
+            dependencies: [.package(product: "LayerbayUI"), .package(product: "BambuddyCore")],
+        ),
+        .target(
+            name: "LayerbayNotice",
+            destinations: [.iPhone, .iPad],
+            product: .appExtension,
+            bundleId: identifier + ".notice",
+            deploymentTargets: .iOS("18.0"),
+            infoPlist: info([
+                "SessionKeychainGroup": sessionGroup,
+                "NSExtension": [
+                    "NSExtensionPointIdentifier": "com.apple.usernotifications.service",
+                    "NSExtensionPrincipalClass": "$(PRODUCT_MODULE_NAME).NoticeService",
+                ],
+            ]),
+            sources: ["LayerbayNotice/**/*.swift", "Notice/**/*.swift"],
+            entitlements: .file(path: "LayerbayNotice/LayerbayNotice.entitlements"),
             dependencies: [.package(product: "LayerbayUI"), .package(product: "BambuddyCore")],
         ),
         .target(

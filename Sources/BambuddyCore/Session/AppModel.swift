@@ -13,6 +13,8 @@ public enum AppAction: Sendable {
     case openFile(PickedFile)
     /// A tap on a widget, an activity or a message.
     case openPrinter(Int)
+    /// The button "Stop" of a message: the printer opens with its question.
+    case askStop(Int)
     case openTour
     /// The camera read the code of an Apple TV.
     case openPairing(PairingOffer)
@@ -44,6 +46,8 @@ public struct AppState: Equatable, Sendable {
     public var file: PickedFile?
     /// The printer of a link waits for a connection too.
     public var linkedPrinter: Int?
+    /// The link also asks about a stop.
+    public var linkAsksStop = false
     public var language = Language.system
     /// The tour is above the route.
     public var isTourOpen = false
@@ -105,7 +109,8 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             return .run { [weak self] _ in self?.connection?.send(.startDemo) }
         case let .action(.openShared(text)): return deliver(&state) { $0.shared = text }
         case let .action(.openFile(file)): return deliver(&state) { $0.file = file }
-        case let .action(.openPrinter(id)): return deliver(&state) { $0.linkedPrinter = id }
+        case let .action(.openPrinter(id)): return link(&state, id, asksStop: false)
+        case let .action(.askStop(id)): return link(&state, id, asksStop: true)
         case let .action(.adopt(session)):
             guard state.route != .main(session) else { return .none }
             keep(session)
@@ -172,9 +177,11 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         change(&state)
         guard case .main = state.route else { return .none }
         let (text, printer, file) = (state.shared, state.linkedPrinter, state.file)
+        let asksStop = state.linkAsksStop
         state.shared = nil
         state.file = nil
         state.linkedPrinter = nil
+        state.linkAsksStop = false
         return .run { [weak self] _ in
             if let text {
                 self?.main?.receive(.shared(text))
@@ -183,8 +190,15 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
                 self?.main?.receive(.openFile(file))
             }
             if let printer {
-                self?.main?.receive(.openPrinter(printer))
+                self?.main?.receive(.openPrinter(printer, asksStop: asksStop))
             }
+        }
+    }
+
+    private func link(_ state: inout AppState, _ printer: Int, asksStop: Bool) -> Effect<AppMessage> {
+        deliver(&state) {
+            $0.linkedPrinter = printer
+            $0.linkAsksStop = asksStop
         }
     }
 

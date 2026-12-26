@@ -40,6 +40,12 @@
             var text: String
         }
 
+        /// `Messages.kt` gives the name back after a tap.
+        struct Button: Encodable {
+            var name: String
+            var title: String
+        }
+
         /// A printer in the widget. One with a print also has a notification.
         struct Place: Encodable {
             var printer: Int
@@ -62,6 +68,8 @@
             var color: String?
             /// The picture of the print, as a file of the cache.
             var cover: String?
+            /// The buttons of each message about this printer.
+            var buttons: [Button] = []
         }
 
         /// false stops all checks for messages.
@@ -156,6 +164,7 @@
         private static func place(_ snapshot: PrinterSnapshot, loadsCover: Bool) async -> MessagePlan.Place {
             let status = snapshot.status
             let text = status.endText() ?? status.word
+            let buttons = PrintNotice.buttons(for: status).map { MessagePlan.Button(name: $0.rawValue, title: $0.word) }
             guard let print = LivePrint(snapshot, now: Date()) else {
                 return .init(
                     printer: snapshot.id, name: snapshot.printer.name, text: text, needsUser: status.needsUser,
@@ -171,8 +180,28 @@
                 progress: print.progress, isActive: print.isActive, isPrinting: isPrinting,
                 needsUser: status.needsUser,
                 end: print.end?.timeIntervalSince1970 ?? 0, color: print.color,
-                cover: cover(print, loads: loadsCover),
+                cover: cover(print, loads: loadsCover), buttons: buttons,
             )
+        }
+
+        /// The empty text says that the printer did the command.
+        static func press(_ name: String, printer: Int) async -> String {
+            let services = AndroidHost.services
+            Texts.select(services.preferences.loadLanguage())
+            guard let button = PrintNotice.Button(rawValue: name), let command = button.command else { return "" }
+            switch await PrinterRemote.perform(command, printer: printer, services) {
+            case .success: return ""
+            case let .failure(failure): return button.failureTitle + "\n" + failure.message
+            }
+        }
+
+        /// Only the last picture of each printer stays on the phone.
+        static func camera(_ printer: Int) async -> String {
+            guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first,
+                  let picture = await PrintNotice.picture(of: printer, AndroidHost.services)
+            else { return "" }
+            let file = caches.appendingPathComponent("camera-\(printer).jpg")
+            return (try? picture.write(to: file)) == nil ? "" : file.path
         }
 
         /// One file for each printer. Its name has the print, so a new print gets a new picture.

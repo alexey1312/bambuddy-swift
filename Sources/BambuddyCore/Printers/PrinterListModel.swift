@@ -13,7 +13,7 @@ public enum PrinterListAction: Sendable {
 public enum PrinterListMessage: Sendable {
     case hub(HubState)
     /// Opens the printer now or after the first read.
-    case open(Int)
+    case open(Int, asksStop: Bool)
 }
 
 public struct PrinterListState: Codable, Equatable, Sendable {
@@ -24,6 +24,8 @@ public struct PrinterListState: Codable, Equatable, Sendable {
     public var isPreselected = false
     /// The printer of a link that came before the first read.
     public var requested: Int?
+    /// The link also asks about a stop.
+    public var requestsStop = false
     public var error: UserError?
     public var isStale = false
     public var isLive = false
@@ -64,9 +66,10 @@ public final class PrinterListModel: ScreenModel<PrinterListState, PrinterListAc
         case .action(.closePrinter):
             state.opened = nil
             state.isPreselected = false
-        case let .message(.open(id)):
+        case let .message(.open(id, asksStop)):
             state.requested = id
-            openRequested(&state)
+            state.requestsStop = asksStop
+            return openRequested(&state)
         case let .message(.hub(hub)):
             state.printers = hub.printers.sorted(by: PrinterSnapshot.comesBefore)
             state.hasLoaded = hub.hasLoaded
@@ -78,18 +81,22 @@ public final class PrinterListModel: ScreenModel<PrinterListState, PrinterListAc
                 state.opened = nil
                 state.isPreselected = false
             }
-            openRequested(&state)
+            return openRequested(&state)
         }
         return .none
     }
 
-    private func openRequested(_ state: inout PrinterListState) {
-        guard state.hasLoaded, let id = state.requested else { return }
+    private func openRequested(_ state: inout PrinterListState) -> Effect<PrinterListMessage> {
+        guard state.hasLoaded, let id = state.requested else { return .none }
+        let asksStop = state.requestsStop
         state.requested = nil
-        if state.printers.contains(where: { $0.id == id }) {
-            state.opened = id
-            state.isPreselected = false
-        }
+        state.requestsStop = false
+        guard state.printers.contains(where: { $0.id == id }) else { return .none }
+        state.opened = id
+        state.isPreselected = false
+        guard asksStop else { return .none }
+        // The printer has its model only after this change. It ignores the question when no print runs.
+        return .run { [weak self] _ in self?.detail?.send(.requestStop) }
     }
 
     override public func stateDidChange(from old: PrinterListState, to new: PrinterListState) {

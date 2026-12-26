@@ -77,6 +77,24 @@
             Task { @MainActor in AndroidHost.app.send(.openPrinter(id)) }
         }
 
+        // The button "Stop" of a message. The app asks before it stops the print.
+        // SKIP @bridge
+        public func onAskStop(_ id: Int) {
+            Task { @MainActor in AndroidHost.app.send(.askStop(id)) }
+        }
+
+        // A button of a message. The answer has the text of a problem, or nothing.
+        // SKIP @bridge
+        public func onButton(_ button: String, _ printer: Int) async -> String {
+            await AndroidMessages.press(button, printer: printer)
+        }
+
+        // The path of a new picture of the camera, or nothing.
+        // SKIP @bridge
+        public func onCamera(_ printer: Int) async -> String {
+            await AndroidMessages.camera(printer)
+        }
+
         // The user leaves the app. The answer has the time of the next check.
         // SKIP @bridge
         public func onLeave() async -> String {
