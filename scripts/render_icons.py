@@ -116,6 +116,8 @@ with sync_playwright() as p:
         "move": "M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3",
         "wifi": "M2.500 9a14 14 0 0 1 19 0M6 13a9 9 0 0 1 12 0M9.300 16.800a4 4 0 0 1 5.400 0M12 20.200h.01",
         "lock": "M6 11h12v9H6ZM8.500 11V7.500a3.500 3.500 0 0 1 7 0V11M12 14.500v2",
+        "scan": "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M8 8h3v3H8ZM13 13h3v3h-3ZM14 8h2v2M8 14v2h2",
+        "tag": "M6 10a4 4 0 0 1 0 4M10 7.500a8 8 0 0 1 0 9M14 5a13 13 0 0 1 0 14",
         "slice": "M4 7h16M4 12h10M4 17h16M17 10l3 2-3 2",
     }
     for name, path in drawings.items():

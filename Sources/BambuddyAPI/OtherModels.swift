@@ -258,6 +258,7 @@ public struct Spool: Codable, Equatable, Sendable, Identifiable {
     public var place: String?
     public var pricePerKg: Double?
     public var isArchived = false
+    public var tag: SpoolTag?
 
     public init(
         id: Int, material: String, subtype: String? = nil, brand: String? = nil, colorName: String? = nil,
@@ -306,6 +307,7 @@ public extension Spool {
         place = source.string("storage_location")
         pricePerKg = source.double("cost_per_kg")
         isArchived = source.string("archived_at") != nil
+        tag = source.string("tag_uid").flatMap(SpoolTag.init)
     }
 }
 

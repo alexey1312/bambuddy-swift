@@ -89,3 +89,8 @@ android {
         }
     }
 }
+
+dependencies {
+    // The QR code of a label. Apache-2.0, without the services of Google.
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+}
