@@ -11,6 +11,7 @@ public enum Icon: String, CaseIterable, Sendable {
     case skip, move
     case power, care, video, expand, eye
     case wifi, lock
+    case scan, tag
 
     #if os(Android)
         public var image: Image {
@@ -69,6 +70,8 @@ public enum Icon: String, CaseIterable, Sendable {
             case .power: "powerplug"
             case .wifi: "wifi"
             case .lock: "lock"
+            case .scan: "qrcode.viewfinder"
+            case .tag: "wave.3.right"
             case .care: "wrench.adjustable"
             case .video: "play.rectangle"
             case .eye: "eye"

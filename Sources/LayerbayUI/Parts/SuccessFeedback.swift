@@ -20,6 +20,7 @@
                 + Store.of(main.importer).state.successes + Store.of(main.slots).state.successes
                 + Store.of(main.upload).state.successes + Store.of(main.projects).state.successes
                 + Store.of(main.printProject).state.successes + Store.of(main.projectTransfer).state.successes
+                + Store.of(main.scan).state.successes
         }
 
         var body: some View {

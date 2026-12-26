@@ -103,6 +103,15 @@ public struct SpoolDraft: Codable, Equatable, Sendable {
     }
 }
 
+extension Spool {
+    /// The search of a person. An empty text matches each spool.
+    func matches(_ query: String) -> Bool {
+        let text = query.trimmingCharacters(in: .whitespaces).lowercased()
+        return text.isEmpty || [material, subtype, brand, colorName, place]
+            .contains { $0?.lowercased().contains(text) ?? false }
+    }
+}
+
 public struct FilamentState: Codable, Equatable, Sendable {
     public var spools: [Spool] = []
     public var hasLoaded = false
@@ -149,13 +158,7 @@ public struct FilamentState: Codable, Equatable, Sendable {
 
     /// The spools for the screen: with the least filament first when the user wants only the low ones.
     public var visible: [Spool] {
-        let text = query.trimmingCharacters(in: .whitespaces).lowercased()
-        let found = spools.filter { spool in
-            guard !isLowOnly || warning(spool) != nil else { return false }
-            guard !text.isEmpty else { return true }
-            return [spool.material, spool.subtype, spool.brand, spool.colorName, spool.place]
-                .contains { $0?.lowercased().contains(text) ?? false }
-        }
+        let found = spools.filter { (!isLowOnly || warning($0) != nil) && $0.matches(query) }
         return isLowOnly ? found.sorted { $0.remainingPart < $1.remainingPart } : found
     }
 }

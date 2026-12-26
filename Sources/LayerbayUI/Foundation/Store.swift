@@ -67,6 +67,7 @@ public typealias ProjectTransferStore = Store<
     ProjectTransferState, ProjectTransferAction, ProjectTransferMessage
 >
 public typealias UploadStore = Store<UploadState, UploadAction, UploadMessage>
+public typealias ScanStore = Store<ScanState, ScanAction, ScanMessage>
 public typealias SlotStore = Store<SlotState, SlotAction, SlotMessage>
 public typealias FilamentStore = Store<FilamentState, FilamentAction, FilamentMessage>
 public typealias SettingsStore = Store<SettingsState, SettingsAction, SettingsMessage>
