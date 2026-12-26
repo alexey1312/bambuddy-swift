@@ -910,5 +910,6 @@
   "You select them: %1 of %2": "Вы выбираете сами: %1 из %2",
   "Progress of a print": "Ход печати",
   "It was at %1": "Было в %1",
-  "Last update: %1": "Обновлено в %1"
+  "Last update: %1": "Обновлено в %1",
+  "“%1” did not work": "Команда «%1» не выполнена"
 }

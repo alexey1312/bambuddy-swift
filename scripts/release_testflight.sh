@@ -75,6 +75,7 @@ verify() (
   work=$(mktemp -d)
   trap '/bin/rm -rf "$work"' EXIT
   items=(".:" "PlugIns/LayerbayShare.appex:.share" "PlugIns/LayerbayWidgets.appex:.widgets")
+  [[ $platform == ios ]] && items+=("PlugIns/LayerbayNotice.appex:.notice")
   if [[ $platform == mac ]]; then
     pkgutil --check-signature "$package" >/dev/null
     pkgutil --expand-full "$package" "$work/package"
@@ -101,7 +102,12 @@ verify() (
   done
   # The app and its extensions must have the same keychain group, or an extension finds no session.
   if [[ $platform != tv ]]; then
-    for bundle in "$app" "$app/${contents}PlugIns/LayerbayShare.appex" "$app/${contents}PlugIns/LayerbayWidgets.appex"; do
+    # The first item is the app itself.
+    for item in "${items[@]}"; do
+      # The watch has its own session.
+      [[ ${item%%:*} == Watch/* ]] && continue
+      bundle="$app/${contents}${item%%:*}"
+      [[ ${item%%:*} == . ]] && bundle=$app
       codesign -d --entitlements - --xml "$bundle" >"$work/entitlements.plist" 2>/dev/null
       grep -q "<string>$APPLE_TEAM_ID.$identifier.shared</string>" "$work/entitlements.plist"
       [[ $(plutil -extract SessionKeychainGroup raw "$bundle/${contents}Info.plist") == "$APPLE_TEAM_ID.$identifier.shared" ]]

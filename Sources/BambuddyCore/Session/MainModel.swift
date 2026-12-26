@@ -51,7 +51,7 @@ public enum MainMessage: Sendable {
     case shared(String)
     /// A different app opened a file with this app.
     case openFile(PickedFile)
-    case openPrinter(Int)
+    case openPrinter(Int, asksStop: Bool)
 }
 
 public struct MainState: Codable, Equatable, Sendable {
@@ -171,7 +171,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             self?.virtualPrinters.send(.refresh)
         }
         setup.onAdded = { [weak self] in self?.hub.send(.refresh) }
-        setup.onFinish = { [weak self] in self?.printers.receive(.open($0)) }
+        setup.onFinish = { [weak self] in self?.printers.receive(.open($0, asksStop: false)) }
         printers.onStatus = { [weak self] in self?.hub.receive(.status(printerID: $0, $1)) }
     }
 
@@ -267,10 +267,10 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             state.isSettingsOpen = false
             importer.send(.close)
             upload.receive(.open(file, folder: nil))
-        case let .message(.openPrinter(id)):
+        case let .message(.openPrinter(id, asksStop)):
             state.section = .printers
             state.isSettingsOpen = false
-            printers.receive(.open(id))
+            printers.receive(.open(id, asksStop: asksStop))
         case let .message(.waitingFiles(count)): state.waitingFiles = count
         case let .message(.hub(hub)):
             state.attention = hub.printers.count(where: \.status.needsUser)

@@ -15,6 +15,7 @@ one model for each screen, one place that changes the state, and tests without a
 - [Specification of the MakerWorld import](../openspec/changes/makerworld-import)
 - [Specification of the print start](../openspec/changes/print-start)
 - [Specification of the progress outside the Android app](../openspec/changes/android-progress)
+- [Specification of the picture and the buttons in a message](../openspec/changes/camera-messages)
 - [Specification of the library and the virtual printer](../openspec/changes/models-and-virtual-printer)
 - [Specification of the printer control](../openspec/changes/printer-control)
 - [Specification of the widgets and the messages](../openspec/changes/outside-the-app)

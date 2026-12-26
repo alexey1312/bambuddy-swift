@@ -36,13 +36,7 @@
         }
 
         public static func refusal(_ failure: PrinterRemote.Failure) -> String {
-            switch failure {
-            case .noSession: L("Open the app and connect it to your server first.")
-            case .noAnswer: L("The server does not answer.")
-            case .noPrinter: L("No printer has this name.")
-            case .notPossible(printer: ""): L("No printer can do this now, or several can. Name one printer.")
-            case let .notPossible(printer): L("%1 cannot do this now.", printer)
-            }
+            failure.message
         }
     }
 #endif
