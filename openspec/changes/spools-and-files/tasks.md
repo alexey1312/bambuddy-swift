@@ -9,7 +9,7 @@
 
 - [ ] 2.1 Test build with SkipKit on an emulator: select a file and read its bytes; check: written result in this file
 - [x] 2.2 Upload in the transport with progress and cancel; check: API tests, a 300 MB file with a constant memory use (measured on a Mac: 11 MB more)
-- [ ] 2.3 Checks of type and name, lost answer, temporary copy; check: a behavior test for each scenario
+- [x] 2.3 Checks of type and name, lost answer, temporary copy; check: a behavior test for each scenario
 - [ ] 2.4 Button, "Open with" and drag and drop; check: `ScreenTests` and a run in a simulator
 - [x] 2.5 Contract test: upload, same content, plain G-code, damaged 3MF, unknown folder
 

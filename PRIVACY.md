@@ -26,6 +26,12 @@ The app does not save the code. It forgets the code when you close the form.
 The printers, the pictures of the cameras, the files and the history are on your Bambuddy server.
 The app reads and changes them there. The owner of the server decides about this data.
 
+## Files that you send
+
+You select a file, and the app sends it only to your Bambuddy server.
+For the transfer, the app makes a temporary copy.
+It deletes this copy after the transfer, and at its next start when the transfer had no end.
+
 ## Messages on Android
 
 The Android app asks your server itself, and the phone makes the message.
