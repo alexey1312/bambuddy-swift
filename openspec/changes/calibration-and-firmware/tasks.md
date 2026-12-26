@@ -1,8 +1,8 @@
 ## 1. Checks of the printer
 
-- [ ] 1.1 Checks and sensitivity in the status and the API; check: API tests, the sensitivity is in each request
-- [ ] 1.2 Command with the wait of 5 seconds; check: behavior tests with a printer that goes back
-- [ ] 1.3 Page and the link to "Watch"; check: `ScreenTests` in three languages
+- [x] 1.1 Checks and sensitivity in the status and the API; check: API tests, the sensitivity is in each request
+- [x] 1.2 Command that asks the printer after 4 seconds; check: behavior tests with a printer that goes back
+- [x] 1.3 Page and the link to "Watch"; check: `ScreenTests` in three languages
 
 ## 2. Calibration
 

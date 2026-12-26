@@ -114,6 +114,7 @@ public extension UserError {
         case .badAnswer: L("The answer is not from a Bambuddy server.")
         case .address: L("This is not a server address.")
         case .notConfirmed: L("The printer did not confirm the command. Look at the printer.")
+        case .checkRefused: L("The printer did not accept the change. This model may not have the check.")
         case .limit: L("The limit is %1°C.", reason ?? "")
         case .notAModel: L("This is not the link of a model on MakerWorld.")
         case .chineseSite: L("The server does not accept makerworld.com.cn. Use a link of makerworld.com.")

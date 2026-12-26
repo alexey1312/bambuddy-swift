@@ -792,5 +792,20 @@
   "“%1” is not for the printer %2.": "«%1» %2 принтеріне сәйкес келмейді.",
   "“%1” is paused": "«%1» кідіртілді",
   "“%1” is ready": "«%1» дайын",
-  "“%1” waits in the queue of %2. Start it in the app.": "«%1» кезекте күтіп тұр, принтер: %2. Басып шығаруды қолданбада бастаңыз."
+  "“%1” waits in the queue of %2. Start it in the app.": "«%1» кезекте күтіп тұр, принтер: %2. Басып шығаруды қолданбада бастаңыз.",
+  "The printer did not accept the change. This model may not have the check.": "Принтер өзгерісті қабылдамады. Бұл үлгіде мұндай тексеру болмауы мүмкін.",
+  "First layer": "Бірінші қабат",
+  "“Spaghetti”": "«Спагетти»",
+  "Looks for defects after the first layer.": "Бірінші қабаттан кейін ақауларды іздейді.",
+  "Looks for loose filament in place of the print.": "Модельдің орнына шатасқан пластикті іздейді.",
+  "Low level": "Төмен",
+  "Medium level": "Орташа",
+  "High level": "Жоғары",
+  "Sensitivity": "Сезімталдық",
+  "Not available while the printer is offline": "Принтер желіде болмағанда қолжетімсіз",
+  "Checks of the printer": "Принтердің тексерулері",
+  "The printer looks at the print itself. It can pause the print when it finds a problem.": "Принтер басып шығаруды өзі бақылайды. Мәселе тапса, басып шығаруды кідірте алады.",
+  "Not each model has these checks. The printer needs some seconds to confirm a change.": "Мұндай тексерулер барлық үлгіде бола бермейді. Принтер өзгерісті бірнеше секундта растайды.",
+  "Your Bambuddy server watches this print too. This is a different check.": "Бұл басып шығаруды Bambuddy серверіңіз де бақылайды. Бұл бөлек тексеру.",
+  "The check of the waste chute uses this sensitivity too.": "Бұл сезімталдық қалдық науасын тексеруге де қолданылады."
 }

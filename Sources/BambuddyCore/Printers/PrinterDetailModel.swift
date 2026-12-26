@@ -22,6 +22,8 @@ public enum PrinterDetailAction: Sendable {
     /// The code of the problem and the answer to it.
     case answer(String, ProblemAnswer)
     case confirmAnswer, cancelAnswer
+    case setCheck(PrintCheck, Bool)
+    case setSensitivity(CheckSensitivity)
     case dismissError
 }
 
@@ -30,6 +32,8 @@ public enum PrinterDetailMessage: Sendable {
     case accepted(Result<Bool, APIError>)
     case status(PrinterStatus)
     case timeout
+    /// The status after a change of a check.
+    case checked(Result<PrinterStatus, APIError>)
     case plan(Result<DryingPlan, APIError>)
     /// The dryings that start later. The second value is an error of the last change.
     case planned([PlannedDrying]?, APIError?)
@@ -48,6 +52,8 @@ public enum PrinterPanel: Codable, Equatable, Sendable {
     case camera
     /// The alarms of the failure detection.
     case watch
+    /// The checks that the printer does itself.
+    case checks
 }
 
 /// The values of the dryer before the start.
@@ -144,7 +150,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
     public let care: PrinterCareModel
 
     let client: BambuddyClient
-    private let clock: any AppClock
+    let clock: any AppClock
     private let onStatus: @MainActor (PrinterStatus) -> Void
 
     init(
@@ -172,6 +178,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
             return finishIfDone(&state)
         case .message(.accepted(.success)):
             guard let command = state.command else { return .none }
+            if command.isCheck { return confirmCheck(state.snapshot.id) }
             guard command.hasNoResult else { return confirm(command, state.snapshot.id) }
             return complete(&state, command)
         case let .message(.accepted(.failure(error))):
@@ -184,8 +191,8 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
             state.snapshot.status = status
             closeOldQuestion(&state)
             closeOldPanel(&state)
-            // The list must show the same status.
-            return .merge(finishIfDone(&state), .run { [onStatus] _ in onStatus(status) })
+            return .merge(finishIfDone(&state), report(status))
+        case let .message(.checked(result)): return finishCheck(&state, result)
         case .message(.timeout):
             guard state.command != nil else { return .none }
             state.command = nil
@@ -247,6 +254,11 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         case .clearPlate: return start(&state, .clearPlate)
         case .clearProblems: return start(&state, .clearProblems)
         case .answer, .confirmAnswer, .cancelAnswer: return answer(&state, action)
+        case let .setCheck(check, isOn):
+            return start(&state, .check(check, isOn, state.sensitivity))
+        case let .setSensitivity(sensitivity) where state.isOn(.spaghetti):
+            return start(&state, .check(.spaghetti, true, sensitivity))
+        case .setSensitivity: break
         case .dismissError: state.error = nil
         }
         return .none
@@ -417,6 +429,11 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         }
     }
 
+    /// The list must show the same status.
+    func report(_ status: PrinterStatus) -> Effect<PrinterDetailMessage> {
+        .run { [onStatus] _ in onStatus(status) }
+    }
+
     /// Reads the status each second until it shows the result.
     private func confirm(_ command: PrinterCommand, _ printer: Int) -> Effect<PrinterDetailMessage> {
         .run(id: "command") { [client, clock] send in
@@ -431,7 +448,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
     }
 
     private func finishIfDone(_ state: inout PrinterDetailState) -> Effect<PrinterDetailMessage> {
-        guard let command = state.command, command.isDone(state.status) else { return .none }
+        guard let command = state.command, !command.isCheck, command.isDone(state.status) else { return .none }
         state.command = nil
         state.successes += 1
         return .cancel("command")

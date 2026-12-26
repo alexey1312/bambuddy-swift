@@ -792,5 +792,20 @@
   "“%1” is not for the printer %2.": "«%1» не подходит для принтера %2.",
   "“%1” is paused": "«%1» на паузе",
   "“%1” is ready": "«%1»: печать готова",
-  "“%1” waits in the queue of %2. Start it in the app.": "«%1» ждёт в очереди, принтер %2. Запустите печать в приложении."
+  "“%1” waits in the queue of %2. Start it in the app.": "«%1» ждёт в очереди, принтер %2. Запустите печать в приложении.",
+  "The printer did not accept the change. This model may not have the check.": "Принтер не принял изменение. Возможно, у этой модели нет такой проверки.",
+  "First layer": "Первый слой",
+  "“Spaghetti”": "«Спагетти»",
+  "Looks for defects after the first layer.": "Ищет дефекты после первого слоя.",
+  "Looks for loose filament in place of the print.": "Ищет спутанный пластик вместо модели.",
+  "Low level": "Низкая",
+  "Medium level": "Средняя",
+  "High level": "Высокая",
+  "Sensitivity": "Чувствительность",
+  "Not available while the printer is offline": "Недоступно, пока принтер не в сети",
+  "Checks of the printer": "Проверки принтера",
+  "The printer looks at the print itself. It can pause the print when it finds a problem.": "Принтер сам следит за печатью. Если он найдёт проблему, он может поставить печать на паузу.",
+  "Not each model has these checks. The printer needs some seconds to confirm a change.": "Такие проверки есть не у всех моделей. Принтер подтверждает изменение за несколько секунд.",
+  "Your Bambuddy server watches this print too. This is a different check.": "За этой печатью следит и ваш сервер Bambuddy. Это отдельная проверка.",
+  "The check of the waste chute uses this sensitivity too.": "Эта чувствительность действует и на проверку лотка для отходов."
 }

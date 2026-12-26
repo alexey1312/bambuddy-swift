@@ -248,6 +248,8 @@ public struct PrinterStatus: Codable, Equatable, Sendable {
     public var driesFromDisplayOnly = false
     /// The number of objects in the current print.
     public var objectCount = 0
+    /// nil when the server sends no checks.
+    public var checks: PrintChecks?
 
     public init() {}
 
@@ -420,6 +422,7 @@ struct StatusPayload: Decodable {
         status.canDryDuringPrint = source.bool("supports_drying_while_printing") ?? false
         status.driesFromDisplayOnly = source.bool("drying_screen_only") ?? false
         status.objectCount = source.int("printable_objects_count") ?? 0
+        status.checks = source.value("print_options", PrintChecksPayload.self)?.checks
     }
 
     /// `tray_now` names one slot. A printer with two nozzles also reports the slot of each nozzle.

@@ -18,6 +18,8 @@ These facts come from the behavior of the API of Bambuddy 1.4.1.
 - The "spaghetti" sensitivity also changes the sensitivity for a heap of filament in the waste chute.
 - For 3 seconds after a change, the status shows the wish and not the answer of the printer.
 - The status has no field that says if a model has a check. A missing check looks like "off".
+- The messages of the WebSocket have no checks. Only the answer of `GET /printers/{id}/status` has them.
+- `POST /printers/{id}/refresh-status` asks the printer for its complete status.
 
 **Firmware**
 
@@ -43,8 +45,9 @@ Alternative: show all five. The printer then ignores a command without an error.
 It shows the current step and tells the person not to open the door and where to stop it: on the display.
 The app does not promise a remaining time, because the server gives none.
 
-**4. The app waits 5 seconds before it believes a check.**
-It shows "in progress" for this time and then reads the status.
+**4. The app asks the printer before it believes a check.**
+It shows "in progress" and waits 4 seconds, because the server ignores the printer for 3 seconds.
+Then it asks the printer for a complete status and reads it 2 seconds later.
 If the value went back, the app says that the printer did not accept it and that the model may not have this check.
 
 **5. The app always sends the sensitivity of the status** when only the switch changes.

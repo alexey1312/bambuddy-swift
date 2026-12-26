@@ -20,7 +20,7 @@ The app SHALL explain that the printer can pause a print when a check finds a pr
 The app SHALL show a change as complete only when a status from more than 3 seconds after the command confirms it.
 
 #### Scenario: Printer goes back
-- **WHEN** the status shows the new value first and the old value after 5 seconds
+- **WHEN** the status shows the new value first and the old value after the hold of the server
 - **THEN** the app shows the old value and says that the printer did not accept the change
 
 ### Requirement: Two kinds of detection

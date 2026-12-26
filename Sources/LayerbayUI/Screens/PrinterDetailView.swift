@@ -144,6 +144,7 @@
             units
             lightAndSpeed
             CareSection(store: careStore)
+            ChecksRow(store: store)
             tools
         }
 

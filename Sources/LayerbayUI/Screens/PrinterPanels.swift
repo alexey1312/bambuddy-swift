@@ -27,7 +27,8 @@
                     case let .fan(fan): FanPanel(fan: fan, store: store)
                     case .objects: ObjectsPanel(store: store)
                     case .movement: MovementPanel(store: store)
-                    case .watch: WatchPanel(id: state.snapshot.id, store: watch)
+                    case .watch: WatchPanel(printer: store, store: watch)
+                    case .checks: ChecksPanel(store: store, watch: watch)
                     // The camera has its own screen.
                     case .camera, nil: EmptyView()
                     }

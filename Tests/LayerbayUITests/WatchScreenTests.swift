@@ -2,6 +2,7 @@
     import BambuddyAPI
     import BambuddyCore
     import BambuddyDemo
+    import LayerbayDesign
     @testable import LayerbayUI
     import SwiftUI
     import Testing
@@ -32,6 +33,28 @@
             try await draw(
                 "alarm-panel", CGSize(width: 440, height: 620),
                 PrinterPanelView(store: Store.of(detail), watch: Store.of(main.watch), slots: Store.of(main.slots)),
+            )
+            app.close()
+        }
+
+        @Test func checks() async throws {
+            let app = try await demo()
+            let main = try #require(app.main)
+            main.printers.send(.openPrinter(1))
+            let detail = try #require(main.printers.detail)
+            for _ in 0 ..< 200 where detail.state.status.checks == nil || main.watch.state.verdict(1) == nil {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            detail.send(.openPanel(.checks))
+            let panel = PrinterPanelView(
+                store: Store.of(detail), watch: Store.of(main.watch), slots: Store.of(main.slots),
+            )
+            try await draw("checks", CGSize(width: 402, height: 720), panel)
+            try await draw(
+                "checks-large", CGSize(width: 402, height: 1100), panel.environment(\.dynamicTypeSize, .accessibility2),
+            )
+            try await draw(
+                "checks-row", CGSize(width: 402, height: 80), ChecksRow(store: Store.of(detail)).padding(Space.regular),
             )
             app.close()
         }

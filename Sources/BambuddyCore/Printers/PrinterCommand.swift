@@ -72,6 +72,7 @@ public enum PrinterCommand: Codable, Equatable, Sendable {
     case clearPlate
     case clearProblems
     case answer(ProblemReply)
+    case check(PrintCheck, Bool, CheckSensitivity)
 
     /// A person must not wait for the answer to a different command to pause or stop a print.
     func replaces(_ current: PrinterCommand) -> Bool {
@@ -81,6 +82,11 @@ public enum PrinterCommand: Codable, Equatable, Sendable {
         case (.stop, _), (.pause, _): true
         default: false
         }
+    }
+
+    /// The status shows the wish of the person first, so only a later one confirms it.
+    var isCheck: Bool {
+        if case .check = self { true } else { false }
     }
 
     var isMove: Bool {
@@ -124,6 +130,8 @@ public enum PrinterCommand: Codable, Equatable, Sendable {
         case .clearPlate: !status.needsClearPlate
         case .clearProblems: status.problems.isEmpty
         case let .answer(reply): reply.isDone(status)
+        case let .check(check, isOn, sensitivity):
+            status.checks?.isOn(check) == isOn && (check != .spaghetti || status.checks?.sensitivity == sensitivity)
         }
     }
 
@@ -150,6 +158,7 @@ public enum PrinterCommand: Codable, Equatable, Sendable {
         case .clearPlate: true
         case .clearProblems: !status.problems.isEmpty
         case let .answer(reply): reply.isOpen(in: status)
+        case .check: status.checks != nil
         }
     }
 
@@ -173,6 +182,8 @@ public enum PrinterCommand: Codable, Equatable, Sendable {
         case .clearProblems: try await client.clearProblems(printer)
         case let .answer(reply):
             try await client.answer(reply.answer, code: reply.code, job: reply.job, printer: printer)
+        case let .check(check, isOn, sensitivity):
+            try await client.setCheck(check, isOn: isOn, sensitivity: sensitivity, printer: printer)
         }
     }
 
