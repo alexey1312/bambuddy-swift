@@ -158,7 +158,6 @@
                     CameraNote(icon: .plate, text: plate.title).padding(Space.small)
                 }
             }
-            .accessibilityElement(children: .ignore)
             .accessibilityHidden(true)
         }
     }

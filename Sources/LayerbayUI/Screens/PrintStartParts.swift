@@ -434,8 +434,8 @@
                         Text(detail).role(.small, .muted)
                     }
                 }
-                .accessibilityHidden(true)
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .nameOfControl()
                 Picker(name, selection: Binding(get: { selected }, set: { onSelect($0) })) {
                     ForEach(options) { option in
                         Text(option.name).tag(option.id)
@@ -464,8 +464,8 @@
                         Text(detail).role(.small, .muted)
                     }
                 }
-                .accessibilityHidden(true)
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .nameOfControl()
                 Toggle(name, isOn: Binding(get: { isOn }, set: { onChange($0) }))
                     .toggleStyle(.switch)
                     .labelsHidden()
