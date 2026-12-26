@@ -20,5 +20,5 @@
 ## 4. End
 
 - [x] 4.1 Texts, site and documents; check: `mise run lint`, `mise run site:check`
-- [ ] 4.2 Android on an emulator with a release build
+- [x] 4.2 Android on an emulator with a release build
 - [ ] 4.3 Real printer, with the permission of its owner: each check on and off, then one calibration
