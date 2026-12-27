@@ -2,5 +2,5 @@
   "version": "0.19.0",
   "address": "https://alexey1312.github.io/bambuddy-swift/",
   "appStore": null,
-  "notReleased": ["Headscale", "QR code", "NFC", "several servers", "menu bar", "what to do now"]
+  "notReleased": ["Headscale", "menu bar"]
 }

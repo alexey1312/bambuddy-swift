@@ -33,7 +33,7 @@ The check finds only the exact words of `notReleased`. Read the page yourself fo
 
 - Take the facts from `README.md`, `docs/` and `store/`. Correct these files too when they are old.
 - Name the platforms of a function when it is not on all of them.
-  The connection through Tailscale is only on the iPhone, iPad and Mac: see `docs/tailnet.md`.
+  The connection through Tailscale is on the iPhone, iPad, Mac and Android: see `docs/tailnet.md`.
 - Say that Layerbay is an independent client for Bambuddy. Do not copy its code, texts or images.
 - Write short sentences in the active voice, in English.
 - Change a requirement (iOS, Android) in the section "Get Layerbay" and in `README.md` together.
