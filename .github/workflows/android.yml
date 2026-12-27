@@ -68,12 +68,17 @@ jobs:
         with:
           install-swift-android-sdk: true
           run-doctor: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.27.5 # The version of mise.toml
+          cache: false
       - name: Build the APK
         # The pictures need x86_64, a phone needs aarch64. A release is only for phones.
         env:
           BUILD: ${{ inputs.build }}
         run: |
           [ "$BUILD" = debug ] || export ARCHS=aarch64
+          ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME scripts/build_tailnet_android.sh
           scripts/android_build.sh "$BUILD"
       - name: Show the disk and the log of Skip
         if: failure()

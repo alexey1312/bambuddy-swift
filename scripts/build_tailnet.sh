@@ -2,25 +2,9 @@
 # Make .artifacts/Tailnet.xcframework from the official library of Tailscale. It needs Go. See docs/tailnet.md.
 set -Eeuo pipefail
 cd "$(dirname "$0")/.."
-commit=6e39932dde8ba75d13a79281cb0792d78e74e79f
+source scripts/lib_tailnet.sh
 root=$PWD
-work=$root/.artifacts/tailnet
-source=$work/source
-mkdir -p "$work"
-if [[ $(git -C "$source" rev-parse HEAD 2>/dev/null || true) != "$commit" ]]; then
-  /bin/rm -rf "$source"
-  git init -q "$source"
-  git -C "$source" fetch -q --depth 1 https://github.com/tailscale/libtailscale.git "$commit"
-  git -C "$source" checkout -q FETCH_HEAD
-fi
-# The library sends its logs to Tailscale without this file.
-cat >"$source/layerbay.go" <<'GO'
-package main
-
-import "tailscale.com/envknob"
-
-func init() { envknob.SetNoLogsNoSupport() }
-GO
+tailnet_source
 export GOTOOLCHAIN=local CGO_ENABLED=1 GOARCH=arm64
 
 library() { # NAME SDK GOOS TARGET

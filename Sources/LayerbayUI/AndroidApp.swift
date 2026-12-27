@@ -16,6 +16,12 @@
                 open: open,
             )
             services.hasActivities = false
+            if let library = AndroidTailnet() {
+                AndroidProxy.prepare()
+                let node = TailnetNode(library: library, folder: tailnetFolder)
+                services.transport = TailnetTransport(node)
+                services.tailnet = node
+            }
             return services
         }()
 
@@ -26,6 +32,11 @@
             app.onPrinters = { AndroidMessages.show($0) }
             return app
         }()
+
+        private static var tailnetFolder: URL {
+            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("Tailnet")
+        }
 
         /// Skip has only the async form of `open`.
         static func open(_ url: URL) {
