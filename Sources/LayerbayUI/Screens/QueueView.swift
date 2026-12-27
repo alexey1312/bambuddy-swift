@@ -37,6 +37,9 @@
                                 text: L("Open a model or an old print and add it to the queue."),
                             )
                         }
+                        if state.hasLoaded, !state.todo.isEmpty {
+                            TodoList(main: main)
+                        }
                         if !state.printing.isEmpty {
                             Text(L("Now printing")).role(.label, .muted).accessibilityAddTraits(.isHeader)
                             ForEach(state.printing) { row($0, place: nil) }
@@ -50,6 +53,7 @@
                     }
                     .column()
                     .animation(.easeOut(duration: Motion.change), value: state.items)
+                    .animation(.easeOut(duration: Motion.change), value: state.todo)
                 }
                 .refreshable { store.send(.refresh) }
                 .section(.queue, mainStore)
