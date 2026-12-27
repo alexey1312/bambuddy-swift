@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Printers</string>
+    <string name="widget_text">The state of the printers and the progress of the prints.</string>
+    <string name="widget_empty">Open Layerbay one time.</string>
+    <string name="widget_sample">Spiral vase</string>
+</resources>

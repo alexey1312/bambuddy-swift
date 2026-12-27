@@ -83,10 +83,10 @@
             await AndroidMessages.plan().text
         }
 
-        // The system starts the app without a screen.
+        // The system starts the app without a screen. A widget needs the printers also without messages.
         // SKIP @bridge
-        public func onCheck() async -> String {
-            await AndroidMessages.check().text
+        public func onCheck(_ forWidget: Bool) async -> String {
+            await AndroidMessages.check(forWidget: forWidget).text
         }
     }
 

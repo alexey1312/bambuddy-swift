@@ -148,6 +148,14 @@ struct ToolDecodingTests {
         try JSONDecoder().decode(StatusPayload.self, from: Data(json.utf8)).status
     }
 
+    @Test("A request to clear the plate has no meaning during the next print", arguments: [
+        ("FINISH", true), ("IDLE", true), ("RUNNING", false), ("PAUSE", false), ("PREPARE", false),
+    ])
+    func plate(state: String, isVisible: Bool) throws {
+        let status = try status(#"{"connected":true,"state":"\#(state)","awaiting_plate_clear":true}"#)
+        #expect(status.needsClearPlate == isVisible)
+    }
+
     @Test("Each type of AMS has its own numbers", arguments: [
         (#""id":1,"ams_type":3"#, 5), (#""id":128,"is_ams_ht":true"#, 128), (#""id":6,"ams_type":5"#, 25),
         (#""id":32,"ams_type":6"#, 29), (#""id":32"#, 29), (#""id":33,"ams_type":7"#, 38),

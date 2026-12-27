@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Принтерлер</string>
+    <string name="widget_text">Принтерлердің күйі және басып шығару барысы.</string>
+    <string name="widget_empty">Layerbay қолданбасын бір рет ашыңыз.</string>
+    <string name="widget_sample">Спираль ваза</string>
+</resources>

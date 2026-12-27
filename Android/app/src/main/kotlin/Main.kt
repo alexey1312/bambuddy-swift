@@ -97,6 +97,7 @@ open class MainActivity: AppCompatActivity {
         logger.info("onStart")
         super.onStart()
         Messages.isVisible = true
+        Progress.open(this)
     }
 
     override fun onResume() {

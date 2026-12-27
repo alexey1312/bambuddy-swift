@@ -161,6 +161,19 @@ extension BehaviorTests {
             #expect(await BackgroundCheck.run(demo) == nil)
         }
 
+        @Test("A widget gets the printers without messages, and a server without an answer gives none")
+        func widgetCheck() async throws {
+            let (services, server) = try closedApp()
+            services.preferences.saveMessages(false)
+            #expect(await BackgroundCheck.run(services, forWidget: true)?.printers?.count == 3)
+            await server.change(printer: 2) { $0.activity = .finished }
+            let answer = try #require(await BackgroundCheck.run(services, forWidget: true))
+            #expect(answer.events.isEmpty)
+            #expect(answer.printers?.contains { $0.status.phase == .finished } == true)
+            await server.setOffline(true)
+            #expect(try #require(await BackgroundCheck.run(services, forWidget: true)).printers == nil)
+        }
+
         @Test("The next check follows the print that ends first")
         func nextCheck() {
             let now = Date(timeIntervalSince1970: 1_800_000_000)
