@@ -7,6 +7,7 @@
     /// The settings: facts on the left, controls for the remote on the right. "Back" on the remote closes them.
     struct TVSettingsView: View {
         let store: SettingsStore
+        let main: MainStore
         @FocusState private var focus: Language?
 
         var state: SettingsState {
@@ -33,7 +34,7 @@
                 Button(L("Disconnect"), role: .destructive) { store.send(.confirmSignOut) }
                 Button(L("Cancel"), role: .cancel) { store.send(.cancelSignOut) }
             } message: {
-                Text(L("The app then needs the address and the sign-in again. The prints continue."))
+                Text(L("The app forgets this server and its sign-in. The prints continue."))
             }
         }
 
@@ -62,6 +63,7 @@
                     Product.name,
                 ))
                 .tv(.note, .muted)
+                servers
             }
         }
 
@@ -82,6 +84,23 @@
                     }
                 }
                 TVButton(title: isDemo ? L("End the demo") : L("Disconnect"), kind: .danger) { store.send(.signOut) }
+            }
+            .focusSection()
+        }
+
+        /// The iPhone removes a server. The remote selects one.
+        var servers: some View {
+            VStack(alignment: .leading, spacing: Space.regular) {
+                if main.state.hasServerMenu {
+                    Text(L("Servers")).tv(.heading).accessibilityAddTraits(.isHeader)
+                    ForEach(main.state.servers) { server in
+                        TVChoice(
+                            title: server.hasSession ? server.title : L("%1: sign-in needed", server.title),
+                            isSelected: server.id == main.state.address,
+                        ) { main.send(.openServer(server.id)) }
+                    }
+                }
+                TVButton(title: L("Add a server"), icon: .server) { main.send(.addServer) }
             }
             .focusSection()
         }

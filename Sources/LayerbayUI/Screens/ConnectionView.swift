@@ -69,6 +69,14 @@
 
         var address: some View {
             VStack(alignment: .leading, spacing: Space.regular) {
+                if !state.servers.isEmpty {
+                    VStack(spacing: Space.small) {
+                        ForEach(state.servers) { server in
+                            ServerRow(server: server, isOpen: false) { store.send(.openServer(server.id)) }
+                        }
+                    }
+                    Text(L("Or add a server")).role(.heading).accessibilityAddTraits(.isHeader)
+                }
                 field(L("Server address"), text: state.address, prompt: "192.168.1.20:8000", kind: .url) {
                     .setAddress($0)
                 }

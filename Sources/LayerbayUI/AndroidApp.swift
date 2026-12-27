@@ -162,6 +162,19 @@
             }
             try? Keychain.shared.set(String(decoding: data, as: UTF8.self), forKey: "account")
         }
+
+        func loadServers() -> [SavedServer] {
+            guard let text = try? Keychain.shared.string(forKey: "servers") else { return [] }
+            return (try? JSONDecoder().decode([SavedServer].self, from: Data(text.utf8))) ?? []
+        }
+
+        func saveServers(_ servers: [SavedServer]) {
+            guard !servers.isEmpty, let data = try? JSONEncoder().encode(servers) else {
+                try? Keychain.shared.removeValue(forKey: "servers")
+                return
+            }
+            try? Keychain.shared.set(String(decoding: data, as: UTF8.self), forKey: "servers")
+        }
     }
 
     struct AndroidPreferenceStore: PreferenceStore {

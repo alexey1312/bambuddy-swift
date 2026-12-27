@@ -38,6 +38,11 @@ public enum MainAction: Sendable {
     case refresh
     /// The window for a rating was visible.
     case ratingShown
+    /// A different server of the list, by its address.
+    case openServer(String)
+    case addServer
+    case requestServerRemoval(ServerEntry)
+    case confirmServerRemoval, cancelServerRemoval
 }
 
 public enum MainMessage: Sendable {
@@ -52,6 +57,7 @@ public enum MainMessage: Sendable {
     /// A different app opened a file with this app.
     case openFile(PickedFile)
     case openPrinter(Int, asksStop: Bool)
+    case servers([ServerEntry])
 }
 
 public struct MainState: Codable, Equatable, Sendable {
@@ -73,6 +79,16 @@ public struct MainState: Codable, Equatable, Sendable {
     public var lastUpdate: Date?
     /// The view shows the window of the system for a rating.
     public var asksForRating = false
+    /// The servers of this device, with this one.
+    public var servers: [ServerEntry] = []
+    public var address = ""
+    /// The app asks before it removes this server.
+    public var removing: ServerEntry?
+
+    /// One server needs no menu.
+    public var hasServerMenu: Bool {
+        servers.count > 1 || isDemo && !servers.isEmpty
+    }
 }
 
 /// The sections of a server and the live data that they share.
@@ -107,6 +123,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let images: ImageLibrary
     let hub: PrinterHub
     var onPrinters: (@MainActor ([PrinterSnapshot]) -> Void)?
+    private let report: @MainActor @Sendable (AppMessage) -> Void
 
     private let client: BambuddyClient
     private let clock: any AppClock
@@ -120,6 +137,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             Task { @MainActor in report(.sessionEnded) }
         }
         self.client = client
+        self.report = report
         clock = services.clock
         preferences = services.preferences
         rating = services.hasRating && !session.isDemo ? services.preferences.loadRating() : nil
@@ -153,22 +171,17 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         ) { report(.signedOut) }
         super.init(initialState: MainState(
             isDemo: session.isDemo, serverName: session.title, heading: session.isDemo ? nil : session.heading,
+            address: session.isDemo ? "" : session.address.text,
         ))
         connectHub()
         connectLibrary()
         connectPrintStart()
         connectProjects()
+        connectVirtualPrinters()
         browse.onImport = { [weak self] in self?.importer.receive(.open($0)) }
         settings.onName = { report(.renamed($0)) }
         settings.onLanguage = { report(.language($0)) }
-        virtualPrinters.onWaiting = { [weak self] in self?.receive(.waitingFiles($0)) }
         stock.onForecast = { [weak self] in self?.filament.receive(.forecast($0)) }
-        virtualPrinters.onQueue = { [weak self] in self?.send(.selectSection(.queue)) }
-        virtualPrinters.onLibrary = { [weak self] folder in
-            self?.library.receive(.showFolder(folder))
-            self?.send(.selectModelsPage(.library))
-            self?.send(.selectSection(.models))
-        }
         printers.onRefresh = { [weak self] in
             self?.hub.send(.refresh)
             self?.virtualPrinters.send(.refresh)
@@ -187,6 +200,16 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             }
         }
         hub.onEvent = { [weak self] in self?.forward($0) }
+    }
+
+    private func connectVirtualPrinters() {
+        virtualPrinters.onWaiting = { [weak self] in self?.receive(.waitingFiles($0)) }
+        virtualPrinters.onQueue = { [weak self] in self?.send(.selectSection(.queue)) }
+        virtualPrinters.onLibrary = { [weak self] folder in
+            self?.library.receive(.showFolder(folder))
+            self?.send(.selectModelsPage(.library))
+            self?.send(.selectSection(.models))
+        }
     }
 
     private func connectProjects() {
@@ -255,6 +278,15 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         case .action(.closeSettings): state.isSettingsOpen = false
         case .action(.refresh): refresh(state)
         case .action(.ratingShown): state.asksForRating = false
+        case let .action(.openServer(address)): return tell(.openServer(address))
+        case .action(.addServer): return tell(.addServer)
+        case let .action(.requestServerRemoval(server)): state.removing = server.id == state.address ? nil : server
+        case .action(.cancelServerRemoval): state.removing = nil
+        case .action(.confirmServerRemoval):
+            guard let server = state.removing else { return .none }
+            state.removing = nil
+            return tell(.removeServer(server.id))
+        case let .message(.servers(servers)): state.servers = servers
         case .message(.activate): state.isActive = true
         case let .message(.renamed(session)):
             state.serverName = session.title
@@ -292,6 +324,11 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             importer.receive(.printers(hub.printers.map(\.printer)))
         }
         return .none
+    }
+
+    /// The root decides about the servers.
+    private func tell(_ action: AppAction) -> Effect<MainMessage> {
+        .run { [report] _ in await report(.server(action)) }
     }
 
     override public func stateDidChange(from old: MainState, to new: MainState) {

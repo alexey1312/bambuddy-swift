@@ -330,6 +330,24 @@ extension BehaviorTests {
             #expect(app.preferences.loadPush() == nil)
         }
 
+        @Test("The messages move to the server that a person opens, without a test message")
+        func instantMoves() async throws {
+            let push = FakePush()
+            let app = try await instantDriver(push)
+            app.perform("addServer")
+            await app.until("the connection screen is open") { app.screen == "connection" }
+            app.perform("setAddress", text: "work.local:8000")
+            app.perform("connect")
+            await app.until("the new server has the messages") {
+                app.preferences.loadPush()?.server.contains("work.local") == true
+            }
+            #expect(await push.lines() == ["POST /v1/devices", "DELETE /v1/device", "POST /v1/devices"])
+            #expect(await app.requests("notifications/1").map(\.method) == ["DELETE"])
+            #expect(await app.requests("notifications/1/test").count == 1)
+            #expect(await app.requests("notifications/2/test").isEmpty)
+            await app.until("the settings know it") { app.app.main?.settings.state.isInstant == true }
+        }
+
         @Test("The app gives new printers to the service, and it starts again when the service forgot the phone")
         func instantUpdate() async throws {
             let push = FakePush()

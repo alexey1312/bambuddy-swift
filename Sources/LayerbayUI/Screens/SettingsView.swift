@@ -8,15 +8,18 @@
         let tailnet: TailnetModel?
         /// The account next to an API key.
         let account: AccountModel?
+        /// The list of servers. nil on a platform with its own page.
+        let main: MainStore?
         let onClose: () -> Void
         @State var hasRemovedSite = false
 
         public init(
             store: SettingsStore, tailnet: TailnetModel? = nil, account: AccountModel? = nil,
-            onClose: @escaping () -> Void,
+            main: MainStore? = nil, onClose: @escaping () -> Void,
         ) {
             self.store = store
             self.account = account
+            self.main = main
             self.tailnet = tailnet
             self.onClose = onClose
         }
@@ -49,6 +52,9 @@
                     #if os(iOS) || os(macOS) || os(Android)
                         if let account {
                             AccountSection(store: Store.of(account))
+                        }
+                        if let main {
+                            ServerSection(store: main)
                         }
                     #endif
                     if let hasMessages = state.hasMessages {
@@ -119,7 +125,7 @@
                 Button(L("Disconnect"), role: .destructive) { store.send(.confirmSignOut) }
                 Button(L("Cancel"), role: .cancel) { store.send(.cancelSignOut) }
             } message: {
-                Text(L("The app then needs the address and the sign-in again. The prints continue."))
+                Text(L("The app forgets this server and its sign-in. The prints continue."))
             }
             #if os(macOS)
             .frame(width: 440, height: 640)

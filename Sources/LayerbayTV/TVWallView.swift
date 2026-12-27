@@ -66,7 +66,7 @@
                 .fullScreenCover(isPresented: Binding(
                     get: { mainStore.state.isSettingsOpen }, set: { if !$0 { mainStore.send(.closeSettings) } },
                 )) {
-                    TVSettingsView(store: Store.of(main.settings))
+                    TVSettingsView(store: Store.of(main.settings), main: mainStore)
                 }
             }
         }

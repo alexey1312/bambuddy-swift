@@ -51,10 +51,12 @@
     public struct KeychainSessionStore: SessionStore {
         private let item: KeychainItem
         private let account: KeychainItem
+        private let servers: KeychainItem
 
         public init(service: String = "session") {
             item = KeychainItem(service: service)
             account = KeychainItem(service: service + "-account")
+            servers = KeychainItem(service: service + "-servers")
         }
 
         public func load() -> SavedSession? {
@@ -71,6 +73,14 @@
 
         public func saveAccount(_ account: SavedAccount?) {
             self.account.save(account)
+        }
+
+        public func loadServers() -> [SavedServer] {
+            servers.load([SavedServer].self) ?? []
+        }
+
+        public func saveServers(_ servers: [SavedServer]) {
+            self.servers.save(servers.isEmpty ? nil : servers)
         }
     }
 

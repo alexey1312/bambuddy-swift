@@ -581,7 +581,6 @@
   "The app needs your own Bambuddy server. It is a free program for a computer or a NAS.": "Қолданбаға өзіңіздің Bambuddy серверіңіз керек. Бұл — компьютерге немесе NAS-қа арналған тегін бағдарлама.",
   "The app remembers the account, but not the password.": "Қолданба тіркелгіні есте сақтайды, құпиясөзді сақтамайды.",
   "The app sends the access code to your server and does not keep it.": "Қолданба қатынау кодын серверіңізге жібереді және сақтамайды.",
-  "The app then needs the address and the sign-in again. The prints continue.": "Кейін қайта қосылып, кіру керек болады. Басып шығару жалғаса береді.",
   "The author made them for the printer of the profile.": "Автор оларды профильдегі принтерге арнап жасаған.",
   "The bar shows how much of the time to the next service is over.": "Жолақ күтімге дейінгі мерзімнің қанша бөлігі өткенін көрсетеді.",
   "The camera of this printer does not answer. Its picture can be missing.": "Бұл принтердің камерасы жауап бермейді. Кескін болмауы мүмкін.",
@@ -973,5 +972,16 @@
   "The spool has too little for the print.": "Катушкада филамент жеткіліксіз.",
   "%1 has %2, and the print needs %3.": "%1: %2 қалды, ал %3 керек.",
   "The spool": "Катушка",
-  "Not in stock": "Қоймада жоқ"
+  "Not in stock": "Қоймада жоқ",
+  "Servers": "Серверлер",
+  "Remove %1": "%1 жою",
+  "The widgets, the watch and the messages use the open server.": "Виджеттер, сағат және хабарламалар ашық сервермен жұмыс істейді.",
+  "Add a server": "Сервер қосу",
+  "Or add a server": "Немесе сервер қосыңыз",
+  "The app forgets this server and its sign-in. The prints continue.": "Қолданба бұл серверді және оған кіруді ұмытады. Басып шығару жалғасады.",
+  "Sign-in needed": "Кіру қажет",
+  "%1: sign-in needed": "%1: кіру қажет",
+  "Manage the servers": "Серверлерді баптау",
+  "Server: %1": "Сервер: %1",
+  "Remove the server %1?": "%1 серверін жою керек пе?"
 }

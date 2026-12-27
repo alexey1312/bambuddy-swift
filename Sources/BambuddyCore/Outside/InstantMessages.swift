@@ -29,7 +29,7 @@ public struct InstantMessages: Sendable {
     }
 
     /// Adds the phone to the service, and the service to Bambuddy.
-    func enable(_ client: BambuddyClient) async throws {
+    func enable(_ client: BambuddyClient, sendsTest: Bool = true) async throws {
         guard let push = services.push, let profile = try await profile(client.printers()) else {
             throw APIError.unreachable
         }
@@ -38,7 +38,9 @@ public struct InstantMessages: Sendable {
             let webhook = try await client.addWebhook(name: "Layerbay", url: push.webhook(keys))
             do {
                 // The user sees a message now, so they know that it works.
-                try await client.testWebhook(webhook)
+                if sendsTest {
+                    try await client.testWebhook(webhook)
+                }
             } catch {
                 try? await client.removeWebhook(webhook)
                 throw error
@@ -57,8 +59,21 @@ public struct InstantMessages: Sendable {
     func disable(_ client: BambuddyClient?) async {
         guard let registration = services.preferences.loadPush() else { return }
         services.preferences.savePush(nil)
-        try? await client?.removeWebhook(registration.webhook)
+        await end(registration, client)
+    }
+
+    /// The registration of a server that is not open any more. The caller ends it.
+    func release(unless address: ServerAddress) -> PushRegistration? {
+        guard let registration = services.preferences.loadPush(),
+              registration.server != address.text else { return nil }
+        services.preferences.savePush(nil)
+        return registration
+    }
+
+    /// The service forgets the phone first: this also works without the old server.
+    func end(_ registration: PushRegistration, _ client: BambuddyClient?) async {
         try? await services.push?.remove(registration.keys)
+        try? await client?.removeWebhook(registration.webhook)
     }
 
     /// Gives the current tokens, the language and the printers to the service.
