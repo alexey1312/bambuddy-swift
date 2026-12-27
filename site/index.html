@@ -130,7 +130,7 @@
     </div>
     <div class="route" role="img" aria-label="The app on your device goes through Tailscale directly to the Bambuddy server at home. The VPN of the system is off.">
       <div class="stop">
-        <strong>iPhone, iPad or Mac</strong>
+        <strong>iPhone, iPad, Mac or Android</strong>
         <div class="row">VPN of the system<span class="switch"></span></div>
         <div class="row">Tailscale in Layerbay<span class="switch on"></span></div>
       </div>
@@ -142,7 +142,7 @@
       </div>
     </div>
     <ul class="facts">
-      <li><strong>Only for iPhone, iPad and Mac.</strong> The Android, Apple TV and watch apps and the widgets do not have this connection.</li>
+      <li><strong>For iPhone, iPad, Mac and Android.</strong> The Apple TV and watch apps and the widgets do not have this connection. On Android it is new and passed only with a test network.</li>
       <li><strong>Only for your server.</strong> Just the requests to a Tailscale address take this way. The other apps on the device do not change.</li>
       <li><strong>Only if you want it.</strong> It is off until you sign in, and “Leave the Tailscale network” ends the sign-in and deletes the key from the device.</li>
     </ul>
@@ -195,10 +195,11 @@
         <div><dt>The problems</dt><dd>The app names the problem and the next step. It also gives an alarm when the failure detection of your server sees something, with “Pause” next to it.</dd></div>
         <div><dt>The care</dt><dd>Maintenance tasks, and the switch of a smart plug.</dd></div>
       </dl>
-      <h3>New in 0.18, first on Android</h3>
+      <h3>New in 0.18 and 0.19, first on Android</h3>
       <dl>
-        <div><dt>Printers</dt><dd>Add a printer to your server. Send the answer to a problem from the app.</dd></div>
-        <div><dt>Filament</dt><dd>Connect a spool with its slot in the AMS.</dd></div>
+        <div><dt>Printers</dt><dd>Add a printer to your server. Send the answer to a problem from the app. Keep several servers and change between them.</dd></div>
+        <div><dt>The start</dt><dd>See the plate, the filament, the copies and the time before a print starts. One list shows what to do now for the queue.</dd></div>
+        <div><dt>Filament</dt><dd>Connect a spool with its slot in the AMS. Scan the QR code or the NFC tag of a spool.</dd></div>
         <div><dt>Projects</dt><dd>Keep the prints of one thing together, with its progress, costs and parts. Send a file from the phone to your server.</dd></div>
         <div><dt>Care</dt><dd>Calibrate the printer, switch its own checks, and see if a newer firmware exists.</dd></div>
       </dl>
@@ -215,7 +216,7 @@
       <figure class="watch"><img src="images/watch.webp" width="416" height="496" alt="The watch app: a vase at 46 percent, 1 hour 23 minutes left.">
         <figcaption><strong>Apple Watch</strong> shows one printer at a time.</figcaption></figure>
       <figure class="activity"><picture><source srcset="images/activity-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/activity-light.webp" width="1110" height="260" alt="A Live Activity: spiral vase, 46 percent, with the end time."></picture>
-        <figcaption><strong>Live Activities and widgets</strong> show the progress on the iPhone and iPad.</figcaption></figure>
+        <figcaption><strong>Live Activities and widgets</strong> show the progress on the iPhone and iPad. Android shows it in a notification and a widget.</figcaption></figure>
       <p class="also"><strong>Messages</strong> tell you about the end of a print, on Apple devices and on Android.
         <strong>Siri and Shortcuts</strong> on the iPhone and iPad know your printers too.</p>
     </div>
