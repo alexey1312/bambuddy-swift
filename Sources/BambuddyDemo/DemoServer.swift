@@ -233,6 +233,8 @@ public actor DemoServer: BambuddyTransport {
         case ("GET", "settings"): return Self.json([
                 "low_stock_threshold": 20.0, "use_slicer_api": maker.hasSlicer, "currency": "EUR",
                 "spoolman_enabled": usesSpoolman, "check_printer_firmware": firmware.isChecked,
+                "default_timelapse": false, "default_bed_levelling": "auto", "default_flow_cali": "auto",
+                "default_vibration_cali": true, "default_layer_inspect": false, "default_nozzle_offset_cali": "auto",
             ])
         case (_, "printers"): return printerRoute(entry, parts)
         case (_, "queue"): return queueRoute(entry, parts)
@@ -313,15 +315,7 @@ public actor DemoServer: BambuddyTransport {
         case ("GET", _):
             return Self.json(queueJSON())
         case ("POST", 2) where parts[1].isEmpty:
-            if let file = entry.json?["library_file_id"] as? Int {
-                return stageFile(file, entry)
-            }
-            guard let body = entry.json, let source = archive.first(where: { $0.id == body["archive_id"] as? Int })
-            else {
-                return Self.error(404, "Archive not found")
-            }
-            let job = appendJob(source.job, printer: body["printer_id"] as? Int, archive: source.id)
-            return Self.json(["id": job.id, "position": job.position, "status": "pending"])
+            return newQueueItem(entry)
         case ("POST", 2) where parts[1] == "reorder":
             for item in entry.json?["items"] as? [JSON] ?? [] {
                 if let index = queue.firstIndex(where: { $0.id == item["id"] as? Int }) {
@@ -385,6 +379,9 @@ public actor DemoServer: BambuddyTransport {
         }
         guard let index = archive.firstIndex(where: { $0.id == Int(parts[1]) }) else {
             return Self.error(404, "Archive not found")
+        }
+        if let answer = plateRoute(entry, archive[index].job, parts) {
+            return answer
         }
         if parts.last == "timelapse" {
             guard let video = archive[index].video else { return Self.error(404, "Timelapse not found") }

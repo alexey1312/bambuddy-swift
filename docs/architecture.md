@@ -13,6 +13,7 @@ one model for each screen, one place that changes the state, and tests without a
 
 - [Specification](../openspec/changes/layerbay-v0-1)
 - [Specification of the MakerWorld import](../openspec/changes/makerworld-import)
+- [Specification of the print start](../openspec/changes/print-start)
 - [Specification of the library and the virtual printer](../openspec/changes/models-and-virtual-printer)
 - [Specification of the printer control](../openspec/changes/printer-control)
 - [Specification of the widgets and the messages](../openspec/changes/outside-the-app)

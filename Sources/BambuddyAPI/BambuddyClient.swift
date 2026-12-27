@@ -101,11 +101,6 @@ public struct BambuddyClient: Sendable {
         )
     }
 
-    /// Adds an old print to the queue. The server starts it when the printer is free.
-    public func printAgain(_ id: Int, printer: Int) async throws {
-        _ = try await call("POST", "queue/", body: ["archive_id": id, "printer_id": printer])
-    }
-
     // MARK: Filament
 
     public func spools() async throws -> [Spool] {
@@ -220,22 +215,7 @@ public struct BambuddyClient: Sendable {
         try await get("slice-jobs/\(id)")
     }
 
-    /// Without a printer in the request, the server selects the printer model from the file.
-    public func addToQueue(file: Int, printer: Int? = nil) async throws {
-        struct Order: Encodable {
-            let file_ids: [Int] // swiftlint:disable:this identifier_name
-            let printer_id: Int? // swiftlint:disable:this identifier_name
-        }
-        let order = Order(file_ids: [file], printer_id: printer)
-        let answer = try await decode(
-            AddedPayload.self, from: call("POST", "library/files/add-to-queue", body: order),
-        )
-        if let reason = answer.reason {
-            throw APIError.rejected(status: 200, message: reason)
-        }
-    }
-
-    /// Adds a file that waits in the queue until a person starts it. `addToQueue` can start a print at once.
+    /// Adds a file that waits in the queue until a person starts it.
     public func stage(file: Int, printer: Int) async throws {
         struct Order: Encodable {
             let library_file_id: Int // swiftlint:disable:this identifier_name

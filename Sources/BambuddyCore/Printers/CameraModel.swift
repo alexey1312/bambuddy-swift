@@ -149,6 +149,7 @@ public final class ImageLibrary {
         /// A public image of MakerWorld, through the server.
         case model(String)
         case file(Int)
+        case plate(PrintSource, Int)
         /// The name makes a new entry for each new picture.
         case project(Int, name: String)
     }
@@ -174,6 +175,7 @@ public final class ImageLibrary {
         case let .archive(id): try? await client.archiveImage(id)
         case let .model(url): try? await client.modelImage(url)
         case let .file(id): try? await client.fileImage(id)
+        case let .plate(source, plate): try? await client.plateImage(of: source, plate: plate)
         case let .project(id, _): try? await client.projectImage(id)
         case let .cover(printer, _): try? await client.coverImage(printer: printer)
         }

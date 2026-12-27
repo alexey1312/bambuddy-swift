@@ -59,5 +59,39 @@
             default: L("A different color")
             }
         }
+
+        /// The word that is nearest to any color, so a person can know it without the picture.
+        static func nearest(_ hex: String?) -> String {
+            guard let rgb = hex.flatMap(RGB.init(hex:)) else { return L("Filament") }
+            let high = max(rgb.red, rgb.green, rgb.blue)
+            let low = min(rgb.red, rgb.green, rgb.blue)
+            let spread = high - low
+            if high < 0.2 {
+                return L("Black")
+            }
+            if spread < 0.1 {
+                return low > 0.88 ? L("White") : L("Gray")
+            }
+            let part = if high == rgb.red {
+                (rgb.green - rgb.blue) / spread
+            } else if high == rgb.green {
+                2 + (rgb.blue - rgb.red) / spread
+            } else {
+                4 + (rgb.red - rgb.green) / spread
+            }
+            let hue = (part * 60 + 360).truncatingRemainder(dividingBy: 360)
+            let light = low > 0.5 ? L("Pink") : L("Red")
+            let dark = high < 0.65 ? L("Brown") : L("Orange")
+            return switch hue {
+            case ..<15, 345...: light
+            case ..<42: dark
+            case ..<68: L("Yellow")
+            case ..<160: L("Green")
+            case ..<192: L("Teal")
+            case ..<250: L("Blue")
+            case ..<292: L("Purple")
+            default: L("Pink")
+            }
+        }
     }
 #endif

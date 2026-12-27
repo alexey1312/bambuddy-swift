@@ -111,6 +111,9 @@
                     } else if let reason = item.waitingReason {
                         Text(reason).role(.detail, .muted)
                     }
+                    if place != nil, let date = item.scheduledAt, date > .now {
+                        Text(L("Not before %1", Words.moment(date))).role(.detail, .muted)
+                    }
                     if place != nil, item.needsManualStart {
                         Button { store.send(.requestStart(item.id)) } label: {
                             HStack(spacing: Space.tiny) {

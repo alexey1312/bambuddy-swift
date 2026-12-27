@@ -11,6 +11,7 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
     private let open: OpenURL
     /// The library can have a new file after an import or a slice.
     var onClose: (@MainActor () -> Void)?
+    var onPrint: (@MainActor (PrintJob) -> Void)?
 
     public init(client: BambuddyClient, clock: any AppClock, stopsWhenSaved: Bool = false, open: @escaping OpenURL) {
         self.client = client
@@ -47,7 +48,8 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
         case .loadRecent: return handle(&state, .loadRecent)
         case .close: return .merge(close(&state), .run { [weak self] _ in self?.onClose?() })
         case .setEmail, .setPassword, .setCode, .signIn, .cancelSignIn: return actOnSignIn(&state, action)
-        case .slice, .selectPreset, .setFileSettings, .confirmSlice, .cancelSlice, .addToQueue, .openInStudio:
+        case .slice, .selectPreset, .selectFilament, .selectSlicePlate, .setFileSettings, .confirmSlice, .cancelSlice,
+             .addToQueue, .openInStudio:
             return actOnFile(&state, action)
         }
         return .none
@@ -92,7 +94,15 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
         next.hasLoadedRecent = state.hasLoadedRecent
         next.printerModels = state.printerModels
         state = next
-        return .merge(.cancel("main"), .cancel("cloud"), .cancel("job"), .cancel("presets"), .cancel("slicer"))
+        return .merge(
+            .cancel("main"),
+            .cancel("cloud"),
+            .cancel("job"),
+            .cancel("presets"),
+            .cancel("plates"),
+            .cancel("colors"),
+            .cancel("slicer"),
+        )
     }
 
     private func actOnSignIn(_ state: inout ImportState, _ action: ImportAction) -> Effect<ImportMessage> {
@@ -133,25 +143,39 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
             guard state.hasSlicer == true, !state.isSlicing, state.sliced == nil else { return .none }
             state.error = nil
             state.slice = SliceForm()
-            return .run(id: "presets") { [client] send in
-                await send(.presets(attempt { try await client.slicePresets() }))
+            return .merge(
+                .run(id: "presets") { [client] send in
+                    await send(.presets(attempt { try await client.slicePresets() }))
+                },
+                .run(id: "plates") { [client] send in
+                    await send(.slicePlates((try? client.plates(of: .file(file.id))) ?? []))
+                },
+            )
+        case let .selectFilament(color, id):
+            guard let preset = state.slice?.options(.filament).first(where: { $0.id == id }),
+                  state.slice?.colors.contains(where: { $0.id == color }) == true
+            else { return .none }
+            state.slice?.filaments[color] = preset
+        case let .selectSlicePlate(id):
+            guard state.slice?.plate != id, state.slice?.plates.contains(where: { $0.id == id }) == true else {
+                return .none
             }
+            state.slice?.plate = id
+            return readColors(&state, file)
         case let .selectPreset(kind, id): select(&state, kind, id)
         case let .setFileSettings(isOn): state.slice?.usesFileSettings = isOn
         case .cancelSlice:
             state.slice = nil
-            return .cancel("presets")
+            return .merge(.cancel("presets"), .cancel("plates"), .cancel("colors"))
         case .confirmSlice: return startSlice(&state, file)
         case .addToQueue:
             guard let sliced = state.sliced, !state.isBusy, !state.isInQueue else { return .none }
-            state.isBusy = true
             state.error = nil
-            return .run(id: "main") { [client] send in
-                switch await attempt({ try await client.addToQueue(file: sliced.id) }) {
-                case .success: send(.queued(nil))
-                case let .failure(error): send(.queued(error))
-                }
-            }
+            let job = PrintJob(
+                origin: .importer, source: .file(sliced.id), name: FileName.title(sliced.name),
+                model: state.slicedModel,
+            )
+            return .run { [weak self] _ in self?.onPrint?(job) }
         case .openInStudio:
             state.error = nil
             return .run(id: "studio") { [client] send in
@@ -166,25 +190,27 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
         guard var form = state.slice, let preset = form.options(kind).first(where: { $0.id == id }) else { return }
         switch kind {
         case .process: form.process = preset
-        case .filament: form.filament = preset
+        case .filament: form.filaments = Dictionary(uniqueKeysWithValues: form.colors.map { ($0.id, preset) })
         case .printer:
             form.printer = preset
             // A preset for a different printer is not correct any more.
-            form.process = choose(form.options(.process), state.selectedPlate?.layerHeight.map { "\($0)" })
-            form.filament = choose(form.options(.filament), state.selectedPlate?.filaments.first?.material)
+            form.process = SliceForm.choose(form.options(.process), state.selectedPlate?.layerHeight.map { "\($0)" })
+            form.fillFilaments(state.selectedPlate)
         }
         state.slice = form
     }
 
     private func startSlice(_ state: inout ImportState, _ file: LibraryFile) -> Effect<ImportMessage> {
         guard let form = state.slice, let printer = form.printer, let process = form.process,
-              let filament = form.filament
+              form.canSlice
         else { return .none }
         state.slice = nil
         state.isBusy = true
+        // "Bambu Lab A1 0.4 nozzle" is the model with the nozzle.
+        state.slicedModel = printer.name.components(separatedBy: " 0.").first
         let order = SliceOrder(
-            printer: printer, process: process, filament: filament,
-            filamentCount: state.selectedPlate?.filaments.count ?? 1, usesFileSettings: form.usesFileSettings,
+            printer: printer, process: process, filaments: form.colors.compactMap { form.filaments[$0.id] },
+            colors: form.colors.map(\.color), plate: form.plate, usesFileSettings: form.usesFileSettings,
         )
         return .run(id: "job") { [client] send in
             await send(.job(attempt { try await client.slice(file.id, order) }))
@@ -233,12 +259,20 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
         case let .slicer(hasSlicer): state.hasSlicer = hasSlicer
         case let .signedIn(result): return signedIn(&state, result)
         case let .presets(result): fill(&state, result)
+        case let .slicePlates(plates):
+            guard let file = state.file, state.slice != nil else { return .none }
+            state.slice?.plates = plates
+            state.slice?.plate = plates.first?.id ?? 1
+            return readColors(&state, file)
+        case let .sliceColors(colors):
+            guard var form = state.slice else { return .none }
+            form.isReadingColors = false
+            form.setColors(colors ?? [], state.selectedPlate)
+            state.slice = form
         case let .job(result): return follow(&state, result)
-        case let .queued(error):
-            state.isBusy = false
-            state.isInQueue = error == nil
-            state.successes += error == nil ? 1 : 0
-            state.error = error.map(UserError.init)
+        case .queued:
+            state.isInQueue = true
+            state.successes += 1
         case let .studio(.success(url)):
             guard let link = Self.studioLink(url) else { return .none }
             return .run { [open] _ in open(link) }
@@ -329,9 +363,18 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
         }
     }
 
-    /// The first preset with this text in its name, else the first one.
-    private func choose(_ presets: [SlicePreset], _ text: String?) -> SlicePreset? {
-        text.flatMap { text in presets.first { $0.name.localizedCaseInsensitiveContains(text) } } ?? presets.first
+    /// Reads the filaments of the project for the selected plate.
+    private func readColors(_ state: inout ImportState, _ file: LibraryFile) -> Effect<ImportMessage> {
+        guard let form = state.slice else { return .none }
+        state.slice?.isReadingColors = true
+        let plate = form.plates.isEmpty ? nil : form.plate
+        return .run(id: "colors") { [client] send in
+            let colors = await attempt {
+                try await client.filaments(of: .file(file.id), plate: plate, isWholeProject: true)
+            }
+            guard !Task.isCancelled else { return }
+            send(.sliceColors(try? colors.get()))
+        }
     }
 
     private func follow(

@@ -108,13 +108,14 @@
                 .sheet(isPresented: Binding(
                     get: { importStore.state.isOpen }, set: { if !$0 { importStore.send(.close) } },
                 )) {
-                    ImportView(store: importStore, images: main.images)
+                    ImportView(store: importStore, images: main.images, start: Store.of(main.printStart))
                 }
                 .sheet(isPresented: Binding(
                     get: { projectForm.state.draft != nil }, set: { if !$0 { projectForm.send(.closeForm) } },
                 )) {
                     ProjectForm(store: projectForm)
                 }
+                .startsPrints(Store.of(main.printStart), .library, images: main.images)
                 .modifier(ProjectTransfers(main: main, picks: $picksProject))
         }
 
@@ -375,14 +376,14 @@
                         Text(file.title).role(.value).accessibilityAddTraits(.isHeader)
                         Text(file.isSliced ? L("Sliced") : L("Not sliced")).role(.detail, .muted)
                     }
-                    if let error = state.error, state.order == nil {
+                    if let error = state.error {
                         Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
                     }
                     if let printer = state.sentTo {
                         Banner(text: L("The print is in the queue of %1.", printer), tone: .active)
                     }
                     if file.isSliced {
-                        PillButton(title: L("Add to the queue"), icon: .queue) { store.send(.requestQueue) }
+                        PillButton(title: L("Print"), icon: .play) { store.send(.requestQueue) }
                             .disabled(state.printers.isEmpty)
                     } else if file.canSlice {
                         PillButton(title: L("Slice"), icon: .slice) { store.send(.slice) }
@@ -454,21 +455,6 @@
                 } message: {
                     Text(L("You can restore the file in Bambuddy."))
                 }
-                .sheet(isPresented: Binding(
-                    get: { state.order != nil }, set: { if !$0 { store.send(.cancelQueue) } },
-                )) {
-                    order
-                }
-        }
-
-        var order: some View {
-            PrinterChoice(
-                title: L("Print “%1”", file.title), printers: state.printers, selected: state.order?.printerID,
-                isSending: state.order?.isSending ?? false,
-                note: { state.fits(file, $0) == false ? L("The file is for a different model") : nil },
-                onSelect: { store.send(.selectPrinter($0)) }, onConfirm: { store.send(.confirmQueue) },
-                onCancel: { store.send(.cancelQueue) },
-            )
         }
     }
 #endif

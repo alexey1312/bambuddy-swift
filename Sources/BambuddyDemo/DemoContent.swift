@@ -288,6 +288,7 @@ struct DemoJob: Sendable {
     var position: Int
     var needsManualStart = false
     var lacksFilament = false
+    var startsAt: String?
 
     func json(status: String, printerName: String?) -> DemoServer.JSON {
         [
@@ -296,7 +297,7 @@ struct DemoJob: Sendable {
             "position": position,
             "print_time_seconds": job.minutes * 60, "filament_used_grams": job.grams, "filament_type": job.material,
             "filament_color": "#" + job.color, "manual_start": needsManualStart, "filament_short": lacksFilament,
-            "waiting_reason": NSNull(), "scheduled_time": NSNull(),
+            "waiting_reason": NSNull(), "scheduled_time": startsAt ?? NSNull(),
         ]
     }
 }

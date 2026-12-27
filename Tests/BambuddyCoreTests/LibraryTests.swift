@@ -57,33 +57,17 @@ extension BehaviorTests {
             let app = await open()
             app.perform("openFile", id: 203)
             app.perform("requestQueue")
-            #expect(app.state["order"]?["printerID"] == .number(2))
-            app.perform("cancelQueue")
-            app.perform("confirmQueue")
-            #expect(await app.requests("library/files/add-to-queue").isEmpty)
-            app.perform("requestQueue")
-            app.perform("selectPrinter", id: 1)
-            app.perform("confirmQueue")
-            await app.until("the file is in the queue") { app.state["sentTo"] == .string("Workshop") }
-            let body = try #require(await app.requests("library/files/add-to-queue").first?.body)
-            let sent = try JSONDecoder().decode(JSONValue.self, from: body)
-            #expect(sent["file_ids"] == .array([.number(203)]))
-            #expect(sent["printer_id"] == .number(1))
-        }
-
-        @Test("The reason of a refused file is visible")
-        func refused() async {
-            let app = await open()
-            await app.server.fail(
-                "library/files/add-to-queue", status: 400, body: #"{"detail":"Printer not found"}"#,
-            )
-            app.perform("openFile", id: 201)
-            app.perform("requestQueue")
-            app.perform("confirmQueue")
-            await app.until("the reason is visible") {
-                app.state["error"]?["reason"] == .string("Printer not found")
+            await app.until("the start screen is ready") {
+                app.screen == "printStart" && app.state["isLoading"] == .bool(false)
             }
-            #expect(app.state["sentTo"] == nil)
+            #expect(app.state["printer"] == .number(2))
+            app.perform("selectPrinter", id: 1)
+            app.perform("confirm")
+            await app.until("the file is in the queue") { app.state["sentTo"] == .string("Workshop") }
+            let body = try #require(await app.requests("queue/").last?.body)
+            let sent = try JSONDecoder().decode(JSONValue.self, from: body)
+            #expect(sent["library_file_id"] == .number(203))
+            #expect(sent["printer_id"] == .number(1))
         }
 
         @Test("A file that is not sliced goes to the slicer and not to the queue")
@@ -91,12 +75,12 @@ extension BehaviorTests {
             let app = await open()
             app.perform("openFile", id: 202)
             app.perform("requestQueue")
-            #expect(app.state["order"] == nil)
+            #expect(app.screen != "printStart")
             app.perform("slice")
             await app.until("the slicer is ready") { app.screen == "import" && app.state["hasSlicer"] == .bool(true) }
             #expect(app.state["step"] == .string("saved"))
             app.perform("slice")
-            await app.until("the presets are there") { app.state["slice"]?["presets"] != nil }
+            await app.until("the presets are there") { app.app.main?.importer.state.slice?.canSlice == true }
             app.perform("confirmSlice")
             await app.clock.advance(8)
             await app.until("the file is sliced") { app.state["sliced"] != nil }
@@ -104,6 +88,39 @@ extension BehaviorTests {
             await app.until("the library has the sliced file") {
                 library(app).content.files.contains { $0.filename == "Drive gear.gcode.3mf" }
             }
+        }
+
+        @Test("Each color of the plate has its own profile")
+        func sliceColors() async throws {
+            let app = await open()
+            app.perform("openFile", id: 204)
+            app.perform("slice")
+            await app.until("the slicer is ready") { app.screen == "import" && app.state["hasSlicer"] == .bool(true) }
+            app.perform("slice")
+            func form() -> SliceForm {
+                app.app.main?.importer.state.slice ?? SliceForm()
+            }
+            await app.until("the colors are there") { form().canSlice }
+            #expect(form().usedColors.map(\.id) == [1, 3])
+            #expect(form().filaments[1]?.name.contains("PLA") == true)
+            #expect(form().filaments[3]?.name.contains("PETG") == true)
+            // This printer has no profile for PETG, so the person must select one.
+            func select(_ printer: String) {
+                app.perform("selectPreset", .object(["preset": .object([
+                    "kind": .string("printer"), "id": .string(printer),
+                ])]))
+            }
+            select("Bambu Lab P1S 0.4 nozzle")
+            #expect(form().filaments[1] != nil && form().filaments[3] == nil && !form().canSlice)
+            select("Bambu Lab A1 0.4 nozzle")
+            app.perform("selectSlicePlate", id: 2)
+            await app.until("the second plate has its color") { form().usedColors.map(\.id) == [3] && form().canSlice }
+            app.perform("confirmSlice")
+            await app.until("the job runs") { app.state["job"] != nil }
+            let body = try #require(await app.requests("library/files/204/slice").first?.body)
+            let sent = try JSONDecoder().decode(JSONValue.self, from: body)
+            #expect(sent["plate"] == .number(2))
+            #expect(sent["filament_presets"]?.arrayValue?.count == 3)
         }
 
         @Test("The trash needs a confirmation, and an external file has no trash")

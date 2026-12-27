@@ -177,6 +177,16 @@ public extension View {
         #endif
     }
 
+    /// The visible name of a control that has the same name for VoiceOver.
+    /// TalkBack does not get the name of the control from Skip, so it reads this text.
+    func nameOfControl() -> some View {
+        #if os(Android)
+            self
+        #else
+            accessibilityHidden(true)
+        #endif
+    }
+
     /// What a control does. Skip does not have this function.
     internal func spokenHint(_ text: String) -> some View {
         #if os(Android)

@@ -94,6 +94,8 @@ extension MainModel: IntrospectionProviding {
     public var introspectionNode: IntrospectionNode {
         let child = if state.isSettingsOpen {
             settings.introspectionNode
+        } else if printStart.state.job != nil {
+            printStart.introspectionNode
         } else if slots.state.choice != nil {
             slots.introspectionNode
         } else {
@@ -331,9 +333,6 @@ extension ArchiveModel: IntrospectionProviding {
                 IntrospectionAction("showPrint", "id", Int.self) { self.send(.showPrint($0)) },
                 IntrospectionAction("closePrint") { self.send(.closePrint) },
                 IntrospectionAction("requestPrintAgain") { self.send(.requestPrintAgain) },
-                IntrospectionAction("selectPrinter", "id", Int.self) { self.send(.selectPrinter($0)) },
-                IntrospectionAction("confirmPrintAgain") { self.send(.confirmPrintAgain) },
-                IntrospectionAction("cancelPrintAgain") { self.send(.cancelPrintAgain) },
                 IntrospectionAction("openTimelapse") { self.send(.openTimelapse) },
                 IntrospectionAction("closeTimelapse") { self.send(.closeTimelapse) },
                 IntrospectionAction("dismissError") { self.send(.dismissError) },
@@ -375,9 +374,6 @@ extension LibraryModel: IntrospectionProviding {
                 IntrospectionAction("closeFile") { self.send(.closeFile) },
                 IntrospectionAction("slice") { self.send(.slice) },
                 IntrospectionAction("requestQueue") { self.send(.requestQueue) },
-                IntrospectionAction("selectPrinter", "id", Int.self) { self.send(.selectPrinter($0)) },
-                IntrospectionAction("confirmQueue") { self.send(.confirmQueue) },
-                IntrospectionAction("cancelQueue") { self.send(.cancelQueue) },
                 IntrospectionAction("requestRemoval") { self.send(.requestRemoval) },
                 IntrospectionAction("confirmRemoval") { self.send(.confirmRemoval) },
                 IntrospectionAction("cancelRemoval") { self.send(.cancelRemoval) },
@@ -458,6 +454,11 @@ extension ImportModel: IntrospectionProviding {
         let id: String
     }
 
+    private struct FilamentChoice: Decodable {
+        let color: Int
+        let id: String
+    }
+
     public var introspectionNode: IntrospectionNode {
         IntrospectionNode(
             name: "import",
@@ -479,6 +480,10 @@ extension ImportModel: IntrospectionProviding {
                 IntrospectionAction("slice") { self.send(.slice) },
                 IntrospectionAction("selectPreset", "preset", Choice.self) {
                     self.send(.selectPreset($0.kind, $0.id))
+                },
+                IntrospectionAction("selectSlicePlate", "id", Int.self) { self.send(.selectSlicePlate($0)) },
+                IntrospectionAction("selectFilament", "pick", FilamentChoice.self) {
+                    self.send(.selectFilament(color: $0.color, id: $0.id))
                 },
                 IntrospectionAction("setFileSettings", "isOn", Bool.self) { self.send(.setFileSettings($0)) },
                 IntrospectionAction("confirmSlice") { self.send(.confirmSlice) },
