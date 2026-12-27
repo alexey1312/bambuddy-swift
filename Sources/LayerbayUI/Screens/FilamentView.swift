@@ -9,12 +9,18 @@
         let stock: StockStore
         let mainStore: MainStore
         let slots: SlotStore
+        #if os(iOS) || os(Android)
+            let scan: ScanStore
+        #endif
 
         init(main: MainModel) {
             store = Store.of(main.filament)
             stock = Store.of(main.stock)
             mainStore = Store.of(main)
             slots = Store.of(main.slots)
+            #if os(iOS) || os(Android)
+                scan = Store.of(main.scan)
+            #endif
         }
 
         var state: FilamentState {
@@ -83,6 +89,12 @@
                 )
                 .section(.filament, mainStore)
                 .toolbar {
+                    #if os(iOS) || os(Android)
+                        ToolbarItem(placement: .primaryAction) {
+                            Button { scan.send(.open) } label: { Icon.scan.bar }
+                                .accessibilityLabel(Text(L("Scan a spool")))
+                        }
+                    #endif
                     ToolbarItem(placement: .primaryAction) {
                         Button { store.send(.addSpool) } label: { Icon.plus.bar }
                             .accessibilityLabel(Text(L("New spool")))
@@ -93,6 +105,9 @@
                 )) {
                     SpoolForm(store: store, slots: slots)
                 }
+                #if os(iOS) || os(Android)
+                .scanner(scan, slots)
+                #endif
                 #if os(Android)
                 .discardQuestion(store)
                 #endif

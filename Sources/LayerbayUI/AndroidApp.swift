@@ -95,6 +95,29 @@
             await AndroidMessages.camera(printer)
         }
 
+        // The texts of `Scan.kt`, one in each line.
+        // SKIP @bridge
+        public func scanWords() -> String {
+            AndroidScan.words
+        }
+
+        // The camera read a code. The answer has the text of a problem, or nothing when the app shows the result.
+        // SKIP @bridge
+        public func onCode(_ text: String) -> String {
+            AndroidScan.read(code: text)
+        }
+
+        // SKIP @bridge
+        public func onTag(_ number: String) {
+            Task { @MainActor in AndroidHost.app.main?.scan.send(.readTag(number)) }
+        }
+
+        // The person left the camera without a result.
+        // SKIP @bridge
+        public func onScanClosed() {
+            Task { @MainActor in AndroidHost.app.main?.scan.send(.close) }
+        }
+
         // The user leaves the app. The answer has the time of the next check.
         // SKIP @bridge
         public func onLeave() async -> String {

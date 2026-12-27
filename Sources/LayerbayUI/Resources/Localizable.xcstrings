@@ -1588,6 +1588,29 @@
         }
       }
     },
+    "Allow the camera": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow the camera"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камераға рұқсат беру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить камеру"
+          }
+        }
+      }
+    },
     "Already on the server": {
       "extractionState": "manual",
       "localizations": {
@@ -5958,6 +5981,29 @@
         }
       }
     },
+    "Hold the top of the iPhone near the tag.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the top of the iPhone near the tag."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone-ның жоғарғы жағын белгіге жақындатыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поднесите верх iPhone к метке."
+          }
+        }
+      }
+    },
     "Home": {
       "extractionState": "manual",
       "localizations": {
@@ -6276,6 +6322,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "В очереди"
+          }
+        }
+      }
+    },
+    "In the slot now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the slot now"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қазір слотта"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас в слоте"
           }
         }
       }
@@ -6809,6 +6878,29 @@
         }
       }
     },
+    "Layerbay cannot use the camera.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layerbay cannot use the camera."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layerbay камераға қол жеткізе алмайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У Layerbay нет доступа к камере."
+          }
+        }
+      }
+    },
     "Layers": {
       "extractionState": "manual",
       "localizations": {
@@ -7104,6 +7196,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ссылка MakerWorld"
+          }
+        }
+      }
+    },
+    "Link the tag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link the tag"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белгіні байланыстыру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Связать метку"
           }
         }
       }
@@ -7844,6 +7959,29 @@
         }
       }
     },
+    "Material, color or brand": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Material, color or brand"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Материал, түс немесе бренд"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Материал, цвет или бренд"
+          }
+        }
+      }
+    },
     "Medium level": {
       "extractionState": "manual",
       "localizations": {
@@ -8350,6 +8488,52 @@
         }
       }
     },
+    "NFC is off in the settings of the phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NFC is off in the settings of the phone."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NFC телефон баптауларында өшірулі."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NFC выключен в настройках телефона."
+          }
+        }
+      }
+    },
+    "NFC is on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NFC is on"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NFC қосулы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NFC включён"
+          }
+        }
+      }
+    },
     "Name": {
       "extractionState": "manual",
       "localizations": {
@@ -8645,6 +8829,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Новая катушка"
+          }
+        }
+      }
+    },
+    "New tag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New tag"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңа белгі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новая метка"
           }
         }
       }
@@ -9128,6 +9335,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нет слота"
+          }
+        }
+      }
+    },
+    "No spool has this tag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No spool has this tag"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл белгісі бар катушка жоқ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет катушки с этой меткой"
+          }
+        }
+      }
+    },
+    "No spool with the number %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No spool with the number %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 нөмірлі катушка жоқ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет катушки с номером %1"
           }
         }
       }
@@ -10236,6 +10489,29 @@
         }
       }
     },
+    "Open the settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the settings"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Баптауларды ашу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть настройки"
+          }
+        }
+      }
+    },
     "Open the settings on the display and find the firmware. The app cannot install it.": {
       "extractionState": "manual",
       "localizations": {
@@ -10278,6 +10554,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Открыть страницу входа"
+          }
+        }
+      }
+    },
+    "Open the spool": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the spool"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушканы ашу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть катушку"
           }
         }
       }
@@ -10784,6 +11083,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Столов"
+          }
+        }
+      }
+    },
+    "Point the camera at the code of the label.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point the camera at the code of the label."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камераны жапсырманың кодына бағыттаңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наведите камеру на код этикетки."
+          }
+        }
+      }
+    },
+    "Point the camera at the code, or hold a tag at the phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point the camera at the code, or hold a tag at the phone."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камераны кодқа бағыттаңыз немесе белгіні телефонға жақындатыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наведите камеру на код или поднесите метку к телефону."
           }
         }
       }
@@ -11616,6 +11961,29 @@
         }
       }
     },
+    "Put into a slot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put into a slot"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слотқа қою"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поставить в слот"
+          }
+        }
+      }
+    },
     "Put it in the queue": {
       "extractionState": "manual",
       "localizations": {
@@ -11750,6 +12118,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оценить приложение"
+          }
+        }
+      }
+    },
+    "Read an NFC tag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read an NFC tag"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NFC белгісін оқу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитать метку NFC"
           }
         }
       }
@@ -12444,6 +12835,75 @@
         }
       }
     },
+    "Scan a different one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan a different one"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басқасын сканерлеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканировать другую"
+          }
+        }
+      }
+    },
+    "Scan a spool": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan a spool"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушканы сканерлеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканировать катушку"
+          }
+        }
+      }
+    },
+    "Scan the next one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan the next one"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Келесісін сканерлеу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканировать следующую"
+          }
+        }
+      }
+    },
     "Screws, magnets and other things that you do not print.": {
       "extractionState": "manual",
       "localizations": {
@@ -12739,6 +13199,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выбрать папки"
+          }
+        }
+      }
+    },
+    "Select the spool in your hand. The next scan of the tag opens it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select the spool in your hand. The next scan of the tag opens it."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолыңыздағы катушканы таңдаңыз. Келесіде белгі оны ашады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите катушку, которую держите. В следующий раз метка откроет её."
           }
         }
       }
@@ -13061,6 +13544,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показать ещё"
+          }
+        }
+      }
+    },
+    "Show the list of spools": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the list of spools"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушкалар тізімін көрсету"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать список катушек"
           }
         }
       }
@@ -15687,6 +16193,29 @@
         }
       }
     },
+    "The label has a different address: %1. Compare the spool with this page.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The label has a different address: %1. Compare the spool with this page."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жапсырмада басқа мекенжай: %1. Катушканы осы бетпен салыстырыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этикетке другой адрес: %1. Сверьте катушку с этой страницей."
+          }
+        }
+      }
+    },
     "The library already had a file with the same content.": {
       "extractionState": "manual",
       "localizations": {
@@ -17757,6 +18286,29 @@
         }
       }
     },
+    "The server does not have this spool. It can be in the archive, or the label is old.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server does not have this spool. It can be in the archive, or the label is old."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверде бұл катушка жоқ. Ол мұрағатта болуы немесе жапсырма ескі болуы мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На сервере нет этой катушки. Возможно, она в архиве или этикетка старая."
+          }
+        }
+      }
+    },
     "The server does not know the newest version": {
       "extractionState": "manual",
       "localizations": {
@@ -18493,6 +19045,98 @@
         }
       }
     },
+    "The tag belongs to a different spool. Move it to the selected spool?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tag belongs to a different spool. Move it to the selected spool?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белгі басқа катушкаға тиесілі. Оны таңдалған катушкаға көшіру керек пе?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Метка принадлежит другой катушке. Перенести её на выбранную?"
+          }
+        }
+      }
+    },
+    "The tag belongs to “%1”. Move it to the selected spool?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tag belongs to “%1”. Move it to the selected spool?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белгі «%1» катушкасына тиесілі. Оны таңдалған катушкаға көшіру керек пе?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Метка принадлежит катушке «%1». Перенести её на выбранную?"
+          }
+        }
+      }
+    },
+    "The tag has a spool": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tag has a spool"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белгі бос емес"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Метка уже занята"
+          }
+        }
+      }
+    },
+    "The tag is read.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tag is read."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белгі оқылды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Метка прочитана."
+          }
+        }
+      }
+    },
     "The template is at the end of the list of projects.": {
       "extractionState": "manual",
       "localizations": {
@@ -18746,6 +19390,52 @@
         }
       }
     },
+    "This device cannot read NFC tags.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device cannot read NFC tags."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл құрылғы NFC белгілерін оқымайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство не читает метки NFC."
+          }
+        }
+      }
+    },
+    "This device has no camera for the code.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device has no camera for the code."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл құрылғыда код оқитын камера жоқ."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом устройстве нет камеры для кода."
+          }
+        }
+      }
+    },
     "This ends your sign-in to the site. The files on the server stay.": {
       "extractionState": "manual",
       "localizations": {
@@ -18880,6 +19570,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Это не адрес принтера. Пример: 192.168.1.40"
+          }
+        }
+      }
+    },
+    "This is not the code of a spool. Find the label that Bambuddy printed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is not the code of a spool. Find the label that Bambuddy printed."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл катушканың коды емес. Bambuddy басып шығарған жапсырманы табыңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это не код катушки. Найдите этикетку, которую напечатал Bambuddy."
           }
         }
       }

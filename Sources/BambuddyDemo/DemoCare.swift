@@ -125,7 +125,28 @@ extension DemoServer {
             let spool = spools.remove(at: index)
             return Self.json(spool)
         }
+        if parts.last == "link-tag" {
+            return linkTag(entry, index)
+        }
         spools[index].merge(entry.json ?? [:]) { $1 }
+        return Self.json(spools[index])
+    }
+
+    private func linkTag(_ entry: Entry, _ index: Int) -> HTTPResponse {
+        let tag = entry.json?["tag_uid"] as? String
+        if let owner = spools.firstIndex(where: { $0["tag_uid"] as? String == tag }), owner != index {
+            guard entry.json?["move"] as? Bool == true else {
+                return Self.error(409, "Tag UID is already linked")
+            }
+            guard entry.json?["source_spool_id"] as? Int == spools[owner]["id"] as? Int else {
+                return Self.error(422, "A move requires a different source spool")
+            }
+            guard spools[index]["tag_uid"] as? String == nil else {
+                return Self.error(409, "The selected spool already has another tag")
+            }
+            spools[owner]["tag_uid"] = NSNull()
+        }
+        spools[index]["tag_uid"] = tag
         return Self.json(spools[index])
     }
 }

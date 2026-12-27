@@ -97,6 +97,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let stock: StockModel
     /// The spools in the slots of the printers.
     public let slots: SlotModel
+    /// A spool by its code or its tag.
+    public let scan: ScanModel
     public let browse: BrowseModel
     public let importer: ImportModel
     public let settings: SettingsModel
@@ -139,6 +141,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         filament = FilamentModel(client: client)
         stock = StockModel(client: client, clock: services.clock)
         slots = SlotModel(client: client)
+        scan = ScanModel(client: client, host: session.address.host)
         browse = BrowseModel(isDemo: session.isDemo, open: services.open)
         importer = ImportModel(client: client, clock: services.clock, open: services.open)
         setup = PrinterSetupModel(
@@ -220,6 +223,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     }
 
     private func connectPrintStart() {
+        scan.onOpenSpool = { [weak self] in self?.filament.send(.openSpool($0)) }
         library.onPrint = { [weak self] in self?.printStart.receive(.open($0)) }
         archive.onPrint = { [weak self] in self?.printStart.receive(.open($0)) }
         importer.onPrint = { [weak self] in self?.printStart.receive(.open($0)) }
@@ -408,6 +412,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         filament.close()
         stock.close()
         slots.close()
+        scan.close()
         browse.close()
         importer.close()
         settings.close()

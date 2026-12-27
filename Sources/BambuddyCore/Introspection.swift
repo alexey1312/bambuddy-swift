@@ -110,6 +110,7 @@ extension MainModel: IntrospectionProviding {
             case .queue: queue.introspectionNode
             case .history:
                 state.historyPage == .statistics ? statistics.introspectionNode : archive.introspectionNode
+            case .filament where scan.state.isOpen: scan.introspectionNode
             case .filament: filament.introspectionNode
             case .models:
                 if importer.state.isOpen {
@@ -147,6 +148,7 @@ extension MainModel: IntrospectionProviding {
                 IntrospectionAction("openSettings") { self.send(.openSettings) },
                 IntrospectionAction("closeSettings") { self.send(.closeSettings) },
                 IntrospectionAction("ratingShown") { self.send(.ratingShown) },
+                IntrospectionAction("openScan") { self.scan.send(.open) },
                 IntrospectionAction("addToList", "text", String.self) { self.stock.send(.addToList($0)) },
                 IntrospectionAction("buy", "id", Int.self) { self.stock.send(.setBought($0, true)) },
                 IntrospectionAction("keepOnList", "id", Int.self) { self.stock.send(.setBought($0, false)) },
