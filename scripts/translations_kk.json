@@ -983,5 +983,12 @@
   "%1: sign-in needed": "%1: кіру қажет",
   "Manage the servers": "Серверлерді баптау",
   "Server: %1": "Сервер: %1",
-  "Remove the server %1?": "%1 серверін жою керек пе?"
+  "Remove the server %1?": "%1 серверін жою керек пе?",
+  "%1 needs your attention": "%1: назарыңыз керек",
+  "No server is connected.": "Сервер қосылмаған.",
+  "Open %1": "%1 ашу",
+  "Quit": "Шығу",
+  "Open": "Ашу",
+  "Show in the menu bar": "Мәзір жолағында көрсету",
+  "The progress stays there after you close the window.": "Терезені жапқаннан кейін де басып шығару барысы сонда қалады."
 }

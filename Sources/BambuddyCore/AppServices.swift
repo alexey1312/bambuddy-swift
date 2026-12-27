@@ -142,6 +142,9 @@ public protocol PreferenceStore: Sendable {
     /// The last state of each printer, for the next check without the app.
     func loadPrinterMemory() -> PrinterMemory
     func savePrinterMemory(_ memory: PrinterMemory)
+    /// The Mac shows the app in the menu bar.
+    func loadMenuBar() -> Bool
+    func saveMenuBar(_ isOn: Bool)
 }
 
 /// A platform without messages, a tour or a rating keeps no choice.
@@ -181,6 +184,12 @@ public extension PreferenceStore {
     }
 
     func savePush(_: PushRegistration?) {}
+
+    func loadMenuBar() -> Bool {
+        false
+    }
+
+    func saveMenuBar(_: Bool) {}
 }
 
 public final class MemoryPreferenceStore: PreferenceStore, @unchecked Sendable {
@@ -192,6 +201,15 @@ public final class MemoryPreferenceStore: PreferenceStore, @unchecked Sendable {
     private var rating = RatingMemory()
     private var quiet: QuietHours?
     private var printers = PrinterMemory()
+    private var hasMenuBar = false
+
+    public func loadMenuBar() -> Bool {
+        lock.withLock { hasMenuBar }
+    }
+
+    public func saveMenuBar(_ isOn: Bool) {
+        lock.withLock { hasMenuBar = isOn }
+    }
 
     public func loadPrinterMemory() -> PrinterMemory {
         lock.withLock { printers }
@@ -278,6 +296,8 @@ public struct AppServices: Sendable {
     public var pairingSender: (any PairingSender)?
     /// The platform has a window for a rating.
     public var hasRating = false
+    /// The platform is a Mac.
+    public var hasMenuBar = false
     /// nil when the platform cannot ask for Face ID, Touch ID or its code.
     public var lock: (any DeviceLock)?
     /// nil when the platform has no language model.

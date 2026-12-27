@@ -461,6 +461,29 @@
         }
       }
     },
+    "%1 needs your attention": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 needs your attention"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1: назарыңыз керек"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1: нужно ваше внимание"
+          }
+        }
+      }
+    },
     "%1 of %2": {
       "extractionState": "manual",
       "localizations": {
@@ -9707,6 +9730,29 @@
         }
       }
     },
+    "No server is connected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server is connected."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер қосылмаған."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не подключён."
+          }
+        }
+      }
+    },
     "No slot": {
       "extractionState": "manual",
       "localizations": {
@@ -10531,6 +10577,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Одна деталь должна остаться. Чтобы закончить всю печать, нажмите «Стоп»."
+          }
+        }
+      }
+    },
+    "Open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ашу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть"
+          }
+        }
+      }
+    },
+    "Open %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 ашу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть %1"
           }
         }
       }
@@ -12605,6 +12697,29 @@
         }
       }
     },
+    "Quit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шығу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершить"
+          }
+        }
+      }
+    },
     "Rate the app": {
       "extractionState": "manual",
       "localizations": {
@@ -14096,6 +14211,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Список покупок"
+          }
+        }
+      }
+    },
+    "Show in the menu bar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in the menu bar"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мәзір жолағында көрсету"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать в строке меню"
           }
         }
       }
@@ -18627,6 +18765,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "По одной из этих целей считается готовность проекта."
+          }
+        }
+      }
+    },
+    "The progress stays there after you close the window.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The progress stays there after you close the window."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Терезені жапқаннан кейін де басып шығару барысы сонда қалады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ход печати останется там, когда вы закроете окно."
           }
         }
       }

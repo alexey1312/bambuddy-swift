@@ -138,6 +138,16 @@
             quiet.save(hours)
         }
 
+        private let menuBar = KeychainItem(service: "menu-bar")
+
+        public func loadMenuBar() -> Bool {
+            menuBar.load([Bool].self)?.first ?? false
+        }
+
+        public func saveMenuBar(_ isOn: Bool) {
+            menuBar.save(isOn ? [true] : nil)
+        }
+
         private let push = KeychainItem(service: "push")
 
         public func loadPush() -> PushRegistration? {
