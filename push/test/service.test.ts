@@ -59,6 +59,8 @@ describe('messages', () => {
     expect(sent[0]!.headers.get('apns-topic')).toBe('dev.proteinunit.layerbay');
     expect(sent[0]!.headers.get('apns-collapse-id')).toBe('printer-7');
     expect(sent[0]!.body.printer).toBe(7);
+    // The phone adds a picture from its own server. The service sends none.
+    expect(sent[0]!.body.aps['mutable-content']).toBe(1);
     expect(sent[0]!.body.aps.alert).toEqual({ title: '«Vase»: печать готова', body: 'Снимите модель с принтера Workshop.' });
   });
 

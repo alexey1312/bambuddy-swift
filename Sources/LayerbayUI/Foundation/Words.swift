@@ -212,6 +212,33 @@ public extension PrintEvent {
     }
 }
 
+public extension PrintNotice.Button {
+    var word: String {
+        switch self {
+        case .pause: L("Pause")
+        case .resume: L("Resume")
+        case .stop: L("Stop")
+        }
+    }
+
+    /// The title of the message after a command that did not work.
+    var failureTitle: String {
+        L("“%1” did not work", word)
+    }
+}
+
+public extension PrinterRemote.Failure {
+    var message: String {
+        switch self {
+        case .noSession: L("Open the app and connect it to your server first.")
+        case .noAnswer: L("The server does not answer.")
+        case .noPrinter: L("No printer has this name.")
+        case .notPossible(printer: ""): L("No printer can do this now, or several can. Name one printer.")
+        case let .notPossible(printer): L("%1 cannot do this now.", printer)
+        }
+    }
+}
+
 public enum Words {
     public static func time(_ date: Date) -> String {
         date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: Texts.locale))

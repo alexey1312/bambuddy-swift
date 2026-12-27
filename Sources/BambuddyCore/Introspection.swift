@@ -23,6 +23,7 @@ extension AppModel: IntrospectionProviding {
                     self.send(.openFile(PickedFile(url: URL(fileURLWithPath: $0))))
                 },
                 IntrospectionAction("openLink", "id", Int.self) { self.send(.openPrinter($0)) },
+                IntrospectionAction("askStop", "id", Int.self) { self.send(.askStop($0)) },
             ],
             child: tour?.introspectionNode ?? connection?.introspectionNode ?? main?.introspectionNode,
         )

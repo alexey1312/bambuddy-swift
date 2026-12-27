@@ -100,7 +100,8 @@ export class Device extends DurableObject<Env> {
       // A finished print has a value for one day, also when the phone was off.
       expires: Math.floor(Date.now() / 1000) + 24 * 3600,
       payload: {
-        aps: { alert: words, ...(isQuiet ? { 'interruption-level': 'passive' } : { sound: 'default' }) },
+        // The phone adds the picture of its own server before it shows the message.
+        aps: { alert: words, ...(printer === undefined ? {} : { 'mutable-content': 1 }), ...(isQuiet ? { 'interruption-level': 'passive' } : { sound: 'default' }) },
         printer,
       },
     });

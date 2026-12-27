@@ -83,7 +83,14 @@ open class MainActivity: AppCompatActivity {
 
     private fun openMessage(intent: android.content.Intent?) {
         if (intent?.hasExtra(Messages.PRINTER) == true) {
-            AppDelegate.shared.onOpenPrinter(intent.getIntExtra(Messages.PRINTER, 0))
+            val printer = intent.getIntExtra(Messages.PRINTER, 0)
+            // A button does not remove its message, only a tap on the message does.
+            getSystemService(android.app.NotificationManager::class.java).cancel("printer", printer)
+            if (intent.action == Messages.STOP) {
+                AppDelegate.shared.onAskStop(printer)
+            } else {
+                AppDelegate.shared.onOpenPrinter(printer)
+            }
         }
     }
 

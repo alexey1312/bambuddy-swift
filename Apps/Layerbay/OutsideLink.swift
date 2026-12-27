@@ -91,6 +91,7 @@
         private var phases: [Int: String] = [:]
         private var startToken: String?
         private var sent: SentProfile?
+        private var buttonLanguage: Language?
 
         /// The data that the push service has. The same data needs no second request.
         private struct SentProfile: Equatable {
@@ -107,6 +108,7 @@
             self.services = services
             app.onPrinters = { [weak self] in self?.show($0) }
             UNUserNotificationCenter.current().delegate = self
+            NoticeCategory.register()
             followTokens()
         }
 
@@ -168,6 +170,11 @@
         // MARK: The app is open
 
         private func show(_ snapshots: [PrinterSnapshot]?) {
+            let language = services?.preferences.loadLanguage()
+            if language != buttonLanguage {
+                buttonLanguage = language
+                NoticeCategory.register()
+            }
             guard let snapshots else {
                 endAll()
                 WidgetCenter.shared.reloadAllTimelines()
@@ -207,8 +214,11 @@
             WidgetCenter.shared.reloadAllTimelines()
             // The push service already sent these messages.
             guard services.preferences.loadMessages(), services.preferences.loadPush() == nil else { return }
-            for event in events {
-                await post(event)
+            // The system gives about 30 seconds. A slow camera must not hold the other messages.
+            await withTaskGroup(of: Void.self) { group in
+                for event in events {
+                    group.addTask { await self.post(event) }
+                }
             }
         }
 
@@ -234,12 +244,37 @@
                 content.sound = .default
             }
             content.userInfo = ["printer": event.printerID]
+            if let services {
+                await content.add(PrintNotice.read(printer: event.printerID, services, patience: 10))
+            }
             // A new message about the same printer replaces the old one.
             let request = UNNotificationRequest(
                 identifier: "printer-\(event.printerID)",
                 content: content,
                 trigger: nil,
             )
+            try? await UNUserNotificationCenter.current().add(request)
+        }
+
+        /// nil is a tap on the message. The system starts the app without a screen for a pause.
+        private func answer(_ button: PrintNotice.Button?, printer: Int) async {
+            guard let button else {
+                app?.send(.openPrinter(printer))
+                return
+            }
+            guard let command = button.command else {
+                app?.send(.askStop(printer))
+                return
+            }
+            guard let services, case let .failure(failure) = await PrinterRemote.perform(
+                command, printer: printer, services,
+            ) else { return }
+            let content = UNMutableNotificationContent()
+            content.title = button.failureTitle
+            content.body = failure.message
+            content.sound = .default
+            content.userInfo = ["printer": printer]
+            let request = UNNotificationRequest(identifier: "printer-\(printer)", content: content, trigger: nil)
             try? await UNUserNotificationCenter.current().add(request)
         }
 
@@ -327,7 +362,7 @@
             _: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
         ) async {
             guard let id = response.notification.request.content.userInfo["printer"] as? Int else { return }
-            await MainActor.run { OutsideLink.shared.app?.send(.openPrinter(id)) }
+            await OutsideLink.shared.answer(PrintNotice.Button(rawValue: response.actionIdentifier), printer: id)
         }
     }
 #endif

@@ -26,7 +26,7 @@ import org.json.JSONObject
 
 /// One notification for each print that runs. `ProgressService` keeps them fresh.
 internal object Progress {
-    private const val CHANNEL = "progress"
+    const val CHANNEL = "progress"
     /// The messages about a printer have its number and a tag.
     private const val FIRST_ID = 1000
     /// Without the service, no one removes an old notification.
@@ -119,6 +119,7 @@ internal object Progress {
             .setSilent(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(Messages.open(context, print.getInt("printer")))
+        Messages.addButtons(context, print, builder)
         PrintedCover.load(print, side = 256)?.let { builder.setLargeIcon(it) }
         val end = (print.optDouble("end", 0.0) * 1000).toLong()
         if (end > System.currentTimeMillis()) {
