@@ -22,34 +22,56 @@ cat "$work/display"
 # Without the second display, the pictures are not sharp, but they show if the rest works.
 kill -0 $display 2>/dev/null || { echo "::warning::No display with 2x"; display=0; }
 
-for language in en ru; do
-  out=.artifacts/apple/store-mac/$language number=0
-  mkdir -p "$out"
+start() { # LANGUAGE
   TZ=$(evening) LAYERBAY_MEMORY=1 Apps/DerivedData/macOS/Build/Products/Debug/Layerbay.app/Contents/MacOS/Layerbay \
-    -AppleLanguages "($language)" -AppleLocale "$language" -ApplePersistenceIgnoreState YES -AppleShowScrollBars WhenScrolling &
+    -AppleLanguages "($1)" -AppleLocale "$1" -ApplePersistenceIgnoreState YES -AppleShowScrollBars WhenScrolling &
   app=$!
   for _ in $(seq 1 60); do reflex ls >/dev/null 2>&1 && break; sleep 1; done
   osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $app) to true" || true
-  shot() {
-    sleep 4
-    number=$((number + 1))
-    screencapture -x -o -l "$("$work/helper" window $app)" "$out/$number-$1.png"
-  }
   reflex do close >/dev/null 2>&1 || true
   reflex do startDemo >/dev/null
   sleep 4
-  reflex do selectSection '{"section":"printers"}' >/dev/null
-  reflex do openLink '{"id":1}' >/dev/null
-  shot printer
-  reflex do selectSection '{"section":"queue"}' >/dev/null
-  shot queue
-  reflex do selectSection '{"section":"models"}' >/dev/null
-  shot models
-  reflex do selectSection '{"section":"filament"}' >/dev/null
-  shot filament
-  reflex do selectSection '{"section":"history"}' >/dev/null
-  reflex do selectHistoryPage '{"page":"statistics"}' >/dev/null
-  shot statistics
+}
+shot() { # FILE
+  sleep 4
+  screencapture -x -o -l "$("$work/helper" window $app)" "$1"
+}
+stop() {
   kill $app
   wait $app 2>/dev/null || true
+}
+
+for language in en ru; do
+  out=.artifacts/apple/store-mac/$language
+  mkdir -p "$out"
+  start "$language"
+  reflex do selectSection '{"section":"printers"}' >/dev/null
+  reflex do openLink '{"id":1}' >/dev/null
+  shot "$out/1-printer.png"
+  reflex do selectSection '{"section":"queue"}' >/dev/null
+  shot "$out/2-queue.png"
+  reflex do selectSection '{"section":"models"}' >/dev/null
+  shot "$out/3-models.png"
+  reflex do selectSection '{"section":"filament"}' >/dev/null
+  shot "$out/4-filament.png"
+  reflex do selectSection '{"section":"history"}' >/dev/null
+  reflex do selectHistoryPage '{"page":"statistics"}' >/dev/null
+  shot "$out/5-statistics.png"
+  stop
 done
+
+# The site shows a printer that waits for a person, in the two appearances. See website_pictures.sh.
+mkdir -p .artifacts/apple/site-mac
+for scheme in light dark; do
+  # The app follows the system, and an argument of the app does not change this.
+  osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $([[ $scheme == dark ]] && echo true || echo false)"
+  sleep 3
+  start en
+  reflex do openLink '{"id":3}' >/dev/null
+  shot ".artifacts/apple/site-mac/window-$scheme.png"
+  stop
+done
+if cmp -s .artifacts/apple/site-mac/window-light.png .artifacts/apple/site-mac/window-dark.png; then
+  echo "The dark window is the same as the light one" >&2
+  exit 1
+fi
