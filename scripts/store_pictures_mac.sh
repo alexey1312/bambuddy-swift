@@ -22,9 +22,9 @@ cat "$work/display"
 # Without the second display, the pictures are not sharp, but they show if the rest works.
 kill -0 $display 2>/dev/null || { echo "::warning::No display with 2x"; display=0; }
 
-start() { # LANGUAGE ARGUMENT...
+start() { # LANGUAGE
   TZ=$(evening) LAYERBAY_MEMORY=1 Apps/DerivedData/macOS/Build/Products/Debug/Layerbay.app/Contents/MacOS/Layerbay \
-    -AppleLanguages "($1)" -AppleLocale "$1" -ApplePersistenceIgnoreState YES -AppleShowScrollBars WhenScrolling "${@:2}" &
+    -AppleLanguages "($1)" -AppleLocale "$1" -ApplePersistenceIgnoreState YES -AppleShowScrollBars WhenScrolling &
   app=$!
   for _ in $(seq 1 60); do reflex ls >/dev/null 2>&1 && break; sleep 1; done
   osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $app) to true" || true
@@ -63,10 +63,15 @@ done
 # The site shows a printer that waits for a person, in the two appearances. See website_pictures.sh.
 mkdir -p .artifacts/apple/site-mac
 for scheme in light dark; do
-  style=()
-  [[ $scheme == light ]] || style=(-AppleInterfaceStyle Dark)
-  start en ${style[@]+"${style[@]}"}
+  # The app follows the system, and an argument of the app does not change this.
+  osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $([[ $scheme == dark ]] && echo true || echo false)"
+  sleep 3
+  start en
   reflex do openLink '{"id":3}' >/dev/null
   shot ".artifacts/apple/site-mac/window-$scheme.png"
   stop
 done
+if cmp -s .artifacts/apple/site-mac/window-light.png .artifacts/apple/site-mac/window-dark.png; then
+  echo "The dark window is the same as the light one" >&2
+  exit 1
+fi

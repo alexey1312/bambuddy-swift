@@ -170,7 +170,7 @@ dd { margin: 2px 0 0; color: var(--muted) }
 .scene { display: grid; grid-template-columns: 2.3fr 1fr; gap: 48px 56px; margin-top: 48px; align-items: end }
 figcaption, .also { margin-top: 18px; color: var(--muted) }
 figcaption strong, .also strong { color: var(--text) }
-.tv img { border: 10px solid #0A0C0E; border-radius: 14px; width: 100% }
+.tv img { border: 10px solid #0A0C0E; border-radius: 14px; width: 100%; box-shadow: 0 0 0 1.5px #3B434A }
 .watch img { border: 12px solid #0A0C0E; border-radius: 64px; background: #000; width: min(260px, 100%); box-shadow: 0 0 0 1.5px #3B434A }
 .activity img { border-radius: var(--radius-sheet); width: 100% }
 .scene .activity { max-width: 640px }
