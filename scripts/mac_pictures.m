@@ -1,9 +1,7 @@
 // A helper of store_pictures_mac.sh. It runs only on a CI machine: it adds a display and makes it the main one.
 //   mac_pictures display                 adds a display of 1440 x 900 points at 2x, until the process ends
 //   mac_pictures window PID              the number of the largest usual window of a process
-//   mac_pictures frame IN OUT            puts the picture of a window on a page of 2880 x 1800 pixels
 #import <AppKit/AppKit.h>
-#import <ImageIO/ImageIO.h>
 
 // CoreGraphics has these classes, but no public header.
 @interface CGVirtualDisplayDescriptor : NSObject
@@ -72,34 +70,10 @@ static int findWindow(int process) {
   return number ? 0 : 1;
 }
 
-static int frame(NSString *from, NSString *to) {
-  CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:from], NULL);
-  CGImageRef window = source ? CGImageSourceCreateImageAtIndex(source, 0, NULL) : NULL;
-  if (!window) return 1;
-  double width = CGImageGetWidth(window), height = CGImageGetHeight(window);
-  double scale = MIN(1, MIN(2720 / width, 1640 / height));
-  CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
-  // The App Store refuses a picture with transparency.
-  CGContextRef page = CGBitmapContextCreate(NULL, 2880, 1800, 8, 0, space, (CGBitmapInfo)kCGImageAlphaNoneSkipLast);
-  CGFloat colors[] = {0.10, 0.36, 0.40, 1, 0.05, 0.17, 0.22, 1};
-  CGGradientRef gradient = CGGradientCreateWithColorComponents(space, colors, NULL, 2);
-  CGContextDrawLinearGradient(page, gradient, CGPointMake(0, 1800), CGPointMake(2880, 0), 0);
-  CGContextSetShadowWithColor(page, CGSizeMake(0, -24), 70, [NSColor colorWithWhite:0 alpha:0.5].CGColor);
-  CGContextSetInterpolationQuality(page, kCGInterpolationHigh);
-  CGRect place = CGRectMake((2880 - width * scale) / 2, (1800 - height * scale) / 2, width * scale, height * scale);
-  CGContextDrawImage(page, CGRectIntegral(place), window);
-  CGImageDestinationRef file = CGImageDestinationCreateWithURL(
-      (__bridge CFURLRef)[NSURL fileURLWithPath:to], CFSTR("public.png"), 1, NULL);
-  CGImageDestinationAddImage(file, CGBitmapContextCreateImage(page), NULL);
-  printf("window %.0f x %.0f\n", width, height);
-  return CGImageDestinationFinalize(file) ? 0 : 1;
-}
-
 int main(int count, char **values) {
   @autoreleasepool {
     if (count == 2 && !strcmp(values[1], "display")) return addDisplay();
     if (count == 3 && !strcmp(values[1], "window")) return findWindow(atoi(values[2]));
-    if (count == 4 && !strcmp(values[1], "frame")) return frame(@(values[2]), @(values[3]));
     return 2;
   }
 }

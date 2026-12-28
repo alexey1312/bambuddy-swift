@@ -4,12 +4,14 @@
 set -Eeuo pipefail
 cd "$(dirname "$0")/.."
 source scripts/lib_simulator.sh
+source scripts/lib_evening.sh
 swift build --product reflex
 app=dev.proteinunit.layerbay
 export REFLEX_PORT=9196
 reflex() { perl -e 'alarm 60; exec @ARGV' .build/debug/reflex "$@"; }
 
-make_simulator store-tv "Apple TV 4K" tvOS
+# The other type of this device has only 1080 lines.
+make_simulator store-tv "Apple TV 4K.*generation\\)$" tvOS
 trap 'delete_simulator "$device"' EXIT
 xcrun simctl install "$device" Apps/DerivedData/tvOS/Build/Products/Debug-appletvsimulator/LayerbayTVApp.app
 for language in en ru; do
@@ -18,7 +20,7 @@ for language in en ru; do
   shot() { sleep 4; number=$((number + 1)); xcrun simctl io "$device" screenshot "$out/$number-$1.png" 2>/dev/null; }
   xcrun simctl terminate "$device" $app 2>/dev/null || true
   sleep 3
-  SIMCTL_CHILD_REFLEX_PORT=$REFLEX_PORT xcrun simctl launch "$device" $app \
+  SIMCTL_CHILD_TZ=$(evening) SIMCTL_CHILD_REFLEX_PORT=$REFLEX_PORT xcrun simctl launch "$device" $app \
     -AppleLanguages "($language)" -AppleLocale "$language"
   for _ in $(seq 1 60); do reflex ls >/dev/null 2>&1 && break; sleep 1; done
   sleep 4
@@ -28,11 +30,10 @@ for language in en ru; do
   shot printers
   reflex do openPrinter '{"id":1}' >/dev/null
   shot printer
-  reflex do openPanel '{"panel":"camera"}' >/dev/null
-  shot camera
-  reflex do closePanel >/dev/null
   reflex do closePrinter >/dev/null
-  reflex do openSettings >/dev/null
-  shot settings
-  reflex do closeSettings >/dev/null
+  sleep 3
+  # This printer waits for a person.
+  reflex do openPrinter '{"id":3}' >/dev/null
+  shot problem
+  reflex do closePrinter >/dev/null
 done
