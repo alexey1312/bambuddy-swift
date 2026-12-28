@@ -174,6 +174,7 @@
     struct TVRibbon: View {
         let printer: PrinterSnapshot
         let isLarge: Bool
+        var margin = Space.huge
 
         var status: PrinterStatus {
             printer.status
@@ -205,7 +206,7 @@
                         }
                     }
                 }
-                .padding(.horizontal, Space.huge)
+                .padding(.horizontal, margin)
                 .padding(.vertical, Space.medium)
                 TVProgress(status: status).frame(height: Space.small)
             }

@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Layerbay pictures for the App Store</title>
+<!-- scripts/render_store_pictures.py draws one card of cards.json with this page.
+     All lengths are parts of the width of the page (cqw), so one layout serves the Mac and the Apple TV.
+     The series is one print: the layer line goes up from card to card, and each card has a different filament. -->
+<style>
+  * { margin: 0; box-sizing: border-box }
+  body { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif }
+  #card { position: relative; overflow: hidden; container-type: size; background: var(--air); color: var(--ink) }
+  #card > * { position: absolute }
+  .printed { left: 0; right: 0; bottom: 0; background: var(--filament); border-top: .13cqw solid var(--ink) }
+  .printed::after { content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(#fff0 0 .62cqw, color-mix(in srgb, var(--ink) 9%, #fff0) .62cqw .72cqw) }
+  h1 { font-weight: 800; letter-spacing: -.025em; line-height: 1.03; white-space: pre-line }
+  .screen { border-radius: var(--round); box-shadow: 0 1.4cqw 4.2cqw color-mix(in srgb, var(--ink) 52%, #0000) }
+  .screen img { display: block; width: 100%; border-radius: inherit }
+  .tv .screen { padding: .42cqw; background: #050a0b; border-radius: 1.5cqw; outline: .1cqw solid color-mix(in srgb, var(--ink) 60%, #0000) }
+  .tv .screen img { border-radius: 1.1cqw }
+  /* A part of the same screen, larger. */
+  .part { overflow: hidden; border-radius: 1.7cqw; background-repeat: no-repeat;
+    box-shadow: 0 0 0 .1cqw color-mix(in srgb, #fff 20%, #0000), 0 1.6cqw 4cqw color-mix(in srgb, var(--ink) 62%, #0000) }
+</style>
+<div id="card"></div>
+<script>
+  // place: [left, top, width], part: { from: [x, y, width, height] of the screen, place }. All in percent of a width.
+  window.draw = (card, language, platform, screen, ratio) => {
+    const page = document.getElementById("card"), unit = n => n + "cqw"
+    page.className = platform
+    page.style.cssText = `width:100vw;height:100vh;--air:${card.air};--filament:${card.filament};--ink:${card.ink};--round:.9cqw`
+    const add = (tag, name, style) => {
+      const item = document.createElement(tag); item.className = name; item.style.cssText = style; page.append(item); return item
+    }
+    add("div", "printed", `height:${card.layer}%`)
+    const box = ([left, top, width]) => `left:${unit(left)};top:${unit(top)};width:${unit(width)};`
+    add("div", "screen", box(card.screen)).innerHTML = `<img src="${screen}">`
+    if (card.part) {
+      const [x, y, w, h] = card.part.from, [left, top, width] = card.part.place, zoom = width / w
+      add("div", "part", box([left, top, width]) + `height:${unit(h * zoom)};border-radius:${unit(card.part.round ?? 1.7)};background-image:url(${screen});` +
+        `background-size:${unit(100 * zoom)} auto;background-position:${unit(-x * zoom)} ${unit(-y * zoom)}`)
+    }
+    const text = add("h1", "", box(card.title) + `font-size:${unit(card.size[language] ?? card.size)};text-align:${card.align ?? "left"}`)
+    text.textContent = card.text[language]
+  }
+</script>

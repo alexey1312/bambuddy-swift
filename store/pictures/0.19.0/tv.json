@@ -1,0 +1,13 @@
+[
+  {"file": "1-printers", "air": "#a7f6de", "filament": "#7be5c8", "ink": "#0c2b2b", "layer": 30,
+   "text": {"en": "All your printers on one wall", "ru": "Все принтеры на одном экране"},
+   "title": [6, 3.6, 88], "size": 5.6, "align": "center", "screen": [12, 13.2, 76]},
+  {"file": "2-printer", "air": "#ffe58a", "filament": "#ffd23f", "ink": "#2e2503", "layer": 48,
+   "text": {"en": "Watch it\ngrow from\nthe sofa", "ru": "Следите\nза печатью\nс дивана"},
+   "title": [5, 6, 34], "size": 5.6, "screen": [36, 6.5, 76],
+   "part": {"from": [68.4, 17, 29, 9.2], "place": [5, 33.5, 47]}},
+  {"file": "3-problem", "air": "#ffc7a1", "filament": "#ff9d5c", "ink": "#3a1602", "layer": 66,
+   "text": {"en": "Know what\nit needs", "ru": "Видно,\nчто не так"},
+   "title": [5, 6, 36], "size": 5.6, "screen": [36, 6.5, 76],
+   "part": {"from": [68.4, 16.3, 29, 13.3], "place": [5, 26, 47]}}
+]

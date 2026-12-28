@@ -1,0 +1,7 @@
+{
+  "description": "Layerbay shows your 3D printers on the television. It is a native client for Bambuddy, the self-hosted server for 3D printers.\n\nYou need your own Bambuddy server. No server yet? Open the demo with three simulated printers.\n\nALL PRINTERS ON ONE SCREEN\n• The camera of each printer, with its progress and the time left\n• A clear word when a printer needs you\n• The models that you saved from MakerWorld\n\nONE PRINTER\n• The live camera, also on the full screen\n• Layers, temperatures, filament and the end time of the print\n• Pause, resume and stop a print, and switch the light, with the remote\n• A question before a stop, so a wrong press does not end your print\n\nSIGN-IN\n• Scan the code on the television with Layerbay on your iPhone, and compare the number\n• Or enter the address of your server with the remote\n• Several servers, and a change between them in the settings\n\nYOUR DATA\nThe app has no account of its own, no advertisements and no analytics. It talks only to your server.\n\nThe code is open. The interface is in English, Russian and Kazakh.\n\nLayerbay is an independent app. It has no connection to the Bambuddy project or to Bambu Lab.",
+  "keywords": "3d printer,3d printing,filament,ams,camera,monitor,progress,self-hosted,home server",
+  "promotionalText": "All your printers on the wall. Try the demo without a server.",
+  "supportUrl": "https://github.com/alexey1312/bambuddy-swift/issues",
+  "marketingUrl": "https://github.com/alexey1312/bambuddy-swift"
+}
