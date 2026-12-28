@@ -43,6 +43,18 @@ extension BehaviorTests {
             #expect(app.app.state.place == nil)
         }
 
+        @Test("A place stays when the session ended before the first answer")
+        func ended() async throws {
+            let app = await Driver(signedIn: false)
+            await app.server.setAccess(.password(username: "maker", password: "test-value", code: nil))
+            let address = try #require(ServerAddress("bambuddy.local:8000"))
+            app.app.send(.adopt(SavedSession(address: address, credential: .token("old"))))
+            app.app.send(.openPlace(.queue))
+            #expect(app.app.state.openedPlace == .queue)
+            await app.until("the app asks for the sign-in") { app.screen == "connection" }
+            #expect(app.app.state.place == .queue)
+        }
+
         @Test("A model opens from each page of the section")
         func model() async throws {
             let app = await Driver()
@@ -62,10 +74,24 @@ extension BehaviorTests {
             app.app.send(.openPlace(.scan))
             await app.until("the scanner is open") { main.scan.state.isOpen }
             main.scan.send(.report(.noPermission))
+            app.open("queue")
             app.app.send(.openPlace(.scan))
-            app.app.send(.openPlace(.queue))
-            await app.until("the queue is open") { main.state.section == .queue }
+            await app.until("the section is open") { main.state.section == .filament }
             #expect(main.scan.state.problem == .noPermission)
+        }
+
+        @Test("A different place closes the scanner", arguments: [AppPlace.queue, .sendFile, .model(id: 201)])
+        func leavesScanner(place: AppPlace) async throws {
+            let app = await Driver()
+            let main = try #require(app.app.main)
+            app.app.send(.openPlace(.scan))
+            await app.until("the scanner is open") { main.scan.state.isOpen }
+            app.app.send(.openPlace(place))
+            await app.until("the scanner is closed") { !main.scan.state.isOpen }
+            app.app.send(.openPlace(.scan))
+            await app.until("the scanner is open") { main.scan.state.isOpen }
+            app.app.send(.openPrinter(1))
+            await app.until("the printer is open") { !main.scan.state.isOpen && main.printers.state.chosen == 1 }
         }
 
         @Test("The choice of a file ends with a file or without one, and an open upload stays")
@@ -76,6 +102,10 @@ extension BehaviorTests {
             #expect(main.upload.state.isChoosing)
             app.perform("cancelChoice")
             #expect(!main.upload.state.isChoosing)
+            app.perform("chooseFile")
+            app.app.send(.openPlace(.queue))
+            await app.until("the choice is closed") { !main.upload.state.isChoosing }
+            app.open("models")
             app.perform("chooseFile")
             app.perform("selectFile", .object(["path": .string("/no/file.3mf")]))
             #expect(!main.upload.state.isChoosing && main.upload.state.isOpen)

@@ -4,6 +4,11 @@ public enum AppPlace: Codable, Equatable, Sendable {
     case queue, scan, sendFile
     /// A file of the library.
     case model(id: Int)
+
+    /// The place is one item of one server.
+    var isItem: Bool {
+        if case .model = self { true } else { false }
+    }
 }
 
 /// One line of the menu that a long press on the icon shows.

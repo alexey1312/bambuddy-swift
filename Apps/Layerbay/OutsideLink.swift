@@ -224,8 +224,10 @@
         /// The system starts this from time to time.
         func refresh() async {
             schedule()
-            guard let services, services.store.load()?.isDemo == false,
-                  case let .success(snapshots) = await PrinterReader.read(services)
+            guard let services, let session = services.store.load(), !session.isDemo,
+                  case let .success(snapshots) = await PrinterReader.read(services),
+                  // A person can sign out or open a different server during the request.
+                  services.store.load() == session
             else { return }
             let events = remember(snapshots)
             showItems(snapshots)

@@ -53,12 +53,15 @@
                 Color.app(.group).frame(height: gap)
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.large) {
-                        if status.phase.hasPrint {
+                        if status.phase.hasPrint, floatsControls {
                             controls
                         }
                         title
                         notes
                         states
+                        if status.phase.hasPrint, !floatsControls {
+                            controls
+                        }
                         if status.phase.hasPrint || status.phase == .finished {
                             progress
                         }

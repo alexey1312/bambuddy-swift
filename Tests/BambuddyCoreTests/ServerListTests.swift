@@ -71,6 +71,21 @@ extension BehaviorTests {
             #expect(ends == 1)
         }
 
+        @Test("One more server ends the printers of the old one, and a return to the old one does not")
+        func addingEndsPrinters() async throws {
+            let app = await Driver()
+            let home = try #require(app.app.main?.state.address)
+            var ends = 0
+            app.app.onPrinters = { ends += $0 == nil ? 1 : 0 }
+            app.app.send(.addServer)
+            await app.until("the connection screen is open") { app.screen == "connection" }
+            app.app.send(.openServer(home))
+            await app.until("the old server is open") { isOpen(app, home) }
+            #expect(ends == 0)
+            await signIn(app, work)
+            #expect(ends == 1)
+        }
+
         @Test("A person removes a server that is not open, after a question")
         func remove() async throws {
             let app = await Driver()

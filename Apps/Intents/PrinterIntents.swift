@@ -5,13 +5,17 @@ import CoreSpotlight
 import LayerbayUI
 import LayerbayWidget
 import SwiftUI
+import Synchronization
 
 // The app and the extension both compile these actions: Siri starts the app, and the Control Center the extension.
 
 /// The services of an action. The session is in the protected storage that the app and the extension share.
 enum IntentHost {
+    /// The app gives its own services, with the connection of Tailscale. The extension has only the usual ones.
+    static let app = Mutex<AppServices?>(nil)
+
     static var services: AppServices {
-        AppServices(store: KeychainSessionStore(), preferences: KeychainPreferenceStore())
+        app.withLock(\.self) ?? AppServices(store: KeychainSessionStore(), preferences: KeychainPreferenceStore())
     }
 
     @MainActor

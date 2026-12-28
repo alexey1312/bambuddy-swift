@@ -16,7 +16,8 @@
   `AppAction.openPlace` waits for a connection in the same way as a link to a printer.
 - `IconMenu` in the core selects the items from the printers. The app only draws them.
 - The choice of a file is state of `UploadModel` now, because the menu opens it.
-- A place does not interrupt work: an open scanner stays open, and a transfer continues.
+- A place does not interrupt work: a transfer continues, and an open sheet stays.
+  An open scanner closes, except when the person selects the scanner.
 - `LayerbayUI` names the item of a view with `ScreenItem`.
   The app changes it to an entity, because the entities are in the app.
 - The card of the answer is the view of the activity on the Lock Screen.

@@ -49,6 +49,7 @@ struct LayerbayApp: App {
             services.notifier = SystemNotifier()
             services.push = PushService.address.map { PushService(address: $0, transport: URLSessionTransport()) }
         #endif
+        IntentHost.app.withLock { [services] in $0 = services }
         let app = AppModel(services: services)
         AppDoor.open(app)
         _app = State(initialValue: app)

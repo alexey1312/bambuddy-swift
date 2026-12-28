@@ -3,22 +3,22 @@ import BambuddyAPI
 import BambuddyCore
 import CoreSpotlight
 
-/// The printers and the models in the search of the phone. The index stays on the device.
-private enum SearchIndex {
-    static var index: CSSearchableIndex {
-        CSSearchableIndex(name: "Layerbay")
-    }
+#if os(iOS)
+    /// The printers and the models in the search of the phone. The index stays on the device.
+    private enum SearchIndex {
+        static var index: CSSearchableIndex {
+            CSSearchableIndex(name: "Layerbay")
+        }
 
-    /// The new list replaces the old one, so a removed item goes away too.
-    static func replace<Item: IndexedEntity>(_ items: [Item]) async throws {
-        try await index.deleteAppEntities(ofType: Item.self)
-        if !items.isEmpty {
-            try await index.indexAppEntities(items)
+        /// The new list replaces the old one, so a removed item goes away too.
+        static func replace<Item: IndexedEntity>(_ items: [Item]) async throws {
+            try await index.deleteAppEntities(ofType: Item.self)
+            if !items.isEmpty {
+                try await index.indexAppEntities(items)
+            }
         }
     }
-}
 
-#if os(iOS)
     @MainActor
     enum PhoneSearch {
         /// A new file does not need the search at once.
@@ -58,6 +58,29 @@ private enum SearchIndex {
             }
         }
 
+        /// The system can lose its index and ask for the items again. Without an answer, the old items stay.
+        static func reindexPrinters() async {
+            run {
+                let services = IntentHost.services
+                guard services.store.load()?.isDemo == false,
+                      case let .success(snapshots) = await PrinterRemote.printers(nil, services)
+                else { return }
+                try await SearchIndex.replace(IntentHost.entities(snapshots))
+            }
+            await last?.value
+        }
+
+        static func reindexModels() async {
+            run {
+                let services = IntentHost.services
+                guard services.store.load()?.isDemo == false,
+                      case let .success(files) = await VoiceQuestions.files("", services)
+                else { return }
+                try await SearchIndex.replace(files.prefix(modelLimit).map(ModelFileEntity.init))
+            }
+            await last?.value
+        }
+
         /// One change after the other: a late list must not come back after a sign-out.
         private static func run(_ work: @escaping @Sendable () async throws -> Void) {
             last = Task { [last] in
@@ -66,30 +89,26 @@ private enum SearchIndex {
             }
         }
     }
+
+    @available(iOS 27.0, *)
+    extension PrinterQuery: IndexedEntityQuery {
+        func reindexEntities(for _: [Int], indexDescription _: CSSearchableIndexDescription) async throws {
+            await PhoneSearch.reindexPrinters()
+        }
+
+        func reindexAllEntities(indexDescription _: CSSearchableIndexDescription) async throws {
+            await PhoneSearch.reindexPrinters()
+        }
+    }
+
+    @available(iOS 27.0, *)
+    extension ModelFileQuery: IndexedEntityQuery {
+        func reindexEntities(for _: [Int], indexDescription _: CSSearchableIndexDescription) async throws {
+            await PhoneSearch.reindexModels()
+        }
+
+        func reindexAllEntities(indexDescription _: CSSearchableIndexDescription) async throws {
+            await PhoneSearch.reindexModels()
+        }
+    }
 #endif
-
-// The system can lose its index and ask for the items again.
-
-@available(iOS 27.0, macOS 27.0, *)
-extension PrinterQuery: IndexedEntityQuery {
-    func reindexEntities(for _: [Int], indexDescription: CSSearchableIndexDescription) async throws {
-        try await reindexAllEntities(indexDescription: indexDescription)
-    }
-
-    func reindexAllEntities(indexDescription _: CSSearchableIndexDescription) async throws {
-        guard IntentHost.services.store.load()?.isDemo == false else { return }
-        try await SearchIndex.replace(suggestedEntities())
-    }
-}
-
-@available(iOS 27.0, macOS 27.0, *)
-extension ModelFileQuery: IndexedEntityQuery {
-    func reindexEntities(for _: [Int], indexDescription: CSSearchableIndexDescription) async throws {
-        try await reindexAllEntities(indexDescription: indexDescription)
-    }
-
-    func reindexAllEntities(indexDescription _: CSSearchableIndexDescription) async throws {
-        guard IntentHost.services.store.load()?.isDemo == false else { return }
-        try await SearchIndex.replace(entities(matching: ""))
-    }
-}

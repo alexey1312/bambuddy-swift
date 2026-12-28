@@ -312,6 +312,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         case let .message(.openPrinter(id, asksStop)):
             state.section = .printers
             state.isSettingsOpen = false
+            uncover()
             printers.receive(.open(id, asksStop: asksStop))
         case let .message(.openPlace(place)): open(&state, place)
         case let .message(.waitingFiles(count)): state.waitingFiles = count
@@ -332,28 +333,6 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             importer.receive(.printers(hub.printers.map(\.printer)))
         }
         return .none
-    }
-
-    private func open(_ state: inout MainState, _ place: AppPlace) {
-        state.isSettingsOpen = false
-        switch place {
-        case .queue: state.section = .queue
-        case .scan:
-            state.section = .filament
-            // An open scanner can have a result.
-            if !scan.state.isOpen {
-                scan.send(.open)
-            }
-        case .sendFile, .model:
-            state.section = .models
-            state.modelsPage = .library
-            importer.send(.close)
-            if case let .model(id) = place {
-                library.receive(.showFile(id, folder: nil))
-            } else {
-                upload.send(.choose)
-            }
-        }
     }
 
     /// The root decides about the servers.
