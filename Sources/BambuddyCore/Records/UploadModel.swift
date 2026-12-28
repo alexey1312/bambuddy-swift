@@ -17,6 +17,8 @@ public struct PickedFile: Equatable, Sendable {
 }
 
 public enum UploadAction: Sendable {
+    /// Shows the files of the device.
+    case choose, cancelChoice
     /// The library opens the dialog for its open folder.
     case select(PickedFile)
     case selectFolder(Int?)
@@ -79,6 +81,8 @@ public struct UploadState: Codable, Equatable, Sendable {
     }
 
     public var isOpen = false
+    /// The system shows its files, and the person selects one.
+    public var isChoosing = false
     /// The name on the server.
     public var name = ""
     /// The server does not accept the name of the file on the device.
@@ -161,6 +165,10 @@ public final class UploadModel: ScreenModel<UploadState, UploadAction, UploadMes
             guard state.phase == .ready else { return .none }
             state.folder = folder
             state.failure = nil
+        case .choose:
+            // An open upload stays on the screen.
+            state.isChoosing = !state.isOpen
+        case .cancelChoice: state.isChoosing = false
         case .start: return start(&state)
         case .stop:
             guard state.phase == .sending else { return .none }

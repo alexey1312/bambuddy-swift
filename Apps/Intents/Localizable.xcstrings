@@ -113,6 +113,38 @@
         }
       }
     },
+    "Current print": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ағымдағы басып шығару"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущая печать"
+          }
+        }
+      }
+    },
+    "End time": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аяқталу уақыты"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Время окончания"
+          }
+        }
+      }
+    },
     "Filament": {
       "localizations": {
         "kk": {
@@ -141,6 +173,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Остаток филамента"
+          }
+        }
+      }
+    },
+    "File upload": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл жіберу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправка файла"
           }
         }
       }
@@ -225,6 +273,22 @@
         }
       }
     },
+    "Name": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Атауы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Имя"
+          }
+        }
+      }
+    },
     "Off": {
       "localizations": {
         "kk": {
@@ -253,6 +317,118 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вкл."
+          }
+        }
+      }
+    },
+    "Open ${target}": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ашу: ${target}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть: ${target}"
+          }
+        }
+      }
+    },
+    "Open a model": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельді ашу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть модель"
+          }
+        }
+      }
+    },
+    "Open a printer": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтерді ашу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть принтер"
+          }
+        }
+      }
+    },
+    "Open a screen": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экранды ашу"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть экран"
+          }
+        }
+      }
+    },
+    "Opens a sliced model of the library in the app.": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кітапханадағы дайын модельді қолданбада ашады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает нарезанную модель из библиотеки в приложении."
+          }
+        }
+      }
+    },
+    "Opens the print queue, the scanner for a filament spool, or the upload of a file to print.": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару кезегін, катушка сканерін немесе басып шығаруға файл жіберуді ашады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает очередь печати, сканер катушек или отправку файла для печати."
+          }
+        }
+      }
+    },
+    "Opens the screen of one 3D printer in the app.": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданбада бір 3D принтердің экранын ашады."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает экран одного 3D-принтера в приложении."
           }
         }
       }
@@ -353,6 +529,22 @@
         }
       }
     },
+    "Print queue": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басып шығару кезегі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очередь печати"
+          }
+        }
+      }
+    },
     "Printer": {
       "localizations": {
         "kk": {
@@ -385,6 +577,54 @@
         }
       }
     },
+    "Printer model": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принтер моделі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель принтера"
+          }
+        }
+      }
+    },
+    "Progress in percent": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барысы пайызбен"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ход печати в процентах"
+          }
+        }
+      }
+    },
+    "Screen": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экран"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экран"
+          }
+        }
+      }
+    },
     "Search": {
       "localizations": {
         "kk": {
@@ -413,6 +653,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ищет среди законченных печатей, говорит их число и последнюю из них."
+          }
+        }
+      }
+    },
+    "Spool scanner": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катушка сканері"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканер катушек"
+          }
+        }
+      }
+    },
+    "State": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Күйі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Состояние"
           }
         }
       }
@@ -513,6 +785,22 @@
         }
       }
     },
+    "The 3D printer to show": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көрсетілетін 3D принтер"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D-принтер, который нужно показать"
+          }
+        }
+      }
+    },
     "The 3D printer. Without it, the app selects the printer that fits": {
       "localizations": {
         "kk": {
@@ -545,6 +833,22 @@
         }
       }
     },
+    "The screen to show": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көрсетілетін экран"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экран, который нужно показать"
+          }
+        }
+      }
+    },
     "The sliced model to print, by its name": {
       "localizations": {
         "kk": {
@@ -557,6 +861,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нарезанная модель для печати, по её имени"
+          }
+        }
+      }
+    },
+    "The sliced model to show, by its name": {
+      "localizations": {
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көрсетілетін дайын модель, атауы бойынша"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нарезанная модель, которую нужно показать, по её имени"
           }
         }
       }

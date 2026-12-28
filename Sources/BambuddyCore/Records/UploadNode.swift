@@ -17,6 +17,13 @@ extension UploadModel: IntrospectionProviding {
         )
     }
 
+    var choiceActions: [IntrospectionAction] {
+        [
+            IntrospectionAction("chooseFile") { self.send(.choose) },
+            IntrospectionAction("cancelChoice") { self.send(.cancelChoice) },
+        ]
+    }
+
     /// The path goes in, but no node gives it back.
     var selectAction: IntrospectionAction {
         IntrospectionAction("selectFile", "path", String.self) {

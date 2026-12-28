@@ -50,6 +50,7 @@ struct LayerbayApp: App {
             services.push = PushService.address.map { PushService(address: $0, transport: URLSessionTransport()) }
         #endif
         let app = AppModel(services: services)
+        AppDoor.open(app)
         _app = State(initialValue: app)
         #if os(iOS)
             WatchLink.shared.start(app)
@@ -69,12 +70,14 @@ struct LayerbayApp: App {
         #if os(macOS)
             Window(Product.name, id: "main") {
                 RootView(app).frame(minWidth: 860, minHeight: 560)
+                    .environment(\.screenEntity, ScreenEntity.identifier)
             }
             .defaultSize(width: 1180, height: 780)
             MenuBarScene(app: app)
         #else
             WindowGroup {
                 RootView(app)
+                    .environment(\.screenEntity, ScreenEntity.identifier)
                     .onChange(of: phase) { _, phase in
                         if phase == .background {
                             OutsideLink.shared.schedule()

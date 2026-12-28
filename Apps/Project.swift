@@ -105,7 +105,7 @@ let project = Project(
                 .target(name: "LayerbayShare"),
                 .target(name: "LayerbayWidgets"),
                 .target(name: "LayerbayNotice", condition: .when([.ios])),
-                .package(product: "LayerbayWidget", condition: .when([.ios])),
+                .package(product: "LayerbayWidget"),
             ] + tailnet,
             settings: .settings(base: [
                 // The Tailscale library opens ports, and the Mac needs a permission for this.

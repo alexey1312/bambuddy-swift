@@ -89,7 +89,10 @@
                     }
                 }
                 .section(.history, mainStore)
-                .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
+                .navigationDestination(for: Int.self) { id in
+                    // Next to the list, the title is the name of the section.
+                    detail.navigationTitle(state.openedPrint?.name ?? "").zoomTarget(id, in: zoom)
+                }
             }
             .task(id: isWide && state.hasLoaded) {
                 if isWide, state.opened == nil, let first = state.prints.first {
@@ -240,7 +243,6 @@
             }
             .keepsScroll("print", in: places)
             .background(Color.app(.base))
-            .navigationTitle(print.name)
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif

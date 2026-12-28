@@ -91,7 +91,10 @@
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
-                .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
+                .navigationDestination(for: Int.self) { id in
+                    // Next to the list, the title is the name of the section.
+                    detail.navigationTitle(detailTitle).zoomTarget(id, in: zoom)
+                }
             }
             .readsWindow { shape = $0 }
             .onChange(of: state.opened) { places.offsets["file"] = nil }
@@ -126,6 +129,10 @@
         /// The file or the project that has its own page.
         var opened: Int? {
             showsProjects ? projects.state.opened : state.opened
+        }
+
+        var detailTitle: String {
+            (showsProjects ? projects.state.openedProject?.name : state.openedFile?.title) ?? ""
         }
 
         func closeDetail() {
@@ -261,6 +268,9 @@
                         .zoomSource(file.id, in: zoom)
                 }
                 .pressable()
+                #if os(iOS) || os(macOS)
+                    .shows(file.isSliced ? .model(file.id) : nil)
+                #endif
             }
             if state.files.count > state.limit {
                 PillButton(title: L("Show more"), kind: .normal) { store.send(.showMore) }
@@ -400,9 +410,11 @@
             }
             .keepsScroll("file", in: places)
             .background(Color.app(.base))
-            .navigationTitle(file.title)
+            #if os(iOS) || os(macOS)
+                .shows(file.isSliced ? .model(file.id) : nil)
+            #endif
             #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(.inline)
             #endif
             #if os(Android)
             .modifier(FileDialogs(file: file, store: store))

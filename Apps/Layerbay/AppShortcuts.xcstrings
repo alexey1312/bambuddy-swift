@@ -47,6 +47,26 @@
         }
       }
     },
+    "Open the ${target} in ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Open the ${target} in ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Открой экран ${target} в ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
     "Pause the print in ${applicationName}": {
       "localizations": {
         "en": {

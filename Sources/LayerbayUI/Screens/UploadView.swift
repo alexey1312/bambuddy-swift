@@ -29,7 +29,6 @@
         let main: MainModel
         let isShown: Bool
         let store: UploadStore
-        @State var picks = false
         #if os(Android)
             @State var url: URL?
             @State var name: String?
@@ -48,7 +47,7 @@
                     .toolbar {
                         if isShown {
                             ToolbarItem(placement: .primaryAction) {
-                                Button { picks = true } label: { Icon.plus.bar }
+                                Button { store.send(.choose) } label: { Icon.plus.bar }
                                     .accessibilityLabel(Text(L("Send a file")))
                             }
                         }
@@ -61,11 +60,16 @@
             }
         }
 
+        /// The menu of the icon opens the files too, so this is state of the core.
+        var picks: Binding<Bool> {
+            Binding(get: { store.state.isChoosing }, set: { store.send($0 ? .choose : .cancelChoice) })
+        }
+
         #if os(Android)
             func picker(_ content: some View) -> some View {
                 content
                     .withDocumentPicker(
-                        isPresented: $picks, allowedContentTypes: [.data], selectedDocumentURL: $url,
+                        isPresented: picks, allowedContentTypes: [.data], selectedDocumentURL: $url,
                         selectedFilename: $name, selectedFileMimeType: $kind,
                     )
                     .onChange(of: url) { _, picked in
@@ -79,7 +83,7 @@
             func picker(_ content: some View) -> some View {
                 content
                     // The model tells why a file does not fit. A gray file in the list tells nothing.
-                    .fileImporter(isPresented: $picks, allowedContentTypes: [.data]) { result in
+                    .fileImporter(isPresented: picks, allowedContentTypes: [.data]) { result in
                         if case let .success(url) = result {
                             store.send(.select(PickedFile(url: url)))
                         }

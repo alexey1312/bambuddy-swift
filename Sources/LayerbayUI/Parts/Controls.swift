@@ -139,15 +139,18 @@ public struct PillButton: View {
     let icon: Icon?
     let kind: Kind
     let isBusy: Bool
+    let lines: Int
     let action: () -> Void
 
     public init(
-        title: String, icon: Icon? = nil, kind: Kind = .primary, isBusy: Bool = false, action: @escaping () -> Void,
+        title: String, icon: Icon? = nil, kind: Kind = .primary, isBusy: Bool = false, lines: Int = 2,
+        action: @escaping () -> Void,
     ) {
         self.title = title
         self.icon = icon
         self.kind = kind
         self.isBusy = isBusy
+        self.lines = lines
         self.action = action
     }
 
@@ -164,7 +167,7 @@ public struct PillButton: View {
             } else if let icon {
                 IconView(icon)
             }
-            Text(title).lineLimit(2).multilineTextAlignment(.center)
+            Text(title).lineLimit(lines).multilineTextAlignment(.center)
         }
         .role(.label, ink)
         .padding(.horizontal, Space.regular)

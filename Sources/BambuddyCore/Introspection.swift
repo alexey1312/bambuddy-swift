@@ -24,6 +24,7 @@ extension AppModel: IntrospectionProviding {
                 },
                 IntrospectionAction("openLink", "id", Int.self) { self.send(.openPrinter($0)) },
                 IntrospectionAction("askStop", "id", Int.self) { self.send(.askStop($0)) },
+                IntrospectionAction("openPlace", "place", AppPlace.self) { self.send(.openPlace($0)) },
             ],
             child: tour?.introspectionNode ?? connection?.introspectionNode ?? main?.introspectionNode,
         )
@@ -112,7 +113,7 @@ extension MainModel: IntrospectionProviding {
                 IntrospectionAction("keepOnList", "id", Int.self) { self.stock.send(.setBought($0, false)) },
                 IntrospectionAction("removeItem", "id", Int.self) { self.stock.send(.removeItem($0)) },
                 IntrospectionAction("dismissStockError") { self.stock.send(.dismissStockError) },
-            ] + projectTransfer.lentActions(projects) + menuBar
+            ] + upload.choiceActions + projectTransfer.lentActions(projects) + menuBar
                 .actions + (slots.state.choice == nil ? slots.actions : []),
             child: child,
         )

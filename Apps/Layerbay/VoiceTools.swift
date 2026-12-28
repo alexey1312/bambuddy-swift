@@ -13,7 +13,7 @@ private extension IntentFailure {
 }
 
 /// A sliced file on the server.
-struct ModelFileEntity: AppEntity {
+struct ModelFileEntity: IndexedEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Model")
     static let defaultQuery = ModelFileQuery()
 

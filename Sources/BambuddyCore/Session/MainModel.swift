@@ -57,6 +57,7 @@ public enum MainMessage: Sendable {
     /// A different app opened a file with this app.
     case openFile(PickedFile)
     case openPrinter(Int, asksStop: Bool)
+    case openPlace(AppPlace)
     case servers([ServerEntry])
 }
 
@@ -312,6 +313,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             state.section = .printers
             state.isSettingsOpen = false
             printers.receive(.open(id, asksStop: asksStop))
+        case let .message(.openPlace(place)): open(&state, place)
         case let .message(.waitingFiles(count)): state.waitingFiles = count
         case let .message(.hub(hub)):
             state.attention = hub.printers.count(where: \.status.needsUser)
@@ -330,6 +332,28 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
             importer.receive(.printers(hub.printers.map(\.printer)))
         }
         return .none
+    }
+
+    private func open(_ state: inout MainState, _ place: AppPlace) {
+        state.isSettingsOpen = false
+        switch place {
+        case .queue: state.section = .queue
+        case .scan:
+            state.section = .filament
+            // An open scanner can have a result.
+            if !scan.state.isOpen {
+                scan.send(.open)
+            }
+        case .sendFile, .model:
+            state.section = .models
+            state.modelsPage = .library
+            importer.send(.close)
+            if case let .model(id) = place {
+                library.receive(.showFile(id, folder: nil))
+            } else {
+                upload.send(.choose)
+            }
+        }
     }
 
     /// The root decides about the servers.

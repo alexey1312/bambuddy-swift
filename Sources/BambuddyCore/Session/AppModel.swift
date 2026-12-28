@@ -15,6 +15,8 @@ public enum AppAction: Sendable {
     case openPrinter(Int)
     /// The button "Stop" of a message: the printer opens with its question.
     case askStop(Int)
+    /// The menu of the icon, the search of the phone or Siri.
+    case openPlace(AppPlace)
     case openTour
     /// The camera read the code of an Apple TV.
     case openPairing(PairingOffer)
@@ -55,6 +57,8 @@ public struct AppState: Equatable, Sendable {
     public var linkedPrinter: Int?
     /// The link also asks about a stop.
     public var linkAsksStop = false
+    /// The place waits for a connection too.
+    public var place: AppPlace?
     public var language = Language.system
     /// The Mac shows the app in the menu bar.
     public var hasMenuBar = false
@@ -115,6 +119,7 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         case let .action(.openFile(file)): return deliver(&state) { $0.file = file }
         case let .action(.openPrinter(id)): return link(&state, id, asksStop: false)
         case let .action(.askStop(id)): return link(&state, id, asksStop: true)
+        case let .action(.openPlace(place)): return deliver(&state) { $0.place = place }
         case let .action(.adopt(session)):
             guard state.route != .main(session) else { return .none }
             // The list belongs to the device that sent the session.
@@ -250,11 +255,12 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         change(&state)
         guard case .main = state.route else { return .none }
         let (text, printer, file) = (state.shared, state.linkedPrinter, state.file)
-        let asksStop = state.linkAsksStop
+        let (asksStop, place) = (state.linkAsksStop, state.place)
         state.shared = nil
         state.file = nil
         state.linkedPrinter = nil
         state.linkAsksStop = false
+        state.place = nil
         return .run { [weak self] _ in
             if let text {
                 self?.main?.receive(.shared(text))
@@ -264,6 +270,9 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             }
             if let printer {
                 self?.main?.receive(.openPrinter(printer, asksStop: asksStop))
+            }
+            if let place {
+                self?.main?.receive(.openPlace(place))
             }
         }
     }

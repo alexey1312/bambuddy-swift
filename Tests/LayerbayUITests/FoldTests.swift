@@ -176,6 +176,35 @@
             app.close()
         }
 
+        @Test func aListHasTheTitleOfItsSection() async throws {
+            let app = try await ScreenTests().demo()
+            let main = try #require(app.main)
+            let window = Window(PrinterListView(main: main, isWide: false), Self.closed)
+            defer { window.close() }
+            try await window.settle()
+            let title = window.title
+            #expect(!title.isEmpty)
+            window.fold = Self.book()
+            window.size = Self.open
+            try await window.settle()
+            #expect(main.printers.state.opened != nil)
+            #expect(window.title == title, "the printer next to the list has no title")
+            app.close()
+        }
+
+        @Test func controlsDoNotCoverAProblemWithButtons() {
+            var status = PrinterStatus()
+            status.phase = .paused
+            #expect(PrinterDetailView.floatsControls(status, isLargeText: false))
+            #expect(!PrinterDetailView.floatsControls(status, isLargeText: true))
+            var problem = PrinterProblem(code: "05008051", severity: .warning, text: "A problem.", hasAction: true)
+            status.problems = [problem]
+            #expect(PrinterDetailView.floatsControls(status, isLargeText: false))
+            problem.answers = [.retrySolved]
+            status.problems = [problem]
+            #expect(!PrinterDetailView.floatsControls(status, isLargeText: false))
+        }
+
         // MARK: Pictures
 
         @Test(arguments: ["closed", "lying", "open", "book", "standing", "table"])
@@ -247,9 +276,11 @@
 
         init(_ view: some View, _ size: CGSize) {
             state.size = size
-            host = NSHostingView(rootView: FoldingView(state: state, content: view))
+            let host = NSHostingView(rootView: FoldingView(state: state, content: view))
+            host.sceneBridgingOptions = .all
+            self.host = host
             window = NSWindow(
-                contentRect: CGRect(x: 0, y: 0, width: 900, height: 700), styleMask: [.borderless],
+                contentRect: CGRect(x: 0, y: 0, width: 900, height: 700), styleMask: [.titled],
                 backing: .buffered, defer: false,
             )
             window.isReleasedWhenClosed = false
@@ -257,6 +288,10 @@
             // A sheet needs a window on the screen list. This place is outside each screen.
             window.setFrameOrigin(CGPoint(x: -20000, y: -20000))
             window.orderBack(nil)
+        }
+
+        var title: String {
+            window.title
         }
 
         var size: CGSize {

@@ -29,5 +29,12 @@ struct LayerbayShortcuts: AppShortcutsProvider {
             phrases: ["Switch the light in \(.applicationName)", "Printer light in \(.applicationName)"],
             shortTitle: "Switch the light", systemImageName: "lightbulb",
         )
+        #if os(iOS)
+            AppShortcut(
+                intent: OpenScreenIntent(),
+                phrases: ["Open the \(\.$target) in \(.applicationName)"],
+                shortTitle: "Open a screen", systemImageName: "list.bullet",
+            )
+        #endif
     }
 }
