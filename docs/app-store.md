@@ -87,3 +87,31 @@ GOOD TO KNOW
 Use these five first, in this order: printers, printer, history with statistics, filament, models.
 `apple.yml` with `devices=store` makes the pictures for an iPhone and an iPad.
 `scripts/duo_pictures.sh` makes the pictures for the iPhone Duo.
+
+### Header and search results card
+
+The App Store of iOS 27 and iPadOS 27 shows a header on the product page and a card in the search results.
+The files are in `store/cards/`, in a folder with the version of the page:
+
+| File | Field in App Store Connect | Size |
+| --- | --- | --- |
+| `header.png` | Header | 3840 × 1646 |
+| `search-results.png` | Search Results | 3840 × 2560 |
+
+`cards.html` is the source. `screens/` has pictures of the demo in the same version.
+The pictures of 0.11.0 come from `apple.yml`, run 51749970825, commit 60a3777.
+Do not use a screen that shows a price or the name of a different company.
+
+```sh
+mise x uv -- uv run --no-project --with playwright --with pillow python scripts/render_store_cards.py 0.11.0
+```
+
+The script needs Google Chrome.
+It checks the size, the alpha channel and the safe area, and it stops with an error.
+`.artifacts/store-cards/` then has the pictures with the frame of the safe area.
+
+The API of App Store Connect can add the pictures:
+`asc asset-library images upload` puts a file into the Asset Library and does not change a version.
+Then a request to `/v1/appAssetLibraryPlacements` connects the image with the language of a version.
+The types are `PRODUCT_PAGE_HEADER_ASSET` and `APP_STORE_SEARCH_RESULTS_ASSET`, the group is `DEFAULT_PROFILE`.
+Apple does not permit a change of pictures while a version is "Ready for Review" or "Waiting for Review".
