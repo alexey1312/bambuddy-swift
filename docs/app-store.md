@@ -87,3 +87,22 @@ GOOD TO KNOW
 Use these five first, in this order: printers, printer, history with statistics, filament, models.
 `apple.yml` with `devices=store` makes the pictures for an iPhone and an iPad.
 `scripts/duo_pictures.sh` makes the pictures for the iPhone Duo.
+
+### Mac and Apple TV
+
+`store/mac` and `store/tv` have the texts of these two pages.
+The pictures are a series: the layer line goes up from card to card, and each card has the color of a different filament.
+`store/pictures/VERSION/PLATFORM.json` has the titles, the colors and the places, and `store/pictures/cards.html` draws them.
+
+```sh
+mise run project && mise run build:tv && scripts/store_pictures_tv.sh  # clean screens of the Apple TV
+gh workflow run apple.yml -f devices=store-mac                         # clean windows of the Mac, only in CI
+mise x uv -- uv run --no-project --with playwright --with pillow python scripts/render_store_pictures.py 0.19.0 mac
+```
+
+Put the folder `store-mac` of the run into `.artifacts/apple` before the last command.
+The last command needs Google Chrome.
+It stops with an error when a title does not fit.
+
+The Apple TV signs in with a code that Layerbay on an iPhone reads.
+Release the Apple TV app after an iPhone version with this function (0.13 or later).

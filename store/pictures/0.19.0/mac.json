@@ -1,0 +1,20 @@
+[
+  {"file": "1-printer", "air": "#a7f6de", "filament": "#7be5c8", "ink": "#0c2b2b", "layer": 22,
+   "text": {"en": "Your 3D printers, on your desk", "ru": "Ваши 3D-принтеры на Mac"},
+   "title": [5, 3.4, 90], "size": 5, "align": "center", "screen": [12, 12.4, 76]},
+  {"file": "2-queue", "air": "#ffe58a", "filament": "#ffd23f", "ink": "#2e2503", "layer": 34,
+   "text": {"en": "What to do\nnow, in\none list", "ru": "Сразу видно,\nчто делать"},
+   "title": [5, 6.5, 36], "size": 5, "screen": [38, 6.5, 80],
+   "part": {"from": [59.8, 11.85, 29.4, 14.8], "place": [5, 31, 44], "round": 1.9}},
+  {"file": "3-models", "air": "#bfe0ff", "filament": "#8cc3ff", "ink": "#062347", "layer": 46,
+   "text": {"en": "Your models,\nready\nto print", "ru": "Модели\nготовы\nк печати"},
+   "title": [5, 6.5, 36], "size": 5, "screen": [38, 6.5, 80],
+   "part": {"from": [18.2, 22, 49.2, 17.6], "place": [5, 33, 58]}},
+  {"file": "4-filament", "air": "#ffc7a1", "filament": "#ff9d5c", "ink": "#3a1602", "layer": 58,
+   "text": {"en": "Buy the\nspool before\nit ends", "ru": "Купите\nкатушку\nзаранее"},
+   "title": [5, 6.5, 36], "size": 5, "screen": [38, 6.5, 80],
+   "part": {"from": [19.25, 47, 25.5, 7.2], "place": [5, 36, 50], "round": 2.4}},
+  {"file": "5-statistics", "air": "#ffc9d3", "filament": "#ff9bae", "ink": "#3f0512", "layer": 70,
+   "text": {"en": "Know where the filament goes", "ru": "Видно, куда уходит филамент"},
+   "title": [5, 4.8, 90], "size": 5.4, "align": "center", "screen": [4, 17, 92]}
+]

@@ -36,7 +36,7 @@
     add("div", "screen", box(card.screen)).innerHTML = `<img src="${screen}">`
     if (card.part) {
       const [x, y, w, h] = card.part.from, [left, top, width] = card.part.place, zoom = width / w
-      add("div", "part", box([left, top, width]) + `height:${unit(h * zoom)};background-image:url(${screen});` +
+      add("div", "part", box([left, top, width]) + `height:${unit(h * zoom)};border-radius:${unit(card.part.round ?? 1.7)};background-image:url(${screen});` +
         `background-size:${unit(100 * zoom)} auto;background-position:${unit(-x * zoom)} ${unit(-y * zoom)}`)
     }
     const text = add("h1", "", box(card.title) + `font-size:${unit(card.size[language] ?? card.size)};text-align:${card.align ?? "left"}`)
