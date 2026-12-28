@@ -99,11 +99,12 @@ The files are in `store/cards/`, in a folder with the version of the page:
 | `search-results.png` | Search Results | 3840 × 2560 |
 
 `cards.html` is the source. `screens/` has pictures of the demo in the same version.
-The pictures of 0.11.0 come from `apple.yml`, run 51749970825, commit 60a3777.
+They come from `apple.yml` with `devices=phone`: the pictures of 0.19.0 are from run 52354406903, commit bc77727.
+For a different version, make a new folder with new screens and run the script again.
 Do not use a screen that shows a price or the name of a different company.
 
 ```sh
-mise x uv -- uv run --no-project --with playwright --with pillow python scripts/render_store_cards.py 0.11.0
+mise x uv -- uv run --no-project --with playwright --with pillow python scripts/render_store_cards.py 0.19.0
 ```
 
 The script needs Google Chrome.

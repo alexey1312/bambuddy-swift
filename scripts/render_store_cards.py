@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FOLDER = ROOT / "store/cards" / (sys.argv[1] if len(sys.argv) > 1 else "0.11.0")
+FOLDER = ROOT / "store/cards" / (sys.argv[1] if len(sys.argv) > 1 else "0.19.0")
 CHECK = ROOT / ".artifacts/store-cards"
 # element, file, size, safe area (x, y, width, height)
 CARDS = [
