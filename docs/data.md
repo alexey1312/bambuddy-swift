@@ -15,6 +15,8 @@ The access code of a printer goes only to your server, and the app does not save
 An account next to an API key is only for adding a printer. All other requests use the key.
 
 The widgets ask only your Bambuddy server.
+The search of the iPhone and iPad has the names of your printers and sliced models. This list stays on the device.
+A different server or a sign-out deletes the old names. The demo adds no names.
 A message about a print has two ways, and both are off until you switch them on:
 
 - Without the push service, the phone decides when the app looks for a finished print. A message can be late.
