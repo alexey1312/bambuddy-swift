@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       devices:
-        description: 'The simulators to start: phone pad tv watch. Or "remote" for the focus of the Apple TV, "audit", "store" for the pictures of the App Store, "large" for large text'
+        description: 'The simulators to start: phone pad tv watch. Or "remote" for the focus of the Apple TV, "audit", "store", "store-tv" or "store-mac" for the pictures of the App Store, "large" for large text'
         default: phone pad tv watch
 
 permissions:
@@ -36,6 +36,10 @@ jobs:
             scripts/build_app.sh LayerbayTV 'generic/platform=tvOS Simulator'
             exit 0
           fi
+          case $DEVICES in
+          store-tv) scripts/build_app.sh LayerbayTV 'generic/platform=tvOS Simulator'; exit 0 ;;
+          store-mac) scripts/build_app.sh Layerbay 'platform=macOS'; exit 0 ;;
+          esac
           scripts/build_app.sh Layerbay 'generic/platform=iOS Simulator'
           case $DEVICES in *audit* | *store* | *large*) exit 0 ;; esac
           scripts/build_app.sh LayerbayTV 'generic/platform=tvOS Simulator'
@@ -52,6 +56,8 @@ jobs:
             case $device in
             remote) scripts/tv_remote.sh || status=$? ;;
             audit) scripts/apple_audit.sh || status=$? ;;
+            store-tv) scripts/store_pictures_tv.sh || status=$? ;;
+            store-mac) scripts/store_pictures_mac.sh || status=$? ;;
             store) scripts/store_pictures.sh || status=$? ;;
             large) scripts/store_pictures.sh large || status=$? ;;
             *) smoke+=("$device") ;;
