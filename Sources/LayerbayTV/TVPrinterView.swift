@@ -61,12 +61,24 @@
             .accessibilityLabel(Text(L("Camera on the full screen")))
         }
 
+        /// A button measures its label in the safe area, also when the button itself ignores it.
+        /// So the label gets the size of the screen directly.
         var largeCamera: some View {
-            Button { store.send(.closePanel) } label: {
-                CameraView(main.camera(for: state.snapshot.id), printer: state.snapshot, isStream: true)
-                    .overlay(alignment: .bottom) { TVRibbon(printer: state.snapshot, isLarge: true) }
+            GeometryReader { screen in
+                Button { store.send(.closePanel) } label: {
+                    CameraView(main.camera(for: state.snapshot.id), printer: state.snapshot, isStream: true)
+                        .overlay(alignment: .bottom) {
+                            // Some televisions cut the edge of the picture off.
+                            TVRibbon(
+                                printer: state.snapshot,
+                                isLarge: true,
+                                margin: (screen.size.width - TVSize.page) / 2,
+                            )
+                        }
+                        .frame(width: screen.size.width, height: screen.size.height)
+                }
+                .buttonStyle(QuietStyle())
             }
-            .buttonStyle(QuietStyle())
             .ignoresSafeArea()
             .tvPage()
         }

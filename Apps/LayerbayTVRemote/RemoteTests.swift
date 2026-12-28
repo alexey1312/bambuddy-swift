@@ -72,6 +72,10 @@ final class RemoteTests: XCTestCase {
         press(.select)
         sleep(1)
         expectFocus("Workshop", "camera-large")
+        let camera = app.buttons.matching(NSPredicate(format: "hasFocus == true")).firstMatch
+        let screen = app.windows.firstMatch.frame
+        // The frame also has the parts of the picture that the screen cuts off.
+        XCTAssertTrue(camera.frame.contains(screen), "the camera fills the screen: \(camera.frame) in \(screen)")
         press(.menu)
         expectFocus("Camera", "camera-closed")
         press(.menu)
