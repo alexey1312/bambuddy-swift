@@ -5,8 +5,8 @@ A person cannot give it a different look for a holiday or for the Home Screen.
 
 ## What Changes
 
-- The iPhone and the iPad get twelve icons:
-  five for each day and seven for holidays.
+- The iPhone and the iPad get eight icons:
+  the usual icon and seven for holidays.
 - The settings show the current icon and open a page with all icons.
 - The menu of the icon opens the same page when no printer prints.
 - The icons are documents of Icon Composer, so they follow the light, dark, tinted and clear appearance.

@@ -24,8 +24,7 @@ let tailnet: [TargetDependency] = hasTailnet
 
 /// The icons that a person can select on an iPhone. `scripts/render_alternate_icons.py` makes the documents.
 let alternateIcons = [
-    "carbon", "paper", "tangerine", "multicolor", "newYearTree", "newYearSnow", "valentine", "nauryz", "halloween",
-    "birthday", "easter",
+    "newYearTree", "newYearSnow", "valentine", "nauryz", "halloween", "birthday", "easter",
 ].map { "AppIcon-" + $0 }.joined(separator: " ")
 
 /// The app needs no document about its encryption, because it is not in the App Store of France.
@@ -109,12 +108,11 @@ let project = Project(
             ],
             entitlements: .file(path: "Layerbay/Layerbay.entitlements"),
             dependencies: [
-                .package(product: "LayerbayUI"), .package(product: "BambuddyCore"), .package(product: "ReflexServer"),
+                .package(product: "LayerbayKit", type: .runtimeEmbedded),
                 .target(name: "LayerbayWatchApp", condition: .when([.ios])),
                 .target(name: "LayerbayShare"),
                 .target(name: "LayerbayWidgets"),
                 .target(name: "LayerbayNotice", condition: .when([.ios])),
-                .package(product: "LayerbayWidget"),
             ] + tailnet,
             settings: .settings(base: [
                 // A Mac has no selection of the icon.
@@ -153,7 +151,7 @@ let project = Project(
             ]),
             sources: ["LayerbayShare/**/*.swift"],
             entitlements: .file(path: "LayerbayShare/LayerbayShare.entitlements"),
-            dependencies: [.package(product: "LayerbayUI"), .package(product: "BambuddyCore")],
+            dependencies: [.package(product: "LayerbayKit")],
         ),
         .target(
             name: "LayerbayNotice",
@@ -170,7 +168,7 @@ let project = Project(
             ]),
             sources: ["LayerbayNotice/**/*.swift", "Notice/**/*.swift"],
             entitlements: .file(path: "LayerbayNotice/LayerbayNotice.entitlements"),
-            dependencies: [.package(product: "LayerbayUI"), .package(product: "BambuddyCore")],
+            dependencies: [.package(product: "LayerbayKit")],
         ),
         .target(
             name: "LayerbayWidgets",
@@ -186,9 +184,7 @@ let project = Project(
             sources: ["LayerbayWidgets/**/*.swift", "Intents/**/*.swift"],
             resources: ["Intents/Localizable.xcstrings"],
             entitlements: .file(path: "LayerbayWidgets/LayerbayWidgets.entitlements"),
-            dependencies: [
-                .package(product: "LayerbayWidget"), .package(product: "LayerbayUI"), .package(product: "BambuddyCore"),
-            ],
+            dependencies: [.package(product: "LayerbayKit")],
         ),
         .target(
             name: "LayerbayTVApp",

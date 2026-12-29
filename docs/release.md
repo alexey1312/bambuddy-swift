@@ -28,6 +28,7 @@ The command does these steps. You can also run one step, for example `scripts/re
 
 1. `archive` builds the current commit. The build number is the number of commits.
    Set `BUILD_NUMBER` for a different number.
+   The compiler makes small code (`-Osize`).
 2. `export` signs a local copy.
 3. `verify` checks the signatures, the identifiers and the shared keychain group.
    It also makes sure that the build has no introspection server.

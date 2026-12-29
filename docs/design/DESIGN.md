@@ -175,9 +175,11 @@ The frames show different points in the same workflow.
 The camera illustrations use local SVG shapes.
 The demo does not send credentials, contact a server, or control a printer.
 The [app icon](icon.svg) shows three layers with an opening in the top layer.
-An iPhone and an iPad have eleven more icons: four for each day and seven for holidays.
+An iPhone and an iPad have seven more icons for holidays.
 Each icon is the same mark, and a holiday changes the opening, the size of the layers or the thing on the top.
 `scripts/render_alternate_icons.py` makes the documents of Icon Composer in `Apps/Layerbay/Icons`
 and the pictures for the page in the settings.
 Look at a new icon in all appearances of the Home Screen: default, dark, clear and tinted, each light and dark.
 The clear and tinted appearances remove the colors, so the shape must be sufficient.
+Do not add an icon that has only different colors:
+it looks the same there, and each icon adds about 2.5 MB to the download.

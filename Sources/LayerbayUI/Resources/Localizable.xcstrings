@@ -2761,29 +2761,6 @@
         }
       }
     },
-    "Carbon": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carbon"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Карбон"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Карбон"
-          }
-        }
-      }
-    },
     "Chamber": {
       "extractionState": "manual",
       "localizations": {
@@ -5314,29 +5291,6 @@
         }
       }
     },
-    "Everyday": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Everyday"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Күнделікті"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На каждый день"
-          }
-        }
-      }
-    },
     "Export": {
       "extractionState": "manual",
       "localizations": {
@@ -6506,29 +6460,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Поднесите верх iPhone к метке."
-          }
-        }
-      }
-    },
-    "Holidays": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Holidays"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Мерекелер"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Праздники"
           }
         }
       }
@@ -9132,29 +9063,6 @@
         }
       }
     },
-    "Multicolor": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Multicolor"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Түрлі түсті"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Мультицвет"
-          }
-        }
-      }
-    },
     "NFC is off in the settings of the phone.": {
       "extractionState": "manual",
       "localizations": {
@@ -11497,29 +11405,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Страница"
-          }
-        }
-      }
-    },
-    "Paper": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paper"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Қағаз"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Бумага"
           }
         }
       }
@@ -16074,29 +15959,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Снимите модель с принтера %1."
-          }
-        }
-      }
-    },
-    "Tangerine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tangerine"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Мандарин"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Мандарин"
           }
         }
       }

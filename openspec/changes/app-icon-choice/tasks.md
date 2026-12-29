@@ -1,7 +1,7 @@
 ## 1. Icons
 
 - [x] 1.1 Drawings in OpenDesign. Check: pictures of `ictool` in five appearances, also at 60 and 29 points
-- [x] 1.2 Icon Composer documents in the app. Check: the built app names eleven alternate icons
+- [x] 1.2 Icon Composer documents in the app. Check: the built app names seven alternate icons
 
 ## 2. Selection
 

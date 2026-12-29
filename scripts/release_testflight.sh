@@ -34,6 +34,8 @@ xcode() {
     -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 }
 
+# A small download is more important here than speed. The settings of the project do not reach the package,
+# so the command has the optimization level.
 make_archive() {
   clean_tree
   local number=${BUILD_NUMBER:-$(git rev-list --count HEAD)}
@@ -45,6 +47,7 @@ make_archive() {
   xcode archive -workspace Apps/Layerbay.xcworkspace -scheme "$scheme" -configuration Release \
     -destination "$destination" -derivedDataPath "Apps/DerivedData/Release-$platform" -archivePath "$archive" \
     -skipPackagePluginValidation -skipMacroValidation \
+    SWIFT_OPTIMIZATION_LEVEL=-Osize \
     CODE_SIGN_STYLE=Automatic "DEVELOPMENT_TEAM=$APPLE_TEAM_ID" "CURRENT_PROJECT_VERSION=$number"
   git rev-parse HEAD >"$out/commit.txt"
 }
@@ -120,7 +123,14 @@ verify() (
     done
   fi
   # A release has no symbols, but the names of the types and the texts stay in the file.
-  strings -a "$program" >"$work/texts.txt"
+  # The code of the app is in the framework. The Tailscale library is in the app itself.
+  local programs=("$program") kit=$app/${contents}Frameworks/LayerbayKit.framework
+  if [[ $platform != tv ]]; then
+    [[ $platform == mac ]] && kit+=/Versions/A
+    [[ -f $kit/LayerbayKit ]] || { echo "The build has no LayerbayKit" >&2; exit 1; }
+    programs+=("$kit/LayerbayKit")
+  fi
+  strings -a "${programs[@]}" >"$work/texts.txt"
   if grep -q IntrospectionServer "$work/texts.txt"; then
     echo "The build contains the introspection server" >&2
     exit 1
