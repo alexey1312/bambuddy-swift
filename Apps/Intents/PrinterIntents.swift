@@ -1,20 +1,33 @@
 import AppIntents
 import BambuddyAPI
 import BambuddyCore
+import CoreSpotlight
 import LayerbayUI
+import LayerbayWidget
+import SwiftUI
+import Synchronization
 
 // The app and the extension both compile these actions: Siri starts the app, and the Control Center the extension.
 
 /// The services of an action. The session is in the protected storage that the app and the extension share.
 enum IntentHost {
+    /// The app gives its own services, with the connection of Tailscale. The extension has only the usual ones.
+    static let app = Mutex<AppServices?>(nil)
+
     static var services: AppServices {
-        AppServices(store: KeychainSessionStore(), preferences: KeychainPreferenceStore())
+        app.withLock(\.self) ?? AppServices(store: KeychainSessionStore(), preferences: KeychainPreferenceStore())
     }
 
     @MainActor
     static func text(_ make: @MainActor () -> String) -> String {
         Speech.use(services.preferences.loadLanguage())
         return make()
+    }
+
+    @MainActor
+    static func entities(_ printers: [PrinterSnapshot]) -> [PrinterEntity] {
+        Speech.use(services.preferences.loadLanguage())
+        return printers.map(PrinterEntity.init)
     }
 }
 
@@ -31,15 +44,43 @@ struct IntentFailure: Error, CustomLocalizedStringResourceConvertible {
     }
 }
 
-struct PrinterEntity: AppEntity {
+struct PrinterEntity: IndexedEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Printer")
     static let defaultQuery = PrinterQuery()
 
     let id: Int
-    let name: String
+    /// The card of Siri AI shows the state of this time.
+    let snapshot: PrinterSnapshot
+    @Property(title: "Name") var name: String
+    @Property(title: "Printer model") var model: String?
+    @Property(title: "State") var state: String
+    @Property(title: "Current print") var job: String?
+    @Property(title: "Progress in percent") var progress: Int?
+    @Property(title: "End time") var end: Date?
+
+    /// The words of the state need the language of the app.
+    @MainActor
+    init(_ snapshot: PrinterSnapshot) {
+        id = snapshot.id
+        self.snapshot = snapshot
+        let print = LivePrint(snapshot, now: Date()).flatMap { $0.isActive ? $0 : nil }
+        name = snapshot.printer.name
+        model = snapshot.printer.model
+        state = snapshot.status.word
+        job = print?.job
+        progress = print?.progress
+        end = print?.end
+    }
 
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "\(name)")
+        DisplayRepresentation(title: "\(name)", image: .init(systemName: "cube"))
+    }
+
+    /// A state is old in a minute, so the search of the phone gets only the names.
+    var attributeSet: CSSearchableItemAttributeSet {
+        let attributes = defaultAttributeSet
+        attributes.contentDescription = model
+        return attributes
     }
 }
 
@@ -54,7 +95,7 @@ struct PrinterQuery: EntityStringQuery {
 
     func suggestedEntities() async -> [PrinterEntity] {
         let printers = try? await PrinterRemote.printers(nil, IntentHost.services).get()
-        return (printers ?? []).map { PrinterEntity(id: $0.id, name: $0.printer.name) }
+        return await IntentHost.entities(printers ?? [])
     }
 }
 
@@ -68,12 +109,13 @@ struct PrintReportIntent: AppIntent {
         Summary("Print progress of \(\.$printer)")
     }
 
-    func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+    func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog & ShowsSnippetView {
         switch await PrinterRemote.printers(printer?.id, IntentHost.services) {
         case let .failure(failure): throw await IntentFailure(failure)
         case let .success(printers):
             let text = await IntentHost.text { Speech.report(printers) }
-            return .result(value: text, dialog: "\(text)")
+            let language = IntentHost.services.preferences.loadLanguage()
+            return .result(value: text, dialog: "\(text)", view: PrinterCards(printers, language: language))
         }
     }
 }

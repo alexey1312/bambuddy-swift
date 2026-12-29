@@ -53,12 +53,15 @@
                 Color.app(.group).frame(height: gap)
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.large) {
-                        if status.phase.hasPrint {
+                        if status.phase.hasPrint, floatsControls {
                             controls
                         }
                         title
                         notes
                         states
+                        if status.phase.hasPrint, !floatsControls {
+                            controls
+                        }
                         if status.phase.hasPrint || status.phase == .finished {
                             progress
                         }
@@ -122,6 +125,59 @@
                 }
             }
             .spokenAsOne()
+        }
+    }
+
+    /// The two large controls of a print.
+    extension PrinterDetailView {
+        var floatsControls: Bool {
+            #if os(Android)
+                false
+            #else
+                Self.floatsControls(status, isLargeText: isLargeText)
+            #endif
+        }
+
+        /// Large text needs the full screen, so the controls are then a part of the page.
+        /// A problem with its own buttons comes first: nothing must cover it.
+        static func floatsControls(_ status: PrinterStatus, isLargeText: Bool) -> Bool {
+            !isLargeText && status.problems.allSatisfy(\.answers.isEmpty)
+        }
+
+        @ViewBuilder var controls: some View {
+            if isLargeText {
+                buttons
+            } else {
+                // “Continue” in Russian and Kazakh is long for one side of a fold.
+                buttons.minimumScaleFactor(0.7)
+            }
+        }
+
+        /// A second line would divide the word.
+        var lines: Int {
+            isLargeText ? 2 : 1
+        }
+
+        var buttons: some View {
+            AdaptiveRow(spacing: Space.medium) {
+                if status.phase == .paused {
+                    PillButton(title: L("Resume"), icon: .play, isBusy: state.command == .resume, lines: lines) {
+                        store.send(.resume)
+                    }
+                    .disabled(!state.canSend(.resume))
+                } else {
+                    PillButton(title: L("Pause"), icon: .pause, isBusy: state.command == .pause, lines: lines) {
+                        store.send(.pause)
+                    }
+                    .disabled(!state.canSend(.pause))
+                }
+                PillButton(
+                    title: L("Stop"), icon: .stop, kind: .danger, isBusy: state.command == .stop, lines: lines,
+                ) {
+                    store.send(.requestStop)
+                }
+                .disabled(!state.canSend(.stop))
+            }
         }
     }
 

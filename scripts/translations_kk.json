@@ -990,5 +990,6 @@
   "Quit": "Шығу",
   "Open": "Ашу",
   "Show in the menu bar": "Мәзір жолағында көрсету",
-  "The progress stays there after you close the window.": "Терезені жапқаннан кейін де басып шығару барысы сонда қалады."
+  "The progress stays there after you close the window.": "Терезені жапқаннан кейін де басып шығару барысы сонда қалады.",
+  "Current print": "Ағымдағы басып шығару"
 }

@@ -57,6 +57,7 @@ public enum MainMessage: Sendable {
     /// A different app opened a file with this app.
     case openFile(PickedFile)
     case openPrinter(Int, asksStop: Bool)
+    case openPlace(AppPlace)
     case servers([ServerEntry])
 }
 
@@ -311,7 +312,9 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         case let .message(.openPrinter(id, asksStop)):
             state.section = .printers
             state.isSettingsOpen = false
+            uncover()
             printers.receive(.open(id, asksStop: asksStop))
+        case let .message(.openPlace(place)): open(&state, place)
         case let .message(.waitingFiles(count)): state.waitingFiles = count
         case let .message(.hub(hub)):
             state.attention = hub.printers.count(where: \.status.needsUser)

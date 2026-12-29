@@ -990,5 +990,6 @@
   "Quit": "Завершить",
   "Open": "Открыть",
   "Show in the menu bar": "Показывать в строке меню",
-  "The progress stays there after you close the window.": "Ход печати останется там, когда вы закроете окно."
+  "The progress stays there after you close the window.": "Ход печати останется там, когда вы закроете окно.",
+  "Current print": "Текущая печать"
 }

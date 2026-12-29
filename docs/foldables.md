@@ -24,6 +24,10 @@ The app has one set of layouts for the iPhone Duo and for foldable Android phone
   The state then has `isPreselected`, and a narrow layout shows the list.
 - Dialogs of a page are outside the page on Apple systems, in `PrinterDialogs`, `PrintDialogs` and `FileDialogs`.
   A fold makes the page again and would close them.
+- Only a page that opens over its list sets the title.
+  Next to a list, the title is the name of the section.
+- The controls of a print float over the page.
+  They go into the page when the text is large, or when a problem has its own buttons.
 - `ScrollPlaces` keeps the scroll position on Apple systems.
   Skip has no such function, so a list on Android starts at its first line after a fold.
 

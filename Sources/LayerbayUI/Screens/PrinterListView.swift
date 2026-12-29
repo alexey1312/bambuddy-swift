@@ -76,7 +76,7 @@
                     if !isWide {
                         list
                     } else if showsOnePrinter {
-                        detail
+                        page
                     } else {
                         ListAndDetail { list } second: { detail }
                     }
@@ -88,7 +88,7 @@
                             .accessibilityLabel(Text(L("Add a printer")))
                     }
                 }
-                .navigationDestination(for: Int.self) { id in detail.zoomTarget(id, in: zoom) }
+                .navigationDestination(for: Int.self) { id in page.zoomTarget(id, in: zoom) }
             }
             .task(id: isWide && !store.state.printers.isEmpty) {
                 // A wide screen always shows a printer next to the list.
@@ -100,6 +100,11 @@
 
         func alarm(_ printer: Int) -> WatchVerdict? {
             watchStore.state.hasAlarm(printer) ? watchStore.state.verdict(printer) : nil
+        }
+
+        /// The printer without the list. Next to the list, the title is the name of the section.
+        var page: some View {
+            detail.navigationTitle(store.state.printers.first { $0.id == store.state.opened }?.printer.name ?? "")
         }
 
         @ViewBuilder var detail: some View {
@@ -152,6 +157,9 @@
                             }
                         }
                         .pressable()
+                        #if os(iOS) || os(macOS)
+                            .shows(.printer(printer.id))
+                        #endif
                     }
                     if !trayStore.state.content.printers.isEmpty {
                         VirtualPrinterList(store: trayStore, images: main.images)

@@ -10,6 +10,9 @@
     #else
         import UniformTypeIdentifiers
     #endif
+    #if os(iOS)
+        import UIKit
+    #endif
 
     extension PickedFile {
         /// iOS puts a file from a different app into the folder of this app. The app deletes this copy.
@@ -29,11 +32,12 @@
         let main: MainModel
         let isShown: Bool
         let store: UploadStore
-        @State var picks = false
         #if os(Android)
             @State var url: URL?
             @State var name: String?
             @State var kind: String?
+        #elseif os(iOS)
+            @State private var canPick = false
         #endif
 
         init(main: MainModel, isShown: Bool) {
@@ -48,7 +52,7 @@
                     .toolbar {
                         if isShown {
                             ToolbarItem(placement: .primaryAction) {
-                                Button { picks = true } label: { Icon.plus.bar }
+                                Button { store.send(.choose) } label: { Icon.plus.bar }
                                     .accessibilityLabel(Text(L("Send a file")))
                             }
                         }
@@ -61,11 +65,46 @@
             }
         }
 
+        /// The menu of the icon opens the files too, so this is state of the core.
+        var picks: Binding<Bool> {
+            Binding(get: { picksNow }, set: { store.send($0 ? .choose : .cancelChoice) })
+        }
+
+        private var picksNow: Bool {
+            #if os(iOS)
+                store.state.isChoosing && canPick
+            #else
+                store.state.isChoosing
+            #endif
+        }
+
+        #if os(iOS)
+            /// The system ignores a picker below another sheet, so the picker waits until that sheet is closed.
+            private func waitForSheets() async {
+                canPick = false
+                while store.state.isChoosing, Self.hasSheet {
+                    try? await Task.sleep(for: .milliseconds(100))
+                    if Task.isCancelled {
+                        return
+                    }
+                }
+                canPick = store.state.isChoosing
+            }
+
+            private static var hasSheet: Bool {
+                UIApplication.shared.connectedScenes.contains { scene in
+                    (scene as? UIWindowScene)?.windows
+                        .contains { $0.rootViewController?.presentedViewController != nil }
+                        == true
+                }
+            }
+        #endif
+
         #if os(Android)
             func picker(_ content: some View) -> some View {
                 content
                     .withDocumentPicker(
-                        isPresented: $picks, allowedContentTypes: [.data], selectedDocumentURL: $url,
+                        isPresented: picks, allowedContentTypes: [.data], selectedDocumentURL: $url,
                         selectedFilename: $name, selectedFileMimeType: $kind,
                     )
                     .onChange(of: url) { _, picked in
@@ -79,17 +118,20 @@
             func picker(_ content: some View) -> some View {
                 content
                     // The model tells why a file does not fit. A gray file in the list tells nothing.
-                    .fileImporter(isPresented: $picks, allowedContentTypes: [.data]) { result in
+                    .fileImporter(isPresented: picks, allowedContentTypes: [.data]) { result in
                         if case let .success(url) = result {
                             store.send(.select(PickedFile(url: url)))
                         }
                     }
+                #if os(iOS)
+                    .task(id: store.state.isChoosing) { await waitForSheets() }
+                #endif
                 #if os(macOS)
                     .dropDestination(for: URL.self) { urls, _ in
                         guard isShown, let url = urls.first, url.isFileURL else { return false }
                         store.send(.select(PickedFile(url: url)))
                         return true
-                    }
+                }
                 #endif
             }
         #endif

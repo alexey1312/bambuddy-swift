@@ -63,11 +63,13 @@
                 .sensoryFeedback(.success, trigger: status.phase) { $1 == .finished }
             #endif
                 .background(Color.app(.base))
-                .navigationTitle(state.snapshot.printer.name)
+            #if os(iOS) || os(macOS)
+                .shows(.printer(state.snapshot.id))
+            #endif
             #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(.inline)
             #elseif os(Android)
-                .modifier(PrinterDialogs(main: main, detail: detail))
+            .modifier(PrinterDialogs(main: main, detail: detail))
             #endif
         }
 
@@ -161,15 +163,6 @@
             }
         }
 
-        /// Large text needs the full screen, so the controls are then a part of the page.
-        var floatsControls: Bool {
-            #if os(Android)
-                false
-            #else
-                !textSize.isAccessibilitySize
-            #endif
-        }
-
         var title: some View {
             AdaptiveRow(alignment: .firstTextBaseline, spacing: Space.small) {
                 VStack(alignment: .leading, spacing: Space.hair) {
@@ -229,32 +222,6 @@
                 }
             }
             .spokenAsOne()
-        }
-
-        @ViewBuilder var controls: some View {
-            if isLargeText {
-                buttons
-            } else {
-                // “Continue” in Russian and Kazakh is long for one side of a fold.
-                buttons.lines(1).minimumScaleFactor(0.7)
-            }
-        }
-
-        var buttons: some View {
-            AdaptiveRow(spacing: Space.medium) {
-                if status.phase == .paused {
-                    PillButton(title: L("Resume"), icon: .play, isBusy: state.command == .resume) { store.send(.resume)
-                    }
-                    .disabled(!state.canSend(.resume))
-                } else {
-                    PillButton(title: L("Pause"), icon: .pause, isBusy: state.command == .pause) { store.send(.pause) }
-                        .disabled(!state.canSend(.pause))
-                }
-                PillButton(title: L("Stop"), icon: .stop, kind: .danger, isBusy: state.command == .stop) {
-                    store.send(.requestStop)
-                }
-                .disabled(!state.canSend(.stop))
-            }
         }
 
         @ViewBuilder var temperatures: some View {

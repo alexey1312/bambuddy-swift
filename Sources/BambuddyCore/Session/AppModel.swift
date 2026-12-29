@@ -15,6 +15,8 @@ public enum AppAction: Sendable {
     case openPrinter(Int)
     /// The button "Stop" of a message: the printer opens with its question.
     case askStop(Int)
+    /// The menu of the icon, the search of the phone or Siri.
+    case openPlace(AppPlace)
     case openTour
     /// The camera read the code of an Apple TV.
     case openPairing(PairingOffer)
@@ -55,6 +57,10 @@ public struct AppState: Equatable, Sendable {
     public var linkedPrinter: Int?
     /// The link also asks about a stop.
     public var linkAsksStop = false
+    /// The place waits for a connection too.
+    public var place: AppPlace?
+    /// The place that the main screen got last.
+    var openedPlace: AppPlace?
     public var language = Language.system
     /// The Mac shows the app in the menu bar.
     public var hasMenuBar = false
@@ -77,6 +83,8 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
     public private(set) var pairing: PairingModel?
     /// The host sends a new session to the watch here.
     public var onSession: (@MainActor (SavedSession?) -> Void)?
+    /// The server of the printers that the host shows. It stays while a person adds one more server.
+    private var shownServer: ServerAddress?
     /// The host shows the printers outside the app. nil after a sign-out.
     public var onPrinters: (@MainActor ([PrinterSnapshot]?) -> Void)?
 
@@ -115,6 +123,7 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         case let .action(.openFile(file)): return deliver(&state) { $0.file = file }
         case let .action(.openPrinter(id)): return link(&state, id, asksStop: false)
         case let .action(.askStop(id)): return link(&state, id, asksStop: true)
+        case let .action(.openPlace(place)): return deliver(&state) { $0.place = place }
         case let .action(.adopt(session)):
             guard state.route != .main(session) else { return .none }
             // The list belongs to the device that sent the session.
@@ -233,6 +242,10 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             services.store.save(ended)
             if sessionEnded {
                 book.note(ended)
+                // The person did not see the place yet. The number of a model can be a different model later.
+                if main?.hub.state.hasLoaded == false, let place = state.openedPlace, !place.isItem {
+                    state.place = place
+                }
             } else {
                 book.forgetOpen(session.address)
             }
@@ -250,11 +263,13 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
         change(&state)
         guard case .main = state.route else { return .none }
         let (text, printer, file) = (state.shared, state.linkedPrinter, state.file)
-        let asksStop = state.linkAsksStop
+        let (asksStop, place) = (state.linkAsksStop, state.place)
         state.shared = nil
         state.file = nil
         state.linkedPrinter = nil
         state.linkAsksStop = false
+        state.place = nil
+        state.openedPlace = place
         return .run { [weak self] _ in
             if let text {
                 self?.main?.receive(.shared(text))
@@ -264,6 +279,9 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             }
             if let printer {
                 self?.main?.receive(.openPrinter(printer, asksStop: asksStop))
+            }
+            if let place {
+                self?.main?.receive(.openPlace(place))
             }
         }
     }
@@ -323,10 +341,6 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
 
     /// The models of the old route end, and the new route gets its own.
     private func follow(from old: AppState, to new: AppState) {
-        if case let .main(before) = old.route, case let .main(now) = new.route, before.address != now.address {
-            // The same number is a different printer now.
-            onPrinters?(nil)
-        }
         connection?.close()
         connection = nil
         main?.close()
@@ -338,6 +352,7 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             if !new.isAdding {
                 onSession?(nil)
                 onPrinters?(nil)
+                shownServer = nil
             }
             connection = ConnectionModel(
                 services: services, address: address, name: name, sessionEnded: sessionEnded,
@@ -345,6 +360,11 @@ public final class AppModel: ScreenModel<AppState, AppAction, AppMessage> {
             ) { [weak self] in self?.receive(.signedIn($0)) }
             connection?.onOpen = { [weak self] in self?.send(.openServer($0)) }
         case let .main(session):
+            if let shownServer, shownServer != session.address {
+                // The same number is a different printer now.
+                onPrinters?(nil)
+            }
+            shownServer = session.address
             onSession?(session)
             let main = MainModel(session: session, services: services) { [weak self] message in
                 self?.receive(message)

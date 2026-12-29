@@ -189,7 +189,8 @@
                     }
                     Text(title).role(.label, .accent).multilineTextAlignment(.leading)
                 }
-                .frame(minHeight: Target.height)
+                // Without the whole row, a rounding error of the width divides a short text.
+                .frame(maxWidth: .infinity, minHeight: Target.height, alignment: .leading)
                 .wholeArea()
             }
             .pressable()

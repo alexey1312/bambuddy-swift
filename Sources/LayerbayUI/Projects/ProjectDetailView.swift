@@ -45,7 +45,6 @@
             }
             .keepsScroll("project", in: places)
             .background(Color.app(.group))
-            .navigationTitle(project.name)
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif

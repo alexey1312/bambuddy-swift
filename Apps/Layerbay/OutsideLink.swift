@@ -62,6 +62,14 @@
     }
 
     final class PhoneDelegate: NSObject, UIApplicationDelegate {
+        func application(
+            _: UIApplication, configurationForConnecting session: UISceneSession, options _: UIScene.ConnectionOptions,
+        ) -> UISceneConfiguration {
+            let scene = UISceneConfiguration(name: nil, sessionRole: session.role)
+            scene.delegateClass = PhoneScene.self
+            return scene
+        }
+
         func application(_: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken token: Data) {
             PhoneToken.shared.resolve(token)
         }
@@ -175,6 +183,7 @@
                 buttonLanguage = language
                 NoticeCategory.register()
             }
+            showItems(snapshots)
             guard let snapshots else {
                 endAll()
                 WidgetCenter.shared.reloadAllTimelines()
@@ -195,6 +204,15 @@
             }
         }
 
+        /// The menu of the icon and the search of the phone.
+        private func showItems(_ snapshots: [PrinterSnapshot]?) {
+            guard let services else { return }
+            IconMenu.show(snapshots, services.preferences.loadLanguage())
+            // A demo printer in the search helps nobody.
+            let isReal = services.store.load()?.isDemo == false
+            PhoneSearch.show(isReal ? snapshots : nil, services)
+        }
+
         // MARK: The app is in the background
 
         func schedule() {
@@ -206,10 +224,13 @@
         /// The system starts this from time to time.
         func refresh() async {
             schedule()
-            guard let services, services.store.load()?.isDemo == false,
-                  case let .success(snapshots) = await PrinterReader.read(services)
+            guard let services, let session = services.store.load(), !session.isDemo,
+                  case let .success(snapshots) = await PrinterReader.read(services),
+                  // A person can sign out or open a different server during the request.
+                  services.store.load() == session
             else { return }
             let events = remember(snapshots)
+            showItems(snapshots)
             await updateActivities(snapshots, canStart: false)
             WidgetCenter.shared.reloadAllTimelines()
             // The push service already sent these messages.
