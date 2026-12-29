@@ -108,12 +108,11 @@ let project = Project(
             ],
             entitlements: .file(path: "Layerbay/Layerbay.entitlements"),
             dependencies: [
-                .package(product: "LayerbayUI"), .package(product: "BambuddyCore"), .package(product: "ReflexServer"),
+                .package(product: "LayerbayKit", type: .runtimeEmbedded),
                 .target(name: "LayerbayWatchApp", condition: .when([.ios])),
                 .target(name: "LayerbayShare"),
                 .target(name: "LayerbayWidgets"),
                 .target(name: "LayerbayNotice", condition: .when([.ios])),
-                .package(product: "LayerbayWidget"),
             ] + tailnet,
             settings: .settings(base: [
                 // A Mac has no selection of the icon.
@@ -152,7 +151,7 @@ let project = Project(
             ]),
             sources: ["LayerbayShare/**/*.swift"],
             entitlements: .file(path: "LayerbayShare/LayerbayShare.entitlements"),
-            dependencies: [.package(product: "LayerbayUI"), .package(product: "BambuddyCore")],
+            dependencies: [.package(product: "LayerbayKit")],
         ),
         .target(
             name: "LayerbayNotice",
@@ -169,7 +168,7 @@ let project = Project(
             ]),
             sources: ["LayerbayNotice/**/*.swift", "Notice/**/*.swift"],
             entitlements: .file(path: "LayerbayNotice/LayerbayNotice.entitlements"),
-            dependencies: [.package(product: "LayerbayUI"), .package(product: "BambuddyCore")],
+            dependencies: [.package(product: "LayerbayKit")],
         ),
         .target(
             name: "LayerbayWidgets",
@@ -185,9 +184,7 @@ let project = Project(
             sources: ["LayerbayWidgets/**/*.swift", "Intents/**/*.swift"],
             resources: ["Intents/Localizable.xcstrings"],
             entitlements: .file(path: "LayerbayWidgets/LayerbayWidgets.entitlements"),
-            dependencies: [
-                .package(product: "LayerbayWidget"), .package(product: "LayerbayUI"), .package(product: "BambuddyCore"),
-            ],
+            dependencies: [.package(product: "LayerbayKit")],
         ),
         .target(
             name: "LayerbayTVApp",

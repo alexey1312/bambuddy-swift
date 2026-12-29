@@ -50,6 +50,14 @@ if !forAndroid {
         .library(name: "LayerbayTV", targets: ["LayerbayTV"]),
         .library(name: "LayerbayWatch", targets: ["LayerbayWatch"]),
         .library(name: "LayerbayWidget", targets: ["LayerbayWidget"]),
+        // One framework for the app and its extensions. Without it, each extension has its own copy of the code.
+        .library(
+            name: "LayerbayKit", type: .dynamic,
+            targets: [
+                "LayerbayUI", "LayerbayDesign", "LayerbayWidget", "BambuddyCore", "BambuddyAPI", "ReflexKit",
+                "ReflexServer",
+            ],
+        ),
         .executable(name: "reflex", targets: ["reflex"]),
     ]
     targets += [
@@ -72,7 +80,9 @@ if !forAndroid {
 #if os(Linux)
     // SwiftUI is not available on a Linux host: build the core and the tools only.
     if !forAndroid {
-        let interface: Set = ["LayerbayUI", "LayerbayTV", "LayerbayWatch", "LayerbayWidget", "LayerbayUITests"]
+        let interface: Set = [
+            "LayerbayUI", "LayerbayTV", "LayerbayWatch", "LayerbayWidget", "LayerbayKit", "LayerbayUITests",
+        ]
         products.removeAll { interface.contains($0.name) }
         targets.removeAll { interface.contains($0.name) }
     }
