@@ -124,6 +124,8 @@ extension BehaviorTests {
             #expect(items.map(\.kind) == [.print, .scan, .queue, .sendFile])
             #expect(items[0].printer == 2 && items[0].job == "Box")
             #expect(IconMenuItem.items([printers[2]]).map(\.kind) == [.scan, .queue, .sendFile])
+            #expect(IconMenuItem.items([printers[2]], hasIcons: true).map(\.kind) == [.scan, .queue, .sendFile, .icon])
+            #expect(IconMenuItem.items(printers, hasIcons: true).map(\.kind) == [.print, .scan, .queue, .sendFile])
             #expect(IconMenuItem.items([snapshot(4, "D", .finished, job: "Vase")]).count == 3)
         }
 

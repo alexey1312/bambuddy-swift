@@ -13,7 +13,7 @@
 
         /// nil after a sign-out: the menu then has only the items of the system.
         static func show(_ printers: [PrinterSnapshot]?, _ selected: Language) {
-            let items = printers.map(IconMenuItem.items) ?? []
+            let items = printers.map { IconMenuItem.items($0, hasIcons: true) } ?? []
             // The printers change each second, and the menu does not.
             guard items != shown || selected != language else { return }
             shown = items

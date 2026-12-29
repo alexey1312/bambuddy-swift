@@ -8,6 +8,8 @@
         let tailnet: TailnetModel?
         /// The account next to an API key.
         let account: AccountModel?
+        /// nil when the platform has one icon only.
+        let icon: IconModel?
         /// The list of servers. nil on a platform with its own page.
         let main: MainStore?
         let onClose: () -> Void
@@ -15,11 +17,12 @@
 
         public init(
             store: SettingsStore, tailnet: TailnetModel? = nil, account: AccountModel? = nil,
-            main: MainStore? = nil, onClose: @escaping () -> Void,
+            icon: IconModel? = nil, main: MainStore? = nil, onClose: @escaping () -> Void,
         ) {
             self.store = store
             self.account = account
             self.main = main
+            self.icon = icon
             self.tailnet = tailnet
             self.onClose = onClose
         }
@@ -80,6 +83,11 @@
                     if let tailnet {
                         TailnetSection(store: Store.of(tailnet), host: state.host)
                     }
+                    #if os(iOS) || os(macOS)
+                        if let icon {
+                            IconRow(store: Store.of(icon))
+                        }
+                    #endif
                     languages
                     #if os(iOS) || os(macOS) || os(Android)
                         if state.access != .demo {

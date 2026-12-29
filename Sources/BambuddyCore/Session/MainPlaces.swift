@@ -11,9 +11,10 @@ extension MainModel {
     }
 
     func open(_ state: inout MainState, _ place: AppPlace) {
-        state.isSettingsOpen = false
+        state.isSettingsOpen = place == .icon && settings.icon != nil
         uncover(for: place)
         switch place {
+        case .icon: settings.icon?.send(.open)
         case .queue: state.section = .queue
         case .scan:
             state.section = .filament

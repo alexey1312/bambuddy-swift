@@ -991,5 +991,21 @@
   "Open": "Ашу",
   "Show in the menu bar": "Мәзір жолағында көрсету",
   "The progress stays there after you close the window.": "Терезені жапқаннан кейін де басып шығару барысы сонда қалады.",
-  "Current print": "Ағымдағы басып шығару"
+  "Current print": "Ағымдағы басып шығару",
+  "App icon": "Қолданба белгішесі",
+  "Classic": "Классика",
+  "Carbon": "Карбон",
+  "Paper": "Қағаз",
+  "Tangerine": "Мандарин",
+  "Multicolor": "Түрлі түсті",
+  "Nauryz": "Наурыз",
+  "Halloween": "Хэллоуин",
+  "Birthday": "Туған күн",
+  "Easter": "Пасха",
+  "Everyday": "Күнделікті",
+  "Holidays": "Мерекелер",
+  "Tree": "Шырша",
+  "Snow": "Қар",
+  "Heart": "Жүрек",
+  "The system did not change the icon. The current icon is %1.": "Жүйе белгішені ауыстырмады. Қазіргі белгіше: %1."
 }

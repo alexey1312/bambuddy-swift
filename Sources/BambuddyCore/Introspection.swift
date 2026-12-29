@@ -46,7 +46,8 @@ extension TourModel: IntrospectionProviding {
 extension MainModel: IntrospectionProviding {
     public var introspectionNode: IntrospectionNode {
         let child = if state.isSettingsOpen {
-            settings.introspectionNode
+            settings.icon?.state.isOpen == true
+                ? settings.icon?.introspectionNode ?? settings.introspectionNode : settings.introspectionNode
         } else if printStart.state.job != nil {
             printStart.introspectionNode
         } else if slots.state.choice != nil {
@@ -131,12 +132,24 @@ extension SettingsModel: IntrospectionProviding {
                 IntrospectionAction("setMessages", "isOn", Bool.self) { self.send(.setMessages($0)) },
                 IntrospectionAction("setInstant", "isOn", Bool.self) { self.send(.setInstant($0)) },
                 IntrospectionAction("openTour") { self.send(.openTour) },
+                IntrospectionAction("openIcons") { self.icon?.send(.open) },
                 IntrospectionAction("setMenuBar", "isOn", Bool.self) { self.send(.setMenuBar($0)) },
                 IntrospectionAction("setQuiet", "hours", QuietHours.self) { self.send(.setQuiet($0)) },
                 IntrospectionAction("endQuiet") { self.send(.setQuiet(nil)) },
                 IntrospectionAction("selectLanguage", "language", Language.self) { self.send(.selectLanguage($0)) },
             ],
         )
+    }
+}
+
+extension IconModel: IntrospectionProviding {
+    public var introspectionNode: IntrospectionNode {
+        IntrospectionNode(name: "icon", state: state, actions: [
+            IntrospectionAction("close") { self.send(.close) },
+            IntrospectionAction("selectIcon", "icon", AppIcon.self) { self.send(.select($0)) },
+            IntrospectionAction("retry") { self.send(.retry) },
+            IntrospectionAction("closeError") { self.send(.closeError) },
+        ])
     }
 }
 

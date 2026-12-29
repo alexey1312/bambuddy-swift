@@ -35,7 +35,7 @@
                 )) {
                     SettingsView(
                         store: Store.of(main.settings), tailnet: main.settings.tailnet, account: main.setup.account,
-                        main: store,
+                        icon: main.settings.icon, main: store,
                     ) {
                         store.send(.closeSettings)
                     }

@@ -47,6 +47,7 @@ struct LayerbayApp: App {
         services.searchReader = ModelReader()
         #if os(iOS)
             services.notifier = SystemNotifier()
+            services.icons = PhoneIcons()
             services.push = PushService.address.map { PushService(address: $0, transport: URLSessionTransport()) }
         #endif
         IntentHost.app.withLock { [services] in $0 = services }

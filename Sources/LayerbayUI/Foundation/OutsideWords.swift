@@ -11,6 +11,7 @@
             case .scan: L("Scan a spool")
             case .queue: L("Queue")
             case .sendFile: L("Send a file")
+            case .icon: L("App icon")
             }
         }
 
@@ -21,6 +22,7 @@
             case .scan: "qrcode.viewfinder"
             case .queue: "list.bullet"
             case .sendFile: "square.and.arrow.up"
+            case .icon: "paintpalette"
             }
         }
     }

@@ -1,11 +1,14 @@
-"""Makes the app icons of each platform from docs/design/icon-1024.png and icon.svg."""
+"""Makes the app icons of the watch, the Apple TV and Android from docs/design/icon-1024.png and icon.svg.
+
+The iPhone, the iPad and the Mac have documents of Icon Composer: scripts/render_alternate_icons.py makes them.
+"""
 
 import io
 import json
 import pathlib
 import re
 
-from PIL import Image, ImageDraw
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -24,24 +27,6 @@ def catalog(app):
     contents(path)
     return path
 
-
-# iPhone, iPad and Mac
-icons = catalog("Layerbay") / "AppIcon.appiconset"
-images = [{"filename": "ios.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"}]
-for points in (16, 32, 128, 256, 512):
-    for scale in (1, 2):
-        side = points * scale
-        canvas = Image.new("RGBA", (1024, 1024))
-        shape = Image.new("L", (824, 824))
-        ImageDraw.Draw(shape).rounded_rectangle((0, 0, 823, 823), 185, fill=255)
-        canvas.paste(FULL.resize((824, 824), Image.LANCZOS), (100, 100), shape)
-        images.append({
-            "filename": f"mac-{side}.png", "idiom": "mac", "scale": f"{scale}x", "size": f"{points}x{points}",
-        })
-        contents(icons)
-        canvas.resize((side, side), Image.LANCZOS).save(icons / f"mac-{side}.png")
-contents(icons, images=images)
-FULL.save(icons / "ios.png")
 
 # Watch
 icons = catalog("LayerbayWatch") / "AppIcon.appiconset"
