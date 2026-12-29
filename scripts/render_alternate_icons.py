@@ -156,28 +156,12 @@ LMID, LLOW = edge(154, 80, 41), edge(184, 80, 41)
 T1, T2, T3 = ({"tinted": c} for c in ("#FFFFFF", "#CFCFCF", "#A6A6A6"))
 
 
-def plain(name, bg, c, night=None, **k):
-    n = [{"dark": x} for x in night] if night else [{}] * 3
-    doc(
-        name,
-        bg,
-        [[(TOP.difference(diamond(91, *OPEN)), c[0], T1 | n[0])], [(MID, c[1], T2 | n[1])], [(LOW, c[2], T3 | n[2])]],
-        **k,
-    )
-
-
-# --- everyday ------------------------------------------------------------------
-plain("classic", ("#17494A", "#0B2324"), ("#A7F6DE", "#4EDBC1", "#18AA96"))
-plain("carbon", ("#2B2F33", "#0C0E10"), ("#5EEAD0", "#A3ACB4", "#737C85"))
-plain(
-    "paper",
-    ("#FFFFFF", "#DDE7E5"),
-    ("#08695D", "#128C7C", "#2FA593"),
-    night=("#F2FAF8", "#A9D3CB", "#6FA89E"),
-    dark=("#1B2B2A", "#0A1413"),
+# --- the icon of the app ----------------------------------------------------------
+doc(
+    "classic",
+    ("#17494A", "#0B2324"),
+    [[(TOP.difference(diamond(91, *OPEN)), "#A7F6DE", T1)], [(MID, "#4EDBC1", T2)], [(LOW, "#18AA96", T3)]],
 )
-plain("tangerine", ("#FF8A3A", "#D9430F"), ("#FFF6E9", "#FFDDB0", "#FFC078"), dark=("#3A1B0C", "#170A04"))
-plain("multicolor", ("#2A2350", "#120E28"), ("#FFD84D", "#FF5D70", "#35C3F0"))
 
 
 # --- holidays --------------------------------------------------------------------

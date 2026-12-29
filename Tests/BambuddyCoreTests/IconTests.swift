@@ -6,7 +6,7 @@ import Testing
 private final class PhoneIcons: IconSwitch {
     struct Refusal: Error {}
 
-    var icon = AppIcon.paper
+    var icon = AppIcon.valentine
     var refuses = false
     private(set) var changes: [AppIcon] = []
 
@@ -38,17 +38,11 @@ extension BehaviorTests {
             return try (app, phone, icons, #require(phone.main?.settings.icon))
         }
 
-        @Test("Each icon is in one group")
-        func groups() {
-            #expect(Set(AppIcon.everyday + AppIcon.holidays) == Set(AppIcon.allCases))
-            #expect(AppIcon.everyday.count + AppIcon.holidays.count == AppIcon.allCases.count)
-        }
-
         @Test("The settings show the icon that the system has")
         func current() async throws {
             let (app, phone, _, icon) = try await phone()
             phone.main?.send(.openSettings)
-            await app.until("the icon is known") { icon.state.selected == .paper }
+            await app.until("the icon is known") { icon.state.selected == .valentine }
             #expect(!icon.state.isOpen)
             phone.close()
         }
@@ -57,7 +51,7 @@ extension BehaviorTests {
         func select() async throws {
             let (app, phone, icons, icon) = try await phone()
             icon.send(.open)
-            icon.send(.select(.paper))
+            icon.send(.select(.valentine))
             #expect(icon.state.pending == nil)
             icon.send(.select(.newYearTree))
             icon.send(.select(.easter))
@@ -73,19 +67,19 @@ extension BehaviorTests {
             let (app, phone, icons, icon) = try await phone()
             icons.refuses = true
             icon.send(.open)
-            icon.send(.select(.carbon))
-            await app.until("the refusal is there") { icon.state.refused == .carbon }
-            #expect(icon.state.selected == .paper && icon.state.pending == nil)
+            icon.send(.select(.birthday))
+            await app.until("the refusal is there") { icon.state.refused == .birthday }
+            #expect(icon.state.selected == .valentine && icon.state.pending == nil)
             icon.send(.closeError)
             #expect(icon.state.refused == nil)
             icon.send(.retry)
             #expect(icon.state.pending == nil)
-            icon.send(.select(.carbon))
-            await app.until("the refusal is there again") { icon.state.refused == .carbon }
+            icon.send(.select(.birthday))
+            await app.until("the refusal is there again") { icon.state.refused == .birthday }
             icons.refuses = false
             icon.send(.retry)
-            #expect(icon.state.refused == nil && icon.state.pending == .carbon)
-            await app.until("the icon is new") { icon.state.selected == .carbon }
+            #expect(icon.state.refused == nil && icon.state.pending == .birthday)
+            await app.until("the icon is new") { icon.state.selected == .birthday }
             phone.close()
         }
 

@@ -9,10 +9,6 @@
         var word: String {
             switch self {
             case .classic: L("Classic")
-            case .carbon: L("Carbon")
-            case .paper: L("Paper")
-            case .tangerine: L("Tangerine")
-            case .multicolor: L("Multicolor")
             case .newYearTree: L("Tree")
             case .newYearSnow: L("Snow")
             case .valentine: L("Heart")
@@ -83,9 +79,12 @@
             VStack(spacing: 0) {
                 SheetBar(title: L("App icon"), detail: nil, icon: .back, name: L("Back")) { store.send(.close) }
                 ScrollView {
-                    VStack(alignment: .leading, spacing: Space.large) {
-                        group(L("Everyday"), AppIcon.everyday)
-                        group(L("Holidays"), AppIcon.holidays)
+                    LazyVGrid(columns: columns, spacing: Space.medium) {
+                        ForEach(AppIcon.allCases) { icon in
+                            IconCell(icon: icon, state: store.state, isRow: textSize.isAccessibilitySize) {
+                                store.send(.select(icon))
+                            }
+                        }
                     }
                     .padding(Space.regular)
                     .readable(640)
@@ -100,19 +99,6 @@
             #if os(macOS)
                 .frame(minWidth: 393, minHeight: 640)
             #endif
-        }
-
-        func group(_ title: String, _ icons: [AppIcon]) -> some View {
-            VStack(alignment: .leading, spacing: Space.medium) {
-                Text(title).role(.label).accessibilityAddTraits(.isHeader)
-                LazyVGrid(columns: columns, spacing: Space.medium) {
-                    ForEach(icons) { icon in
-                        IconCell(icon: icon, state: store.state, isRow: textSize.isAccessibilitySize) {
-                            store.send(.select(icon))
-                        }
-                    }
-                }
-            }
         }
 
         var error: some View {

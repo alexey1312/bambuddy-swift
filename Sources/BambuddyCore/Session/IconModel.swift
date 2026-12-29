@@ -2,13 +2,9 @@ import ReflexKit
 
 /// The icons of the app on the Home Screen.
 public enum AppIcon: String, CaseIterable, Codable, Identifiable, Sendable {
-    case classic, carbon, paper, tangerine, multicolor
-    case newYearTree, newYearSnow, valentine, nauryz, halloween, birthday, easter
-
-    public static let everyday: [AppIcon] = [.classic, .carbon, .paper, .tangerine, .multicolor]
-    public static let holidays: [AppIcon] = [
-        .newYearTree, .newYearSnow, .valentine, .nauryz, .easter, .halloween, .birthday,
-    ]
+    case classic
+    /// The holidays are in the order of the year. The page shows this order.
+    case newYearTree, newYearSnow, valentine, nauryz, easter, halloween, birthday
 
     public var id: String {
         rawValue

@@ -24,8 +24,7 @@ let tailnet: [TargetDependency] = hasTailnet
 
 /// The icons that a person can select on an iPhone. `scripts/render_alternate_icons.py` makes the documents.
 let alternateIcons = [
-    "carbon", "paper", "tangerine", "multicolor", "newYearTree", "newYearSnow", "valentine", "nauryz", "halloween",
-    "birthday", "easter",
+    "newYearTree", "newYearSnow", "valentine", "nauryz", "halloween", "birthday", "easter",
 ].map { "AppIcon-" + $0 }.joined(separator: " ")
 
 /// The app needs no document about its encryption, because it is not in the App Store of France.
