@@ -212,6 +212,8 @@ public final class FilamentModel: ScreenModel<FilamentState, FilamentAction, Fil
                 state.spools.removeAll { $0.id == id }
                 state.successes += 1
                 open(&state, nil)
+                // A read that started before the change still has the spool.
+                return load()
             case let .failure(error): state.error = UserError(error)
             }
         case let .message(.setVisible(isVisible)):
@@ -219,18 +221,23 @@ public final class FilamentModel: ScreenModel<FilamentState, FilamentAction, Fil
             return isVisible ? load() : .none
         case .message(.changed):
             return state.isVisible ? load() : .none
-        case let .message(.loaded(.success(spools))):
-            state.spools = spools
-            state.hasLoaded = true
-            state.error = nil
-        case let .message(.loaded(.failure(error))):
-            state.error = UserError(error)
+        case let .message(.loaded(result)): show(&state, result)
         case let .message(.limit(limit)):
             state.lowLimit = limit
         case let .message(.forecast(shortages)):
             state.daysLeft = Dictionary(shortages.map { ($0.id, $0.days) }) { first, _ in first }
         }
         return .none
+    }
+
+    private func show(_ state: inout FilamentState, _ result: Result<[Spool], APIError>) {
+        if case let .success(spools) = result {
+            state.spools = spools
+            state.hasLoaded = true
+        }
+        // An open form shows the error of its own request.
+        guard state.draft == nil else { return }
+        state.error = if case let .failure(error) = result { UserError(error) } else { nil }
     }
 
     private func open(_ state: inout FilamentState, _ draft: SpoolDraft?) {

@@ -219,7 +219,7 @@
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: Space.regular) {
                     ConnectionNotes(store: mainStore)
-                    if let error = state.error, state.opened == nil {
+                    if let error = state.removalError ?? (state.opened == nil ? state.error : nil) {
                         Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
                     }
                     if state.activeQuery == nil, let folder = state.openedFolder {

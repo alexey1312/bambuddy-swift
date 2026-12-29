@@ -38,3 +38,7 @@ It SHALL NOT offer this for a file of an external folder: such a file does not g
 #### Scenario: Confirmed
 - **WHEN** the person confirms
 - **THEN** the file is gone from the list
+
+#### Scenario: A different file is open at the answer
+- **WHEN** the person confirms and opens a different file before the server answers
+- **THEN** the different file stays open and stays in the list, and the list shows an error of the removal

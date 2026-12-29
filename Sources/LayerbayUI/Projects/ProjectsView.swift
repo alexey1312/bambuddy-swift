@@ -131,7 +131,7 @@
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: Space.medium) {
                     ConnectionNotes(store: mainStore)
-                    if let error = state.listError {
+                    if let error = state.lateError ?? state.listError {
                         Banner(text: error.message, tone: .danger)
                     } else if !state.hasLoaded {
                         ProgressView().frame(maxWidth: .infinity).padding(Space.section)

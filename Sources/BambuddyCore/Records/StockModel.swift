@@ -113,6 +113,8 @@ public final class StockModel: ScreenModel<StockState, StockAction, StockMessage
                 } else {
                     state.items.insert(item, at: 0)
                 }
+                // A read that started before the change has the old list.
+                return load()
             case let .failure(error): state.error = UserError(error)
             }
         case let .message(.removed(id, result)):
@@ -121,6 +123,7 @@ public final class StockModel: ScreenModel<StockState, StockAction, StockMessage
             case .success:
                 state.items.removeAll { $0.id == id }
                 state.successes += 1
+                return load()
             case let .failure(error): state.error = UserError(error)
             }
         case .action(.dismissStockError): state.error = nil

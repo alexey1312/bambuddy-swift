@@ -55,6 +55,10 @@ The app SHALL NOT send a file two times without the person.
 - **WHEN** the connection ends after the last part
 - **THEN** the app looks for the file in the folder before it offers a second try
 
+#### Scenario: Stop after the last part
+- **WHEN** the person stops the upload after the server got the last part
+- **THEN** the app looks for the file in the folder before it offers a second try
+
 ### Requirement: Privacy of a file
 The app SHALL send the file only to the connected server.
 It SHALL NOT log the path or the name of the file, and it SHALL delete its temporary copy.
