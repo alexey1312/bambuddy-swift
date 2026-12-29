@@ -189,6 +189,21 @@ extension BehaviorTests {
             #expect(!start(app).canBeInQueue && start(app).error == nil)
         }
 
+        /// The sheet can go away for a moment, so the "Print" button under it works before the answer.
+        @Test("A second print does not start while the server takes the first one")
+        func secondWhileSending() async throws {
+            let app = await open()
+            let main = try #require(app.app.main)
+            app.perform("confirm")
+            #expect(start(app).isSending)
+            main.library.send(.requestQueue)
+            #expect(start(app).isSending)
+            app.perform("confirm")
+            await app.until("the answer closes the screen") { start(app).job == nil }
+            #expect(app.state["sentTo"] == .string("Workshop"))
+            #expect(await app.requests("queue/").count { $0.method == "POST" } == 1)
+        }
+
         @Test("The reason of a refused print is visible, and the screen stays")
         func refused() async {
             let app = await open()
