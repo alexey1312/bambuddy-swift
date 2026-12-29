@@ -20,6 +20,11 @@ The app SHALL NOT send anything before the person confirms.
 - **WHEN** a person closes the screen
 - **THEN** the queue does not change
 
+#### Scenario: Second print before the answer
+
+- **WHEN** a person confirms a print, and selects "Print" again before the server answers
+- **THEN** the screen of the first print stays until the answer, and the queue gets one print
+
 ### Requirement: Selection of the plate
 
 The app SHALL show the plates of a file with more than one plate and SHALL send the number of the selected plate.

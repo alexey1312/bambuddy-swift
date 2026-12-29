@@ -40,6 +40,7 @@
                 PrintStartBar(store: store)
             }
             .background(Color.app(.base))
+            .interactiveDismissDisabled(state.isSending)
             .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { width = $0 }
             #if os(macOS)
                 .frame(minWidth: 480).frame(minHeight: 480, idealHeight: 720)

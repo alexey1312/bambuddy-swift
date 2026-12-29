@@ -290,6 +290,8 @@ public final class PrintStartModel: ScreenModel<PrintStartState, PrintStartActio
     private func handle(_ state: inout PrintStartState, _ message: PrintStartMessage) -> Effect<PrintStartMessage> {
         switch message {
         case let .open(job):
+            // The server can have the first print already. Its answer closes the screen.
+            guard !state.isSending else { return .none }
             let end = close(&state)
             state.job = job
             let known = state.printers.first { $0.id == job.printer }
