@@ -22,6 +22,12 @@ let hasTailnet = FileManager.default.fileExists(
 let tailnet: [TargetDependency] = hasTailnet
     ? [.xcframework(path: "../.artifacts/Tailnet.xcframework"), .sdk(name: "resolv", type: .library)] : []
 
+/// The icons that a person can select on an iPhone. `scripts/render_alternate_icons.py` makes the documents.
+let alternateIcons = [
+    "carbon", "paper", "tangerine", "multicolor", "newYearTree", "newYearSnow", "valentine", "nauryz", "halloween",
+    "birthday", "easter",
+].map { "AppIcon-" + $0 }.joined(separator: " ")
+
 /// The app needs no document about its encryption, because it is not in the App Store of France.
 /// The Tailscale library has standard algorithms that are not part of iOS. See docs/app-store.md before a change.
 func info(_ keys: [String: Plist.Value]) -> InfoPlist {
@@ -46,6 +52,8 @@ let project = Project(
             "CURRENT_PROJECT_VERSION": "1",
             "SWIFT_VERSION": "6.0",
             "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+            // Xcode adds large pictures of each icon for iOS 18. This makes them a little smaller.
+            "ASSETCATALOG_COMPILER_OPTIMIZATION": "space",
         ],
         configurations: [.debug(name: .debug), .release(name: .release)],
     ),
@@ -95,7 +103,8 @@ let project = Project(
                 "Notice/**/*.swift",
             ],
             resources: [
-                "Layerbay/Assets.xcassets", "Layerbay/PrivacyInfo.xcprivacy", "Layerbay/AppShortcuts.xcstrings",
+                "Layerbay/Assets.xcassets", "Layerbay/Icons/*.icon", "Layerbay/PrivacyInfo.xcprivacy",
+                "Layerbay/AppShortcuts.xcstrings",
                 "Intents/Localizable.xcstrings",
             ],
             entitlements: .file(path: "Layerbay/Layerbay.entitlements"),
@@ -108,6 +117,8 @@ let project = Project(
                 .package(product: "LayerbayWidget"),
             ] + tailnet,
             settings: .settings(base: [
+                // A Mac has no selection of the icon.
+                "ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES[sdk=iphone*]": .string(alternateIcons),
                 // The Tailscale library opens ports, and the Mac needs a permission for this.
                 "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": "Layerbay/LayerbayMac.entitlements",
             ].merging(hasTailnet ? ["EXCLUDED_ARCHS": "x86_64"] : [:]) { $1 }),

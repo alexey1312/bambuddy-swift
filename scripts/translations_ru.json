@@ -991,5 +991,21 @@
   "Open": "Открыть",
   "Show in the menu bar": "Показывать в строке меню",
   "The progress stays there after you close the window.": "Ход печати останется там, когда вы закроете окно.",
-  "Current print": "Текущая печать"
+  "Current print": "Текущая печать",
+  "App icon": "Иконка приложения",
+  "Classic": "Классика",
+  "Carbon": "Карбон",
+  "Paper": "Бумага",
+  "Tangerine": "Мандарин",
+  "Multicolor": "Мультицвет",
+  "Nauryz": "Наурыз",
+  "Halloween": "Хэллоуин",
+  "Birthday": "День рождения",
+  "Easter": "Пасха",
+  "Everyday": "На каждый день",
+  "Holidays": "Праздники",
+  "Tree": "Ёлка",
+  "Snow": "Снег",
+  "Heart": "Сердце",
+  "The system did not change the icon. The current icon is %1.": "Система не сменила иконку. Сейчас стоит %1."
 }

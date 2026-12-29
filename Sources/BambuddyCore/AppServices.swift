@@ -298,6 +298,8 @@ public struct AppServices: Sendable {
     public var hasRating = false
     /// The platform is a Mac.
     public var hasMenuBar = false
+    /// nil when the platform has one icon only.
+    public var icons: (any IconSwitch)?
     /// nil when the platform cannot ask for Face ID, Touch ID or its code.
     public var lock: (any DeviceLock)?
     /// nil when the platform has no language model.

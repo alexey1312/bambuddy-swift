@@ -25,6 +25,7 @@ See and control your Bambu Lab printers on the iPhone, iPad, Mac, Android, Apple
 - **Several servers:** change between them with one tap.
 - **Outside the app:** messages about prints with a picture of the camera and buttons, and widgets.
   On Apple devices also Live Activities, Siri and the menu bar of the Mac.
+  On the iPhone and iPad, select one of twelve app icons.
   On the iPhone and iPad, a long press on the icon opens the current print, the scanner, the queue or a file.
   The search of the iPhone and iPad finds your printers and sliced models.
 - **Tailscale inside:** reach your server while the VPN is off (iPhone, iPad, Mac and Android). Headscale works too.

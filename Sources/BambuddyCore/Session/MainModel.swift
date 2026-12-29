@@ -374,6 +374,10 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         }
         if new.isSettingsOpen, !old.isSettingsOpen {
             settings.receive(.appeared)
+            settings.icon?.receive(.appeared)
+        }
+        if !new.isSettingsOpen, old.isSettingsOpen {
+            settings.icon?.send(.close)
         }
     }
 
