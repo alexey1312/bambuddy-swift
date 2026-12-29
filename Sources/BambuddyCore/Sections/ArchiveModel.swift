@@ -39,6 +39,12 @@ public enum ArchiveMessage: Sendable {
 }
 
 public struct ArchiveState: Codable, Equatable, Sendable {
+    /// A star that a list from before the change must not turn back.
+    struct Star: Codable, Equatable, Sendable {
+        var isOn: Bool
+        var isAnswered = false
+    }
+
     public static let pageSize = 30
     public static let searchSize = 50
     public static let shortestQuery = 2
@@ -70,6 +76,7 @@ public struct ArchiveState: Codable, Equatable, Sendable {
     /// The currency of the costs; nil when the server does not tell it.
     public var currency: String?
     public var error: UserError?
+    var stars: [Int: Star] = [:]
 
     /// The print that the person opened.
     public var chosen: Int? {
@@ -142,6 +149,7 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
                   state.prints[index].isFavorite != isFavorite
             else { return .none }
             state.prints[index].isFavorite = isFavorite
+            state.stars[id] = ArchiveState.Star(isOn: isFavorite)
             return .run(id: "favorite-\(id)") { [client] send in
                 let result = await attempt { try await client.setFavorite(isFavorite, print: id) }
                 send(.favorite(id: id, previous: !isFavorite, result))
@@ -246,15 +254,7 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
         case let .page(.failure(error), _), let .found(.failure(error), _):
             state.isLoading = false
             state.error = UserError(error)
-        case let .favorite(id, previous, result):
-            guard let index = state.prints.firstIndex(where: { $0.id == id }) else { return .none }
-            switch result {
-            case let .success(print):
-                state.prints[index].isFavorite = print.isFavorite
-            case let .failure(error):
-                state.prints[index].isFavorite = previous
-                state.error = UserError(error)
-            }
+        case let .favorite(id, previous, result): answer(&state, id, previous, result)
         case let .timelapse(print, result):
             showTimelapse(&state, print, result)
         case let .queued(printer):
@@ -274,6 +274,19 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
         return .none
     }
 
+    private func answer(
+        _ state: inout ArchiveState, _ id: Int, _ previous: Bool, _ result: Result<ArchivedPrint, APIError>,
+    ) {
+        let isOn = (try? result.get().isFavorite) ?? previous
+        // A list that is on its way can have the old star.
+        state.stars[id] = state.isLoading ? ArchiveState.Star(isOn: isOn, isAnswered: true) : nil
+        guard let index = state.prints.firstIndex(where: { $0.id == id }) else { return }
+        state.prints[index].isFavorite = isOn
+        if case let .failure(error) = result {
+            state.error = UserError(error)
+        }
+    }
+
     private func show(_ state: inout ArchiveState, _ page: [ArchivedPrint], offset: Int) {
         state.isLoading = false
         state.hasLoaded = true
@@ -287,6 +300,12 @@ public final class ArchiveModel: ScreenModel<ArchiveState, ArchiveAction, Archiv
             let known = Set(state.prints.map(\.id))
             state.prints += page.filter { !known.contains($0.id) }
         }
+        for index in state.prints.indices {
+            if let star = state.stars[state.prints[index].id] {
+                state.prints[index].isFavorite = star.isOn
+            }
+        }
+        state.stars = state.stars.filter { !$0.value.isAnswered }
     }
 
     /// Reads the currency one time, for the first print with a cost.

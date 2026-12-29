@@ -42,7 +42,7 @@ public enum QueueMessage: Sendable {
     case changed
     case loaded(Result<[QueueItem], APIError>)
     case todo([TodoGroup])
-    case finished(APIError?, started: Int? = nil)
+    case finished(APIError?, started: Int? = nil, removed: Int? = nil)
     case taskFinished(TodoTask, APIError?)
 }
 
@@ -65,6 +65,8 @@ public struct QueueState: Codable, Equatable, Sendable {
     /// Counts the actions of the user that succeeded. The device answers each one with a tap.
     public var successes = 0
     public var error: UserError?
+    /// The error is from a read of the queue, not from a command.
+    var isReadError = false
 
     public var taskCount: Int {
         todo.reduce(0) { $0 + $1.entries.count }
@@ -118,30 +120,43 @@ public final class QueueModel: ScreenModel<QueueState, QueueAction, QueueMessage
                 if state.startItem?.status != .pending {
                     state.start = nil
                 }
-                if state.error?.kind == .unreachable {
+                if state.isReadError {
                     state.error = nil
+                    state.isReadError = false
                 }
             case let .failure(error):
-                state.error = UserError(error)
+                // The error of a command stays: the person must see it.
+                if state.error == nil || state.isReadError {
+                    state.error = UserError(error)
+                    state.isReadError = true
+                }
             }
         case let .message(.todo(groups)): state.todo = groups
         case let .message(.taskFinished(_, error)):
             state.busyTask = nil
-            state.error = error.map(UserError.init)
-            state.successes += error == nil ? 1 : 0
-            return load()
-        case let .message(.finished(error, started)):
+            return end(&state, error)
+        case let .message(.finished(error, started, removed)):
             state.busyItem = nil
             if let started, let index = state.items.firstIndex(where: { $0.id == started }) {
                 state.items[index].needsManualStart = false
                 state.started.append(started)
             }
-            state.error = error.map(UserError.init)
-            state.successes += error == nil ? 1 : 0
-            // The server has the last word, also after a success.
-            return load()
+            state.items.removeAll { $0.id == removed }
+            return end(&state, error)
         }
         return .none
+    }
+
+    private func end(_ state: inout QueueState, _ error: APIError?) -> Effect<QueueMessage> {
+        if let error {
+            state.error = UserError(error)
+            state.isReadError = false
+        } else {
+            // The error of the other command stays.
+            state.successes += 1
+        }
+        // The server has the last word, also after a success. A hidden queue reads when it opens.
+        return state.isVisible ? load() : .none
     }
 
     private func act(_ state: inout QueueState, _ action: QueueAction) -> Effect<QueueMessage> {
@@ -179,7 +194,7 @@ public final class QueueModel: ScreenModel<QueueState, QueueAction, QueueMessage
         case .confirmRemoval:
             guard let id = state.removal else { return .none }
             state.removal = nil
-            return perform(&state, id) { try await $0.removeQueueItem(id) }
+            return perform(&state, id, removes: true) { try await $0.removeQueueItem(id) }
         case .dismissError:
             state.error = nil
         case let .requestTask(task):
@@ -195,7 +210,7 @@ public final class QueueModel: ScreenModel<QueueState, QueueAction, QueueMessage
     }
 
     private func perform(
-        _ state: inout QueueState, _ id: Int, starts: Bool = false,
+        _ state: inout QueueState, _ id: Int, starts: Bool = false, removes: Bool = false,
         _ command: @escaping @Sendable (BambuddyClient) async throws -> Void,
     ) -> Effect<QueueMessage> {
         guard state.busyItem == nil else { return .none }
@@ -203,7 +218,7 @@ public final class QueueModel: ScreenModel<QueueState, QueueAction, QueueMessage
         state.error = nil
         return .merge(.cancel("load"), .run(id: "command") { [client] send in
             switch await attempt({ try await command(client) }) {
-            case .success: send(.finished(nil, started: starts ? id : nil))
+            case .success: send(.finished(nil, started: starts ? id : nil, removed: removes ? id : nil))
             case let .failure(error): send(.finished(error))
             }
         })

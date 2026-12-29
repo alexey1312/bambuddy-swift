@@ -38,6 +38,10 @@ public enum UploadMessage: Sendable {
     case progress(Double)
     case finished(Result<UploadedFile, UploadFailure>)
     case checking
+    /// The files of the library before the transfer.
+    case known(Set<Int>)
+    /// The person stopped the transfer, and the library does not have the file.
+    case stopped
 }
 
 public struct PickedContent: Equatable, Sendable {
@@ -97,6 +101,8 @@ public struct UploadState: Codable, Equatable, Sendable {
     public var uploaded: Int?
     public var sameAs: Int?
     public var successes = 0
+    /// The files of the library before the transfer.
+    var known: Set<Int> = []
 
     public init() {}
 
@@ -153,6 +159,8 @@ public final class UploadModel: ScreenModel<UploadState, UploadAction, UploadMes
         case let .message(.progress(progress)):
             state.progress = max(state.progress, progress)
         case .message(.checking): state.phase = .checking
+        case let .message(.known(files)): state.known = files
+        case .message(.stopped): state.phase = .ready
         case let .message(.finished(result)): finish(&state, result)
         }
         return .none
@@ -170,10 +178,7 @@ public final class UploadModel: ScreenModel<UploadState, UploadAction, UploadMes
             state.isChoosing = !state.isOpen
         case .cancelChoice: state.isChoosing = false
         case .start: return start(&state)
-        case .stop:
-            guard state.phase == .sending else { return .none }
-            state.phase = .ready
-            return .cancel("send")
+        case .stop: return stop(&state)
         case .close:
             guard !state.isBusy else { return .none }
             clear(&state)
@@ -230,7 +235,9 @@ public final class UploadModel: ScreenModel<UploadState, UploadAction, UploadMes
             // These files are in the library before the upload.
             let old: Set<Int>
             switch await attempt({ try await client.files() }) {
-            case let .success(files): old = Set(files.map(\.id))
+            case let .success(files):
+                old = Set(files.map(\.id))
+                send(.known(old))
             case .failure(.cancelled): return
             case let .failure(error):
                 send(.finished(.failure(.server(UserError(error)))))
@@ -260,6 +267,27 @@ public final class UploadModel: ScreenModel<UploadState, UploadAction, UploadMes
                     $0.filename == name && $0.folderID == folder && $0.bytes == size && !old.contains($0.id)
                 }))
             case let .failure(error): send(.finished(.failure(.server(UserError(error)))))
+            }
+        }
+    }
+
+    private func stop(_ state: inout UploadState) -> Effect<UploadMessage> {
+        guard state.phase == .sending else { return .none }
+        guard state.progress >= 1 else {
+            state.phase = .ready
+            return .cancel("send")
+        }
+        // The server has all bytes and can save the file, so the app looks for it.
+        state.phase = .checking
+        let (name, folder, size, old) = (state.name, state.folder, state.size, state.known)
+        return .run(id: "send") { [client, clock] send in
+            let result = await Self.find(client, clock) {
+                $0.filename == name && $0.folderID == folder && $0.bytes == size && !old.contains($0.id)
+            }
+            if case .failure(.notArrived) = result {
+                send(.stopped)
+            } else {
+                send(.finished(result))
             }
         }
     }

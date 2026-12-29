@@ -140,7 +140,7 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
         guard let file = state.file else { return .none }
         switch action {
         case .slice:
-            guard state.hasSlicer == true, !state.isSlicing, state.sliced == nil else { return .none }
+            guard state.hasSlicer == true, !state.isBusy, !state.isSlicing, state.sliced == nil else { return .none }
             state.error = nil
             state.slice = SliceForm()
             return .merge(
@@ -222,15 +222,16 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
     private func handle(_ state: inout ImportState, _ message: ImportMessage) -> Effect<ImportMessage> {
         switch message {
         case let .open(link):
-            _ = close(&state)
+            // The work for the last model must not end on the card of this one.
+            let end = close(&state)
             state.isOpen = true
             state.text = link?.url?.absoluteString ?? ""
-            return link == nil ? .cancel("main") : resolve(&state)
+            return link == nil ? end : .merge(end, resolve(&state))
         case let .openText(text):
-            _ = close(&state)
+            let end = close(&state)
             state.isOpen = true
             state.text = text
-            return resolve(&state)
+            return .merge(end, resolve(&state))
         case let .openFile(file):
             let end = close(&state)
             state.isOpen = true

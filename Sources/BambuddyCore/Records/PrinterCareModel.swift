@@ -106,7 +106,11 @@ public final class PrinterCareModel: ScreenModel<PrinterCareState, PrinterCareAc
                 state.plug?.isOn = isOn
                 state.plug?.watts = nil
                 state.successes += 1
-            case let .failure(error): state.error = UserError(error)
+                // This ends a read that started before the switch: its answer is old.
+                return readPlug(waitsFirst: true)
+            case let .failure(error):
+                state.error = UserError(error)
+                return readPlug()
             }
         }
         return .none
@@ -171,9 +175,12 @@ public final class PrinterCareModel: ScreenModel<PrinterCareState, PrinterCareAc
         }
     }
 
-    private func readPlug() -> Effect<PrinterCareMessage> {
+    private func readPlug(waitsFirst: Bool = false) -> Effect<PrinterCareMessage> {
         .run(id: "plug") { [client, clock, printer] send in
-            var hasPlug = false
+            var hasPlug = waitsFirst
+            if waitsFirst {
+                guard await (try? clock.sleep(Self.plugSeconds)) != nil else { return }
+            }
             while !Task.isCancelled {
                 switch await attempt({ try await client.plug(of: printer) }) {
                 case let .success(plug?):

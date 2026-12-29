@@ -50,6 +50,10 @@ A person SHALL change the number that is there.
 - **WHEN** a part has a link that is not `http` or `https`
 - **THEN** the app shows no button for it
 
+#### Scenario: Refusal after the person left
+- **WHEN** the server refuses a number after the person left the project
+- **THEN** the list of the projects shows the reason
+
 ### Requirement: Print in a project
 A person SHALL add an old print to a project and remove it from the project.
 

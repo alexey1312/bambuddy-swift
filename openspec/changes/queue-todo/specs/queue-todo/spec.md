@@ -40,3 +40,7 @@ The app SHALL offer a button only for a task that it can finish or show.
 #### Scenario: Failed command
 - **WHEN** the server refuses a command
 - **THEN** the task stays, and the app shows the reason
+
+#### Scenario: Two commands
+- **WHEN** one command fails and a different one succeeds
+- **THEN** the error of the first command stays until the person closes it or starts a new command

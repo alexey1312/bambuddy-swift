@@ -31,7 +31,7 @@ public enum LibraryMessage: Sendable {
     case loaded(Result<LibraryContent, APIError>)
     /// The print is in the queue of this printer.
     case queued(printer: String)
-    case removed(APIError?)
+    case removed(Int, APIError?)
 }
 
 public struct LibraryContent: Codable, Equatable, Sendable {
@@ -57,6 +57,8 @@ public struct LibraryState: Codable, Equatable, Sendable {
     public var waitsFor: Int?
     public var asksRemoval = false
     public var isRemoving = false
+    /// The error of a removal whose file is not open. The list shows it.
+    public var removalError: UserError?
     /// The name of the printer that got the last file. The screen shows it as a confirmation.
     public var sentTo: String?
     public var error: UserError?
@@ -141,7 +143,10 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
             guard state.content.files.contains(where: { $0.id == id }) else { return .none }
             closeFile(&state)
             state.opened = id
-        case .closeFile: closeFile(&state)
+        case .closeFile:
+            closeFile(&state)
+            state.error = state.removalError
+            state.removalError = nil
         case .slice:
             guard let file = state.openedFile, file.canSlice else { return .none }
             return .run { [weak self] _ in self?.onSlice?(file.file) }
@@ -158,13 +163,18 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
             state.asksRemoval = false
             state.isRemoving = true
             state.error = nil
+            state.removalError = nil
             return .run(id: "remove") { [client] send in
                 switch await attempt({ try await client.removeFile(id) }) {
-                case .success: send(.removed(nil))
-                case let .failure(error): send(.removed(error))
+                case .success: send(.removed(id, nil))
+                case let .failure(error): send(.removed(id, error))
                 }
             }
-        case .dismissError: state.error = nil
+        case .dismissError:
+            if state.error == nil {
+                state.removalError = nil
+            }
+            state.error = nil
         }
         return .none
     }
@@ -223,15 +233,24 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
         case let .queued(printer):
             state.sentTo = printer
             state.successes += 1
-        case let .removed(error):
+        case let .removed(id, error):
             state.isRemoving = false
-            guard let error else {
-                state.content.files.removeAll { $0.id == state.opened }
-                state.successes += 1
-                closeFile(&state)
-                return load()
+            // The person can look at a different file when the answer comes.
+            let isElsewhere = state.opened != nil && state.opened != id
+            if let error {
+                if isElsewhere {
+                    state.removalError = UserError(error)
+                } else {
+                    state.error = UserError(error)
+                }
+                return .none
             }
-            state.error = UserError(error)
+            state.content.files.removeAll { $0.id == id }
+            state.successes += 1
+            if !isElsewhere {
+                closeFile(&state)
+            }
+            return load()
         }
         return .none
     }

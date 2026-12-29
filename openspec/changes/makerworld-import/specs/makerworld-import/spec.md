@@ -134,6 +134,14 @@ The app SHALL add only a sliced file to the queue.
 - **WHEN** a person slices the file and the job is complete
 - **THEN** the app offers "Add to the queue" for the sliced file
 
+#### Scenario: Second model during the slicing
+- **WHEN** a person shares a second model while the server slices the first one
+- **THEN** the card of the second model never offers the file of the first one
+
+#### Scenario: Second tap before the answer
+- **WHEN** a person selects "Slice" again before the server answers
+- **THEN** the server gets one slice job
+
 #### Scenario: Slicing fails
 - **WHEN** the slice job fails
 - **THEN** the app shows the reason, and the imported file stays in the library

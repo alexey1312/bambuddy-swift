@@ -149,6 +149,10 @@ public final class VirtualPrinterModel: ScreenModel<
             }
         case .message(.failed): break
         case let .message(.finished(accepted, error)):
+            if error == nil {
+                // The file is not in the tray now. A second tap would give an error.
+                state.content.uploads.removeAll { $0.id == state.busyUpload }
+            }
             state.busyUpload = nil
             state.error = error.map(UserError.init)
             state.accepted = error == nil ? accepted : nil

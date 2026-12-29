@@ -35,7 +35,9 @@ public enum PrinterDetailMessage: Sendable {
     /// The status after a change of a check.
     case checked(Result<PrinterStatus, APIError>)
     case plan(Result<DryingPlan, APIError>)
-    /// The dryings that start later. The second value is an error of the last change.
+    /// The dryings that start later, as the server had them when the panel opened.
+    case plannedList([PlannedDrying])
+    /// The end of a change: the new list, when the server gave one, and the error.
     case planned([PlannedDrying]?, APIError?)
     case objects(Result<[PrintObject], APIError>)
 }
@@ -211,9 +213,9 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
             state.drying.recommended = plan.temperature.map { min(max($0, DryingDraft.lowest), limit) }
             state.drying.temperature = state.drying.recommended ?? DryingDraft.lowest
             state.drying.hours = min(max(plan.hours ?? 8, 1), DryingDraft.hourRange.upperBound)
+        case let .message(.plannedList(planned)): state.planned = planned
         case let .message(.planned(planned, error)):
-            // The first read of the plan is not an action.
-            state.successes += state.isPlanning && error == nil ? 1 : 0
+            state.successes += error == nil ? 1 : 0
             state.isPlanning = false
             state.planned = planned ?? state.planned
             state.error = error.map(UserError.init) ?? state.error
@@ -284,7 +286,7 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
                 await send(.plan(attempt { try await client.dryingPlan(unit: unit, printer: printer) }))
                 // A server without this function has no such dryings.
                 if let planned = try? await client.plannedDryings(printer: printer) {
-                    send(.planned(planned, nil))
+                    send(.plannedList(planned))
                 }
             }
         case .objects: return readObjects(printer)
@@ -401,7 +403,8 @@ public final class PrinterDetailModel: ScreenModel<PrinterDetailState, PrinterDe
         case let .move(move): state.movement.record(move)
         case .skip:
             state.skip.selected = []
-            return readObjects(state.snapshot.id)
+            // A different panel has its own read.
+            return state.panel == .objects ? readObjects(state.snapshot.id) : .none
         default: break
         }
         return .none

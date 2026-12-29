@@ -331,6 +331,7 @@
                     }
                 } else if state.hasSlicer == true {
                     PillButton(title: L("Slice"), icon: .slice, isBusy: state.isBusy) { store.send(.slice) }
+                        .disabled(state.isBusy)
                 } else if state.hasSlicer == false {
                     Text(L("This file has no print data. Slice it in Bambu Studio, or set up a slicer in Bambuddy."))
                         .role(.detail, .muted)

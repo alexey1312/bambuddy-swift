@@ -29,6 +29,10 @@ The panel of the dryer SHALL start the drying after a number of hours.
 - **WHEN** the person selects a delay and starts the drying
 - **THEN** the server gets the time of the start, and the panel shows it with a button that cancels it
 
+#### Scenario: The list of the planned dryings is slow
+- **WHEN** the list arrives after the person starts the drying and before the server accepts it
+- **THEN** the panel keeps the delay and waits for the answer to the start
+
 ### Requirement: Quiet hours
 A message in the quiet hours SHALL have no sound.
 

@@ -97,6 +97,8 @@ public struct ProjectsState: Codable, Equatable, Sendable {
     public var successes = 0
     /// The server refused the list.
     public var listError: UserError?
+    /// A change of a project failed after the person left the project. A read of the list does not remove it.
+    public var lateError: UserError?
     public var error: UserError?
 
     public var opened: Int?

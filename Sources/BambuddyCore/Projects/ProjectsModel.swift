@@ -42,9 +42,9 @@ public enum ProjectsMessage: Sendable {
     case parts(Int, Result<[ProjectPart], APIError>)
     case plan(Int, ProjectPlan)
     case counted(Int, sent: Int, Result<ProjectPart, APIError>)
-    case savedPart(Result<ProjectPart, APIError>)
+    case savedPart(project: Int, Result<ProjectPart, APIError>)
     case deletedPart(Int, APIError?)
-    case statusSet(Result<Project, APIError>)
+    case statusSet(Int, Result<Project, APIError>)
     /// The form saved this project.
     case saved(Project)
     case deleted(Int)
@@ -97,8 +97,8 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
             guard state.rights.changes, let project = state.project, project.status != status else { return .none }
             var change = ProjectChange()
             change.status = status
-            return .run(id: "status") { [client, change] send in
-                await send(.statusSet(attempt { try await client.changeProject(project.id, change) }))
+            return .run(id: "status-\(project.id)") { [client, change] send in
+                await send(.statusSet(project.id, attempt { try await client.changeProject(project.id, change) }))
             }
         case .showMorePrints:
             guard let id = state.opened, state.hasMorePrints, !state.isLoadingPrints else { return .none }
@@ -150,7 +150,9 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
     /// The person leaves the page before the delay ends.
     private func sendCountsNow(_ state: ProjectsState) -> Effect<ProjectsMessage> {
         guard let project = state.opened else { return .none }
-        return state.unsent.reduce(.none) { .merge($0, sendCount($1.key, project, $1.value, delay: 0)) }
+        // The numbers of a project that the person left are already on their way.
+        let own = state.unsent.filter { number in state.parts?.contains { $0.id == number.key } == true }
+        return own.reduce(.none) { .merge($0, sendCount($1.key, project, $1.value, delay: 0)) }
     }
 
     // MARK: Form of a part
@@ -176,7 +178,7 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
             state.isSavingPart = true
             state.partError = nil
             return .run(id: "part") { [client] send in
-                await send(.savedPart(attempt {
+                await send(.savedPart(project: project, attempt {
                     if let id = draft.id {
                         try await client.changePart(id, ofProject: project, change)
                     } else {
@@ -241,10 +243,15 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
         case let .plan(id, plan): if id == state.opened { state.plan = plan }
         case let .counted(id, sent, result): return counted(&state, id, sent, result)
         case .savedPart, .deletedPart: return closePart(&state, message)
-        case let .statusSet(.success(project)):
+        case let .statusSet(_, .success(project)):
             state.successes += 1
             show(&state, project)
-        case let .statusSet(.failure(error)): state.error = UserError(error)
+        case let .statusSet(id, .failure(error)):
+            if state.opened == id {
+                state.error = UserError(error)
+            } else {
+                state.lateError = UserError(error)
+            }
         case let .saved(project):
             state.successes += 1
             show(&state, project)
@@ -261,8 +268,10 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
     private func closePart(_ state: inout ProjectsState, _ message: ProjectsMessage) -> Effect<ProjectsMessage> {
         state.isSavingPart = false
         switch message {
-        case let .savedPart(.success(part)):
+        case let .savedPart(project, .success(part)):
             state.successes += 1
+            // The person can be in a different project now.
+            guard state.opened == project else { return .none }
             openPart(&state, nil)
             if let index = state.parts?.firstIndex(where: { $0.id == part.id }) {
                 state.parts?[index] = part
@@ -270,7 +279,11 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
             } else {
                 state.parts?.append(part)
             }
-        case let .savedPart(.failure(error)):
+        case let .savedPart(project, .failure(error)):
+            guard state.opened == project else {
+                state.lateError = UserError(error)
+                return .none
+            }
             state.partError = UserError(error)
         case let .deletedPart(id, error):
             state.partError = error.map(UserError.init)
@@ -291,17 +304,23 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
         // A newer number is on its way.
         guard state.unsent[id] == sent else { return .none }
         state.unsent[id] = nil
+        let index = state.parts?.firstIndex { $0.id == id }
         switch result {
         case let .success(part):
             state.successes += 1
-            if let index = state.parts?.firstIndex(where: { $0.id == id }) {
+            if let index {
                 state.parts?[index] = part
             }
-            return .none
         case let .failure(error):
-            state.error = UserError(error)
-            return state.opened.map(loadParts) ?? .none
+            if index == nil {
+                // The person left the project.
+                state.lateError = UserError(error)
+            } else {
+                state.error = UserError(error)
+            }
         }
+        // A read that started before this answer has the old number.
+        return state.opened.map(loadParts) ?? .none
     }
 
     private func showProject(_ state: inout ProjectsState, _ id: Int, _ result: Result<Project, APIError>) {
@@ -347,6 +366,7 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
         guard state.opened != id, state.projects.contains(where: { $0.id == id }) else { return .none }
         let last = close(&state)
         state.opened = id
+        state.lateError = nil
         return .merge(last, loadOpened(state))
     }
 
@@ -368,7 +388,6 @@ public final class ProjectsModel: ScreenModel<ProjectsState, ProjectsAction, Pro
         state.folderChoice = nil
         state.folderToMove = nil
         state.showsAllEvents = false
-        state.unsent = [:]
         state.error = nil
         openPart(&state, nil)
         return last
