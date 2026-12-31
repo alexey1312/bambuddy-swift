@@ -60,6 +60,7 @@
 
         var notes: some View {
             VStack(spacing: Space.small) {
+                SliceNotes(store: mainStore)
                 if mainStore.state.isStale {
                     Banner(text: L("The server does not answer. This data is old."))
                 }

@@ -103,7 +103,10 @@
             .sheet(isPresented: Binding(
                 get: { importStore.state.isOpen }, set: { if !$0 { importStore.send(.close) } },
             )) {
-                ImportView(store: importStore, images: main.images, start: Store.of(main.printStart))
+                ImportView(
+                    store: importStore, images: main.images, start: Store.of(main.printStart),
+                    layers: Store.of(main.layers),
+                )
             }
             .sheet(isPresented: Binding(
                 get: { projectForm.state.draft != nil }, set: { if !$0 { projectForm.send(.closeForm) } },
@@ -111,6 +114,7 @@
                 ProjectForm(store: projectForm)
             }
             .startsPrints(Store.of(main.printStart), .library, images: main.images)
+            .showsLayers(Store.of(main.layers), .library)
             .modifier(ProjectTransfers(main: main, picks: $picksProject))
         }
 
@@ -369,6 +373,11 @@
                     if file.isSliced {
                         PillButton(title: L("Print"), icon: .play) { store.send(.requestQueue) }
                             .disabled(state.printers.isEmpty)
+                        if LayersScreen.isAvailable {
+                            PillButton(title: L("View layers"), icon: .layers, kind: .normal) {
+                                store.send(.openLayers)
+                            }
+                        }
                     } else if file.canSlice {
                         PillButton(title: L("Slice"), icon: .slice) { store.send(.slice) }
                     }

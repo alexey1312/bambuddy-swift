@@ -45,11 +45,14 @@ public struct DemoMaker: Sendable {
         var id: Int
         var file: Int
         var polls = 0
+        var usesFileSettings = false
     }
 
     var cloud = Cloud.signedIn
     var hasSlicer = true
     var hasCaptcha = false
+    var ignoresProfiles = false
+    var hasFileSupports = false
     /// The reason of the next failed slice job.
     var sliceFailure: String?
     var files: [File]
@@ -77,7 +80,7 @@ public struct DemoMaker: Sendable {
             file(201, DemoContent.vase, ".gcode.3mf", folder: nil, hours: 3, model: "X1C"),
             file(202, DemoContent.gear, ".3mf", folder: nil, hours: 20),
             file(203, DemoContent.stand, ".gcode.3mf", folder: nil, hours: 30, model: "A1"),
-            file(204, DemoContent.tray, ".3mf", folder: 2, hours: 50),
+            file(204, DemoContent.tray, ".3mf", folder: 2, hours: 50, model: "A1"),
             file(205, DemoContent.lamp, ".3mf", folder: 2, hours: 70),
             file(206, DemoContent.box, ".gcode.3mf", folder: 3, hours: 90, model: "P1S"),
             file(207, DemoContent.tray, ".gcode.3mf", folder: 4, hours: 5, model: "X1C"),
@@ -143,17 +146,22 @@ public struct DemoMaker: Sendable {
             ["id": name, "name": name, "source": "standard", "compatible_printers": printers ?? NSNull()]
         }
         let x1 = "Bambu Lab X1 Carbon 0.4 nozzle", a1 = "Bambu Lab A1 0.4 nozzle", p1 = "Bambu Lab P1S 0.4 nozzle"
+        // The names of this printer are the longest ones, so they show a row that is too narrow.
+        let h3 = "Bambu Lab H3C 0.2 nozzle"
         return [
             "cloud_status": "ok",
             "standard": [
-                "printer": [preset(x1), preset(a1), preset(p1)],
+                "printer": [preset(x1), preset(a1), preset(p1), preset(h3)],
                 "process": [
                     preset("0.20mm Standard @BBL X1C", [x1, p1]), preset("0.28mm Extra Draft @BBL X1C", [x1, p1]),
                     preset("0.20mm Standard @BBL A1", [a1]), preset("0.28mm Extra Draft @BBL A1", [a1]),
+                    preset("0.10mm High Quality @BBL H3C 0.2 nozzle", [h3]),
                 ],
                 "filament": [
                     preset("Bambu PLA Basic @BBL X1C", [x1, p1]), preset("Bambu PETG HF @BBL X1C", [x1]),
                     preset("Bambu PLA Basic @BBL A1", [a1]), preset("Bambu PETG HF @BBL A1", [a1]),
+                    preset("Bambu PLA Basic @BBL H3C 0.2 nozzle", [h3]),
+                    preset("Bambu PETG HF @BBL H3C 0.2 nozzle", [h3]),
                 ],
             ] as DemoServer.JSON,
         ]
@@ -270,6 +278,12 @@ extension DemoServer {
         }
     }
 
+    private func moveFolder(_ entry: Entry, _ id: Int) -> HTTPResponse {
+        let project = entry.json?["project_id"] as? Int ?? 0
+        maker.projects[id] = project == 0 ? nil : project
+        return Self.json(["id": id])
+    }
+
     private func renameFile(_ entry: Entry, _ id: Int?) -> HTTPResponse {
         guard let index = maker.files.firstIndex(where: { $0.id == id }),
               let name = entry.json?["filename"] as? String, !name.isEmpty
@@ -283,11 +297,8 @@ extension DemoServer {
         if entry.path == "library/folders" {
             return Self.json(maker.tree(nil))
         }
-        if entry.method == "PUT", let folder = Int(parts.last ?? "") {
-            guard parts[1] == "folders" else { return renameFile(entry, folder) }
-            let project = entry.json?["project_id"] as? Int ?? 0
-            maker.projects[folder] = project == 0 ? nil : project
-            return Self.json(["id": folder])
+        if entry.method == "PUT", let id = Int(parts.last ?? "") {
+            return parts[1] == "folders" ? moveFolder(entry, id) : renameFile(entry, id)
         }
         if entry.path == "library/files", let project = entry.query["project_id"].flatMap(Int.init) {
             return Self.json(maker.files.filter { maker.projects[$0.folder ?? 0] == project }.map(\.json))
@@ -305,6 +316,11 @@ extension DemoServer {
             broadcast(#"{"type":"library_files_changed","data":{}}"#)
             return Self.json(["status": "success", "trashed": true])
         }
+        if parts.count == 3, let file = maker.files.first(where: { $0.id == Int(parts[2]) }) {
+            var json = file.json
+            json["metadata"] = ["nozzle_diameter": 0.4]
+            return Self.json(json)
+        }
         guard parts.count >= 4, let file = maker.files.first(where: { $0.id == Int(parts[2]) }) else {
             return Self.error(404, "File not found")
         }
@@ -313,10 +329,14 @@ extension DemoServer {
         }
         switch parts[3] {
         case "thumbnail": return HTTPResponse(status: 200, body: DemoPictures.model(file.object.shape))
+        case "gcode": return gcodeRoute(entry, file)
         case "slicer-token": return Self.json(["token": "download"])
         case "slice":
             guard maker.hasSlicer else { return Self.error(400, "No slicer") }
-            let job = DemoMaker.Job(id: 700 + maker.jobs.count, file: file.id)
+            let asksForFile = entry.json?["use_embedded_settings"] as? Bool == true
+            let job = DemoMaker.Job(
+                id: 700 + maker.jobs.count, file: file.id, usesFileSettings: asksForFile || maker.ignoresProfiles,
+            )
             maker.jobs.append(job)
             var response = Self.json(["job_id": job.id, "status": "pending"])
             response.status = 202
@@ -341,7 +361,10 @@ extension DemoServer {
         let name = source.object.name + ".gcode.3mf"
         let file = maker.files.first { $0.name == name } ?? addFile(name, source.object, link: nil)
         return Self.json([
-            "job_id": id, "status": "completed", "result": ["library_file_id": file.id, "name": source.object.name],
+            "job_id": id, "status": "completed", "result": [
+                "library_file_id": file.id, "name": source.object.name,
+                "used_embedded_settings": maker.jobs[index].usesFileSettings,
+            ] as JSON,
         ])
     }
 }

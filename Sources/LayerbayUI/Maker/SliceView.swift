@@ -28,13 +28,8 @@
                             ProgressView().frame(maxWidth: .infinity).padding(Space.large)
                         } else {
                             profiles
+                            SliceSettingsView(form: form, store: store)
                             colors
-                            SwitchRow(
-                                name: L("Use the settings of the file"),
-                                detail: L("The author made them for the printer of the profile."),
-                                isOn: form.usesFileSettings,
-                            ) { store.send(.setFileSettings($0)) }
-                                .slotBox()
                         }
                     }
                     .padding(.horizontal, Space.regular)

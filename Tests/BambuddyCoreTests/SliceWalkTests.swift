@@ -26,17 +26,24 @@ struct SliceWalkTests {
         ])
     }
 
-    @Test("A slow answer does not permit a second slice job")
+    @Test("A slow answer or a closed card does not permit a second slice job, and no job is lost")
     func oneJob() {
         walk(shares: false).check(from: start, rules: [
-            ("only a close drops a slice job", { world in
-                !world.notes.contains { $0.hasPrefix("unheard: start") && !$0.hasSuffix("close") }
+            ("nothing drops a slice job", { world in
+                !world.notes.contains { $0.hasPrefix("unheard: start") }
             }),
-            ("no second job starts while the first one is on its way", { world in
-                world.server["jobs"] != "1 1 " || world.notes.contains("ambiguous")
-                    || world.notes.contains { $0.hasSuffix("close") }
+            ("the app follows each job until its end", { !$0.isQuiet || $0.state.works.isEmpty }),
+            ("the card of the file shows its job", { world in
+                world.state.works.isEmpty || world.state.file == nil || world.state.isBusy || world.state.isSlicing
             }),
-        ], goals: [("model 1 is sliced", { $0.state.sliced?.id == 10 })])
+            ("no second job starts while the first one runs", { world in
+                world.server["running"] != "1 1 " || world.notes.contains("ambiguous")
+            }),
+        ], goals: [
+            ("model 1 is sliced", { $0.state.sliced?.id == 10 }),
+            ("the result comes to a closed card", { $0.notes.contains("result without a card") }),
+            ("the card opens again during the job", { $0.notes.contains("card is back") }),
+        ])
     }
 
     /// The file of model 1 is in the library. A sliced file has the number of its model and a zero.
@@ -73,12 +80,18 @@ struct SliceWalkTests {
             model: model, events: { events($0.state, shares: shares) }, tag: tag,
             serve: { tag, server in
                 if tag.hasPrefix("start") {
-                    server["jobs", default: ""] += "\(number(tag)) "
+                    server["running", default: ""] += "\(number(tag)) "
+                } else if tag.hasPrefix("follow") {
+                    server["running"] = nil
                 }
                 return "ok"
             },
             answer: { tag, reply, _ in answer(tag, isLost: reply == nil).map { ($0, $1, nil) } },
-            note: { label, before, _ in
+            note: { label, before, after in
+                if before.state.file == nil, after.state.works.count < before.state.works.count {
+                    return "result without a card"
+                }
+                if label == "open file 1", after.state.isSlicing { return "card is back" }
                 let isOwn = before.state.sliced?.id == (before.state.file?.id ?? 0) * 10
                 return label == "tap Print" && !isOwn ? "prints a different model" : nil
             },
@@ -99,6 +112,7 @@ struct SliceWalkTests {
                 shares && state.link?.model != 2, "share model 2",
                 .message(.openText("https://makerworld.com/en/models/2")),
             ),
+            (!shares && state.file == nil, "open file 1", .message(.openFile(file(1)))),
             (state.step == .card, "save", .action(.save)),
             // A tap can come before the button is off.
             (canSlice && state.slice == nil, "tap Slice", .action(.slice)),
@@ -114,8 +128,8 @@ struct SliceWalkTests {
         switch id {
         case "main" where label == "save": ("save \(state.card?.link.model ?? 0)", true)
         case "main": ("resolve \(state.link?.model ?? 0)", false)
-        case "job" where label.contains("confirm"): ("start slicing \(state.file?.id ?? 0)", true)
-        case "job": ("follow \(state.job?.id ?? 0)", false)
+        case _ where id.hasPrefix("job"):
+            label.contains("confirm") ? ("start slicing \(number(id))", true) : ("follow \(number(id))", false)
         case "slicer", "presets", "plates", "colors": (id, false)
         default: nil
         }
@@ -128,17 +142,17 @@ struct SliceWalkTests {
             return switch kind {
             case "resolve": [(tag, .card(.failure(.unreachable)))]
             case "save": [(tag, .saved(.failure(.unreachable)))]
-            case "start": [(tag, .job(.failure(.unreachable)))]
+            case "start": [(tag, .job(file: id, .failure(.unreachable), nil))]
             default: []
             }
         }
         return switch kind {
         case "resolve": [(tag, .card(.success(card(id))))]
         case "save": [(tag, .saved(.success(file(id))))]
-        case "start": [(tag, .job(job(id, "running")))]
-        case "follow": [("model \(id) is sliced", .job(job(id, "completed")))]
+        case "start": [(tag, .job(file: id, job(id, "running"), nil))]
+        case "follow": [("model \(id) is sliced", .job(file: id, job(id, "completed"), nil))]
         case "slicer": [(tag, .slicer(true))]
-        case "presets": [(tag, .presets(.success(presets)))]
+        case "presets": [(tag, .presets(.success(presets), nil))]
         case "plates": [(tag, .slicePlates([]))]
         default: [(tag, .sliceColors(nil))]
         }

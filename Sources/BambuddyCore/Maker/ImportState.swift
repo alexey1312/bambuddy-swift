@@ -24,9 +24,17 @@ public enum ImportAction: Sendable {
     /// The profile for one color of the plate.
     case selectFilament(color: Int, id: String)
     case setFileSettings(Bool)
+    case setSetting(SliceSetting, Double)
+    case setSupports(SliceSettings.Supports)
+    case setOnlyFromPlate(Bool)
+    /// Goes back to the value of the profile.
+    case resetSetting(SliceSetting)
     case confirmSlice
     case cancelSlice
     case addToQueue
+    /// Closes the card and opens the sliced file in the library.
+    case showInLibrary
+    case openLayers
     case openInStudio
 }
 
@@ -45,11 +53,15 @@ public enum ImportMessage: Sendable {
     case saved(Result<LibraryFile, APIError>)
     case slicer(Bool)
     case signedIn(Result<CloudSignIn, APIError>)
-    case presets(Result<SlicePresets, APIError>)
-    case slicePlates([PrintPlate])
+    /// The profiles of the server, and the details of the file that the slicer reads.
+    case presets(Result<SlicePresets, APIError>, StoredFile?)
+    case slicePlates([PrintPlate], changes: ProcessValues? = nil)
+    /// nil when the server does not know the values of the profile.
+    case processValues(ProcessValues?)
     /// nil when the server did not give the colors.
     case sliceColors([PlateFilament]?)
-    case job(Result<SliceJob, APIError>)
+    /// The job of a file of the library. The last answer also has the details of the sliced file.
+    case job(file: Int, Result<SliceJob, APIError>, StoredFile?)
     /// The print is in the queue.
     case queued
     case studio(Result<URL, APIError>)
@@ -98,10 +110,25 @@ public struct SliceForm: Codable, Equatable, Sendable {
     public var isReadingColors = true
     /// The profile for each color.
     public var filaments: [Int: SlicePreset] = [:]
-    /// The settings of the author. They are correct only for the printer of the profile.
-    public var usesFileSettings = true
+    /// The settings of the author. The server then ignores the selected profiles.
+    public var usesFileSettings = false
+    /// The printer model that the file is for; nil when nobody knows it.
+    public var fileModel: String?
+    /// The nozzle that the file is for, in millimeters.
+    public var fileNozzle: Double?
+    /// Only a project file has settings.
+    public var hasFileSettings = true
+    /// The values of the selected process.
+    public var processValues: ProcessValues?
+    public var isReadingValues = false
+    /// The settings that the author of the file changed.
+    public var fileValues: ProcessValues?
+    /// The changes of the person. nil is a setting without a change.
+    public var settings = SliceSettings()
 
-    public init() {}
+    public init(hasFileSettings: Bool = true) {
+        self.hasFileSettings = hasFileSettings
+    }
 
     /// The colors that the plate uses.
     public var usedColors: [PlateFilament] {
@@ -117,6 +144,21 @@ public struct SliceForm: Codable, Equatable, Sendable {
         let all = kind == .process ? presets.process : presets.filament
         guard let printer else { return all }
         return all.filter { $0.printers?.contains(printer.name) ?? true }
+    }
+
+    /// The selected printer and its nozzle are those of the file. nil when one of them is not known.
+    public var fitsFile: Bool? {
+        guard let printer, let fileModel else { return nil }
+        guard ImportState.isPreset(printer.name, for: fileModel) else {
+            // The name of an own profile can say nothing about the printer.
+            return printer.name.hasPrefix("Bambu Lab") ? false : nil
+        }
+        return fileNozzle.map { ImportState.isPreset(printer.name, for: fileModel, nozzle: "\($0)nozzle") }
+    }
+
+    /// The settings of a file for a different printer make a file that the selected printer cannot print.
+    public var permitsFileSettings: Bool {
+        hasFileSettings && fitsFile != false
     }
 
     public var canSlice: Bool {
@@ -154,6 +196,46 @@ extension SliceForm {
     }
 }
 
+/// A slice that the server did not end yet.
+public struct SliceWork: Codable, Equatable, Sendable {
+    public var file: LibraryFile
+    public var model: String?
+    /// The person selected the profiles, not the settings of the file.
+    var asksForProfiles = false
+    /// nil until the server accepts the order.
+    public var job: SliceJob?
+}
+
+/// The end of a slice.
+public struct SliceResult: Codable, Equatable, Sendable, Identifiable {
+    /// The number of the source.
+    public var id: Int
+    public var title: String
+    public var sliced: LibraryFile?
+    public var seconds: Int?
+    public var grams: Double?
+    /// The server used the settings of the file, against the selection of the person.
+    public var hasIgnoredProfiles = false
+    public var error: UserError?
+
+    init(_ work: SliceWork, _ result: Result<SliceJob, APIError>, _ details: StoredFile?) {
+        id = work.file.id
+        title = FileName.title(work.file.name)
+        switch result {
+        // The server forgets a job after some time and after a restart.
+        case .failure(.rejected(404, _)) where work.job != nil: error = UserError(.lostSlice)
+        case let .failure(problem): error = UserError(problem)
+        case let .success(job) where job.phase == .completed:
+            sliced = job.file
+            error = job.file == nil ? UserError(.badAnswer) : nil
+            seconds = details?.seconds
+            grams = details?.grams
+            hasIgnoredProfiles = work.asksForProfiles && job.usedFileSettings
+        case let .success(job): error = UserError(.slicing, reason: job.reason)
+        }
+    }
+}
+
 public struct ImportState: Codable, Equatable, Sendable {
     public enum Step: String, Codable, Sendable {
         case link, card, saved
@@ -183,9 +265,16 @@ public struct ImportState: Codable, Equatable, Sendable {
     public var job: SliceJob?
     /// The printer model of the last slice.
     var slicedModel: String?
+    /// The server used the settings of the file, against the selection of the person.
+    public var hasIgnoredProfiles = false
     /// The sliced file that can go to the queue.
     public var sliced: LibraryFile?
+    /// The print time and the weight of the sliced file.
+    public var seconds: Int?
+    public var grams: Double?
     public var isInQueue = false
+    /// The slices on the server, by the number of the source. They continue when the card closes.
+    public var works: [Int: SliceWork] = [:]
 
     public var recent: [RecentImport] = []
     public var hasLoadedRecent = false
@@ -216,6 +305,12 @@ public struct ImportState: Codable, Equatable, Sendable {
         guard !plate.printers.isEmpty, !printerModels.isEmpty else { return nil }
         let models = Set(printerModels.map(Self.modelKey))
         return plate.printers.contains { models.contains(Self.modelKey($0)) }
+    }
+
+    /// "Bambu Lab A1 0.4 nozzle" is for "A1" and not for "A1 mini".
+    static func isPreset(_ name: String, for model: String, nozzle: String = "0.") -> Bool {
+        let name = modelKey(name).replacingOccurrences(of: "x1carbon", with: "x1c")
+        return name.hasPrefix(modelKey(model) + nozzle)
     }
 
     /// Bambuddy writes "X1C" and MakerWorld writes "X1 Carbon".

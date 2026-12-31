@@ -258,7 +258,7 @@ public actor DemoServer: BambuddyTransport {
                 return Self.error(404, "Printer not found")
             }
             return Self.json(firmware.json(printer: printer))
-        case ("GET", "slicer"): return Self.json(DemoMaker.presets)
+        case ("GET", "slicer"): return slicerRoute(entry)
         default: return Self.error(404, "Not found")
         }
     }

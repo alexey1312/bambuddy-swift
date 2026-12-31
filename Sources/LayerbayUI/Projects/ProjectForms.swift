@@ -96,39 +96,23 @@
         }
 
         func priority(_ draft: ProjectDraft) -> some View {
-            AdaptiveRow(spacing: Space.medium) {
-                Text(L("Priority")).role(.label)
-                Spacer(minLength: 0)
-                Picker(L("Priority"), selection: Binding(
-                    get: { draft.priority }, set: { change(\.priority, $0) },
-                )) {
-                    ForEach(Project.Priority.allCases, id: \.self) { priority in
-                        Text(priority.word).tag(priority)
-                    }
+            MenuRow(
+                name: L("Priority"), role: .label, selected: draft.priority.rawValue,
+                options: Project.Priority.allCases.map { MenuOption(id: $0.rawValue, name: $0.word) },
+            ) { id in
+                if let priority = Project.Priority(rawValue: id) {
+                    change(\.priority, priority)
                 }
-                .pickerStyle(.menu)
-                .labelsHidden()
             }
-            .frame(minHeight: Target.height)
         }
 
         @ViewBuilder func parent(_ draft: ProjectDraft) -> some View {
             if !state.parents.isEmpty {
-                AdaptiveRow(spacing: Space.medium) {
-                    Text(L("Part of")).role(.label)
-                    Spacer(minLength: 0)
-                    Picker(L("Part of"), selection: Binding(
-                        get: { draft.parentID ?? 0 }, set: { change(\.parentID, $0 == 0 ? nil : $0) },
-                    )) {
-                        Text(L("No project")).tag(0)
-                        ForEach(state.parents) { project in
-                            Text(project.name).tag(project.id)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .labelsHidden()
-                }
-                .frame(minHeight: Target.height)
+                MenuRow(
+                    name: L("Part of"), role: .label, selected: String(draft.parentID ?? 0),
+                    options: [MenuOption(id: "0", name: L("No project"))]
+                        + state.parents.map { MenuOption(id: String($0.id), name: $0.name) },
+                ) { id in change(\.parentID, id == "0" ? nil : Int(id)) }
             }
         }
 

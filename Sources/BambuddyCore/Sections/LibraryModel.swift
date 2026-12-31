@@ -15,6 +15,7 @@ public enum LibraryAction: Sendable {
     case slice
     /// Opens the screen that starts a print.
     case requestQueue
+    case openLayers
     case requestRemoval
     case sliceFile(Int)
     case requestFileQueue(Int)
@@ -144,6 +145,7 @@ public struct LibraryState: Codable, Equatable, Sendable {
 public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, LibraryMessage> {
     var onSlice: (@MainActor (LibraryFile) -> Void)?
     var onPrint: (@MainActor (PrintJob) -> Void)?
+    var onLayers: (@MainActor (LayersFile) -> Void)?
     var onFolders: (@MainActor ([LibraryFolder]) -> Void)?
 
     private let client: BambuddyClient
@@ -200,6 +202,10 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
             state.rename = nil
             state.removing = id
             state.asksRemoval = true
+        case .openLayers:
+            guard let file = state.openedFile, file.isSliced else { return .none }
+            let layers = LayersFile(origin: .library, source: .file(file.id), name: file.title)
+            return .run { [weak self] _ in self?.onLayers?(layers) }
         case .cancelRemoval: state.asksRemoval = false
         case .requestRename, .setName, .confirmRename, .cancelRename: return rename(&state, action)
         case .dismissSent: state.sentTo = nil

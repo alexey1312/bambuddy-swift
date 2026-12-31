@@ -189,6 +189,10 @@ public struct BambuddyClient: Sendable {
         }
     }
 
+    public func file(_ id: Int) async throws -> StoredFile {
+        try await get("library/files/\(id)")
+    }
+
     /// The server keeps the file in its trash for some days.
     public func removeFile(_ id: Int) async throws {
         _ = try await call("DELETE", "library/files/\(id)")

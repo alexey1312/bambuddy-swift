@@ -112,7 +112,9 @@ extension BehaviorTests {
             }
             select("Bambu Lab P1S 0.4 nozzle")
             #expect(form().filaments[1] != nil && form().filaments[3] == nil && !form().canSlice)
+            #expect(!form().usesFileSettings)
             select("Bambu Lab A1 0.4 nozzle")
+            #expect(form().usesFileSettings)
             app.perform("selectSlicePlate", id: 2)
             await app.until("the second plate has its color") { form().usedColors.map(\.id) == [3] && form().canSlice }
             app.perform("confirmSlice")
@@ -120,6 +122,7 @@ extension BehaviorTests {
             let body = try #require(await app.requests("library/files/204/slice").first?.body)
             let sent = try JSONDecoder().decode(JSONValue.self, from: body)
             #expect(sent["plate"] == .number(2))
+            #expect(sent["use_embedded_settings"] == .bool(true))
             #expect(sent["filament_presets"]?.arrayValue?.count == 3)
         }
 

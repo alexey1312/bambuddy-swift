@@ -125,7 +125,9 @@ public extension UserError {
         case .cloudSignIn: L("Your server needs a sign-in to Bambu Cloud.")
         case .cloudRefused: reason ?? L("Bambu Cloud did not accept this sign-in.")
         case .captcha: L("Bambu Lab does not accept a sign-in from your server now. Try again later.")
+        case .noLayers: L("This file has no layers. Slice it again.")
         case .slicing: reason.map { L("The slicer stopped: %1", $0) } ?? L("The slicer stopped.")
+        case .lostSlice: L("The server does not know the result of the slice any more. Look in the library.")
         }
     }
 }
