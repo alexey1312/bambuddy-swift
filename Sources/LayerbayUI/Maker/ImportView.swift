@@ -305,7 +305,8 @@
                     .clipShape(RoundedRectangle(cornerRadius: Radius.large))
                 VStack(alignment: .leading, spacing: Space.tiny) {
                     Text(
-                        state.isInQueue ? L("In the queue") : state.isFromLibrary
+                        state.isInQueue ? L("In the queue") : state.job?.phase == .completed && state.sliced != nil
+                            ? L("Sliced") : state.isFromLibrary
                             ? L("File of your library") : L("Saved in your library"),
                     )
                     .role(.value).accessibilityAddTraits(.isHeader)
@@ -315,7 +316,20 @@
                     Text(L("The library already had this file, so the server did not download it again."))
                         .role(.detail)
                 }
+                if state.seconds != nil || state.grams != nil {
+                    VStack(spacing: 0) {
+                        if let seconds = state.seconds {
+                            FactRow(name: L("Print time"), value: Words.duration(seconds: seconds))
+                        }
+                        if let grams = state.grams {
+                            FactRow(name: L("Weight"), value: Words.grams(grams))
+                        }
+                    }
+                }
                 next
+                if state.sliced != nil, !state.stopsWhenSaved {
+                    PillButton(title: L("Show in the library"), kind: .normal) { store.send(.showInLibrary) }
+                }
             }
         }
 
@@ -328,6 +342,8 @@
                 VStack(spacing: Space.medium) {
                     PrintingVase(height: 150)
                     Text(L("The server slices the model…")).role(.detail, .muted)
+                    Text(L("You can close this screen. The app shows the result when it is ready."))
+                        .role(.small, .muted).multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
             } else {

@@ -32,6 +32,8 @@ public enum ImportAction: Sendable {
     case confirmSlice
     case cancelSlice
     case addToQueue
+    /// Closes the card and opens the sliced file in the library.
+    case showInLibrary
     case openLayers
     case openInStudio
 }
@@ -58,7 +60,8 @@ public enum ImportMessage: Sendable {
     case processValues(ProcessValues?)
     /// nil when the server did not give the colors.
     case sliceColors([PlateFilament]?)
-    case job(Result<SliceJob, APIError>)
+    /// The job of a file of the library. The last answer also has the details of the sliced file.
+    case job(file: Int, Result<SliceJob, APIError>, StoredFile?)
     /// The print is in the queue.
     case queued
     case studio(Result<URL, APIError>)
@@ -193,6 +196,46 @@ extension SliceForm {
     }
 }
 
+/// A slice that the server did not end yet.
+public struct SliceWork: Codable, Equatable, Sendable {
+    public var file: LibraryFile
+    public var model: String?
+    /// The person selected the profiles, not the settings of the file.
+    var asksForProfiles = false
+    /// nil until the server accepts the order.
+    public var job: SliceJob?
+}
+
+/// The end of a slice.
+public struct SliceResult: Codable, Equatable, Sendable, Identifiable {
+    /// The number of the source.
+    public var id: Int
+    public var title: String
+    public var sliced: LibraryFile?
+    public var seconds: Int?
+    public var grams: Double?
+    /// The server used the settings of the file, against the selection of the person.
+    public var hasIgnoredProfiles = false
+    public var error: UserError?
+
+    init(_ work: SliceWork, _ result: Result<SliceJob, APIError>, _ details: StoredFile?) {
+        id = work.file.id
+        title = FileName.title(work.file.name)
+        switch result {
+        // The server forgets a job after some time and after a restart.
+        case .failure(.rejected(404, _)) where work.job != nil: error = UserError(.lostSlice)
+        case let .failure(problem): error = UserError(problem)
+        case let .success(job) where job.phase == .completed:
+            sliced = job.file
+            error = job.file == nil ? UserError(.badAnswer) : nil
+            seconds = details?.seconds
+            grams = details?.grams
+            hasIgnoredProfiles = work.asksForProfiles && job.usedFileSettings
+        case let .success(job): error = UserError(.slicing, reason: job.reason)
+        }
+    }
+}
+
 public struct ImportState: Codable, Equatable, Sendable {
     public enum Step: String, Codable, Sendable {
         case link, card, saved
@@ -222,13 +265,16 @@ public struct ImportState: Codable, Equatable, Sendable {
     public var job: SliceJob?
     /// The printer model of the last slice.
     var slicedModel: String?
-    /// The person selected the profiles for the last slice, not the settings of the file.
-    var asksForProfiles = false
     /// The server used the settings of the file, against the selection of the person.
     public var hasIgnoredProfiles = false
     /// The sliced file that can go to the queue.
     public var sliced: LibraryFile?
+    /// The print time and the weight of the sliced file.
+    public var seconds: Int?
+    public var grams: Double?
     public var isInQueue = false
+    /// The slices on the server, by the number of the source. They continue when the card closes.
+    public var works: [Int: SliceWork] = [:]
 
     public var recent: [RecentImport] = []
     public var hasLoadedRecent = false

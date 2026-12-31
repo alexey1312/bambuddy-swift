@@ -169,6 +169,18 @@ extension BehaviorTests {
             #expect(app.importer?.hasIgnoredProfiles == asksForProfiles)
         }
 
+        @Test("The note about a slice also says that the server used the settings of the file")
+        func ignoredAfterClose() async {
+            let app = await form { await $0.setIgnoresProfiles(true) }
+            app.perform("setFileSettings", .object(["isOn": .bool(false)]))
+            app.perform("confirmSlice")
+            app.app.main?.importer.send(.close)
+            for _ in 0 ..< 10 where app.app.main?.state.slices.isEmpty == true {
+                await app.clock.advance(ImportModel.jobInterval)
+            }
+            #expect(app.app.main?.state.slices.first?.hasIgnoredProfiles == true)
+        }
+
         @Test("After a slice, the layers open above the card")
         func layers() async {
             let app = await form()

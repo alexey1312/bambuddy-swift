@@ -15112,6 +15112,29 @@
         }
       }
     },
+    "Show in the library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in the library"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кітапханада көрсету"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать в библиотеке"
+          }
+        }
+      }
+    },
     "Show in the menu bar": {
       "extractionState": "manual",
       "localizations": {
@@ -20448,6 +20471,29 @@
         }
       }
     },
+    "The server does not know the result of the slice any more. Look in the library.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server does not know the result of the slice any more. Look in the library."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер кесу нәтижесін енді білмейді. Кітапханадан қараңыз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер уже не помнит результат нарезки. Посмотрите в библиотеке."
+          }
+        }
+      }
+    },
     "The server does not look for a newer version": {
       "extractionState": "manual",
       "localizations": {
@@ -23438,6 +23484,29 @@
         }
       }
     },
+    "You can close this screen. The app shows the result when it is ready.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can close this screen. The app shows the result when it is ready."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл экранды жабуға болады. Нәтиже дайын болғанда, қолданба оны көрсетеді."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот экран можно закрыть. Приложение покажет результат, когда он будет готов."
+          }
+        }
+      }
+    },
     "You can print without them. The time, the weight and the colors are unknown.": {
       "extractionState": "manual",
       "localizations": {
@@ -24082,6 +24151,29 @@
         }
       }
     },
+    "“%1” is not sliced. %2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1” is not sliced. %2"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» кесілмеді. %2"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1» не нарезан. %2"
+          }
+        }
+      }
+    },
     "“%1” is paused": {
       "extractionState": "manual",
       "localizations": {
@@ -24124,6 +24216,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%1»: печать готова"
+          }
+        }
+      }
+    },
+    "“%1” is sliced": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1” is sliced"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1»: кесу дайын"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1»: нарезка готова"
           }
         }
       }
