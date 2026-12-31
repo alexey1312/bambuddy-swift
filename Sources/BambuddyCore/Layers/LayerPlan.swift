@@ -157,6 +157,25 @@ public struct LayerPlan: Encodable, Equatable, Sendable {
     public let outside: Outside
     /// The layers with supports. The number of the first layer is 0.
     public let supports: [ClosedRange<Int>]
+    /// The plastic of each layer.
+    public let amounts: Amounts
+
+    /// The plastic of each layer in mm³, by type of line and by filament.
+    public struct Amounts: Equatable, Sendable {
+        /// One number for each `LineKind`, layer after layer.
+        public let kinds: [Float]
+        /// One number for each filament of the plan, layer after layer.
+        public let filaments: [Float]
+
+        public func kind(_ kind: LineKind, layer: Int) -> Float {
+            kinds[layer * LineKind.allCases.count + Int(kind.rawValue)]
+        }
+
+        /// `index` is the position in the list of the plan, not the number of the filament.
+        public func filament(_ index: Int, of count: Int, layer: Int) -> Float {
+            filaments[layer * count + index]
+        }
+    }
 
     /// The numbers of some lines, and the first of them for each layer. The last start is the end of the list.
     public struct Outside: Equatable, Sendable {
@@ -180,6 +199,7 @@ public struct LayerPlan: Encodable, Equatable, Sendable {
             }
         }
         self.supports = supports
+        amounts = Self.weigh(lines, layers, filaments)
     }
 
     /// The lines of these layers. The number of the first layer is 0.
@@ -203,6 +223,30 @@ public struct LayerPlan: Encodable, Equatable, Sendable {
     /// The highest layer with supports.
     public var lastSupport: Int? {
         supports.last?.upperBound
+    }
+
+    private static func weigh(_ lines: LineStore, _ layers: [LayerFacts], _ filaments: [Filament]) -> Amounts {
+        let types = LineKind.allCases.count
+        var kinds = [Float](repeating: 0, count: layers.count * types)
+        var colors = [Float](repeating: 0, count: layers.count * filaments.count)
+        var places = [Int?](repeating: nil, count: 256)
+        for (index, filament) in filaments.enumerated() {
+            places[filament.id] = index
+        }
+        for layer in layers.indices {
+            for index in range(layer ... layer, layers, lines) {
+                let line = lines[index]
+                let width = Float(line.endX) - Float(line.startX), depth = Float(line.endY) - Float(line.startY)
+                let length = (width * width + depth * depth).squareRoot()
+                // Each number of a line is in 0.01 mm.
+                let amount = length * Float(line.width) * Float(line.height) / 1_000_000
+                kinds[layer * types + Int(line.kind)] += amount
+                if let place = places[Int(line.filament)] {
+                    colors[layer * filaments.count + place] += amount
+                }
+            }
+        }
+        return Amounts(kinds: kinds, filaments: colors)
     }
 
     private static func findOutside(_ lines: LineStore, _ layers: [LayerFacts]) -> Outside {

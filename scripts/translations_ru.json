@@ -1056,5 +1056,7 @@
   "The slicer used the settings of the file, not your changes.": "Слайсер взял настройки из файла, а не ваши изменения.",
   "The file is for a different printer or nozzle, so the selected profiles apply.": "Файл сделан для другого принтера или сопла, поэтому применяются выбранные профили.",
   "Only for a file for this printer and nozzle. The selected profiles then do not apply.": "Только если файл сделан для этого принтера и сопла. Тогда выбранные профили не применяются.",
-  "The author made them for this printer. Turn them off to change a setting.": "Автор задал их для этого принтера. Выключите, чтобы менять настройки."
+  "The author made them for this printer. Turn them off to change a setting.": "Автор задал их для этого принтера. Выключите, чтобы менять настройки.",
+  "All layers": "Целиком",
+  "Slow": "Точно"
 }

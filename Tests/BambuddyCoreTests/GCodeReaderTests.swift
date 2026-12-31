@@ -101,6 +101,13 @@ struct GCodeReaderTests {
         )
         #expect(plan.lastSupport == 1)
         #expect(plan.supports == [0 ... 1])
+        for layer in plan.layers.indices {
+            let kinds = LineKind.allCases.reduce(Float(0)) { $0 + plan.amounts.kind($1, layer: layer) }
+            let count = plan.filaments.count
+            let colors = (0 ..< count).reduce(Float(0)) { $0 + plan.amounts.filament($1, of: count, layer: layer) }
+            #expect(kinds > 0)
+            #expect(abs(kinds - colors) < 0.001)
+        }
         #expect(plan.outside.lines == [0, 2, 3])
         #expect(plan.outside.starts == [0, 1, 2, 3])
         #expect(plan.range(1 ... 2) == 2 ..< 4)
