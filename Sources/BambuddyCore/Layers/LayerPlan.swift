@@ -236,7 +236,8 @@ public struct LayerPlan: Encodable, Equatable, Sendable {
         for layer in layers.indices {
             for index in range(layer ... layer, layers, lines) {
                 let line = lines[index]
-                let length = hypot(Float(line.endX) - Float(line.startX), Float(line.endY) - Float(line.startY))
+                let width = Float(line.endX) - Float(line.startX), depth = Float(line.endY) - Float(line.startY)
+                let length = (width * width + depth * depth).squareRoot()
                 // Each number of a line is in 0.01 mm.
                 let amount = length * Float(line.width) * Float(line.height) / 1_000_000
                 kinds[layer * types + Int(line.kind)] += amount
