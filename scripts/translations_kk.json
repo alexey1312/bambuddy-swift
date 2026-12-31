@@ -1054,5 +1054,7 @@
   "The slicer used the settings of the file, not your changes.": "Слайсер өзгерістеріңізді емес, файлдағы баптауларды қолданды.",
   "The file is for a different printer or nozzle, so the selected profiles apply.": "Файл басқа принтерге немесе саптамаға арналған, сондықтан таңдалған профильдер қолданылады.",
   "Only for a file for this printer and nozzle. The selected profiles then do not apply.": "Тек файл осы принтер мен саптамаға арналған болса. Сонда таңдалған профильдер қолданылмайды.",
-  "The author made them for this printer. Turn them off to change a setting.": "Автор оларды осы принтерге арнап жасаған. Баптауды өзгерту үшін өшіріңіз."
+  "The author made them for this printer. Turn them off to change a setting.": "Автор оларды осы принтерге арнап жасаған. Баптауды өзгерту үшін өшіріңіз.",
+  "All layers": "Толығымен",
+  "Slow": "Дәл"
 }
