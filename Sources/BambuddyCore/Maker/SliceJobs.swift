@@ -49,6 +49,7 @@ extension ImportModel {
         state.sliced = end.sliced
         state.seconds = end.seconds
         state.grams = end.grams
+        state.hasIgnoredProfiles = end.hasIgnoredProfiles
         state.error = end.error ?? state.error
         return .none
     }

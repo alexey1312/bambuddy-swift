@@ -26,6 +26,10 @@ The app SHALL follow each slice job until its end while the app runs.
 - **WHEN** a person closes the screen and the slice fails
 - **THEN** each section shows a note with the reason
 
+#### Scenario: Server ignores the profiles after the screen closes
+- **WHEN** the slice ends after its screen closes, and the server used the settings of the file against the selection
+- **THEN** the note also says this
+
 #### Scenario: Same file again
 - **WHEN** a person opens the file again while the server slices it
 - **THEN** the screen shows the running job, and the server gets no second job

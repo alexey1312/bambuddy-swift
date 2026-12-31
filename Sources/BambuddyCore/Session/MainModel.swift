@@ -106,6 +106,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     public let queue: QueueModel
     /// The screen before a print. The library, the history and the import open it.
     public let printStart: PrintStartModel
+    public let layers: LayersModel
     public let library: LibraryModel
     /// Sends a file of the device to the library.
     public let upload: UploadModel
@@ -157,6 +158,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         watch = WatchModel(client: client, clock: services.clock)
         queue = QueueModel(client: client, clock: services.clock)
         printStart = PrintStartModel(client: client, clock: services.clock)
+        layers = LayersModel(client: client)
         virtualPrinters = VirtualPrinterModel(client: client, clock: services.clock)
         library = LibraryModel(client: client)
         upload = UploadModel(client: client, clock: services.clock)
@@ -250,6 +252,8 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
 
     private func connectLibrary() {
         library.onSlice = { [weak self] in self?.importer.receive(.openFile($0)) }
+        library.onLayers = { [weak self] in self?.layers.receive(.open($0)) }
+        importer.onLayers = { [weak self] in self?.layers.receive(.open($0)) }
         importer.onClose = { [weak self] in self?.library.receive(.changed) }
         importer.onShow = { [weak self] in self?.showFile($0) }
         importer.onResult = { [weak self] in
@@ -463,6 +467,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         virtualPrinters.close()
         queue.close()
         printStart.close()
+        layers.close()
         library.close()
         upload.close()
         projects.close()

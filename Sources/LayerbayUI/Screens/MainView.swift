@@ -271,6 +271,7 @@
             return Words.list(
                 L("“%1” is sliced", slice.title), slice.seconds.map { Words.duration(seconds: $0) },
                 slice.grams.map { Words.grams($0) },
+                slice.hasIgnoredProfiles ? L("The slicer used the settings of the file, not your changes.") : nil,
             )
         }
     }

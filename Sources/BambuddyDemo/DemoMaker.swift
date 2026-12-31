@@ -45,11 +45,14 @@ public struct DemoMaker: Sendable {
         var id: Int
         var file: Int
         var polls = 0
+        var usesFileSettings = false
     }
 
     var cloud = Cloud.signedIn
     var hasSlicer = true
     var hasCaptcha = false
+    var ignoresProfiles = false
+    var hasFileSupports = false
     /// The reason of the next failed slice job.
     var sliceFailure: String?
     var files: [File]
@@ -143,17 +146,22 @@ public struct DemoMaker: Sendable {
             ["id": name, "name": name, "source": "standard", "compatible_printers": printers ?? NSNull()]
         }
         let x1 = "Bambu Lab X1 Carbon 0.4 nozzle", a1 = "Bambu Lab A1 0.4 nozzle", p1 = "Bambu Lab P1S 0.4 nozzle"
+        // The names of this printer are the longest ones, so they show a row that is too narrow.
+        let h3 = "Bambu Lab H3C 0.2 nozzle"
         return [
             "cloud_status": "ok",
             "standard": [
-                "printer": [preset(x1), preset(a1), preset(p1)],
+                "printer": [preset(x1), preset(a1), preset(p1), preset(h3)],
                 "process": [
                     preset("0.20mm Standard @BBL X1C", [x1, p1]), preset("0.28mm Extra Draft @BBL X1C", [x1, p1]),
                     preset("0.20mm Standard @BBL A1", [a1]), preset("0.28mm Extra Draft @BBL A1", [a1]),
+                    preset("0.10mm High Quality @BBL H3C 0.2 nozzle", [h3]),
                 ],
                 "filament": [
                     preset("Bambu PLA Basic @BBL X1C", [x1, p1]), preset("Bambu PETG HF @BBL X1C", [x1]),
                     preset("Bambu PLA Basic @BBL A1", [a1]), preset("Bambu PETG HF @BBL A1", [a1]),
+                    preset("Bambu PLA Basic @BBL H3C 0.2 nozzle", [h3]),
+                    preset("Bambu PETG HF @BBL H3C 0.2 nozzle", [h3]),
                 ],
             ] as DemoServer.JSON,
         ]
@@ -308,10 +316,14 @@ extension DemoServer {
         }
         switch parts[3] {
         case "thumbnail": return HTTPResponse(status: 200, body: DemoPictures.model(file.object.shape))
+        case "gcode": return gcodeRoute(entry, file)
         case "slicer-token": return Self.json(["token": "download"])
         case "slice":
             guard maker.hasSlicer else { return Self.error(400, "No slicer") }
-            let job = DemoMaker.Job(id: 700 + maker.jobs.count, file: file.id)
+            let asksForFile = entry.json?["use_embedded_settings"] as? Bool == true
+            let job = DemoMaker.Job(
+                id: 700 + maker.jobs.count, file: file.id, usesFileSettings: asksForFile || maker.ignoresProfiles,
+            )
             maker.jobs.append(job)
             var response = Self.json(["job_id": job.id, "status": "pending"])
             response.status = 202
@@ -336,7 +348,10 @@ extension DemoServer {
         let name = source.object.name + ".gcode.3mf"
         let file = maker.files.first { $0.name == name } ?? addFile(name, source.object, link: nil)
         return Self.json([
-            "job_id": id, "status": "completed", "result": ["library_file_id": file.id, "name": source.object.name],
+            "job_id": id, "status": "completed", "result": [
+                "library_file_id": file.id, "name": source.object.name,
+                "used_embedded_settings": maker.jobs[index].usesFileSettings,
+            ] as JSON,
         ])
     }
 }

@@ -366,6 +366,8 @@ public struct UserError: Codable, Equatable, Sendable {
         case slicing
         /// The server does not know the job of a slice any more.
         case lostSlice
+        /// The file has no G-code with layers.
+        case noLayers
     }
 
     public var kind: Kind

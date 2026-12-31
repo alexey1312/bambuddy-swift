@@ -295,11 +295,14 @@ public struct SliceOrder: Equatable, Sendable {
     public var plate: Int
     /// The settings of the author stay. The presets are then only a formality of the request.
     public var usesFileSettings: Bool
+    /// The values that the person changed. They replace the values of the process profile.
+    public var overrides: [String: ProcessValue]
 
     public init(
         printer: SlicePreset, process: SlicePreset, filaments: [SlicePreset], colors: [String?] = [], plate: Int = 1,
-        usesFileSettings: Bool,
+        usesFileSettings: Bool, overrides: [String: ProcessValue] = [:],
     ) {
+        self.overrides = overrides
         self.printer = printer
         self.process = process
         self.filaments = filaments
@@ -322,6 +325,7 @@ public struct SliceOrder: Equatable, Sendable {
             case printer = "printer_preset", process = "process_preset", filaments = "filament_presets"
             case colors = "filament_colours"
             case plate, exportsProject = "export_3mf", usesFileSettings = "use_embedded_settings"
+            case overrides = "process_overrides"
         }
 
         let printer, process: Reference
@@ -331,6 +335,7 @@ public struct SliceOrder: Equatable, Sendable {
         // The queue needs the plate picture and the filament data of a project file.
         let exportsProject = true
         let usesFileSettings: Bool
+        let overrides: [String: ProcessValue]?
     }
 
     var body: Body {
@@ -339,6 +344,8 @@ public struct SliceOrder: Equatable, Sendable {
             filaments: filaments.map(Body.Reference.init),
             colors: colors.contains { $0 != nil } ? colors.map { $0.map { "#" + $0 } ?? "" } : nil, plate: plate,
             usesFileSettings: usesFileSettings,
+            // The server ignores the values together with the settings of the file.
+            overrides: usesFileSettings || overrides.isEmpty ? nil : overrides,
         )
     }
 }
@@ -353,10 +360,21 @@ public struct SliceJob: Codable, Equatable, Sendable {
     /// The sliced file, after the job.
     public var file: LibraryFile?
     public var reason: String?
+    /// The slicer did not accept the profiles, so the server used the settings of the file.
+    public var usedFileSettings: Bool
+
+    private struct Outcome: Decodable {
+        let usedFileSettings: Bool
+
+        init(from decoder: any Decoder) throws {
+            usedFileSettings = try LenientContainer(decoder).bool("used_embedded_settings") ?? false
+        }
+    }
 
     public init(from decoder: any Decoder) throws {
         let source = try LenientContainer(decoder)
         id = try source.id("job_id")
+        usedFileSettings = source.value("result", Outcome.self)?.usedFileSettings ?? false
         phase = switch source.string("status") {
         case "completed": .completed
         case "failed", "cancelled": .failed
@@ -378,10 +396,11 @@ public struct SliceJob: Codable, Equatable, Sendable {
         try container.encode(phase, forKey: .phase)
         try container.encodeIfPresent(file, forKey: .file)
         try container.encodeIfPresent(reason, forKey: .reason)
+        try container.encode(usedFileSettings, forKey: .usedFileSettings)
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id = "job_id", phase = "status", file = "result", reason = "error_detail"
+        case id = "job_id", phase = "status", file = "result", reason = "error_detail", usedFileSettings
     }
 }
 
