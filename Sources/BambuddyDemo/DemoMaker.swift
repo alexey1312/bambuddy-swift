@@ -45,11 +45,14 @@ public struct DemoMaker: Sendable {
         var id: Int
         var file: Int
         var polls = 0
+        var usesFileSettings = false
     }
 
     var cloud = Cloud.signedIn
     var hasSlicer = true
     var hasCaptcha = false
+    var ignoresProfiles = false
+    var hasFileSupports = false
     /// The reason of the next failed slice job.
     var sliceFailure: String?
     var files: [File]
@@ -313,10 +316,14 @@ extension DemoServer {
         }
         switch parts[3] {
         case "thumbnail": return HTTPResponse(status: 200, body: DemoPictures.model(file.object.shape))
+        case "gcode": return gcodeRoute(entry, file)
         case "slicer-token": return Self.json(["token": "download"])
         case "slice":
             guard maker.hasSlicer else { return Self.error(400, "No slicer") }
-            let job = DemoMaker.Job(id: 700 + maker.jobs.count, file: file.id)
+            let asksForFile = entry.json?["use_embedded_settings"] as? Bool == true
+            let job = DemoMaker.Job(
+                id: 700 + maker.jobs.count, file: file.id, usesFileSettings: asksForFile || maker.ignoresProfiles,
+            )
             maker.jobs.append(job)
             var response = Self.json(["job_id": job.id, "status": "pending"])
             response.status = 202
@@ -341,7 +348,10 @@ extension DemoServer {
         let name = source.object.name + ".gcode.3mf"
         let file = maker.files.first { $0.name == name } ?? addFile(name, source.object, link: nil)
         return Self.json([
-            "job_id": id, "status": "completed", "result": ["library_file_id": file.id, "name": source.object.name],
+            "job_id": id, "status": "completed", "result": [
+                "library_file_id": file.id, "name": source.object.name,
+                "used_embedded_settings": maker.jobs[index].usesFileSettings,
+            ] as JSON,
         ])
     }
 }

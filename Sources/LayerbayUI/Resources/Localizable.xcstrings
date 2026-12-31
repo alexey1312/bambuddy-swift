@@ -783,6 +783,29 @@
         }
       }
     },
+    "A large file can take a minute.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A large file can take a minute."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үлкен файлға бір минут кетуі мүмкін."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Большой файл может занять минуту."
+          }
+        }
+      }
+    },
     "A message can be late: the phone decides when the app asks the server.": {
       "extractionState": "manual",
       "localizations": {
@@ -1910,6 +1933,29 @@
         }
       }
     },
+    "As in the profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As in the profile"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профильдегідей"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как в профиле"
+          }
+        }
+      }
+    },
     "As on the server": {
       "extractionState": "manual",
       "localizations": {
@@ -2136,6 +2182,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Назад к модели"
+          }
+        }
+      }
+    },
+    "Back to the profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the profile"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профильдегіні қайтару"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть как в профиле"
+          }
+        }
+      }
+    },
+    "Back to the profile: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the profile: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профильдегіні қайтару: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть из профиля: %1"
           }
         }
       }
@@ -2435,6 +2527,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Синие PETG до 2 часов"
+          }
+        }
+      }
+    },
+    "Bottom surface": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bottom surface"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Төменгі бет"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нижняя поверхность"
           }
         }
       }
@@ -3543,6 +3658,29 @@
         }
       }
     },
+    "Colors": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colors"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Түстер"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цвета"
+          }
+        }
+      }
+    },
     "Compare the address with the display of the printer.": {
       "extractionState": "manual",
       "localizations": {
@@ -4620,6 +4758,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Готово. Apple TV показывает ваши принтеры."
+          }
+        }
+      }
+    },
+    "Drawing of one layer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drawing of one layer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бір қабаттың суреті"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рисунок одного слоя"
+          }
+        }
+      }
+    },
+    "Drawing of the model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drawing of the model"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельдің суреті"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рисунок модели"
           }
         }
       }
@@ -6349,6 +6533,29 @@
         }
       }
     },
+    "Hidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жасырылған"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрыто"
+          }
+        }
+      }
+    },
     "Hide these messages": {
       "extractionState": "manual",
       "localizations": {
@@ -6855,6 +7062,52 @@
         }
       }
     },
+    "Infill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infill"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Толтыру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заполнение"
+          }
+        }
+      }
+    },
+    "Inner wall": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inner wall"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ішкі қабырға"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Внутренняя стенка"
+          }
+        }
+      }
+    },
     "Insert the memory card": {
       "extractionState": "manual",
       "localizations": {
@@ -7338,6 +7591,29 @@
         }
       }
     },
+    "Layer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қабат"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слой"
+          }
+        }
+      }
+    },
     "Layer %1": {
       "extractionState": "manual",
       "localizations": {
@@ -7522,6 +7798,29 @@
         }
       }
     },
+    "Less: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Less: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Азайту: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Меньше: %1"
+          }
+        }
+      }
+    },
     "Level of the hot bed": {
       "extractionState": "manual",
       "localizations": {
@@ -7683,6 +7982,29 @@
         }
       }
     },
+    "Line type": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line type"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сызық түрі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тип линии"
+          }
+        }
+      }
+    },
     "Link": {
       "extractionState": "manual",
       "localizations": {
@@ -7840,6 +8162,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обновить страницу"
+          }
+        }
+      }
+    },
+    "Loading the layers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading the layers"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қабаттар жүктелуде"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загружаем слои"
+          }
+        }
+      }
+    },
+    "Loading…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading…"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жүктелуде…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузка…"
           }
         }
       }
@@ -8626,6 +8994,29 @@
         }
       }
     },
+    "Model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель"
+          }
+        }
+      }
+    },
     "Model %1": {
       "extractionState": "manual",
       "localizations": {
@@ -8737,6 +9128,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Другие действия"
+          }
+        }
+      }
+    },
+    "More: %1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More: %1"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көбейту: %1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Больше: %1"
           }
         }
       }
@@ -10052,6 +10466,52 @@
         }
       }
     },
+    "No support stands on the model.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No support stands on the model."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тіректер модельдің үстінде тұрмайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поддержки не будут стоять на самой модели."
+          }
+        }
+      }
+    },
+    "No supports": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No supports"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тіректер жоқ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без поддержек"
+          }
+        }
+      }
+    },
     "Normal": {
       "extractionState": "manual",
       "localizations": {
@@ -10071,6 +10531,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обычный"
+          }
+        }
+      }
+    },
+    "Normal supports": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal supports"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кәдімгі"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обычные"
           }
         }
       }
@@ -10696,6 +11179,52 @@
         }
       }
     },
+    "One layer down": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One layer down"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бір қабат төмен"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На слой ниже"
+          }
+        }
+      }
+    },
+    "One layer up": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One layer up"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бір қабат жоғары"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На слой выше"
+          }
+        }
+      }
+    },
     "One less: %1": {
       "extractionState": "manual",
       "localizations": {
@@ -10784,6 +11313,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Только если файл сделан для этого принтера и сопла. Тогда выбранные профили не применяются."
+          }
+        }
+      }
+    },
+    "Only from the plate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only from the plate"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тек пластинадан"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только от пластины"
           }
         }
       }
@@ -11382,6 +11934,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оранжевый"
+          }
+        }
+      }
+    },
+    "Other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басқа"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другое"
+          }
+        }
+      }
+    },
+    "Outer wall": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outer wall"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сыртқы қабырға"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Внешняя стенка"
+          }
+        }
+      }
+    },
+    "Overhang and bridge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overhang and bridge"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Асылма және көпір"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нависание и мост"
           }
         }
       }
@@ -12026,6 +12647,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цена за штуку"
+          }
+        }
+      }
+    },
+    "Prime tower": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prime tower"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тазарту мұнарасы"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Черновая башня"
           }
         }
       }
@@ -13015,6 +13659,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Прочитать пластины ещё раз"
+          }
+        }
+      }
+    },
+    "Reading the layers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the layers"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қабаттар оқылуда"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читаем слои"
           }
         }
       }
@@ -14491,6 +15158,29 @@
         }
       }
     },
+    "Show the complete model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the complete model"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельді толық көрсету"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать модель целиком"
+          }
+        }
+      }
+    },
     "Show the list of spools": {
       "extractionState": "manual",
       "localizations": {
@@ -14928,6 +15618,29 @@
         }
       }
     },
+    "Skirt and brim": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skirt and brim"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белдеу және жиек"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Юбка и кайма"
+          }
+        }
+      }
+    },
     "Slice": {
       "extractionState": "manual",
       "localizations": {
@@ -15039,6 +15752,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Снег"
+          }
+        }
+      }
+    },
+    "Solid infill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solid infill"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тұтас толтыру"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сплошное заполнение"
           }
         }
       }
@@ -15779,6 +16515,75 @@
         }
       }
     },
+    "Support": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тірек"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поддержка"
+          }
+        }
+      }
+    },
+    "Support interface": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support interface"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тіректің жанасу қабаты"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Связующий слой поддержки"
+          }
+        }
+      }
+    },
+    "Supports": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supports"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тіректер"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поддержки"
+          }
+        }
+      }
+    },
     "Switch off": {
       "extractionState": "manual",
       "localizations": {
@@ -16515,25 +17320,25 @@
         }
       }
     },
-    "The author made them for this printer. The selected profiles do not apply.": {
+    "The author made them for this printer. Turn them off to change a setting.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The author made them for this printer. The selected profiles do not apply."
+            "value": "The author made them for this printer. Turn them off to change a setting."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Автор оларды осы принтерге арнап жасаған. Таңдалған профильдер қолданылмайды."
+            "value": "Автор оларды осы принтерге арнап жасаған. Баптауды өзгерту үшін өшіріңіз."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Автор задал их для этого принтера. Выбранные профили не применяются."
+            "value": "Автор задал их для этого принтера. Выключите, чтобы менять настройки."
           }
         }
       }
@@ -17270,6 +18075,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Прошлая модель ещё на столе."
+          }
+        }
+      }
+    },
+    "The layers did not load": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The layers did not load"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қабаттар жүктелмеді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слои не загрузились"
           }
         }
       }
@@ -19804,6 +20632,29 @@
         }
       }
     },
+    "The server prepares the file…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server prepares the file…"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер файлды дайындауда…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер готовит файл…"
+          }
+        }
+      }
+    },
     "The server reads the colors of the file…": {
       "extractionState": "manual",
       "localizations": {
@@ -20168,6 +21019,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нарезка остановилась: %1"
+          }
+        }
+      }
+    },
+    "The slicer used the settings of the file, not your changes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The slicer used the settings of the file, not your changes."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слайсер өзгерістеріңізді емес, файлдағы баптауларды қолданды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слайсер взял настройки из файла, а не ваши изменения."
           }
         }
       }
@@ -20701,6 +21575,29 @@
         }
       }
     },
+    "This device cannot draw the layers.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device cannot draw the layers."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл құрылғы қабаттарды сала алмайды."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство не может нарисовать слои."
+          }
+        }
+      }
+    },
     "This device cannot read NFC tags.": {
       "extractionState": "manual",
       "localizations": {
@@ -20766,6 +21663,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вы выйдете из учётной записи на сайте. Файлы на сервере останутся."
+          }
+        }
+      }
+    },
+    "This file has no layers. Slice it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file has no layers. Slice it again."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл файлда қабаттар жоқ. Оны қайта кесіңіз."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В этом файле нет слоёв. Нарежьте его заново."
           }
         }
       }
@@ -21368,6 +22288,29 @@
         }
       }
     },
+    "Top surface": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top surface"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоғарғы бет"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Верхняя поверхность"
+          }
+        }
+      }
+    },
     "Tour of the app": {
       "extractionState": "manual",
       "localizations": {
@@ -21410,6 +22353,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ёлка"
+          }
+        }
+      }
+    },
+    "Tree supports": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tree supports"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ағаш тәрізді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Древовидные"
           }
         }
       }
@@ -21736,6 +22702,52 @@
         }
       }
     },
+    "View": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көрініс"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вид"
+          }
+        }
+      }
+    },
+    "View layers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View layers"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қабаттар"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слои"
+          }
+        }
+      }
+    },
     "Virtual printer": {
       "extractionState": "manual",
       "localizations": {
@@ -21755,6 +22767,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Виртуальный принтер"
+          }
+        }
+      }
+    },
+    "Visible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visible"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көрінеді"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видно"
           }
         }
       }
@@ -21847,6 +22882,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ждёт в очереди, пока вы не нажмёте «Начать»"
+          }
+        }
+      }
+    },
+    "Walls": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walls"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қабырғалар"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стенки"
           }
         }
       }

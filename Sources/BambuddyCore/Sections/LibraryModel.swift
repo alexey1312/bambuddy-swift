@@ -14,6 +14,7 @@ public enum LibraryAction: Sendable {
     case slice
     /// Opens the screen that starts a print.
     case requestQueue
+    case openLayers
     case requestRemoval
     case confirmRemoval
     case cancelRemoval
@@ -108,6 +109,7 @@ public struct LibraryState: Codable, Equatable, Sendable {
 public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, LibraryMessage> {
     var onSlice: (@MainActor (LibraryFile) -> Void)?
     var onPrint: (@MainActor (PrintJob) -> Void)?
+    var onLayers: (@MainActor (LayersFile) -> Void)?
     var onFolders: (@MainActor ([LibraryFolder]) -> Void)?
 
     private let client: BambuddyClient
@@ -156,6 +158,10 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
             state.error = nil
             let job = PrintJob(origin: .library, source: .file(file.id), name: file.title, model: file.printerModel)
             return .run { [weak self] _ in self?.onPrint?(job) }
+        case .openLayers:
+            guard let file = state.openedFile, file.isSliced else { return .none }
+            let layers = LayersFile(origin: .library, source: .file(file.id), name: file.title)
+            return .run { [weak self] _ in self?.onLayers?(layers) }
         case .requestRemoval: state.asksRemoval = state.openedFile.map { !$0.isExternal } ?? false
         case .cancelRemoval: state.asksRemoval = false
         case .confirmRemoval:

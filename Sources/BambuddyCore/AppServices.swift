@@ -364,6 +364,8 @@ public struct UserError: Codable, Equatable, Sendable {
         case makerWorld
         case cloudSignIn, cloudRefused, captcha
         case slicing
+        /// The file has no G-code with layers.
+        case noLayers
     }
 
     public var kind: Kind

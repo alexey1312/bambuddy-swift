@@ -39,7 +39,10 @@ public protocol BambuddyTransport: Sendable {
     ) async throws -> HTTPResponse
 
     /// Writes the body of a good answer to the disk. The body of the result is then empty.
-    func download(_ request: HTTPRequest, to file: URL) async throws -> HTTPResponse
+    /// `progress` gets the received bytes and the size of the body, or nil when the server does not name it.
+    func download(
+        _ request: HTTPRequest, to file: URL, progress: @escaping @Sendable (Int, Int?) -> Void,
+    ) async throws -> HTTPResponse
 
     /// The text messages of a WebSocket. The stream ends with an error when the connection ends.
     func webSocket(_ url: URL) -> AsyncThrowingStream<String, any Error>
