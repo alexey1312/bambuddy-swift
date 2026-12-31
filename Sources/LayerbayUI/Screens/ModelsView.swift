@@ -100,26 +100,18 @@
             .onChange(of: state.opened) { places.offsets["file"] = nil }
             .onChange(of: projects.state.opened) { places.offsets["project"] = nil }
             .onChange(of: state.folder) { places.offsets["library"] = nil }
-            #if os(iOS) || os(macOS)
-                // A fold makes the page again and would close its dialogs.
-                .background {
-                    if let file = state.openedFile {
-                        Color.clear.modifier(FileDialogs(file: file, store: store)).id(file.id)
-                    }
-                }
-            #endif
-                .sheet(isPresented: Binding(
-                    get: { importStore.state.isOpen }, set: { if !$0 { importStore.send(.close) } },
-                )) {
-                    ImportView(store: importStore, images: main.images, start: Store.of(main.printStart))
-                }
-                .sheet(isPresented: Binding(
-                    get: { projectForm.state.draft != nil }, set: { if !$0 { projectForm.send(.closeForm) } },
-                )) {
-                    ProjectForm(store: projectForm)
-                }
-                .startsPrints(Store.of(main.printStart), .library, images: main.images)
-                .modifier(ProjectTransfers(main: main, picks: $picksProject))
+            .sheet(isPresented: Binding(
+                get: { importStore.state.isOpen }, set: { if !$0 { importStore.send(.close) } },
+            )) {
+                ImportView(store: importStore, images: main.images, start: Store.of(main.printStart))
+            }
+            .sheet(isPresented: Binding(
+                get: { projectForm.state.draft != nil }, set: { if !$0 { projectForm.send(.closeForm) } },
+            )) {
+                ProjectForm(store: projectForm)
+            }
+            .startsPrints(Store.of(main.printStart), .library, images: main.images)
+            .modifier(ProjectTransfers(main: main, picks: $picksProject))
         }
 
         var showsProjects: Bool {
@@ -219,8 +211,13 @@
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: Space.regular) {
                     ConnectionNotes(store: mainStore)
-                    if let error = state.removalError ?? (state.opened == nil ? state.error : nil) {
+                    // One condition: each empty one takes a space on Android.
+                    if let error = state.listError ?? (state.opened == nil ? state.error : nil) {
                         Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
+                    } else if let printer = state.sentTo, state.opened == nil || state.opened != state.sentFile {
+                        Banner(text: L("The print is in the queue of %1.", printer), tone: .active) {
+                            store.send(.dismissSent)
+                        }
                     }
                     if state.activeQuery == nil, let folder = state.openedFolder {
                         way(folder)
@@ -250,6 +247,14 @@
                 .readable(1000)
                 .animation(reduceMotion ? nil : .snappy(duration: Motion.change), value: state.folder)
             }
+            #if os(Android)
+            .background {
+                if let file = state.file(state.removing), file.id != state.opened {
+                    Color.clear.modifier(RemovalDialog(file: file, store: store))
+                }
+                Color.clear.modifier(RenameDialog(store: store))
+            }
+            #endif
             .keepsScroll("library", in: places)
             .refreshable { store.send(.refresh) }
             .searchable(
@@ -268,6 +273,7 @@
                         .zoomSource(file.id, in: zoom)
                 }
                 .pressable()
+                .contextMenu { FileMenu(file: file, store: store) }
                 #if os(iOS) || os(macOS)
                     .shows(file.isSliced ? .model(file.id) : nil)
                 #endif
@@ -332,38 +338,6 @@
         }
     }
 
-    struct FileCard: View {
-        let file: StoredFile
-        let images: ImageLibrary
-        let isSelected: Bool
-
-        var body: some View {
-            VStack(alignment: .leading, spacing: Space.small) {
-                PrintPicture(file.hasImage ? .file(file.id) : nil, images: images, size: 116)
-                    .frame(maxWidth: .infinity)
-                Text(file.title).role(.label).lines(1)
-                if file.isSliced {
-                    HStack(spacing: Space.tiny) {
-                        IconView(.check).role(.small, .accent)
-                        Text(file.seconds.map { Words.duration(seconds: $0) } ?? L("Sliced"))
-                            .role(.small, .muted).lines(1)
-                    }
-                    .accessibilityLabel(Text(Words.list(
-                        L("Sliced"), file.seconds.map { Words.duration(seconds: $0) },
-                    )))
-                } else {
-                    Text(Words.list(file.kind, L("Not sliced"))).role(.small, .muted).lines(1)
-                }
-            }
-            .card(padding: Space.medium)
-            .overlay {
-                RoundedRectangle(cornerRadius: Radius.card).selectionStroke(isSelected)
-            }
-            .spokenAsOne()
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
-        }
-    }
-
     struct FileDetailView: View {
         let file: StoredFile
         let store: LibraryStore
@@ -389,7 +363,7 @@
                     if let error = state.error {
                         Banner(text: error.message, tone: .danger) { store.send(.dismissError) }
                     }
-                    if let printer = state.sentTo {
+                    if let printer = state.sentTo, state.sentFile == file.id {
                         Banner(text: L("The print is in the queue of %1.", printer), tone: .active)
                     }
                     if file.isSliced {
@@ -400,7 +374,11 @@
                     }
                     facts
                     if !file.isExternal {
-                        PillButton(title: L("Move to the trash"), kind: .danger, isBusy: state.isRemoving) {
+                        PillButton(
+                            title: L("Move to the trash"),
+                            kind: .danger,
+                            isBusy: state.isRemoving && state.removing == file.id,
+                        ) {
                             store.send(.requestRemoval)
                         }
                         .disabled(state.isRemoving)
@@ -417,7 +395,7 @@
             .navigationBarTitleDisplayMode(.inline)
             #endif
             #if os(Android)
-            .modifier(FileDialogs(file: file, store: store))
+            .modifier(RemovalDialog(file: file, store: store))
             #endif
         }
 
@@ -443,30 +421,6 @@
                     FactRow(name: L("Prints"), value: String(file.printCount))
                 }
             }
-        }
-    }
-
-    /// The questions about a file of the library.
-    struct FileDialogs: ViewModifier {
-        let file: StoredFile
-        let store: LibraryStore
-
-        var state: LibraryState {
-            store.state
-        }
-
-        func body(content: Content) -> some View {
-            content
-                .confirmationDialog(
-                    L("Move “%1” to the trash?", file.title),
-                    isPresented: question(state.asksRemoval) { store.send(.cancelRemoval) },
-                    titleVisibility: .visible,
-                ) {
-                    Button(L("Move to the trash"), role: .destructive) { store.send(.confirmRemoval) }
-                    Button(L("Cancel"), role: .cancel) { store.send(.cancelRemoval) }
-                } message: {
-                    Text(L("You can restore the file in Bambuddy."))
-                }
         }
     }
 #endif

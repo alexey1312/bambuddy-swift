@@ -11,13 +11,22 @@ public enum LibraryAction: Sendable {
     case showMore
     case openFile(Int)
     case closeFile
+    /// The next three are for the open file. The menu of a card names its file.
     case slice
     /// Opens the screen that starts a print.
     case requestQueue
     case requestRemoval
+    case sliceFile(Int)
+    case requestFileQueue(Int)
+    case requestFileRemoval(Int)
+    case requestRename(Int)
+    case setName(String)
+    case confirmRename
+    case cancelRename
     case confirmRemoval
     case cancelRemoval
     case dismissError
+    case dismissSent
 }
 
 public enum LibraryMessage: Sendable {
@@ -30,8 +39,9 @@ public enum LibraryMessage: Sendable {
     case showFile(Int, folder: Int?)
     case loaded(Result<LibraryContent, APIError>)
     /// The print is in the queue of this printer.
-    case queued(printer: String)
+    case queued(file: Int?, printer: String)
     case removed(Int, APIError?)
+    case renamed(Int, name: String, APIError?)
 }
 
 public struct LibraryContent: Codable, Equatable, Sendable {
@@ -57,16 +67,42 @@ public struct LibraryState: Codable, Equatable, Sendable {
     public var waitsFor: Int?
     public var asksRemoval = false
     public var isRemoving = false
-    /// The error of a removal whose file is not open. The list shows it.
-    public var removalError: UserError?
+    /// The file of the question about the trash and of the running removal.
+    public var removing: Int?
+    /// The new name of a file, without the ending. nil when the person does not change a name.
+    public var rename: Rename?
+    /// The file that gets its new name now.
+    public var renaming: Int?
+    /// The error of a change whose file is not open. The list shows it.
+    public var listError: UserError?
     /// The name of the printer that got the last file. The screen shows it as a confirmation.
     public var sentTo: String?
+    public var sentFile: Int?
     public var error: UserError?
+
+    public struct Rename: Codable, Equatable, Sendable {
+        public var file: Int
+        public var name: String
+    }
 
     public init() {}
 
     public var openedFile: StoredFile? {
-        content.files.first { $0.id == opened }
+        file(opened)
+    }
+
+    public func file(_ id: Int?) -> StoredFile? {
+        content.files.first { $0.id == id }
+    }
+
+    /// The complete new name of the file. nil when it is not correct or not new.
+    public var newFilename: String? {
+        guard let rename, let file = file(rename.file) else { return nil }
+        let name = rename.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        // The ending tells the server and the app the type of the file, so it stays.
+        let filename = name + file.filename.dropFirst(file.title.count)
+        let isCorrect = !name.isEmpty && !name.contains("/") && !name.contains("\\") && filename.count <= 255
+        return isCorrect && filename != file.filename ? filename : nil
     }
 
     public var openedFolder: LibraryFolder? {
@@ -145,38 +181,85 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
             state.opened = id
         case .closeFile:
             closeFile(&state)
-            state.error = state.removalError
-            state.removalError = nil
-        case .slice:
-            guard let file = state.openedFile, file.canSlice else { return .none }
+            state.error = state.listError
+            state.listError = nil
+        case .slice: return state.opened.map { act(&state, .sliceFile($0)) } ?? .none
+        case .requestQueue: return state.opened.map { act(&state, .requestFileQueue($0)) } ?? .none
+        case .requestRemoval: return state.opened.map { act(&state, .requestFileRemoval($0)) } ?? .none
+        case let .sliceFile(id):
+            guard let file = state.file(id), file.canSlice else { return .none }
             return .run { [weak self] _ in self?.onSlice?(file.file) }
-        case .requestQueue:
-            guard let file = state.openedFile, file.isSliced else { return .none }
+        case let .requestFileQueue(id):
+            guard let file = state.file(id), file.isSliced else { return .none }
             state.sentTo = nil
             state.error = nil
             let job = PrintJob(origin: .library, source: .file(file.id), name: file.title, model: file.printerModel)
             return .run { [weak self] _ in self?.onPrint?(job) }
-        case .requestRemoval: state.asksRemoval = state.openedFile.map { !$0.isExternal } ?? false
+        case let .requestFileRemoval(id):
+            guard !state.isRemoving, let file = state.file(id), !file.isExternal else { return .none }
+            state.rename = nil
+            state.removing = id
+            state.asksRemoval = true
         case .cancelRemoval: state.asksRemoval = false
-        case .confirmRemoval:
-            guard state.asksRemoval, !state.isRemoving, let id = state.opened else { return .none }
-            state.asksRemoval = false
-            state.isRemoving = true
-            state.error = nil
-            state.removalError = nil
-            return .run(id: "remove") { [client] send in
-                switch await attempt({ try await client.removeFile(id) }) {
-                case .success: send(.removed(id, nil))
-                case let .failure(error): send(.removed(id, error))
-                }
-            }
+        case .requestRename, .setName, .confirmRename, .cancelRename: return rename(&state, action)
+        case .dismissSent: state.sentTo = nil
+        case .confirmRemoval: return remove(&state)
         case .dismissError:
             if state.error == nil {
-                state.removalError = nil
+                state.listError = nil
             }
             state.error = nil
         }
         return .none
+    }
+
+    private func remove(_ state: inout LibraryState) -> Effect<LibraryMessage> {
+        guard state.asksRemoval, !state.isRemoving, let id = state.removing else { return .none }
+        state.asksRemoval = false
+        state.isRemoving = true
+        state.error = nil
+        state.listError = nil
+        return .run(id: "remove") { [client] send in
+            switch await attempt({ try await client.removeFile(id) }) {
+            case .success: send(.removed(id, nil))
+            case let .failure(error): send(.removed(id, error))
+            }
+        }
+    }
+
+    private func rename(_ state: inout LibraryState, _ action: LibraryAction) -> Effect<LibraryMessage> {
+        switch action {
+        case let .requestRename(id):
+            guard state.renaming == nil, let file = state.file(id), !file.isExternal else { return .none }
+            state.asksRemoval = false
+            state.rename = LibraryState.Rename(file: id, name: file.title)
+        case let .setName(name): state.rename?.name = name
+        case .confirmRename:
+            guard state.renaming == nil, let id = state.rename?.file, let name = state.newFilename else {
+                return .none
+            }
+            state.rename = nil
+            state.renaming = id
+            state.error = nil
+            state.listError = nil
+            return .run(id: "rename") { [client] send in
+                switch await attempt({ try await client.renameFile(id, to: name) }) {
+                case .success: send(.renamed(id, name: name, nil))
+                case let .failure(error): send(.renamed(id, name: name, error))
+                }
+            }
+        default: state.rename = nil
+        }
+        return .none
+    }
+
+    /// The person can look at a different file when the answer comes.
+    private func fail(_ state: inout LibraryState, _ file: Int, _ error: APIError) {
+        if state.opened != nil, state.opened != file {
+            state.listError = UserError(error)
+        } else {
+            state.error = UserError(error)
+        }
     }
 
     private func openWaiting(_ state: inout LibraryState) {
@@ -189,6 +272,7 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
     private func closeFile(_ state: inout LibraryState) {
         state.opened = nil
         state.asksRemoval = false
+        state.rename = nil
         state.sentTo = nil
         state.error = nil
     }
@@ -226,33 +310,53 @@ public final class LibraryModel: ScreenModel<LibraryState, LibraryAction, Librar
             }
             if state.openedFile == nil {
                 state.opened = nil
+            }
+            if state.file(state.removing) == nil {
                 state.asksRemoval = false
+            }
+            if state.file(state.rename?.file) == nil {
+                state.rename = nil
             }
         case .loaded(.failure(.cancelled)): break
         case let .loaded(.failure(error)): state.error = UserError(error)
-        case let .queued(printer):
+        case let .queued(file, printer):
             state.sentTo = printer
+            state.sentFile = file
             state.successes += 1
+        case .removed, .renamed: return finish(&state, message)
+        }
+        return .none
+    }
+
+    /// The end of a change of one file.
+    private func finish(_ state: inout LibraryState, _ message: LibraryMessage) -> Effect<LibraryMessage> {
+        switch message {
         case let .removed(id, error):
             state.isRemoving = false
-            // The person can look at a different file when the answer comes.
-            let isElsewhere = state.opened != nil && state.opened != id
             if let error {
-                if isElsewhere {
-                    state.removalError = UserError(error)
-                } else {
-                    state.error = UserError(error)
-                }
+                fail(&state, id, error)
                 return .none
             }
             state.content.files.removeAll { $0.id == id }
             state.successes += 1
-            if !isElsewhere {
+            if state.opened == id {
                 closeFile(&state)
             }
             return load()
+        case let .renamed(id, name, error):
+            state.renaming = nil
+            if let error {
+                fail(&state, id, error)
+                return .none
+            }
+            if let index = state.content.files.firstIndex(where: { $0.id == id }) {
+                state.content.files[index].filename = name
+                state.content.files[index].title = FileName.title(name)
+            }
+            state.successes += 1
+            return load()
+        default: return .none
         }
-        return .none
     }
 
     private func load() -> Effect<LibraryMessage> {

@@ -270,11 +270,21 @@ extension DemoServer {
         }
     }
 
+    private func renameFile(_ entry: Entry, _ id: Int?) -> HTTPResponse {
+        guard let index = maker.files.firstIndex(where: { $0.id == id }),
+              let name = entry.json?["filename"] as? String, !name.isEmpty
+        else { return Self.error(404, "File not found") }
+        maker.files[index].name = name
+        broadcast(#"{"type":"library_files_changed","data":{}}"#)
+        return Self.json(maker.files[index].json)
+    }
+
     func libraryRoute(_ entry: Entry, _ parts: [String]) -> HTTPResponse {
         if entry.path == "library/folders" {
             return Self.json(maker.tree(nil))
         }
         if entry.method == "PUT", let folder = Int(parts.last ?? "") {
+            guard parts[1] == "folders" else { return renameFile(entry, folder) }
             let project = entry.json?["project_id"] as? Int ?? 0
             maker.projects[folder] = project == 0 ? nil : project
             return Self.json(["id": folder])

@@ -137,7 +137,7 @@ struct LateAnswerTests {
         #expect(main.library.state.opened == 207)
         #expect(main.library.state.error == nil)
         // A wide screen shows the list next to the file.
-        #expect(main.library.state.removalError?.reason == "In use")
+        #expect(main.library.state.listError?.reason == "In use")
         main.library.send(.closeFile)
         #expect(main.library.state.error?.reason == "In use")
     }

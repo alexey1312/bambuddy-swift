@@ -5,6 +5,10 @@ public enum PrintSource: Codable, Hashable, Sendable {
     case file(Int)
     case archive(Int)
 
+    public var fileID: Int? {
+        if case let .file(id) = self { id } else { nil }
+    }
+
     var path: String {
         switch self {
         case let .file(id): "library/files/\(id)"
