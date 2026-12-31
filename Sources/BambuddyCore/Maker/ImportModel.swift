@@ -6,12 +6,16 @@ import ReflexKit
 public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMessage> {
     static let jobInterval = 2.0
 
-    private let client: BambuddyClient
-    private let clock: any AppClock
+    let client: BambuddyClient
+    let clock: any AppClock
     private let open: OpenURL
     /// The library can have a new file after an import or a slice.
     var onClose: (@MainActor () -> Void)?
     var onPrint: (@MainActor (PrintJob) -> Void)?
+    /// Opens a file in the library.
+    var onShow: (@MainActor (Int) -> Void)?
+    /// A slice ended after its card closed.
+    var onResult: (@MainActor (SliceResult) -> Void)?
 
     public init(client: BambuddyClient, clock: any AppClock, stopsWhenSaved: Bool = false, open: @escaping OpenURL) {
         self.client = client
@@ -49,7 +53,7 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
         case .close: return .merge(close(&state), .run { [weak self] _ in self?.onClose?() })
         case .setEmail, .setPassword, .setCode, .signIn, .cancelSignIn: return actOnSignIn(&state, action)
         case .slice, .selectPreset, .selectFilament, .selectSlicePlate, .setFileSettings, .confirmSlice, .cancelSlice,
-             .addToQueue, .openInStudio:
+             .addToQueue, .showInLibrary, .openInStudio:
             return actOnFile(&state, action)
         }
         return .none
@@ -93,11 +97,12 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
         next.recent = state.recent
         next.hasLoadedRecent = state.hasLoadedRecent
         next.printerModels = state.printerModels
+        // The server continues to slice, so the app continues to follow each job.
+        next.works = state.works
         state = next
         return .merge(
             .cancel("main"),
             .cancel("cloud"),
-            .cancel("job"),
             .cancel("presets"),
             .cancel("plates"),
             .cancel("colors"),
@@ -180,6 +185,12 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
                 model: state.slicedModel,
             )
             return .run { [weak self] _ in self?.onPrint?(job) }
+        case .showInLibrary:
+            guard let sliced = state.sliced else { return .none }
+            return .merge(close(&state), .run { [weak self] _ in
+                self?.onClose?()
+                self?.onShow?(sliced.id)
+            })
         case .openInStudio:
             state.error = nil
             return .run(id: "studio") { [client] send in
@@ -207,7 +218,7 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
 
     private func startSlice(_ state: inout ImportState, _ file: LibraryFile) -> Effect<ImportMessage> {
         guard let form = state.slice, let printer = form.printer, let process = form.process,
-              form.canSlice
+              form.canSlice, state.works[file.id] == nil
         else { return .none }
         state.slice = nil
         state.isBusy = true
@@ -217,8 +228,9 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
             printer: printer, process: process, filaments: form.colors.compactMap { form.filaments[$0.id] },
             colors: form.colors.map(\.color), plate: form.plate, usesFileSettings: form.usesFileSettings,
         )
-        return .run(id: "job") { [client] send in
-            await send(.job(attempt { try await client.slice(file.id, order) }))
+        state.works[file.id] = SliceWork(file: file, model: state.slicedModel)
+        return .run(id: Self.job(file.id)) { [client] send in
+            await send(Self.answer(file.id, attempt { try await client.slice(file.id, order) }, client))
         }
     }
 
@@ -275,7 +287,7 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
             form.isReadingColors = false
             form.setColors(colors ?? [], state.selectedPlate)
             state.slice = form
-        case let .job(result): return follow(&state, result)
+        case let .job(file, result, details): return follow(&state, file, result, details)
         case .queued:
             state.isInQueue = true
             state.successes += 1
@@ -297,6 +309,12 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
             state.step = .saved
             state.successes += 1
             state.sliced = file.isSliced ? file : nil
+            if let work = state.works[file.id] {
+                // The server still slices this file: the card shows it again.
+                state.job = work.job
+                state.isBusy = work.job == nil
+                state.slicedModel = work.model
+            }
             guard !state.stopsWhenSaved else { return .none }
             return .merge(
                 .run(id: "slicer") { [client] send in
@@ -382,38 +400,6 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
             guard !Task.isCancelled else { return }
             send(.sliceColors(try? colors.get()))
         }
-    }
-
-    private func follow(
-        _ state: inout ImportState, _ result: Result<SliceJob, APIError>,
-    ) -> Effect<ImportMessage> {
-        state.isBusy = false
-        switch result {
-        case let .failure(error):
-            state.job = nil
-            state.error = UserError(error)
-        case let .success(job):
-            state.job = job
-            switch job.phase {
-            case .completed:
-                state.sliced = job.file
-                if job.file == nil {
-                    state.error = UserError(.badAnswer)
-                }
-            case .failed: state.error = UserError(.slicing, reason: job.reason)
-            case .waiting, .running:
-                return .run(id: "job") { [client, clock] send in
-                    while await (try? clock.sleep(Self.jobInterval)) != nil {
-                        let next = await attempt { try await client.sliceJob(job.id) }
-                        // A short gap in the network does not end the job on the server.
-                        if case .failure(.unreachable) = next { continue }
-                        send(.job(next))
-                        return
-                    }
-                }
-            }
-        }
-        return .none
     }
 
     private static func problem(_ error: APIError) -> UserError {

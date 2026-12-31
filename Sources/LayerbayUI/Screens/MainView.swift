@@ -247,11 +247,40 @@
         }
     }
 
+    /// The slices that ended after their screen closed. A person can be in each section then.
+    struct SliceNotes: View {
+        let store: MainStore
+
+        var body: some View {
+            ForEach(store.state.slices) { slice in
+                VStack(spacing: Space.tiny) {
+                    Banner(text: text(slice), tone: slice.error == nil ? .active : .danger) {
+                        store.send(.dismissSlice(slice.id))
+                    }
+                    if slice.sliced != nil {
+                        QuietButton(L("Show in the library")) { store.send(.showSlice(slice.id)) }
+                    }
+                }
+            }
+        }
+
+        func text(_ slice: SliceResult) -> String {
+            if let error = slice.error {
+                return L("“%1” is not sliced. %2", slice.title, error.message)
+            }
+            return Words.list(
+                L("“%1” is sliced", slice.title), slice.seconds.map { Words.duration(seconds: $0) },
+                slice.grams.map { Words.grams($0) },
+            )
+        }
+    }
+
     /// The notes about the connection, at the start of each section.
     struct ConnectionNotes: View {
         let store: MainStore
 
         var body: some View {
+            SliceNotes(store: store)
             if store.state.isStale {
                 Banner(text: Words.list(
                     L("The server does not answer. This data is old."),

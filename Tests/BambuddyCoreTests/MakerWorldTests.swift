@@ -306,6 +306,76 @@ extension BehaviorTests {
             #expect(app.state["file"] != nil)
         }
 
+        /// Starts the slice of the imported file and waits until its job runs.
+        private func slicing() async -> Driver {
+            let app = await saved()
+            app.perform("slice")
+            await app.until("the presets are loaded") { app.app.main?.importer.state.slice?.canSlice == true }
+            app.perform("confirmSlice")
+            await app.until("the job runs") { app.state["job"] != nil }
+            return app
+        }
+
+        private func finish(_ app: Driver) async {
+            for _ in 0 ..< 4 {
+                await app.clock.advance(2)
+            }
+        }
+
+        @Test("After the slice, the card has the time and the weight and opens the library")
+        func result() async {
+            let app = await slicing()
+            await finish(app)
+            await app.until("the file is sliced") { app.state["sliced"] != nil }
+            #expect(app.app.main?.importer.state.seconds ?? 0 > 0)
+            #expect(app.app.main?.importer.state.grams ?? 0 > 0)
+            let sliced = app.app.main?.importer.state.sliced?.id
+            app.perform("showInLibrary")
+            await app.until("the library shows the file") {
+                app.screen == "library" && app.app.main?.library.state.opened == sliced
+            }
+            #expect(app.app.main?.state.slices.isEmpty == true)
+        }
+
+        @Test("The result of a slice comes also after its card closed")
+        func resultWithoutCard() async throws {
+            let app = await slicing()
+            let source = try #require(app.app.main?.importer.state.file?.id)
+            app.perform("close")
+            await finish(app)
+            await app.until("the app tells the result") { app.app.main?.state.slices.count == 1 }
+            let result = try #require(app.app.main?.state.slices.first)
+            #expect(result.id == source && result.error == nil && result.seconds != nil && result.grams != nil)
+            app.app.main?.send(.selectSection(.printers))
+            app.app.main?.send(.showSlice(source))
+            await app.until("the library shows the file") {
+                app.app.main?.library.state.opened == result.sliced?.id && app.app.main?.state.section == .models
+            }
+            #expect(app.app.main?.state.slices.isEmpty == true)
+        }
+
+        @Test("The error of a slice comes also after its card closed")
+        func errorWithoutCard() async {
+            let app = await slicing()
+            await app.server.setSlicer(true, failure: "The model is too large")
+            app.perform("close")
+            await finish(app)
+            await app.until("the app tells the error") { app.app.main?.state.slices.count == 1 }
+            #expect(app.app.main?.state.slices.first?.error?.reason == "The model is too large")
+            #expect(app.app.main?.state.slices.first?.sliced == nil)
+        }
+
+        @Test("A job that the server forgot has a clear end")
+        func forgotten() async {
+            let app = await slicing()
+            await app.server.fail("slice-jobs/700", status: 404)
+            app.perform("close")
+            await finish(app)
+            await app.until("the app tells the error") {
+                app.app.main?.state.slices.first?.error?.kind == .lostSlice
+            }
+        }
+
         @Test("Without a slicer there is no slicing")
         func noSlicer() async {
             let app = await Driver()

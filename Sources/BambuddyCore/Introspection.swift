@@ -100,6 +100,8 @@ extension MainModel: IntrospectionProviding {
                 printProject.chooseQueuedAction(queue),
                 IntrospectionAction("openSettings") { self.send(.openSettings) },
                 IntrospectionAction("closeSettings") { self.send(.closeSettings) },
+                IntrospectionAction("showSlice", "id", Int.self) { self.send(.showSlice($0)) },
+                IntrospectionAction("dismissSlice", "id", Int.self) { self.send(.dismissSlice($0)) },
                 IntrospectionAction("ratingShown") { self.send(.ratingShown) },
                 IntrospectionAction("openScan") { self.scan.send(.open) },
                 IntrospectionAction("openServer", "address", String.self) { self.send(.openServer($0)) },
@@ -442,6 +444,7 @@ extension ImportModel: IntrospectionProviding {
                 IntrospectionAction("confirmSlice") { self.send(.confirmSlice) },
                 IntrospectionAction("cancelSlice") { self.send(.cancelSlice) },
                 IntrospectionAction("addToQueue") { self.send(.addToQueue) },
+                IntrospectionAction("showInLibrary") { self.send(.showInLibrary) },
                 IntrospectionAction("openInStudio") { self.send(.openInStudio) },
             ],
         )

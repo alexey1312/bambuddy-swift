@@ -43,6 +43,9 @@ public enum MainAction: Sendable {
     case addServer
     case requestServerRemoval(ServerEntry)
     case confirmServerRemoval, cancelServerRemoval
+    /// The result of a slice whose card is closed, by the number of the source.
+    case showSlice(Int)
+    case dismissSlice(Int)
 }
 
 public enum MainMessage: Sendable {
@@ -59,6 +62,7 @@ public enum MainMessage: Sendable {
     case openPrinter(Int, asksStop: Bool)
     case openPlace(AppPlace)
     case servers([ServerEntry])
+    case sliced(SliceResult)
 }
 
 public struct MainState: Codable, Equatable, Sendable {
@@ -75,6 +79,8 @@ public struct MainState: Codable, Equatable, Sendable {
     public var attention = 0
     /// The files that a virtual printer received and that wait for a decision.
     public var waitingFiles = 0
+    /// The slices that ended after their card closed. Each one stays until the person closes it.
+    public var slices: [SliceResult] = []
     /// The data is old, and the last reads failed.
     public var isStale = false
     public var lastUpdate: Date?
@@ -245,6 +251,11 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
     private func connectLibrary() {
         library.onSlice = { [weak self] in self?.importer.receive(.openFile($0)) }
         importer.onClose = { [weak self] in self?.library.receive(.changed) }
+        importer.onShow = { [weak self] in self?.showFile($0) }
+        importer.onResult = { [weak self] in
+            self?.receive(.sliced($0))
+            self?.library.receive(.changed)
+        }
         library.onFolders = { [weak self] in self?.upload.receive(.folders($0)) }
         upload.openFolder = { [weak self] in self?.library.state.folder }
         upload.onDone = { [weak self] in self?.library.receive(.changed) }
@@ -288,6 +299,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         case .action(.addServer): return tell(.addServer)
         case let .action(.requestServerRemoval(server)): state.removing = server.id == state.address ? nil : server
         case .action(.cancelServerRemoval): state.removing = nil
+        case .action(.dismissSlice), .action(.showSlice), .message(.sliced): return changeSlices(&state, event)
         case .action(.confirmServerRemoval):
             guard let server = state.removing else { return .none }
             state.removing = nil

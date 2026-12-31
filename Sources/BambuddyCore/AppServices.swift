@@ -364,6 +364,8 @@ public struct UserError: Codable, Equatable, Sendable {
         case makerWorld
         case cloudSignIn, cloudRefused, captcha
         case slicing
+        /// The server does not know the job of a slice any more.
+        case lostSlice
     }
 
     public var kind: Kind
