@@ -413,42 +413,6 @@
         }
     }
 
-    struct MenuOption: Identifiable {
-        let id: String
-        let name: String
-    }
-
-    /// A name, and the menu of the system with its values.
-    struct MenuRow: View {
-        let name: String
-        var detail: String?
-        let selected: String
-        let options: [MenuOption]
-        let onSelect: (String) -> Void
-
-        var body: some View {
-            HStack(spacing: Space.small) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(name).role(.detail)
-                    if let detail {
-                        Text(detail).role(.small, .muted)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .nameOfControl()
-                Picker(name, selection: Binding(get: { selected }, set: { onSelect($0) })) {
-                    ForEach(options) { option in
-                        Text(option.name).tag(option.id)
-                    }
-                }
-                .pickerStyle(.menu)
-                .labelsHidden()
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(minHeight: Target.height)
-        }
-    }
-
     /// A name with a switch at the end of the line.
     struct SwitchRow: View {
         let name: String
