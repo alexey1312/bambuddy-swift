@@ -247,20 +247,11 @@
 
         var folder: some View {
             VStack(alignment: .leading, spacing: Space.small) {
-                AdaptiveRow(spacing: Space.medium) {
-                    Text(L("Folder")).role(.label)
-                    Spacer(minLength: 0)
-                    Picker(L("Folder"), selection: Binding(
-                        get: { state.folder ?? 0 }, set: { store.send(.selectFolder($0 == 0 ? nil : $0)) },
-                    )) {
-                        Text(L("Library")).tag(0)
-                        ForEach(state.folders) { folder in
-                            Text(folder.name).tag(folder.id)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .labelsHidden()
-                }
+                MenuRow(
+                    name: L("Folder"), role: .label, selected: String(state.folder ?? 0),
+                    options: [MenuOption(id: "0", name: L("Library"))]
+                        + state.folders.map { MenuOption(id: String($0.id), name: $0.name) },
+                ) { id in store.send(.selectFolder(id == "0" ? nil : Int(id))) }
                 if state.isFolderReadOnly {
                     Text(L("The server cannot write in this folder. Select a different one.")).role(.detail, .danger)
                 }

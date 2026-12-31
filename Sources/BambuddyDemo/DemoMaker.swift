@@ -143,17 +143,22 @@ public struct DemoMaker: Sendable {
             ["id": name, "name": name, "source": "standard", "compatible_printers": printers ?? NSNull()]
         }
         let x1 = "Bambu Lab X1 Carbon 0.4 nozzle", a1 = "Bambu Lab A1 0.4 nozzle", p1 = "Bambu Lab P1S 0.4 nozzle"
+        // The names of this printer are the longest ones, so they show a row that is too narrow.
+        let h3 = "Bambu Lab H3C 0.2 nozzle"
         return [
             "cloud_status": "ok",
             "standard": [
-                "printer": [preset(x1), preset(a1), preset(p1)],
+                "printer": [preset(x1), preset(a1), preset(p1), preset(h3)],
                 "process": [
                     preset("0.20mm Standard @BBL X1C", [x1, p1]), preset("0.28mm Extra Draft @BBL X1C", [x1, p1]),
                     preset("0.20mm Standard @BBL A1", [a1]), preset("0.28mm Extra Draft @BBL A1", [a1]),
+                    preset("0.10mm High Quality @BBL H3C 0.2 nozzle", [h3]),
                 ],
                 "filament": [
                     preset("Bambu PLA Basic @BBL X1C", [x1, p1]), preset("Bambu PETG HF @BBL X1C", [x1]),
                     preset("Bambu PLA Basic @BBL A1", [a1]), preset("Bambu PETG HF @BBL A1", [a1]),
+                    preset("Bambu PLA Basic @BBL H3C 0.2 nozzle", [h3]),
+                    preset("Bambu PETG HF @BBL H3C 0.2 nozzle", [h3]),
                 ],
             ] as DemoServer.JSON,
         ]
