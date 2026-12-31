@@ -41,6 +41,13 @@ Only the simulator copies it, because its graphics driver is a different process
 The selected layer is only the end of a range, so the slider makes no new geometry.
 A SwiftUI `Canvas` was the alternative. It draws one layer well, but not a model with a million lines.
 
+**The slider is vertical, at the right side, and it is a map of the print.**
+The owner selected it. The alternative was a drum with layers below the drawing: it does not show the complete print.
+The length of a bar is the plastic of its layers, not their time. The G-code has no exact time for each layer.
+The finger does not need to be on the handle. A movement to the left is slower, for an exact layer.
+The handle is outside the area of the drawing, so the model does not go under it at the start.
+VoiceOver gets a usual slider with the number of the layer.
+
 **Hidden lines are not in the picture, and the app says what it leaves out.**
 The Model view needs the walls of all layers, but the infill of the covered layers is not visible.
 The view draws all lines of the last 15 layers, and only the outer lines below them.

@@ -3,11 +3,10 @@
     import LayerbayDesign
     import SwiftUI
 
-    /// The number of the layer, the slider and the two checks before a print.
+    /// The number of the layer, the step of one layer and the checks before a print.
     struct LayerControls: View {
         let store: LayersStore
         let plan: LayerPlan
-        @Environment(\.colorScheme) var scheme
 
         var state: LayersState {
             store.state
@@ -20,69 +19,33 @@
 
         var body: some View {
             VStack(spacing: Space.small) {
-                Text(Self.text(state)).role(.label).steadyDigits().frame(maxWidth: .infinity)
-                    .accessibilityHidden(true)
                 HStack(spacing: Space.small) {
                     step(.minus, L("One layer down"), -1, isPossible: state.layer > 1)
                         .keyboardShortcut(.downArrow, modifiers: [])
-                    slider
+                    Text(Self.text(state)).role(.label).steadyDigits().multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityHidden(true)
                     step(.plus, L("One layer up"), 1, isPossible: state.layer < state.count)
                         .keyboardShortcut(.upArrow, modifiers: [])
                 }
                 HStack(spacing: Space.small) {
-                    check(L("First layer"), nil, isOn: state.layer == 1 && state.look == .layer) {
+                    check(L("First layer"), isOn: state.layer == 1 && state.look == .layer) {
                         store.send(.showFirstLayer)
                     }
                     if let last = plan.lastSupport {
-                        check(L("Supports"), .support, isOn: state.layer == last + 1 && state.look == .model) {
+                        check(L("Supports"), isOn: state.layer == last + 1 && state.look == .model) {
                             store.send(.showSupports)
                         }
                     } else {
-                        Text(L("No supports")).role(.label, .muted)
+                        Text(L("No supports")).role(.label, .muted).lineLimit(1).minimumScaleFactor(0.7)
                             .frame(maxWidth: .infinity, minHeight: Target.height)
                     }
-                }
-            }
-        }
-
-        @ViewBuilder var slider: some View {
-            if state.count > 1 {
-                VStack(spacing: 0) {
-                    Slider(
-                        value: Binding(
-                            get: { Double(state.layer) }, set: { store.send(.setLayer(Int($0.rounded()))) },
-                        ),
-                        in: 1 ... Double(state.count),
-                    )
-                    .tint(Color.app(.accent))
-                    .accessibilityLabel(Text(L("Layer")))
-                    .accessibilityValue(Text(Self.text(state)))
-                    .accessibilityAdjustableAction { direction in
-                        store.send(.step(direction == .increment ? 1 : -1))
+                    check(L("All layers"), isOn: state.layer == state.count && state.look == .model) {
+                        store.send(.setLook(.model))
+                        store.send(.setLayer(state.count))
                     }
-                    supports
-                }
-            } else {
-                Spacer()
-            }
-        }
-
-        /// The layers with supports, below the same place of the slider.
-        var supports: some View {
-            Canvas { context, size in
-                let color = Color(LineKind.support.color(in: scheme))
-                // The middle of the button goes not to the end of the slider.
-                let edge = 10.0
-                let one = (size.width - edge * 2) / Double(max(state.count - 1, 1))
-                for range in plan.supports {
-                    let start = edge + Double(range.lowerBound) * one
-                    let width = max(Double(range.count - 1) * one, 2)
-                    let line = Path(roundedRect: CGRect(x: start, y: 0, width: width, height: 4), cornerRadius: 2)
-                    context.fill(line, with: .color(color))
                 }
             }
-            .frame(height: 4)
-            .accessibilityHidden(true)
         }
 
         func step(_ icon: Icon, _ name: String, _ count: Int, isPossible: Bool) -> some View {
@@ -92,19 +55,14 @@
                 .opacity(isPossible ? 1 : 0.4)
         }
 
-        func check(_ name: String, _ kind: LineKind?, isOn: Bool, action: @escaping () -> Void) -> some View {
+        func check(_ name: String, isOn: Bool, action: @escaping () -> Void) -> some View {
             Button(action: action) {
-                HStack(spacing: Space.small) {
-                    if let kind {
-                        LineSwatch(color: Color(kind.color(in: scheme)), isHidden: false)
-                    }
-                    Text(name).lineLimit(1).minimumScaleFactor(0.7)
-                }
-                .role(.label, isOn ? .accent : .text)
-                .padding(.horizontal, Space.small)
-                .frame(maxWidth: .infinity, minHeight: Target.height)
-                .background(Color.app(isOn ? .tint : .group))
-                .clipShape(Capsule())
+                Text(name).lineLimit(1).minimumScaleFactor(0.6)
+                    .role(.label, isOn ? .accent : .text)
+                    .padding(.horizontal, Space.small)
+                    .frame(maxWidth: .infinity, minHeight: Target.height)
+                    .background(Color.app(isOn ? .tint : .group))
+                    .clipShape(Capsule())
             }
             .pressable()
             .accessibilityAddTraits(isOn ? .isSelected : [])

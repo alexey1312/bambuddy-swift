@@ -27,13 +27,34 @@ The app SHALL NOT change the file, and SHALL NOT start a print from this screen.
 
 ### Requirement: Selection of a layer
 
-The app SHALL offer a slider and a step of one layer.
+The app SHALL offer a vertical slider at the right side of the drawing, and a step of one layer.
+The slider SHALL also be a map of the print: the plastic of the layers, its types or filaments, and the supports.
 It SHALL show the number of the layer, the number of all layers and the height.
 
 #### Scenario: Slider
 
 - **WHEN** a person moves the slider to layer 12
 - **THEN** the picture ends with layer 12, and the text shows its height
+
+#### Scenario: A finger next to the handle
+
+- **WHEN** a person moves a finger on the slider, but not on its handle
+- **THEN** the movement starts from the selected layer
+
+#### Scenario: Slow movement
+
+- **WHEN** the finger is far to the left of its start
+- **THEN** the layers change more slowly, and the screen shows "Slow"
+
+#### Scenario: Short touch
+
+- **WHEN** a person touches a place on the slider and does not move the finger
+- **THEN** the screen goes to the layer of this place
+
+#### Scenario: All layers
+
+- **WHEN** a person selects "All layers"
+- **THEN** the screen shows the model up to its last layer
 
 #### Scenario: Limits
 

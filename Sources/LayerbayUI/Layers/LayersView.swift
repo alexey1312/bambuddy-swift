@@ -115,12 +115,17 @@
                     plan: plan, layer: state.layer - 1, look: state.look, coloring: state.coloring,
                     hiddenKinds: state.hiddenKinds, hiddenFilaments: state.hiddenFilaments, isDark: scheme == .dark,
                 ),
-                insets: .init(top: barHeight), resets: resets,
+                insets: .init(top: barHeight, right: LayerRail.width), resets: resets,
             )
             .ignoresSafeArea(edges: isWide ? .all : .top)
             .accessibilityElement()
             .accessibilityLabel(Text(state.look == .model ? L("Drawing of the model") : L("Drawing of one layer")))
             .accessibilityValue(Text(LayerControls.text(state)))
+            .overlay(alignment: .trailing) {
+                LayerRail(store: store, plan: plan)
+                    .padding(.top, barHeight + Space.small)
+                    .padding(.bottom, Space.small)
+            }
             .overlay(alignment: .top) {
                 VStack(spacing: Space.small) {
                     LayersBar(store: store) { resets += 1 }

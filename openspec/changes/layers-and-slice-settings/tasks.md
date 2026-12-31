@@ -21,6 +21,6 @@
 ## 4. Release
 
 - [x] 4.1 Memory and time with a G-code of 163 MB. Check: the numbers are in `design.md`.
-- [ ] 4.2 The Android build. Check: `android.yml`.
+- [x] 4.2 The Android build. Check: `android.yml`.
 - [x] 4.3 The version and the site. Check: `mise run site:check`.
 - [ ] 4.4 TestFlight for the iPhone and iPad. Check: the build is VALID in App Store Connect.
