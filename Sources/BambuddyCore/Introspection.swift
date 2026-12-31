@@ -50,6 +50,8 @@ extension MainModel: IntrospectionProviding {
                 ? settings.icon?.introspectionNode ?? settings.introspectionNode : settings.introspectionNode
         } else if printStart.state.job != nil {
             printStart.introspectionNode
+        } else if layers.state.file != nil {
+            layers.introspectionNode
         } else if slots.state.choice != nil {
             slots.introspectionNode
         } else {
@@ -327,10 +329,35 @@ extension LibraryModel: IntrospectionProviding {
                 IntrospectionAction("closeFile") { self.send(.closeFile) },
                 IntrospectionAction("slice") { self.send(.slice) },
                 IntrospectionAction("requestQueue") { self.send(.requestQueue) },
+                IntrospectionAction("openLayers") { self.send(.openLayers) },
                 IntrospectionAction("requestRemoval") { self.send(.requestRemoval) },
                 IntrospectionAction("confirmRemoval") { self.send(.confirmRemoval) },
                 IntrospectionAction("cancelRemoval") { self.send(.cancelRemoval) },
                 IntrospectionAction("dismissError") { self.send(.dismissError) },
+            ],
+        )
+    }
+}
+
+extension LayersModel: IntrospectionProviding {
+    public var introspectionNode: IntrospectionNode {
+        IntrospectionNode(
+            name: "layers",
+            state: state,
+            actions: [
+                IntrospectionAction("selectPlate", "id", Int.self) { self.send(.selectPlate($0)) },
+                IntrospectionAction("setLayer", "number", Int.self) { self.send(.setLayer($0)) },
+                IntrospectionAction("step", "count", Int.self) { self.send(.step($0)) },
+                IntrospectionAction("setLook", "look", LayersState.Look.self) { self.send(.setLook($0)) },
+                IntrospectionAction("setColoring", "coloring", LayersState.Coloring.self) {
+                    self.send(.setColoring($0))
+                },
+                IntrospectionAction("toggleKind", "kind", LineKind.self) { self.send(.toggleKind($0)) },
+                IntrospectionAction("toggleFilament", "id", Int.self) { self.send(.toggleFilament($0)) },
+                IntrospectionAction("showFirstLayer") { self.send(.showFirstLayer) },
+                IntrospectionAction("showSupports") { self.send(.showSupports) },
+                IntrospectionAction("retry") { self.send(.retry) },
+                IntrospectionAction("close") { self.send(.close) },
             ],
         )
     }
@@ -412,6 +439,11 @@ extension ImportModel: IntrospectionProviding {
         let id: String
     }
 
+    private struct SettingChoice: Decodable {
+        let setting: SliceSetting
+        let value: Double
+    }
+
     public var introspectionNode: IntrospectionNode {
         IntrospectionNode(
             name: "import",
@@ -439,9 +471,18 @@ extension ImportModel: IntrospectionProviding {
                     self.send(.selectFilament(color: $0.color, id: $0.id))
                 },
                 IntrospectionAction("setFileSettings", "isOn", Bool.self) { self.send(.setFileSettings($0)) },
+                IntrospectionAction("setSetting", "change", SettingChoice.self) {
+                    self.send(.setSetting($0.setting, $0.value))
+                },
+                IntrospectionAction("setSupports", "supports", SliceSettings.Supports.self) {
+                    self.send(.setSupports($0))
+                },
+                IntrospectionAction("setOnlyFromPlate", "isOn", Bool.self) { self.send(.setOnlyFromPlate($0)) },
+                IntrospectionAction("resetSetting", "setting", SliceSetting.self) { self.send(.resetSetting($0)) },
                 IntrospectionAction("confirmSlice") { self.send(.confirmSlice) },
                 IntrospectionAction("cancelSlice") { self.send(.cancelSlice) },
                 IntrospectionAction("addToQueue") { self.send(.addToQueue) },
+                IntrospectionAction("openLayers") { self.send(.openLayers) },
                 IntrospectionAction("openInStudio") { self.send(.openInStudio) },
             ],
         )

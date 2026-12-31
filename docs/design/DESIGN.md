@@ -65,6 +65,8 @@ A ready job stays in the queue until the owner starts the job.
 | Movement | Arrows around the plate, gap between nozzle and bed, step | Keep the arrows off until the printer is at its start position. |
 | Folder | Bin with up to three models, name, number of files | Open the folder in the same list. Show the way back above the files. |
 | Library file | Picture, name, print time or file type | Offer the queue for a sliced file and the slicer for a different file. |
+| Layers | Drawing, view (model or one layer), colors, legend, vertical slider, "First layer", "Supports", "All layers" | Put the slider at the right side of the drawing. It is also a map: a bar shows the plastic of its layers in the colors of the drawing. Keep the other controls below or beside the drawing. A tap on the legend hides a type of line. The thin line next to the slider shows the layers with supports. The colors are in `LineColor.swift`: they have a contrast of 3:1 and no amber. |
+| Slicing setting | Name, value between minus and plus, way back | Show the value of the profile. Give a changed value the accent color, and name the value of the profile below it. |
 | History item | Model, date, result, duration, weight | Search by name, printer, color, or material. Filter by result. Show the full record on selection. |
 | Print again | Previous job, target printer, queue action | Confirm the target before adding a copy to the queue. Keep the original record. |
 | New print | Model on the plate, plates, printer, color with its tube and spool, copies, start, options, result bar | Keep the main button and the result visible: only the form scrolls. Open the slots of one color at a time. Put the reason of a blocked print next to the button. |
@@ -139,6 +141,8 @@ The durations are in [tokens.json](tokens.json).
 | Open a printer or an old print | The card grows into its screen on iPhone and iPad. |
 | Print picture appears | The color rises to the real progress one time. Then only a new layer moves it. |
 | A plate is selected | The model grows from its first layer one time. |
+| Layers open | The model grows from its first layer one time. |
+| Model or one layer | The view turns to the top and back. The slider has no animation. |
 | Printer prints | A warm point moves along the last layer, the active spool turns, the light of the filament breathes. |
 | Pause | The point stops with the other motion. The light stays. |
 | New value | The digits roll. Their width stays the same. |

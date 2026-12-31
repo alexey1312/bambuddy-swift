@@ -189,14 +189,6 @@ extension PrintOrder: Encodable {
     }
 }
 
-private struct PlatesPayload: Decodable {
-    let plates: [PrintPlate]
-
-    init(from decoder: any Decoder) throws {
-        plates = try LenientContainer(decoder).list("plates", PrintPlate.self)
-    }
-}
-
 private struct FilamentsPayload: Decodable {
     let filaments: [PlateFilament]
 
@@ -208,7 +200,7 @@ private struct FilamentsPayload: Decodable {
 public extension BambuddyClient {
     /// The plates of a file. A plain G-code file has none.
     func plates(of source: PrintSource) async throws -> [PrintPlate] {
-        try await get(source.path + "/plates", as: PlatesPayload.self).plates
+        try await project(source).plates
     }
 
     /// The colors of one plate. `isWholeProject` also gives the filaments that the plate does not use.

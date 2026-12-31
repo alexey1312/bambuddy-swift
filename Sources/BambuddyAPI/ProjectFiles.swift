@@ -102,8 +102,15 @@ public extension BambuddyClient {
 
 public extension BambuddyTransport {
     func download(_ request: HTTPRequest, to file: URL) async throws -> HTTPResponse {
+        try await download(request, to: file) { _, _ in }
+    }
+
+    func download(
+        _ request: HTTPRequest, to file: URL, progress: @escaping @Sendable (Int, Int?) -> Void,
+    ) async throws -> HTTPResponse {
         let response = try await send(request)
         guard response.status == 200 else { return response }
+        progress(response.body.count, response.body.count)
         try response.body.write(to: file)
         return HTTPResponse(status: response.status)
     }

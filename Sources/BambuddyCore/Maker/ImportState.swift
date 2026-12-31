@@ -24,9 +24,15 @@ public enum ImportAction: Sendable {
     /// The profile for one color of the plate.
     case selectFilament(color: Int, id: String)
     case setFileSettings(Bool)
+    case setSetting(SliceSetting, Double)
+    case setSupports(SliceSettings.Supports)
+    case setOnlyFromPlate(Bool)
+    /// Goes back to the value of the profile.
+    case resetSetting(SliceSetting)
     case confirmSlice
     case cancelSlice
     case addToQueue
+    case openLayers
     case openInStudio
 }
 
@@ -47,7 +53,9 @@ public enum ImportMessage: Sendable {
     case signedIn(Result<CloudSignIn, APIError>)
     /// The profiles of the server, and the details of the file that the slicer reads.
     case presets(Result<SlicePresets, APIError>, StoredFile?)
-    case slicePlates([PrintPlate])
+    case slicePlates([PrintPlate], changes: ProcessValues? = nil)
+    /// nil when the server does not know the values of the profile.
+    case processValues(ProcessValues?)
     /// nil when the server did not give the colors.
     case sliceColors([PlateFilament]?)
     case job(Result<SliceJob, APIError>)
@@ -105,8 +113,19 @@ public struct SliceForm: Codable, Equatable, Sendable {
     public var fileModel: String?
     /// The nozzle that the file is for, in millimeters.
     public var fileNozzle: Double?
+    /// Only a project file has settings.
+    public var hasFileSettings = true
+    /// The values of the selected process.
+    public var processValues: ProcessValues?
+    public var isReadingValues = false
+    /// The settings that the author of the file changed.
+    public var fileValues: ProcessValues?
+    /// The changes of the person. nil is a setting without a change.
+    public var settings = SliceSettings()
 
-    public init() {}
+    public init(hasFileSettings: Bool = true) {
+        self.hasFileSettings = hasFileSettings
+    }
 
     /// The colors that the plate uses.
     public var usedColors: [PlateFilament] {
@@ -136,7 +155,7 @@ public struct SliceForm: Codable, Equatable, Sendable {
 
     /// The settings of a file for a different printer make a file that the selected printer cannot print.
     public var permitsFileSettings: Bool {
-        fitsFile != false
+        hasFileSettings && fitsFile != false
     }
 
     public var canSlice: Bool {
@@ -203,6 +222,10 @@ public struct ImportState: Codable, Equatable, Sendable {
     public var job: SliceJob?
     /// The printer model of the last slice.
     var slicedModel: String?
+    /// The person selected the profiles for the last slice, not the settings of the file.
+    var asksForProfiles = false
+    /// The server used the settings of the file, against the selection of the person.
+    public var hasIgnoredProfiles = false
     /// The sliced file that can go to the queue.
     public var sliced: LibraryFile?
     public var isInQueue = false

@@ -29,9 +29,13 @@ public struct TailnetTransport: BambuddyTransport {
         return try await node.transport().upload(request, from: file, progress: progress)
     }
 
-    public func download(_ request: HTTPRequest, to file: URL) async throws -> HTTPResponse {
-        guard usesNode(request.url) else { return try await direct.download(request, to: file) }
-        return try await node.transport().download(request, to: file)
+    public func download(
+        _ request: HTTPRequest, to file: URL, progress: @escaping @Sendable (Int, Int?) -> Void,
+    ) async throws -> HTTPResponse {
+        guard usesNode(request.url) else {
+            return try await direct.download(request, to: file, progress: progress)
+        }
+        return try await node.transport().download(request, to: file, progress: progress)
     }
 
     public func webSocket(_ url: URL) -> AsyncThrowingStream<String, any Error> {

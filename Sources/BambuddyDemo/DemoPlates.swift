@@ -48,7 +48,12 @@ extension DemoServer {
     func plateRoute(_ entry: Entry, _ object: DemoObject, _ parts: [String]) -> HTTPResponse? {
         guard entry.method == "GET" else { return nil }
         if parts.last == "plates" {
-            return Self.json(["plates": DemoPlates.list(object)])
+            let supports: [JSON] = [
+                ["key": "enable_support", "value": "1"], ["key": "support_type", "value": "tree(auto)"],
+            ]
+            return Self.json([
+                "plates": DemoPlates.list(object), "design_overrides": maker.hasFileSupports ? supports : [],
+            ])
         }
         if parts.last == "filament-requirements" {
             let plate = Int(entry.query["plate_id"] ?? "") ?? 1
