@@ -51,8 +51,10 @@ public struct StoredFile: Codable, Equatable, Sendable, Identifiable {
     public var date: Date?
     public var seconds: Int?
     public var grams: Double?
-    /// The printer model of a sliced file.
+    /// The printer model of a sliced file, or of the project of an author.
     public var printerModel: String?
+    /// The nozzle that the file is for, in millimeters. Only the answer about one file has it.
+    public var nozzle: Double?
     public var printCount: Int
     public var hasImage: Bool
     /// The file is in a folder outside the storage of the server.
@@ -60,8 +62,8 @@ public struct StoredFile: Codable, Equatable, Sendable, Identifiable {
 
     public init(
         id: Int, folderID: Int? = nil, filename: String, bytes: Int = 0, date: Date? = nil, seconds: Int? = nil,
-        grams: Double? = nil, printerModel: String? = nil, printCount: Int = 0, hasImage: Bool = false,
-        isExternal: Bool = false,
+        grams: Double? = nil, printerModel: String? = nil, nozzle: Double? = nil, printCount: Int = 0,
+        hasImage: Bool = false, isExternal: Bool = false,
     ) {
         self.id = id
         self.folderID = folderID
@@ -72,6 +74,7 @@ public struct StoredFile: Codable, Equatable, Sendable, Identifiable {
         self.seconds = seconds
         self.grams = grams
         self.printerModel = printerModel
+        self.nozzle = nozzle
         self.printCount = printCount
         self.hasImage = hasImage
         self.isExternal = isExternal
@@ -97,6 +100,14 @@ public struct StoredFile: Codable, Equatable, Sendable, Identifiable {
 }
 
 public extension StoredFile {
+    private struct Metadata: Decodable {
+        let nozzle: Double?
+
+        init(from decoder: any Decoder) throws {
+            nozzle = try LenientContainer(decoder).double("nozzle_diameter")
+        }
+    }
+
     init(from decoder: any Decoder) throws {
         let source = try LenientContainer(decoder)
         let id = try source.id()
@@ -109,6 +120,7 @@ public extension StoredFile {
             seconds: source.int("print_time_seconds"),
             grams: source.double("filament_used_grams"),
             printerModel: source.string("sliced_for_model"),
+            nozzle: source.value("metadata", Metadata.self)?.nozzle,
             printCount: source.int("print_count") ?? 0,
             hasImage: source.string("thumbnail_path") != nil,
             isExternal: source.bool("is_external") ?? false,

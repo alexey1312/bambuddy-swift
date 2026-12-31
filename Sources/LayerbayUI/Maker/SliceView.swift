@@ -31,9 +31,9 @@
                             colors
                             SwitchRow(
                                 name: L("Use the settings of the file"),
-                                detail: L("The author made them for the printer of the profile."),
-                                isOn: form.usesFileSettings,
+                                detail: settingsDetail, isOn: form.usesFileSettings,
                             ) { store.send(.setFileSettings($0)) }
+                                .disabled(!form.permitsFileSettings)
                                 .slotBox()
                         }
                     }
@@ -47,6 +47,15 @@
                     .padding(.horizontal, Space.regular)
                     .padding(.vertical, Space.medium)
                     .readable(520)
+            }
+        }
+
+        /// With these settings, the server ignores the selected profiles. The person must know when that is wrong.
+        var settingsDetail: String {
+            switch form.fitsFile {
+            case true?: L("The author made them for this printer. The selected profiles do not apply.")
+            case false?: L("The file is for a different printer or nozzle, so the selected profiles apply.")
+            case nil: L("Only for a file for this printer and nozzle. The selected profiles then do not apply.")
             }
         }
 
