@@ -45,7 +45,8 @@ public enum ImportMessage: Sendable {
     case saved(Result<LibraryFile, APIError>)
     case slicer(Bool)
     case signedIn(Result<CloudSignIn, APIError>)
-    case presets(Result<SlicePresets, APIError>)
+    /// The profiles of the server, and the details of the file that the slicer reads.
+    case presets(Result<SlicePresets, APIError>, StoredFile?)
     case slicePlates([PrintPlate])
     /// nil when the server did not give the colors.
     case sliceColors([PlateFilament]?)
@@ -98,8 +99,12 @@ public struct SliceForm: Codable, Equatable, Sendable {
     public var isReadingColors = true
     /// The profile for each color.
     public var filaments: [Int: SlicePreset] = [:]
-    /// The settings of the author. They are correct only for the printer of the profile.
-    public var usesFileSettings = true
+    /// The settings of the author. The server then ignores the selected profiles.
+    public var usesFileSettings = false
+    /// The printer model that the file is for; nil when nobody knows it.
+    public var fileModel: String?
+    /// The nozzle that the file is for, in millimeters.
+    public var fileNozzle: Double?
 
     public init() {}
 
@@ -117,6 +122,21 @@ public struct SliceForm: Codable, Equatable, Sendable {
         let all = kind == .process ? presets.process : presets.filament
         guard let printer else { return all }
         return all.filter { $0.printers?.contains(printer.name) ?? true }
+    }
+
+    /// The selected printer and its nozzle are those of the file. nil when one of them is not known.
+    public var fitsFile: Bool? {
+        guard let printer, let fileModel else { return nil }
+        guard ImportState.isPreset(printer.name, for: fileModel) else {
+            // The name of an own profile can say nothing about the printer.
+            return printer.name.hasPrefix("Bambu Lab") ? false : nil
+        }
+        return fileNozzle.map { ImportState.isPreset(printer.name, for: fileModel, nozzle: "\($0)nozzle") }
+    }
+
+    /// The settings of a file for a different printer make a file that the selected printer cannot print.
+    public var permitsFileSettings: Bool {
+        fitsFile != false
     }
 
     public var canSlice: Bool {
@@ -216,6 +236,12 @@ public struct ImportState: Codable, Equatable, Sendable {
         guard !plate.printers.isEmpty, !printerModels.isEmpty else { return nil }
         let models = Set(printerModels.map(Self.modelKey))
         return plate.printers.contains { models.contains(Self.modelKey($0)) }
+    }
+
+    /// "Bambu Lab A1 0.4 nozzle" is for "A1" and not for "A1 mini".
+    static func isPreset(_ name: String, for model: String, nozzle: String = "0.") -> Bool {
+        let name = modelKey(name).replacingOccurrences(of: "x1carbon", with: "x1c")
+        return name.hasPrefix(modelKey(model) + nozzle)
     }
 
     /// Bambuddy writes "X1C" and MakerWorld writes "X1 Carbon".

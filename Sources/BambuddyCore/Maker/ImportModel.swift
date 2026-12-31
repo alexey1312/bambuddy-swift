@@ -145,7 +145,9 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
             state.slice = SliceForm()
             return .merge(
                 .run(id: "presets") { [client] send in
-                    await send(.presets(attempt { try await client.slicePresets() }))
+                    async let details = try? client.file(file.id)
+                    let presets = await attempt { try await client.slicePresets() }
+                    await send(.presets(presets, details))
                 },
                 .run(id: "plates") { [client] send in
                     await send(.slicePlates((try? client.plates(of: .file(file.id))) ?? []))
@@ -163,7 +165,9 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
             state.slice?.plate = id
             return readColors(&state, file)
         case let .selectPreset(kind, id): select(&state, kind, id)
-        case let .setFileSettings(isOn): state.slice?.usesFileSettings = isOn
+        case let .setFileSettings(isOn):
+            guard state.slice?.permitsFileSettings == true || !isOn else { return .none }
+            state.slice?.usesFileSettings = isOn
         case .cancelSlice:
             state.slice = nil
             return .merge(.cancel("presets"), .cancel("plates"), .cancel("colors"))
@@ -196,6 +200,7 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
             // A preset for a different printer is not correct any more.
             form.process = SliceForm.choose(form.options(.process), state.selectedPlate?.layerHeight.map { "\($0)" })
             form.fillFilaments(state.selectedPlate)
+            form.usesFileSettings = form.fitsFile == true
         }
         state.slice = form
     }
@@ -259,7 +264,7 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
         case let .saved(result): return saved(&state, result)
         case let .slicer(hasSlicer): state.hasSlicer = hasSlicer
         case let .signedIn(result): return signedIn(&state, result)
-        case let .presets(result): fill(&state, result)
+        case let .presets(result, details): fill(&state, result, details)
         case let .slicePlates(plates):
             guard let file = state.file, state.slice != nil else { return .none }
             state.slice?.plates = plates
@@ -334,7 +339,9 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
         return .none
     }
 
-    private func fill(_ state: inout ImportState, _ result: Result<SlicePresets, APIError>) {
+    private func fill(
+        _ state: inout ImportState, _ result: Result<SlicePresets, APIError>, _ details: StoredFile?,
+    ) {
         guard var form = state.slice else { return }
         switch result {
         case let .failure(error):
@@ -342,25 +349,24 @@ public final class ImportModel: ScreenModel<ImportState, ImportAction, ImportMes
             state.error = UserError(error)
         case let .success(presets):
             form.presets = presets
-            let own = Set(state.printerModels.map(ImportState.modelKey))
-            let plate = state.selectedPlate?.printers.map(ImportState.modelKey) ?? []
-            func printer(_ models: some Sequence<String>) -> SlicePreset? {
-                for model in models {
-                    let found = presets.printer.first {
-                        let name = ImportState.modelKey($0.name).replacingOccurrences(of: "x1carbon", with: "x1c")
-                        return name.hasPrefix(model + "0.4")
-                    }
-                    if let found { return found }
-                }
-                return nil
+            // The settings in a file are for the first printer of its profile. The others can only print it.
+            let models = [details?.printerModel].compactMap(\.self) + (state.selectedPlate?.printers ?? [])
+            form.fileModel = models.first
+            form.fileNozzle = details?.nozzle
+            let own = state.printerModels.sorted()
+            let ownKeys = Set(own.map(ImportState.modelKey))
+            func printer(_ models: [String]) -> SlicePreset? {
+                models.lazy.compactMap { model in
+                    presets.printer.first { ImportState.isPreset($0.name, for: model, nozzle: "0.4") }
+                }.first
             }
-            // First a printer of the person that the profile names, then each printer of the person.
-            let fitting = printer(plate.filter(own.contains))
             state.slice = form
-            if let selected = fitting ?? printer(own.sorted()) ?? presets.printer.first {
+            // First an own printer that the file names, then each own printer, then the printer of the file.
+            let selected = printer(models.filter { ownKeys.contains(ImportState.modelKey($0)) }) ?? printer(own)
+                ?? printer(models) ?? presets.printer.first { $0.name.contains("0.4") } ?? presets.printer.first
+            if let selected {
                 select(&state, .printer, selected.id)
             }
-            state.slice?.usesFileSettings = fitting != nil || plate.isEmpty
         }
     }
 
