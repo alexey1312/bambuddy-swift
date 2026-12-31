@@ -198,7 +198,8 @@ final class Driver {
     func until(
         _ what: String, line: SourceLocation = #_sourceLocation, _ condition: @MainActor () async -> Bool,
     ) async {
-        let deadline = ContinuousClock.now + .seconds(2)
+        // At the start, all suites run together, and one step can take more than 2 seconds.
+        let deadline = ContinuousClock.now + .seconds(10)
         while ContinuousClock.now < deadline {
             if await condition() { return }
             try? await Task.sleep(for: .milliseconds(3))
