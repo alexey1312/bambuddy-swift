@@ -138,7 +138,7 @@ struct SliceWalkTests {
         case "start": [(tag, .job(job(id, "running")))]
         case "follow": [("model \(id) is sliced", .job(job(id, "completed")))]
         case "slicer": [(tag, .slicer(true))]
-        case "presets": [(tag, .presets(.success(presets)))]
+        case "presets": [(tag, .presets(.success(presets), nil))]
         case "plates": [(tag, .slicePlates([]))]
         default: [(tag, .sliceColors(nil))]
         }

@@ -77,7 +77,7 @@ public struct DemoMaker: Sendable {
             file(201, DemoContent.vase, ".gcode.3mf", folder: nil, hours: 3, model: "X1C"),
             file(202, DemoContent.gear, ".3mf", folder: nil, hours: 20),
             file(203, DemoContent.stand, ".gcode.3mf", folder: nil, hours: 30, model: "A1"),
-            file(204, DemoContent.tray, ".3mf", folder: 2, hours: 50),
+            file(204, DemoContent.tray, ".3mf", folder: 2, hours: 50, model: "A1"),
             file(205, DemoContent.lamp, ".3mf", folder: 2, hours: 70),
             file(206, DemoContent.box, ".gcode.3mf", folder: 3, hours: 90, model: "P1S"),
             file(207, DemoContent.tray, ".gcode.3mf", folder: 4, hours: 5, model: "X1C"),
@@ -294,6 +294,11 @@ extension DemoServer {
             maker.files.remove(at: index)
             broadcast(#"{"type":"library_files_changed","data":{}}"#)
             return Self.json(["status": "success", "trashed": true])
+        }
+        if parts.count == 3, let file = maker.files.first(where: { $0.id == Int(parts[2]) }) {
+            var json = file.json
+            json["metadata"] = ["nozzle_diameter": 0.4]
+            return Self.json(json)
         }
         guard parts.count >= 4, let file = maker.files.first(where: { $0.id == Int(parts[2]) }) else {
             return Self.error(404, "File not found")
