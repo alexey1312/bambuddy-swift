@@ -13,10 +13,39 @@ gh workflow run apple.yml -f devices=audit  # the accessibility audit
 
 - Make the repository public. The links to the policy and to the support page need this.
 - Decide about the name "Bambuddy" in the subtitle. It is the name of a different project.
-  Apple can ask for a permission. Without one, use "Client for your print server".
+  Apple can ask for a permission. Without one, use the subtitle in "If Apple refuses the subtitle".
 - Read the Kazakh texts with a person who speaks the language.
 - Test a print, a message and a Live Activity with a real printer.
 - Name the folder in `store/version/` after the version of the build. App Store Connect uses the same version.
+
+## Subtitle and keywords
+
+Each platform has its own keywords. The subtitle is the same for all platforms.
+A keyword does not repeat a word of the name or of the subtitle, because Apple already searches in them.
+
+| Platform | Version | Folder | State on 2026-12-31 |
+| --- | --- | --- | --- |
+| iPhone and iPad | 0.19.0 | `store/version/0.19.0` | The next version after 0.11.0, which is in review |
+| Mac | 0.20.0 | `store/mac/version/0.20.0` | The next version after 0.19.0, which is in review |
+| Apple TV | 0.19.0 | `store/tv/version/0.19.0` | A draft that is not in review |
+
+If a build gets a different version, rename its folder.
+Before you send the iPhone or the Mac texts, write "What's New" for the changes since the version in the App Store.
+
+### Do not send the subtitle too early
+
+The subtitle is in `store/app-info`. No script and no workflow in this repository sends it.
+`asc metadata push` and `asc metadata apply` with `--dir store` send it together with the texts of any version.
+
+- Do not use `--dir store` before iOS 0.11.0 and Mac 0.19.0 are out of review.
+- Use `--dir store/mac` or `--dir store/tv` for these platforms. These folders have no `app-info`, so the subtitle does not change.
+- Use `--dry-run` first, and read the list of the changes.
+
+### If Apple refuses the subtitle
+
+Apple can refuse "3D Printer Client for Bambuddy" because of the rule 2.3.7, for the name of a different project.
+Then use this subtitle in `store/app-info/en-US.json`: "3D Printer Monitor & Control" (28 characters).
+Also remove `monitor` and `control` from the English keywords of all platforms, because the subtitle then has these words.
 
 ## Answers for App Store Connect
 
