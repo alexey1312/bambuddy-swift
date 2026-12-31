@@ -31,9 +31,8 @@
             view.sampleCount = LayerRenderer.samples
             view.clearDepth = 1
             #if os(iOS) && !targetEnvironment(simulator)
-                // The large textures of the edges never leave the graphics processor.
+                // The depth never leaves the graphics processor, so it needs no memory.
                 view.depthStencilStorageMode = .memoryless
-                view.multisampleColorAttachmentStorageMode = .memoryless
             #endif
             (view.layer as? CAMetalLayer)?.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
             rest()
