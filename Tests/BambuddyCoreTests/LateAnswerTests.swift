@@ -33,7 +33,8 @@ private final class Gate: BambuddyTransport, @unchecked Sendable {
 @Suite("Late answers")
 struct LateAnswerTests {
     private func until(_ what: String, _ condition: @MainActor () -> Bool) async {
-        let end = ContinuousClock.now + .seconds(3)
+        // At the start, all suites run together, and one step can take more than 3 seconds.
+        let end = ContinuousClock.now + .seconds(10)
         while ContinuousClock.now < end {
             if condition() { return }
             try? await Task.sleep(for: .milliseconds(3))
