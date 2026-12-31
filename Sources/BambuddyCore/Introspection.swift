@@ -316,31 +316,6 @@ extension VirtualPrinterModel: IntrospectionProviding {
     }
 }
 
-extension LibraryModel: IntrospectionProviding {
-    public var introspectionNode: IntrospectionNode {
-        IntrospectionNode(
-            name: "library",
-            state: state,
-            actions: [
-                IntrospectionAction("refresh") { self.send(.refresh) },
-                IntrospectionAction("openFolder", "id", Int.self) { self.send(.openFolder($0)) },
-                IntrospectionAction("closeFolder") { self.send(.closeFolder) },
-                IntrospectionAction("search", "text", String.self) { self.send(.search($0)) },
-                IntrospectionAction("showMore") { self.send(.showMore) },
-                IntrospectionAction("openFile", "id", Int.self) { self.send(.openFile($0)) },
-                IntrospectionAction("closeFile") { self.send(.closeFile) },
-                IntrospectionAction("slice") { self.send(.slice) },
-                IntrospectionAction("requestQueue") { self.send(.requestQueue) },
-                IntrospectionAction("openLayers") { self.send(.openLayers) },
-                IntrospectionAction("requestRemoval") { self.send(.requestRemoval) },
-                IntrospectionAction("confirmRemoval") { self.send(.confirmRemoval) },
-                IntrospectionAction("cancelRemoval") { self.send(.cancelRemoval) },
-                IntrospectionAction("dismissError") { self.send(.dismissError) },
-            ],
-        )
-    }
-}
-
 extension LayersModel: IntrospectionProviding {
     public var introspectionNode: IntrospectionNode {
         IntrospectionNode(

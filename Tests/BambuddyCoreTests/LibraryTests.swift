@@ -149,6 +149,68 @@ extension BehaviorTests {
             #expect(library(app).opened == nil)
         }
 
+        @Test("The menu of a card works without the page of the file")
+        func cardMenu() async {
+            let app = await open()
+            app.perform("requestFileQueue", id: 202)
+            #expect(app.screen != "printStart")
+            app.perform("requestFileRemoval", id: 208)
+            #expect(app.state["asksRemoval"] == .bool(false))
+            app.perform("requestFileRemoval", id: 201)
+            #expect(library(app).opened == nil && library(app).removing == 201)
+            app.perform("confirmRemoval")
+            await app.until("the file is gone") { library(app).file(201) == nil }
+            app.perform("requestFileQueue", id: 203)
+            await app.until("the start screen is ready") {
+                app.screen == "printStart" && app.state["isLoading"] == .bool(false)
+            }
+            app.perform("confirm")
+            await app.until("the list says it") { library(app).sentTo != nil }
+            #expect(library(app).sentFile == 203 && library(app).opened == nil)
+            app.perform("dismissSent")
+            #expect(library(app).sentTo == nil)
+            app.perform("sliceFile", id: 202)
+            await app.until("the slicer is open") { app.screen == "import" }
+            #expect(app.app.main?.importer.state.file?.id == 202)
+        }
+
+        @Test("A new name keeps the ending of the file")
+        func rename() async throws {
+            let app = await open()
+            func rename(_ name: String) {
+                app.perform("requestRename", id: 203)
+                app.perform("setName", text: name)
+                app.perform("confirmRename")
+            }
+            app.perform("requestRename", id: 208)
+            #expect(library(app).rename == nil)
+            let title = try #require(library(app).file(203)?.title)
+            for name in ["", "  ", "a/b", title, String(repeating: "x", count: 250)] {
+                rename(name)
+                #expect(library(app).newFilename == nil && library(app).renaming == nil)
+            }
+            #expect(await app.requests("library/files/203").isEmpty)
+            rename(" Green stand ")
+            await app.until("the name is new") { library(app).file(203)?.title == "Green stand" }
+            let body = try #require(await app.requests("library/files/203").first?.body)
+            let sent = try JSONDecoder().decode(JSONValue.self, from: body)
+            #expect(sent["filename"] == .string("Green stand.gcode.3mf"))
+            #expect(library(app).file(203)?.isSliced == true)
+        }
+
+        @Test("The refusal of a new name is visible, and the old name stays")
+        func renameRefused() async {
+            let app = await open()
+            await app.server.fail("library/files/203", status: 403)
+            app.perform("openFile", id: 201)
+            app.perform("requestRename", id: 203)
+            app.perform("setName", text: "New")
+            app.perform("confirmRename")
+            await app.until("the refusal is visible") { library(app).listError?.kind == .forbidden }
+            #expect(library(app).error == nil && library(app).renaming == nil)
+            #expect(library(app).file(203)?.title == "Phone stand")
+        }
+
         @Test("A change on the server is visible without a refresh")
         func live() async {
             let app = await Driver()

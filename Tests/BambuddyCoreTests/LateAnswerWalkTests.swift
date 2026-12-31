@@ -27,9 +27,11 @@ struct LateAnswerWalkTests {
                     ("cancel removal", .action(.cancelRemoval)), ("changed", .message(.changed)),
                 ]
                 if !world.state.isRemoving { events.append(("ask removal", .action(.requestRemoval))) }
+                // The menu of a card is there also next to the page of a different file.
+                events.append(("ask removal of card 2", .action(.requestFileRemoval(2))))
                 return events
             },
-            tag: { id, _, before, _ in id == "remove" ? ("remove \(before.opened!)", true) : ("load", false) },
+            tag: { id, _, before, _ in id == "remove" ? ("remove \(before.removing!)", true) : ("load", false) },
             serve: { tag, server in
                 if tag != "load" {
                     server["files"] = ids(server["files"]!).filter { $0 != number(tag) }
@@ -45,12 +47,7 @@ struct LateAnswerWalkTests {
                 )] }
                 return [(tag, .removed(number(tag), reply == nil ? .unreachable : nil), nil)]
             },
-            note: { label, before, after in
-                let isNew = before.state.error == nil && after.state.error != nil
-                if label == "back", isNew { return "error in the list" }
-                guard label.hasPrefix("no answer: remove"), isNew, let opened = after.state.opened else { return nil }
-                return opened == number(label) ? nil : "error on the wrong page"
-            },
+            note: removalNote,
             calm: { $0.successes = 0 },
         )
         walk.check(from: WalkWorld(state: state, server: ["files": "1,2"]), rules: [
@@ -61,11 +58,26 @@ struct LateAnswerWalkTests {
             ("the error of a removal is not on the page of a different file", {
                 !$0.notes.contains("error on the wrong page")
             }),
+            ("each removal has its question", { !$0.notes.contains("removal without a question") }),
             ("a removal is not dropped unheard", { !$0.notes.contains { $0.hasPrefix("unheard") } }),
         ], goals: [
             ("a file is removed", { $0.server["files"] == "2" }),
+            ("a card removes its file next to the page of a different file", {
+                $0.server["files"] == "1" && $0.state.opened == 1
+            }),
             ("the list shows the error of a removal", { $0.notes.contains("error in the list") }),
         ])
+    }
+
+    private func removalNote(
+        _ label: String, _ before: WalkWorld<LibraryState>, _ after: WalkWorld<LibraryState>,
+    ) -> String? {
+        if label == "confirm removal", after.state.isRemoving, !before.state.isRemoving,
+           !before.state.asksRemoval { return "removal without a question" }
+        let isNew = before.state.error == nil && after.state.error != nil
+        if label == "back", isNew { return "error in the list" }
+        guard label.hasPrefix("no answer: remove"), isNew, let opened = after.state.opened else { return nil }
+        return opened == number(label) ? nil : "error on the wrong page"
     }
 
     @Test("A drying at a later time is busy until its own answer")

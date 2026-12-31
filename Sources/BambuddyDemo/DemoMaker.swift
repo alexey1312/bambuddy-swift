@@ -278,14 +278,27 @@ extension DemoServer {
         }
     }
 
+    private func moveFolder(_ entry: Entry, _ id: Int) -> HTTPResponse {
+        let project = entry.json?["project_id"] as? Int ?? 0
+        maker.projects[id] = project == 0 ? nil : project
+        return Self.json(["id": id])
+    }
+
+    private func renameFile(_ entry: Entry, _ id: Int?) -> HTTPResponse {
+        guard let index = maker.files.firstIndex(where: { $0.id == id }),
+              let name = entry.json?["filename"] as? String, !name.isEmpty
+        else { return Self.error(404, "File not found") }
+        maker.files[index].name = name
+        broadcast(#"{"type":"library_files_changed","data":{}}"#)
+        return Self.json(maker.files[index].json)
+    }
+
     func libraryRoute(_ entry: Entry, _ parts: [String]) -> HTTPResponse {
         if entry.path == "library/folders" {
             return Self.json(maker.tree(nil))
         }
-        if entry.method == "PUT", let folder = Int(parts.last ?? "") {
-            let project = entry.json?["project_id"] as? Int ?? 0
-            maker.projects[folder] = project == 0 ? nil : project
-            return Self.json(["id": folder])
+        if entry.method == "PUT", let id = Int(parts.last ?? "") {
+            return parts[1] == "folders" ? moveFolder(entry, id) : renameFile(entry, id)
         }
         if entry.path == "library/files", let project = entry.query["project_id"].flatMap(Int.init) {
             return Self.json(maker.files.filter { maker.projects[$0.folder ?? 0] == project }.map(\.json))

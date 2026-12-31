@@ -198,6 +198,10 @@ public struct BambuddyClient: Sendable {
         _ = try await call("DELETE", "library/files/\(id)")
     }
 
+    public func renameFile(_ id: Int, to filename: String) async throws {
+        _ = try await call("PUT", "library/files/\(id)", body: ["filename": filename])
+    }
+
     public func fileImage(_ id: Int) async throws -> Data {
         try await call("GET", "library/files/\(id)/thumbnail")
     }

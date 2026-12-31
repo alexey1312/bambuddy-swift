@@ -273,7 +273,7 @@ public final class MainModel: ScreenModel<MainState, MainAction, MainMessage> {
         importer.onPrint = { [weak self] in self?.printStart.receive(.open($0)) }
         printStart.onSent = { [weak self] job, printer in
             switch job.origin {
-            case .library: self?.library.receive(.queued(printer: printer))
+            case .library: self?.library.receive(.queued(file: job.source.fileID, printer: printer))
             case .history: self?.archive.receive(.queued(printer: printer))
             case .importer: self?.importer.receive(.queued)
             }

@@ -47,6 +47,7 @@
                 }
             #if os(iOS) || os(macOS)
                 .modifier(RatingQuestion(store: store))
+                .background { FileQuestions(store: Store.of(main.library)) }
             #endif
         }
 
