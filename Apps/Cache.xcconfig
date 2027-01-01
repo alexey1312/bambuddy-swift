@@ -1,0 +1,14 @@
+// The compilation cache of a Debug build. scripts/build_app.sh gives this file to xcodebuild.
+// In Xcode 27.3, only the -xcconfig option of xcodebuild applies these settings to the Swift package. See docs/build-cache.md.
+COMPILATION_CACHE_ENABLE_CACHING = YES
+
+// The key of a result must not contain the path of the worktree.
+CHECKOUT_ROOT = $(WORKSPACE_DIR:dir:standardizepath)
+SWIFT_ENABLE_PREFIX_MAPPING = YES
+SWIFT_ENABLE_PROJECT_PREFIX_MAPPING = YES
+SWIFT_OTHER_PREFIX_MAPPINGS = $(CHECKOUT_ROOT)=/^checkout
+CLANG_ENABLE_PREFIX_MAPPING = YES
+CLANG_ENABLE_PROJECT_PREFIX_MAPPING = YES
+
+// Xcode takes this name from the folder of the package, and here it is the folder of the worktree.
+SWIFT_PACKAGE_NAME = bambuddy_swift

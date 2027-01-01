@@ -61,7 +61,7 @@ cd bambuddy-swift
 ./bin/mise run project     # the Xcode project in Apps/
 ```
 
-More: [Android](docs/android.md), [architecture](docs/architecture.md), [tests](docs/testing.md),
+More: [Android](docs/android.md), [architecture](docs/architecture.md), [tests](docs/testing.md), [build cache](docs/build-cache.md),
 [contributing](CONTRIBUTING.md), [security](SECURITY.md).
 
 ## Licence
